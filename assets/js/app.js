@@ -37,6 +37,7 @@ import { createSpotlightCarousel } from './spotlight.js';
 import { ambilManifest, susunGambar, pantauPerubahan } from './media-loader.js';
 import { icon } from './icons.js';
 import { ambilAkses, bolehLihatAngka, bolehLihatDemo, ajakanUntuk } from './akses.js';
+import { createProjectCover } from './uploaded-cover.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, attrs = {}, ...children) => {
@@ -80,14 +81,18 @@ function renderStats(akses) {
   }
 
   const s = stats();
+  // Total tes dihitung server dari SEMUA proyek. Hitungan lokal hanya mencakup
+  // proyek yang sudah dibuka, jadi akun Free melihat 0. Jangan pernah tampilkan 0.
+  const tes = Number.isFinite(akses.totalTes) && akses.totalTes > 0 ? akses.totalTes : s.tests;
   const entries = [
     { label: 'proyek', value: String(s.projects) },
-    { label: 'tes otomatis', value: s.tests.toLocaleString('id-ID') },
+    { label: 'tes otomatis', value: tes > 0 ? tes.toLocaleString('id-ID') : '—' },
     { label: 'teknologi', value: String(s.stacks) },
   ];
   for (const entry of entries) {
+    const angka = /^\d[\d.]*$/.test(entry.value);
     host.append(el('div', {},
-      el('dd', { 'data-count': entry.value.replace(/\./g, ''), text: entry.value }),
+      el('dd', angka ? { 'data-count': entry.value.replace(/\./g, ''), text: entry.value } : { text: entry.value }),
       el('dt', { text: entry.label }),
     ));
   }
@@ -189,6 +194,13 @@ function renderServices() {
  */
 function renderProjectArt(p, lihatAngka = false) {
   const art = el('figure', { class: `project-art project-art--${p.variant ?? 'default'}` });
+  // Sampul asli dari folder server (proyek hasil upload). Proyek bawaan tidak
+  // punya `cover`, jadi artefak mereka tetap persis seperti semula.
+  const cover = createProjectCover(p);
+  if (cover) {
+    art.classList.add('project-art--cover');
+    art.append(cover);
+  }
 
   // Baris atas: label kategori atau judul
   const top = el('div', { class: 'project-art__accent' });
@@ -406,7 +418,7 @@ async function renderSpotlight() {
         return t ? Number(String(t.value).replace(/\./g, '')).toLocaleString('id-ID') : '';
       })(),
       accent: ACCENT_WARNA[p.accent] || '#f5c542',
-      image: petaGambar.get(p.name)?.url ?? '',
+      image: petaGambar.get(p.name)?.url ?? p.cover ?? '',
       lqip: petaGambar.get(p.name)?.lqip ?? null,
       })),
     ...sideProjects.map((p) => ({
