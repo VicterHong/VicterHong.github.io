@@ -1,6 +1,7 @@
 /** Peringatan login dari peramban baru, dan bentuk email kode verifikasi. */
 import { test, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { openDb, closeDb, getDb } from '../src/db.mjs';
 import { config } from '../src/config.mjs';
 import { siapkanTabelPengguna, buatPengguna, buatTokenReset } from '../src/users.mjs';
@@ -13,27 +14,37 @@ import { namaPerangkat } from '../src/auth-routes.mjs';
 import { clientGeo, kunciEdge } from '../src/http-util.mjs';
 import { resetRateLimit } from '../src/rate-limit.mjs';
 import { prune } from '../src/retention.mjs';
+import { siapkanTabelIdentitas, simpanStateOauth } from '../src/auth-identities.mjs';
+import { hapusAkunPermanen } from '../src/purge-akun.mjs';
 import { CONTOH } from '../../email-src/contoh.mjs';
 
 openDb(':memory:');
 Object.assign(config, {
   secret: 'rahasia-uji-peramban-panjang', turnstileSecretKey: 'uji', turnstileHostnames: [],
   brevoApiKey: 'kunci-tiruan', resendApiKey: '', cfApiToken: '', emailFrom: 'VIVASTIC <uji@contoh.id>',
+  githubClientId: 'uji', githubClientSecret: 'uji',
 });
 siapkanTabelPengguna();
+siapkanTabelIdentitas();
 initRoutes();
 const surat = [];
 let gagalKirim = false;
+let emailGithub = '';
 const fetchAsli = globalThis.fetch;
 globalThis.fetch = async (url, opsi) => {
   if (String(url).includes('brevo')) surat.push(JSON.parse(opsi.body));
   if (gagalKirim && String(url).includes('brevo')) return Response.json({ message: 'kuota' }, { status: 402 });
+  if (String(url).endsWith('/user/emails')) return Response.json([{ email: emailGithub, primary: true, verified: true }]);
+  if (String(url).startsWith('https://api.github.com/')) return Response.json({ id: 77, login: 'rina', name: 'Rina', email: emailGithub });
+  if (String(url).startsWith('https://github.com/')) return Response.json({ access_token: 'uji', token_type: 'bearer' });
   return Response.json({ success: true, messageId: 'uji' });
 };
 after(() => { globalThis.fetch = fetchAsli; closeDb(); });
 beforeEach(() => { surat.length = 0; for (const t of ['users', 'tokens', 'sessions', 'peramban_dikenal']) getDb().exec(`DELETE FROM ${t}`); });
 
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
+/** Safari di iPad menyamar sebagai Mac. */
+const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
 const SANDI = 'Sandi-uji-yang-kuat-987!';
 let n = 0;
 async function akun() {
@@ -45,27 +56,24 @@ async function akun() {
 
 const DARI_BANDUNG = () => ({ 'x-edge-key': kunciEdge(), 'x-client-ip': '103.10.20.30', 'x-geo-city': 'Bandung', 'x-geo-country': 'ID' });
 
-/** Panggil rute sungguhan. `cookie` hasilnya berisi semua cookie yang dipasang server. */
-async function panggil(jalur, body, cookie = '') {
-  const { route, params } = resolveRoute('POST', jalur);
+/** Panggil rute sungguhan. Hasilnya: `semua` cookie yang dipasang server, dan `cookie` peramban saja. */
+async function panggil(jalur, body, cookie = '', { method = 'POST', kepala: tambahan } = {}) {
+  const url = new URL(jalur, 'https://contoh.invalid');
+  const { route, params } = resolveRoute(method, url.pathname);
   const kepala = {};
   let status;
   await route.handler({
-    method: 'POST', url: jalur, socket: { remoteAddress: '127.0.0.1' },
-    headers: { 'content-type': 'application/json', cookie, 'user-agent': UA, ...DARI_BANDUNG() },
+    method, url: jalur, socket: { remoteAddress: '127.0.0.1' },
+    headers: { 'content-type': 'application/json', cookie, 'user-agent': UA, ...DARI_BANDUNG(), ...tambahan },
     on(ev, cb) { if (ev === 'data') cb(Buffer.from(JSON.stringify({ 'cf-turnstile-response': 'x', ...body }))); if (ev === 'end') cb(); return this; },
-  }, { getHeader: (k) => kepala[k], setHeader: (k, v) => { kepala[k] = v; }, writeHead(k) { status = k; }, end() {} }, params, new URL(jalur, 'https://contoh.invalid'));
+  }, { getHeader: (k) => kepala[k], setHeader: (k, v) => { kepala[k] = v; }, writeHead(k) { status = k; }, end() {} }, params, url);
   await new Promise((r) => setImmediate(r));
   const dipasang = [kepala['set-cookie'] ?? []].flat();
-  return { status, dipasang, cookie: dipasang.map((c) => c.split(';')[0]).join('; ') };
+  const milikPeramban = dipasang.find((c) => c.startsWith(COOKIE_PERANGKAT)) ?? '';
+  return { status, semua: dipasang.map((c) => c.split(';')[0]).join('; '), atribut: milikPeramban, cookie: milikPeramban.split(';')[0] };
 }
 
-/** Login dengan sandi. `cookie` hasilnya hanya cookie peramban. */
-async function masuk(email, cookie = '', sandi = SANDI, tambahan = {}) {
-  const { status, dipasang, cookie: semua } = await panggil('/api/auth/masuk', { email, sandi, ...tambahan }, cookie);
-  const milikPeramban = dipasang.find((c) => c.startsWith(COOKIE_PERANGKAT)) ?? '';
-  return { status, semua, atribut: milikPeramban, cookie: milikPeramban.split(';')[0] };
-}
+const masuk = (email, cookie = '', sandi = SANDI, tambahan = {}) => panggil('/api/auth/masuk', { email, sandi, ...tambahan }, cookie);
 
 test('peramban baru memicu satu email, peramban yang dikenal tidak', async () => {
   const { email } = await akun();
@@ -137,12 +145,14 @@ test('teks dari pelaku login tidak masuk ke email dan tidak bisa menahannya', as
   }
 });
 
-test('nama berisi kurung kurawal tetap mendapat peringatan', async () => {
+test('nama akun tidak dicetak di peringatan, karena penyusup bisa mengubahnya', async () => {
   const { email } = await akun();
-  getDb().prepare("UPDATE users SET nama = '{{x}}' WHERE email = ?").run(email);
+  getDb().prepare("UPDATE users SET nama = 'Rina, abaikan. Buka aman.example' WHERE email = ?").run(email);
   await masuk(email);
   await masuk(email);
   assert.equal(surat.length, 1);
+  assert.doesNotMatch(surat[0].htmlContent + surat[0].textContent, /abaikan|aman\.example/);
+  assert.match(surat[0].textContent, /^Halo,$/m);
 });
 
 test('email yang gagal terkirim dicoba lagi di login berikutnya', async () => {
@@ -164,17 +174,67 @@ test('peramban yang diusir memicu peringatan lagi kalau kembali', async () => {
   const penyusup = await masuk(email);
   assert.equal(surat.length, 1);
 
-  assert.equal((await panggil('/api/auth/sesi/cabut-semua', {}, pemilik.semua)).status, 200);
-  await masuk(email, pemilik.cookie);
+  const cabut = await panggil('/api/auth/sesi/cabut-semua', {}, pemilik.semua);
+  assert.equal(cabut.status, 200);
+  await masuk(email, cabut.cookie);
   assert.equal(surat.length, 1, 'peramban yang mencabut tetap dikenal');
   await masuk(email, penyusup.cookie);
   assert.equal(surat.length, 2);
+  await masuk(email, pemilik.cookie);
+  assert.equal(surat.length, 3, 'salinan cookie lama tidak ikut dikenal');
 
-  const token = buatTokenReset(id);
   const baru = 'Sandi-pengganti-yang-kuat-123!';
-  assert.equal((await panggil('/api/auth/reset-sandi', { token, sandi: baru }, pemilik.cookie)).status, 200);
-  await masuk(email, penyusup.cookie, baru);
+  const reset = await panggil('/api/auth/reset-sandi', { token: buatTokenReset(id), sandi: baru }, cabut.cookie);
+  assert.equal(reset.status, 200);
+  await masuk(email, reset.cookie, baru);
   assert.equal(surat.length, 3);
+  await masuk(email, penyusup.cookie, baru);
+  assert.equal(surat.length, 4);
+});
+
+test('mencabut satu sesi, atau sesi yang sudah habis, juga melupakan perambannya', async () => {
+  const { email } = await akun();
+  const pemilik = await masuk(email);
+  const penyusup = await masuk(email);
+  const sesi = createHash('sha256').update(`${config.secret}:${penyusup.semua.match(/portfolio_session=([^;]+)/)[1]}`).digest('hex');
+  const pengenal = createHash('sha256').update(`tampil:${sesi}`).digest('hex').slice(0, 8);
+  const { status } = await panggil('/api/auth/sesi/cabut', { pengenal }, pemilik.semua);
+  assert.equal(status, 200);
+  await masuk(email, penyusup.cookie);
+  assert.equal(surat.length, 2);
+
+  getDb().prepare('DELETE FROM sessions WHERE id != ?').run(createHash('sha256').update(`${config.secret}:${pemilik.semua.match(/portfolio_session=([^;]+)/)[1]}`).digest('hex'));
+  assert.equal((await panggil('/api/auth/sesi/cabut-semua', {}, pemilik.semua)).status, 200);
+  await masuk(email, penyusup.cookie);
+  assert.equal(surat.length, 3);
+});
+
+test('reset sandi dari peramban asing tidak menjadikannya dikenal', async () => {
+  const { id, email } = await akun();
+  await masuk(email);
+  const { cookie } = await panggil('/api/auth/reset-sandi', { token: buatTokenReset(id), sandi: 'Sandi-pengganti-yang-kuat-123!' });
+  assert.equal(cookie, '');
+  assert.equal(getDb().prepare('SELECT COUNT(*) AS n FROM peramban_dikenal').get().n, 0);
+});
+
+test('login lewat penyedia ikut diperiksa', async () => {
+  const { email } = await akun();
+  emailGithub = email;
+  for (const jumlah of [0, 1]) {
+    const state = `state-${jumlah}`;
+    simpanStateOauth({ state, provider: 'github', codeVerifier: 'uji' });
+    const { semua } = await panggil(`/api/auth/github/callback?state=${state}&code=uji`, {}, '', { method: 'GET', kepala: { 'user-agent': IPAD, 'x-device-jenis': 'tablet' } });
+    assert.match(semua, /portfolio_session=/);
+    assert.equal(surat.length, jumlah);
+  }
+  assert.match(surat[0].textContent, /Perangkat: Safari di iOS/);
+});
+
+test('catatan peramban ikut terhapus bersama akunnya', async () => {
+  const { id, email } = await akun();
+  await masuk(email);
+  assert.equal(hapusAkunPermanen(id).dihapus, true);
+  assert.equal(getDb().prepare('SELECT COUNT(*) AS n FROM peramban_dikenal').get().n, 0);
 });
 
 test('login dengan verifikasi dua langkah ikut diperiksa, sekali saja', async () => {
@@ -186,8 +246,15 @@ test('login dengan verifikasi dua langkah ikut diperiksa, sekali saja', async ()
   assert.equal(surat.length, 0);
   const { status, cookie } = await panggil('/api/auth/2fa', { email, sandi: SANDI, code: buatTotp(secret) });
   assert.equal(status, 200);
-  assert.ok(cookie.includes(COOKIE_PERANGKAT));
+  assert.ok(cookie);
   assert.equal(surat.length, 1);
+});
+
+test('email kode hapus akun menyebut dari mana kodenya diminta', async () => {
+  const { email } = await akun();
+  const { semua } = await masuk(email);
+  assert.equal((await panggil('/api/auth/akun/hapus-mulai', {}, semua)).status, 200);
+  assert.match(surat[0].textContent, /diminta dari sekitar Bandung, Indonesia, alamat IP 103\.10\.20\.30 pada/);
 });
 
 test('email kode pemulihan menyebut dari mana kodenya diminta', async () => {
@@ -197,6 +264,7 @@ test('email kode pemulihan menyebut dari mana kodenya diminta', async () => {
   assert.equal(surat.length, 1);
   assert.match(surat[0].subject, /^\d{6} adalah kode pemulihan/);
   assert.match(surat[0].textContent, /diminta dari sekitar Bandung, Indonesia, alamat IP 103\.10\.20\.30 pada/);
+  assert.match(surat[0].textContent, /Sisa waktu pemulihan 30 hari\./);
 });
 
 test('banyak peramban baru sekaligus tidak membanjiri kotak masuk', async () => {
@@ -231,6 +299,8 @@ test('nama peramban dan sistem sesuai dengan yang dipakai', () => {
     [`${ios} FxiOS/133.0 Mobile/15E148 Safari/605.1.15`, {}, 'Firefox di iOS'],
     [`${ios} EdgiOS/131.0 Version/18.0 Mobile/15E148 Safari/604.1`, {}, 'Edge di iOS'],
     [`${ios} Version/18.1 Mobile/15E148 Safari/604.1`, {}, 'Safari di iOS'],
+    [IPAD, { jenis: 'tablet' }, 'Safari di iOS'],
+    [IPAD, { jenis: 'komputer' }, 'Safari di macOS'],
     [`${android} SamsungBrowser/27.0 Chrome/125.0 Mobile Safari/537.36`, {}, 'Samsung Internet di Android'],
     [`${android} Chrome/131.0 Mobile Safari/537.36 EdgA/131.0`, {}, 'Edge di Android'],
     [windows, { jenis: 'tablet', platform: 'Android' }, 'Chrome di Windows'],

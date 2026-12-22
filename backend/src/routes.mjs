@@ -2681,13 +2681,15 @@ export const routes = [
       if (!hasil.ok) {
         return sendJson(res, 400, { ok: false, error: hasil.error ?? 'reset_gagal', message: hasil.pesan });
       }
-      lupakanPeramban(req, hasil.userId);
+      lupakanPeramban(req, res, hasil.userId);
 
-      recordEvent({
-        action: 'auth_reset_sandi', outcome: 'ok',
-        detail: totpAktif(konteks.email) ? 'dengan_2fa' : 'tanpa_2fa',
-        ip: clientIp(req),
-      });
+      try {
+        recordEvent({
+          action: 'auth_reset_sandi', outcome: 'ok',
+          detail: totpAktif(konteks.email) ? 'dengan_2fa' : 'tanpa_2fa',
+          ip: clientIp(req),
+        });
+      } catch { /* sandinya sudah berubah: gagal mencatat bukan alasan menjawab gagal */ }
 
       return sendJson(res, 200, {
         ok: true,

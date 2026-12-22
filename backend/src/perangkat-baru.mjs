@@ -57,9 +57,8 @@ export function catatPeramban(req, res, pengguna, perangkat, { kirim = kirimPeri
     }
     Promise.resolve(kirim({
       ke: pengguna.email,
-      nama: pengguna.nama,
-      // Model perangkat ditulis oleh peramban, jadi pelaku bisa mengisinya
-      // dengan kalimat apa pun. Hanya peramban dan sistemnya yang dipakai.
+      // Nama akun dan model perangkat bisa ditulis oleh pelaku, jadi keduanya
+      // tidak dicetak. Hanya peramban dan sistemnya yang dipakai.
       perangkat: perangkat.split(' · ')[0],
       lokasi: namaTempat(clientGeo(req)),
       ip: clientIp(req),
@@ -76,11 +75,26 @@ export function catatPeramban(req, res, pengguna, perangkat, { kirim = kirimPeri
 }
 
 /**
- * Lupakan semua peramban selain yang mengirim permintaan ini. Panggil saat sesi
- * dicabut atau sandi diganti, supaya peramban yang baru diusir memicu peringatan
- * lagi kalau berhasil kembali.
+ * Lupakan semua peramban lain. Panggil saat sesi dicabut atau sandi diganti,
+ * supaya peramban yang baru diusir memicu peringatan lagi kalau berhasil kembali.
+ *
+ * Peramban yang mengirim permintaan ini tetap dikenal dengan cookie baru, karena
+ * cookie lamanya mungkin sudah disalin. Akun lain di peramban yang sama mendapat
+ * satu peringatan saat masuk berikutnya.
+ *
+ * Tidak pernah melempar: sandi dan sesinya sudah terlanjur berubah.
  */
-export function lupakanPeramban(req, userId) {
-  getDb().prepare('DELETE FROM peramban_dikenal WHERE user_id = ? AND sidik != ?')
-    .run(userId, sidikPeramban(userId, idPeramban(req)));
+export function lupakanPeramban(req, res, userId) {
+  try {
+    const id = idPeramban(req);
+    const db = getDb();
+    const kenal = id && db.prepare('SELECT 1 FROM peramban_dikenal WHERE user_id = ? AND sidik = ?').get(userId, sidikPeramban(userId, id));
+    db.prepare('DELETE FROM peramban_dikenal WHERE user_id = ?').run(userId);
+    if (!kenal) return;
+    const baru = randomBytes(16).toString('hex');
+    db.prepare('INSERT INTO peramban_dikenal (user_id, sidik, dilihat_at) VALUES (?, ?, ?)').run(userId, sidikPeramban(userId, baru), now());
+    setCookie(res, COOKIE_PERANGKAT, baru, { maxAgeSeconds: SETAHUN_DETIK, sameSite: 'Lax' });
+  } catch (err) {
+    console.error('[peramban-baru] gagal melupakan:', err?.message ?? err);
+  }
 }

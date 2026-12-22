@@ -720,8 +720,8 @@
     /** Hitung sesi lain yang masih bisa dicabut (untuk tombol massal). */
     const lain = sesi.filter((x) => !x.sekarang && x.pengenal).length;
     if (tombolSemua) {
-      tombolSemua.hidden = lain === 0;
-      tombolSemua.textContent = `Cabut ${lain} perangkat lain`;
+      tombolSemua.hidden = false;
+      tombolSemua.textContent = labelCabutSemua(lain);
       tombolSemua.disabled = false;
     }
 
@@ -892,6 +892,12 @@
   }
 
   /**
+   * Tanpa sesi lain, tombolnya tetap berguna: sesi penyusup bisa sudah habis
+   * sebelum emailnya dibaca, sedangkan perambannya masih dikenal.
+   */
+  const labelCabutSemua = (lain) => (lain ? `Cabut ${lain} perangkat lain` : 'Lupakan browser lain');
+
+  /**
    * Segarkan label tombol massal dari jumlah baris yang tersisa di DOM.
    *
    * ── KENAPA MENGHITUNG DOM, BUKAN MENYIMPAN ANGKA ──────────────────────────
@@ -905,8 +911,7 @@
     const tombol = $('#kamCabutSemua');
     if (!tombol) return;
     const lain = document.querySelectorAll('#kamSesi .kam-item-sesi:not(.is-sekarang)').length;
-    tombol.hidden = lain === 0;
-    tombol.textContent = `Cabut ${lain} perangkat lain`;
+    tombol.textContent = labelCabutSemua(lain);
   }
 
   /** Muat ulang daftar sesi dari server (dipakai setelah aksi massal). */
@@ -1711,16 +1716,18 @@
     $('#kamCabutSemua')?.addEventListener('click', () => {
       const tombol = $('#kamCabutSemua');
       const jumlah = document.querySelectorAll('#kamSesi .kam-item-sesi:not(.is-sekarang)').length;
-      if (!jumlah) return;
 
       bukaDialog(
-        `${jumlah} perangkat lain akan dicabut dan harus masuk ulang. `
-        + 'Perangkat yang sedang Anda pakai TIDAK ikut dicabut. '
-        + 'Tindakan ini tidak bisa dibatalkan.',
+        jumlah
+          ? `${jumlah} perangkat lain akan dicabut dan harus masuk ulang. `
+            + 'Perangkat yang sedang Anda pakai TIDAK ikut dicabut. '
+            + 'Tindakan ini tidak bisa dibatalkan.'
+          : 'Browser lain yang pernah masuk akan dianggap baru. '
+            + 'Anda mendapat email kalau salah satunya masuk lagi.',
         async () => {
           const hapus = $('#kamDialogHapus');
           hapus.disabled = true;
-          hapus.textContent = 'Mencabut…';
+          hapus.textContent = jumlah ? 'Mencabut…' : 'Melupakan…';
           if (tombol) tombol.disabled = true;
           try {
             const r = await fetch('/api/auth/sesi/cabut-semua', {
@@ -1748,7 +1755,9 @@
             tutupDialog();
           }
         },
-        { judul: 'Cabut semua perangkat lain?', labelTombol: 'Cabut semua' },
+        jumlah
+          ? { judul: 'Cabut semua perangkat lain?', labelTombol: 'Cabut semua' }
+          : { judul: 'Lupakan browser lain?', labelTombol: 'Lupakan' },
       );
     });
 

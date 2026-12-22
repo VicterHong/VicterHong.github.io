@@ -39,6 +39,8 @@ writeFileSync(join(DIR, 'kosong.env'), '# uji\n');
 
 const env = {
   ...process.env,
+  // Login di tes ini tidak boleh mengirim email sungguhan.
+  BREVO_API_KEY: '', RESEND_API_KEY: '', CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '', CF_API_TOKEN: '', CF_ACCOUNT_ID: '', EMAIL_FROM: '',
   DB_PATH: join(DIR, 'uji.db'),
   PORT: String(PORT),
   HOST: '127.0.0.1',

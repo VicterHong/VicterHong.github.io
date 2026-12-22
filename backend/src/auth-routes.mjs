@@ -332,7 +332,7 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
   // Kalau tidak disimpan sekarang, ia hilang — dan halaman Sesi aktif harus
   // melakukan lookup eksternal setiap kali dibuka untuk mendapatkannya lagi.
   const geo = clientGeo(req);
-  const det = deteksiDariBody(hints);
+  const det = deteksiDariBody({ perangkat: hints });
 
   const sesi = createSession({
     tokenId: tokenRow.id,
@@ -1530,7 +1530,8 @@ export function namaPerangkat(ua, hints = {}) {
     if (/iPhone|iPad|iPod/.test(s)) os = 'iOS';
     else if (/Android/.test(s)) os = 'Android';
     else if (/Windows/.test(s)) os = 'Windows';
-    else if (/Mac OS X|Macintosh/.test(s)) os = 'macOS';
+    // Safari di iPad menyamar sebagai Mac. Layarnya yang membedakan.
+    else if (/Mac OS X|Macintosh/.test(s)) os = jenisGenggam ? 'iOS' : 'macOS';
     else if (/Linux/.test(s)) os = 'Linux';
   }
 
@@ -2021,7 +2022,7 @@ function ruteSso() {
             // layar yang dikirim klien. Keduanya TIDAK ikut berubah saat
             // Chrome Android mode "Desktop site" aktif — sedangkan UA berubah
             // jadi "X11; Linux x86_64" dan kehilangan jejak Android-nya.
-            perangkat: namaPerangkat(r.user_agent, { platform: r.platform, model: r.model }),
+            perangkat: namaPerangkat(r.user_agent, { platform: r.platform, model: r.model, jenis: r.jenis }),
             // Dipakai UI untuk memilih ikon. Selalu salah satu dari tiga
             // nilai, tidak pernah kosong — supaya UI tidak perlu menebak.
             jenis: jenisPerangkat(r.user_agent, { jenis: r.jenis }),
@@ -2148,7 +2149,7 @@ function ruteSso() {
         } catch { /* pencatatan gagal bukan alasan membatalkan pencabutan */ }
 
         getDb().prepare('DELETE FROM sessions WHERE id = ?').run(cocok.id);
-        lupakanPeramban(req, pengguna.id);
+        lupakanPeramban(req, res, pengguna.id);
 
         sendJson(res, 200, { ok: true, message: 'Sesi dicabut.' });
       },
@@ -2195,9 +2196,12 @@ function ruteSso() {
         ).all(pengguna.token_id, Date.now());
 
         const korban = rows.filter((r) => r.id !== hashSesiIni);
+        // Sesi penyusup bisa sudah habis saat pemilik membaca emailnya, jadi
+        // perambannya dilupakan walaupun tidak ada sesi yang dicabut.
+        lupakanPeramban(req, res, pengguna.id);
         if (!korban.length) {
           return sendJson(res, 200, { ok: true, jumlah: 0,
-            message: 'Tidak ada perangkat lain yang perlu dicabut.' });
+            message: 'Browser lain dilupakan. Anda mendapat email kalau salah satunya masuk lagi.' });
         }
 
         try {
@@ -2214,7 +2218,6 @@ function ruteSso() {
 
         const hapus = getDb().prepare('DELETE FROM sessions WHERE id = ?');
         for (const r of korban) hapus.run(r.id);
-        lupakanPeramban(req, pengguna.id);
 
         sendJson(res, 200, {
           ok: true,
@@ -3188,9 +3191,7 @@ function ruteSso() {
             kode,
             nama: cek.nama,
             berlakuMenit: 15,
-            sisaHari: cek.dihapus_pada
-              ? Math.max(0, Math.ceil((Number(cek.dihapus_pada) + 30 * 24 * 60 * 60 * 1000 - Date.now()) / (24 * 60 * 60 * 1000)))
-              : undefined,
+            sisaHari: cek.sisa_hari,
             asal: { ...clientGeo(req), ip: clientIp(req) },
           });
           terkirim = Boolean(r?.ok);

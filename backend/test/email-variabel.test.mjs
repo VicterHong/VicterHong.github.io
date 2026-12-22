@@ -157,6 +157,11 @@ test('SEMUA template nyata tidak menyisakan placeholder setelah diisi', async ()
   }
 });
 
+test('nama yang mirip placeholder tidak menggagalkan email', async () => {
+  const T = await import('../src/email/templates.mjs');
+  assert.match(T.templateResetSandi({ nama: '{{x}}', tautan: 'https://x.id/r' }).teks, /Halo \{\{x\}\},/);
+});
+
 test('template tanpa nama tetap tidak menyisakan spasi menggantung', async () => {
   const T = await import(join(AKAR, 'backend', 'src', 'email', 'templates.mjs'));
   const hasil = T.templateResetSandi({ tautan: 'https://x.id/r' });

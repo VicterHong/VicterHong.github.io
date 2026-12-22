@@ -247,7 +247,7 @@ export const TEMPLATE = {
       p('{{sapaan}}'),
       p('Akun {{email}} baru saja dibuka dari peramban yang belum kami kenali.'),
       rincian([['Waktu', '{{waktu}}'], ['Perkiraan lokasi', '{{lokasi}}'], ['Perangkat', '{{perangkat}}'], ['Alamat IP', '{{ip}}']]),
-      bagian('Kalau ini Anda', 'Tidak ada yang perlu dilakukan. Email ini juga terkirim setelah Anda menghapus cookie atau memakai mode penyamaran.'),
+      bagian('Kalau ini Anda', 'Tidak ada yang perlu dilakukan. Email ini juga terkirim setelah Anda mengganti sandi, mencabut sesi, menghapus cookie atau memakai mode penyamaran.'),
       bagian('Kalau ini bukan Anda', 'Cabut sesinya sekarang, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a>. Kalau Anda biasa masuk lewat Google, Microsoft, GitHub atau LinkedIn, amankan juga akun itu.'),
       tombol('Amankan akun', '{{situs}}/keamanan#panelSesi'),
       kecil('Kami tidak pernah meminta sandi atau kode verifikasi lewat email, telepon atau pesan.'),
