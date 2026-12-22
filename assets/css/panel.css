@@ -1,0 +1,165 @@
+/* Tombol melayang dan panelnya, dipakai Panduan serta Catatan rilis. */
+.fab, .panel {
+  --ink: #211f1a;
+  --kertas: #f3f0e9;
+  --red: #a43717;
+  --rule: rgb(40 36 26 / 26%);
+  font-family: var(--sans);
+}
+.fab {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--dasar, 0px));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  max-width: min(330px, 100vw - 36px);
+  padding: 7px 20px 7px 9px;
+  color: #f6f1e4;
+  background: #1d1c18;
+  border: 0;
+  border-radius: 30px;
+  font: 550 .98rem/1.25 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  translate: 0 calc(100% + 40px + var(--dasar, 0px));
+  visibility: hidden;
+}
+.fab.tampil { translate: none; visibility: visible; }
+.fab:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.fab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 232px; }
+/* Saat menggulir maju, tombolnya mengecil supaya teks di bawahnya terbaca. */
+.fab.ringkas { gap: 0; padding-right: 7px; padding-left: 7px; }
+.fab.ringkas .fab-label { max-width: 0; opacity: 0; }
+
+/* Lembar kalender meja: sobek ke atas setiap pembaca pindah tanggal. */
+.fab-daun { position: relative; flex: none; width: 46px; height: 46px; perspective: 260px; }
+.fab-daun > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 14px 1fr;
+  overflow: hidden;
+  color: #211f1a;
+  background: #f8f4ea;
+  border-radius: 21px 21px 9px 9px;
+  text-align: center;
+  transform-origin: top;
+  backface-visibility: hidden;
+}
+.fab-daun i { padding-top: 2px; background: #cf431b; color: #fff7ea; font: 600 9.5px/12px var(--sans); }
+.fab-daun b { font: 400 26px/31px var(--display); letter-spacing: -.03em; }
+
+/* Piringan kecil. Busur merahnya menunjukkan seberapa jauh panduan sudah dibaca. */
+.fab-piringan {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(#ee5a2b calc(var(--maju, 0) * 1turn), #4b4940 0);
+}
+.fab-piringan::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3e9d3 0 5%, #d9481e 6% 30%, transparent 31%), url('../img/pressing-small.webp') center / 101%;
+  rotate: var(--putar, 0deg);
+}
+
+.panel {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: url('../img/session-paper.webp'), var(--kertas);
+  font: 400 1rem/1.5 var(--sans);
+  overflow: hidden;
+}
+.panel[open] { display: flex; flex-direction: column; }
+.panel::backdrop { background: rgb(24 21 14 / 52%); }
+.panel h2 { margin: 0; font: 400 2rem/1.1 var(--display); letter-spacing: -.03em; color: inherit; }
+.panel :is(button, a) { min-height: 44px; color: inherit; font: 550 .98rem/1.35 var(--sans); cursor: pointer; touch-action: manipulation; }
+.panel button { padding: 0; background: none; border: 0; }
+.panel :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.panel-kepala { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 24px 8px; }
+.panel-isi { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 24px 22px; scrollbar-width: thin; }
+.panel-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 8px 24px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+}
+.panel :is(button, .panel-tanggal a):hover { color: var(--red); }
+.panel-kepala button, .panel-aksi button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .34em; }
+
+.panel-tanggal div { padding-block: 8px 14px; }
+.panel-tanggal p { margin: 0 0 4px; font: 400 1.5rem/1.2 var(--display); }
+.panel-tanggal ul { margin: 0; padding: 0; list-style: none; }
+.panel-tanggal a {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 9px;
+  text-decoration: none;
+  font-weight: 450;
+}
+.panel-tanggal b { font: 400 1.3rem/1 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
+.panel-tanggal [aria-current] span { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .28em; }
+.panel-tanggal a.tersaring { color: #6b675d; }
+
+@media (min-width: 1000px) {
+  .panel {
+    width: 392px;
+    max-height: min(660px, 100dvh - 130px - var(--dasar, 0px));
+    margin: auto max(18px, env(safe-area-inset-right)) calc(90px + var(--dasar, 0px)) auto;
+    border-radius: 6px 6px 30px 6px;
+    transform-origin: right bottom;
+  }
+  .panel::backdrop { background: rgb(24 21 14 / 16%); }
+}
+@media (max-width: 999px) {
+  .panel { max-height: 88dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  .panel-kepala { padding-top: 26px; touch-action: none; cursor: grab; }
+  .panel-kepala::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 44px;
+    height: 4px;
+    margin-left: -22px;
+    border-radius: 2px;
+    background: rgb(40 36 26 / 34%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fab { transition: translate .62s cubic-bezier(.3, 1.24, .4, 1), visibility 0s .4s, scale .2s, gap .42s var(--ease-studio), padding .42s var(--ease-studio); }
+  .fab-label { transition: max-width .46s var(--ease-studio), opacity .24s; }
+  .fab.tampil { transition-delay: 0s; }
+  .fab:active { scale: .965; }
+  .fab-piringan::before { transition: rotate .5s linear; }
+  .panel[open] { animation: panel-buka .56s var(--ease-studio); }
+  .panel[open]::backdrop { animation: tirai .4s; }
+  .panel.menutup, .panel.menutup::backdrop { opacity: 0; }
+  .panel.menutup { animation: none; translate: 0 60px; transition: translate .22s ease-in, opacity .22s; }
+  .panel.menutup::backdrop { transition: opacity .22s; }
+  .panel-tanggal a b { transition: translate .34s var(--ease-studio); }
+  .panel-tanggal a:hover b { translate: 4px 0; }
+  @media (max-width: 999px) {
+    .panel[open] { animation-name: panel-naik; }
+    .panel.menutup { opacity: 1; translate: 0 100%; transition: translate .26s cubic-bezier(.5, 0, .9, .6); }
+  }
+}
+@keyframes panel-buka { from { transform: translateY(26px) scale(.94) rotate(1.4deg); opacity: 0; } }
+@keyframes panel-naik { from { transform: translateY(100%); } }
+@keyframes tirai { from { opacity: 0; } }
+@media print { .fab, .panel { display: none !important; } }

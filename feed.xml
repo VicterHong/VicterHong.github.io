@@ -43,6 +43,20 @@
       <description>Studi kasus kini dilengkapi penjelasan tentang proses kerja serta cara menghubungi penanggung jawab proyek.</description>
     </item>
     <item>
+      <title>Skrip luar tidak bisa menumpang</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-23</link>
+      <guid isPermaLink="false">changelog-2026-10-23</guid>
+      <pubDate>Fri, 23 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Browser hanya menjalankan skrip yang memang bagian dari situs ini.</description>
+    </item>
+    <item>
+      <title>Halaman Akses 3D</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-21</link>
+      <guid isPermaLink="false">changelog-2026-10-21</guid>
+      <pubDate>Wed, 21 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Akses ke portofolio 3D punya halaman harga sendiri, terpisah dari paket kode.</description>
+    </item>
+    <item>
       <title>Permintaan akses dari halaman proyek</title>
       <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-19</link>
       <guid isPermaLink="false">changelog-2026-10-19</guid>
@@ -57,11 +71,25 @@
       <description>Saat membuat akun, Anda diminta mengetik sandi dua kali. Jika isinya berbeda, Anda bisa memperbaikinya sebelum mengirim formulir.</description>
     </item>
     <item>
-      <title>Membaca hasil uji proyek</title>
+      <title>Teknologi yang dipakai, dalam bentuk 3D</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-17</link>
+      <guid isPermaLink="false">changelog-2026-10-17</guid>
+      <pubDate>Sat, 17 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Beranda menampilkan jaringan tiga dimensi yang menggambarkan teknologi di balik proyek VIVASTIC.</description>
+    </item>
+    <item>
+      <title>Layanan akun pulih</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-16</link>
+      <guid isPermaLink="false">changelog-2026-10-16</guid>
+      <pubDate>Fri, 16 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Masuk, pesanan dan token kembali normal setelah gangguan pada alamat layanan.</description>
+    </item>
+    <item>
+      <title>Paket akses dan halaman Proyek Saya</title>
       <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-14</link>
       <guid isPermaLink="false">changelog-2026-10-14</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 +0700</pubDate>
-      <description>Studi kasus mulai memuat hasil pengujian dan penjelasan arsitektur supaya tim Anda bisa menilai cara kerja sistem.</description>
+      <description>Akses kode dibagi menjadi beberapa paket. Setelah masuk, Anda bisa melihat proyek yang terbuka dan kuota yang tersisa di satu halaman.</description>
     </item>
     <item>
       <title>Ikuti kabar rilis lewat RSS</title>
@@ -85,6 +113,20 @@
       <description>Saat membaca di layar kecil, Anda bisa berpindah topik lewat daftar isi tanpa menggulir kembali ke awal halaman.</description>
     </item>
     <item>
+      <title>Lihat perangkat yang sedang masuk</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-10</link>
+      <guid isPermaLink="false">changelog-2026-10-10</guid>
+      <pubDate>Sat, 10 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Pengaturan akun menampilkan setiap perangkat yang memakai akun Anda, lengkap dengan perkiraan lokasi dan waktu terakhir aktif.</description>
+    </item>
+    <item>
+      <title>Profil akun</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-09</link>
+      <guid isPermaLink="false">changelog-2026-10-09</guid>
+      <pubDate>Fri, 09 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Ubah nama dan organisasi langsung dari pengaturan akun.</description>
+    </item>
+    <item>
       <title>Masuk dengan akun perusahaan</title>
       <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-08</link>
       <guid isPermaLink="false">changelog-2026-10-08</guid>
@@ -99,11 +141,39 @@
       <description>Saat mengaktifkan verifikasi dua langkah, Anda mendapat kode pemulihan untuk berjaga-jaga jika ponsel tidak bisa digunakan.</description>
     </item>
     <item>
+      <title>Galeri proyek yang bisa digeser</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-06</link>
+      <guid isPermaLink="false">changelog-2026-10-06</guid>
+      <pubDate>Tue, 06 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Geser galeri di beranda dengan jari atau tetikus untuk berpindah proyek.</description>
+    </item>
+    <item>
+      <title>Perlindungan token diperketat</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-05</link>
+      <guid isPermaLink="false">changelog-2026-10-05</guid>
+      <pubDate>Mon, 05 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Hasil audit keamanan pertama diterapkan ke layanan token.</description>
+    </item>
+    <item>
       <title>Pilihan cookie</title>
       <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-04</link>
       <guid isPermaLink="false">changelog-2026-10-04</guid>
       <pubDate>Sun, 04 Oct 2026 00:00:00 +0700</pubDate>
       <description>Anda bisa memilih apakah situs boleh mencatat penggunaan fitur dan kinerja halaman.</description>
+    </item>
+    <item>
+      <title>Alamat proyek yang lebih aman</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-03</link>
+      <guid isPermaLink="false">changelog-2026-10-03</guid>
+      <pubDate>Sat, 03 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Setiap halaman proyek memakai alamat acak dan pemeriksaan keamanan sebelum token diterima.</description>
+    </item>
+    <item>
+      <title>Token dengan sesi 24 jam</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-10-02</link>
+      <guid isPermaLink="false">changelog-2026-10-02</guid>
+      <pubDate>Fri, 02 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Setelah token diterima, Anda tidak perlu memasukkannya lagi selama sesi masih berjalan.</description>
     </item>
     <item>
       <title>Pratinjau proyek privat</title>
