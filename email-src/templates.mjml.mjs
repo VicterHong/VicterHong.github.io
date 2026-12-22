@@ -19,9 +19,19 @@ const GARIS = '#cfcabd';
 const MERAH = '#a43717';
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 const SANS = "'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif";
+/** Warna kepala email keamanan. `dasar` sama dengan PALETTE di scripts/render/tiles.py. */
+const MUKA = {
+  kode: { dasar: '#1d3f9f', tinta: '#fff6e4' },
+  masuk: { dasar: '#a8371a', tinta: '#fff6e4' },
+  hapus: { dasar: '#1f4a3c', tinta: '#fff6e4' },
+  pulih: { dasar: '#e0a02c', tinta: '#211f1a' },
+};
 const BANTUAN = 'vivastic.id@gmail.com';
 
-const polos = (html) => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
+/** Versi teks. Tautan di dalam kalimat ditulis bersama alamatnya. */
+const polos = (html) => html.replace(/<br\s*\/?>/g, '\n')
+  .replace(/<a href="(?:mailto:)?([^"]+)">([^<]*)<\/a>/g, (_, alamat, label) => (alamat === label ? label : `${label} (${alamat})`))
+  .replace(/<[^>]+>/g, '');
 
 const p = (html) => ({ mjml: `<mj-text>${html}</mj-text>`, teks: polos(html) });
 const subjudul = (teks) => ({
@@ -33,15 +43,22 @@ const kecil = (html) => ({
 const tombol = (label, href) => ({
   mjml: `<mj-button href="${href}">${label}</mj-button>`, teks: `${label}:\n${href}`,
 });
-const kode = () => ({
-  mjml: `<mj-text padding="10px 0 26px" font-family="Menlo, Consolas, 'Courier New', monospace" font-size="38px" line-height="1.2" letter-spacing="8px" color="${TINTA}">{{kode}}</mj-text>`,
-  teks: 'Kode: {{kode}}',
+/**
+ * Email tidak bisa menjalankan tombol salin. Yang bisa dilakukan: angkanya
+ * berdiri sendiri tanpa spasi, jadi satu tekan lama memilih seluruh kode dan
+ * aplikasi email bisa mengenalinya untuk menawarkan salin.
+ */
+const kode = (tinta) => ({
+  mjml: `<mj-text padding="6px 0 10px" font-size="64px" font-weight="700" line-height="1.05" letter-spacing="1px" color="${tinta}">{{kode}}</mj-text>`,
+  teks: 'Kode verifikasi: {{kode}}\nBerlaku {{berlaku_menit}} menit.',
 });
+/** Judul pendek tebal dengan penjelasannya. */
+const bagian = (judul, html) => p(`<strong>${judul}</strong><br>${html}`);
 const rincian = (baris) => ({
   mjml: `<mj-table padding="6px 0 24px" font-size="15px" line-height="1.45" color="${TINTA}">
           ${baris.map(([label, nilai]) => `<tr>
             <td style="padding:11px 16px 11px 0;border-top:1px solid ${GARIS};color:${SAMAR};vertical-align:top;width:38%">${label}</td>
-            <td style="padding:11px 0;border-top:1px solid ${GARIS};vertical-align:top;word-break:break-word">${nilai}</td>
+            <td style="padding:11px 0;border-top:1px solid ${GARIS};vertical-align:top;word-break:break-word;font-weight:600">${nilai}</td>
           </tr>`).join('\n          ')}
         </mj-table>`,
   teks: baris.map(([label, nilai]) => `${label}: ${polos(nilai)}`).join('\n'),
@@ -55,10 +72,14 @@ const tombolGaris = (label, href) => ({
 /**
  * `poster` menaruh satu gambar selebar email di antara dua bagian teks:
  * { gambar, alt, blok }. `berhenti` menambah tautan pengaturan untuk email promosi.
+ * `muka` memberi email keamanan kepala berwarna: judul dan kode dulu, lalu pita
+ * ubin bergerak sebagai penutupnya. `berkode` menaruh kode di sana.
  */
-function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster, alasan, berhenti = '' }) {
+function email({ subjek, preheader, variabelWajib, sampul = false, muka = '', berkode = false, blok, poster, alasan, berhenti = '' }) {
   const badan = blok.map((b) => b.mjml).join('\n        ');
   const judul = `<mj-text padding="0 0 18px" font-family="${SERIF}" font-size="38px" line-height="1.08" letter-spacing="-0.6px">{{judul}}</mj-text>`;
+  const ruang = MUKA[muka];
+  const angka = berkode && kode(ruang.tinta);
   const isi = sampul
     ? `<mj-section padding="34px 24px 0">
       <mj-column width="100%">${judul}</mj-column>
@@ -73,7 +94,7 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster,
     </mj-section>`
     : `<mj-section padding="34px 24px 0">
       <mj-column width="100%">
-        ${judul}
+        ${ruang ? '' : judul}
         ${badan}
       </mj-column>
     </mj-section>${poster ? `
@@ -99,6 +120,7 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster,
       <meta name="color-scheme" content="light">
       <meta name="supported-color-schemes" content="light">
       <meta name="x-apple-disable-message-reformatting">
+      <meta name="format-detection" content="telephone=no">
     </mj-raw>
     <mj-attributes>
       <mj-all font-family="${SANS}" />
@@ -114,16 +136,28 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster,
     </mj-style>
   </mj-head>
   <mj-body background-color="${KERTAS}" width="600px" css-class="isi">
-    <mj-section padding="30px 24px 0">
+    <mj-section padding="30px 24px 0"${ruang ? ` background-color="${ruang.dasar}"` : ''}>
       <mj-column width="100%">
         <mj-table padding="0">
           <tr>
             <td style="width:48px;padding:0"><img src="{{situs}}/assets/img/email-mark.png" width="40" height="40" alt="" style="display:block;border:0" /></td>
-            <td style="padding:0;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.5px;color:${TINTA}">VIVASTIC</td>
+            <td style="padding:0;font-family:${SANS};font-size:16px;font-weight:700;letter-spacing:0.5px;color:${ruang?.tinta ?? TINTA}">VIVASTIC</td>
           </tr>
         </mj-table>
       </mj-column>
+    </mj-section>${ruang ? `
+    <mj-section padding="38px 24px 0" background-color="${ruang.dasar}">
+      <mj-column width="100%">
+        <mj-text padding="0 0 10px" font-family="${SERIF}" font-size="44px" line-height="1.04" letter-spacing="-0.8px" color="${ruang.tinta}">{{judul}}</mj-text>${angka ? `
+        ${angka.mjml}
+        <mj-text padding="0" font-size="16px" color="${ruang.tinta}">Berlaku {{berlaku_menit}} menit.</mj-text>` : ''}
+      </mj-column>
     </mj-section>
+    <mj-section padding="34px 0 0" background-color="${ruang.dasar}">
+      <mj-column width="100%">
+        <mj-image src="{{situs}}/assets/img/email-ubin-${muka}.gif" alt="" width="600px" padding="0" fluid-on-mobile="true" />
+      </mj-column>
+    </mj-section>` : ''}
     ${isi}
     <mj-section padding="16px 24px 44px">
       <mj-column width="100%">
@@ -134,14 +168,15 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster,
     </mj-section>
   </mj-body>
 </mjml>`,
-    teks: () => ['VIVASTIC', '{{judul}}', ...[...blok, ...(poster?.blok ?? [])].map((b) => b.teks), alasan,
-      ...(berhenti ? [`Berhenti menerima email promosi:\n${berhenti}`] : []), `Butuh bantuan? Tulis ke ${BANTUAN}.`]
+    teks: () => ['VIVASTIC', '{{judul}}', ...[...(angka ? [angka] : []), ...blok, ...(poster?.blok ?? [])].map((b) => b.teks), alasan,
+      ...(berhenti ? [`Berhenti menerima email promosi:\n${berhenti}`] : []), `Butuh bantuan? Tulis ke ${BANTUAN} atau buka panduan akun ({{situs}}/docs).`]
       .join('\n\n'),
   };
 }
 
 const NOMOR = '<span style="font-size:13px">{{nomor_pesanan}}</span>';
-const BUKAN_ANDA = 'Bukan Anda? Abaikan email ini, lalu ganti sandi akun Anda.';
+const RAHASIA = 'Jangan bagikan kode ini. Kami tidak pernah memintanya lewat email, telepon atau pesan.';
+const merah = (html) => `<span style="color:${MERAH}">${html}</span>`;
 
 export const TEMPLATE = {
   reset_sandi: email({
@@ -159,30 +194,32 @@ export const TEMPLATE = {
   }),
 
   kode_hapus_akun: email({
-    subjek: 'Kode konfirmasi penghapusan akun VIVASTIC',
-    preheader: 'Kode berlaku {{berlaku_menit}} menit. Abaikan kalau Anda tidak memintanya.',
-    variabelWajib: ['kode', 'berlaku_menit', 'sisa_hari'],
+    subjek: '{{kode}} adalah kode penghapusan akun VIVASTIC',
+    preheader: 'Berlaku {{berlaku_menit}} menit. Abaikan kalau Anda tidak memintanya.',
+    variabelWajib: ['kode', 'berlaku_menit', 'sisa_hari', 'info_asal'],
+    muka: 'hapus',
+    berkode: true,
     blok: [
       p('{{sapaan}}'),
-      p('Masukkan kode ini untuk melanjutkan penghapusan akun. Kode berlaku {{berlaku_menit}} menit.'),
-      kode(),
+      p('Masukkan kode verifikasi di atas untuk melanjutkan penghapusan akun.'),
+      p(RAHASIA),
       p('Akun tidak langsung dihapus. Setelah dikonfirmasi, akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu seluruh datanya dihapus permanen.'),
-      kecil('Jangan bagikan kode ini. Kami tidak pernah memintanya.'),
-      kecil(`${BUKAN_ANDA} <a href="{{situs}}/keamanan">Periksa keamanan akun</a>`),
+      bagian('Tidak meminta ini?', '{{info_asal}} Kode ini hanya bisa diminta dari akun yang sedang masuk. <a href="{{situs}}/keamanan#panelSesi">Cabut sesi yang tidak Anda kenali</a>, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a>.'),
     ],
     alasan: 'Email ini dikirim karena ada permintaan penghapusan dari akun Anda.',
   }),
 
   kode_batal_hapus: email({
-    subjek: 'Kode pembatalan penghapusan akun VIVASTIC',
-    preheader: 'Masukkan kode ini untuk memulihkan akun Anda.',
-    variabelWajib: ['kode', 'berlaku_menit', 'info_sisa'],
+    subjek: '{{kode}} adalah kode pemulihan akun VIVASTIC',
+    preheader: 'Berlaku {{berlaku_menit}} menit. Masukkan untuk membatalkan penghapusan akun.',
+    variabelWajib: ['kode', 'berlaku_menit', 'info_sisa', 'info_asal'],
+    muka: 'pulih',
+    berkode: true,
     blok: [
       p('{{sapaan}}'),
-      p('Masukkan kode ini untuk membatalkan penghapusan dan memulihkan akun. Kode berlaku {{berlaku_menit}} menit.'),
-      kode(),
-      kecil('{{info_sisa}}Kalau Anda memang ingin menghapus akun, abaikan email ini.'),
-      kecil('Jangan bagikan kode ini. Kami tidak pernah memintanya.'),
+      p('Masukkan kode verifikasi di atas untuk membatalkan penghapusan dan memulihkan akun.'),
+      p(RAHASIA),
+      bagian('Tidak meminta ini?', '{{info_asal}} Abaikan email ini kalau Anda memang ingin akunnya dihapus. {{info_sisa}}'),
     ],
     alasan: 'Email ini dikirim karena ada permintaan pemulihan untuk akun Anda.',
   }),
@@ -202,17 +239,20 @@ export const TEMPLATE = {
   }),
 
   masuk_perangkat_baru: email({
-    subjek: 'Masuk baru ke akun VIVASTIC Anda',
-    preheader: '{{perangkat}}, {{lokasi}}',
-    variabelWajib: ['perangkat', 'lokasi', 'waktu', 'ip'],
+    subjek: 'Peringatan keamanan: ada yang masuk ke akun Anda',
+    preheader: '{{perangkat}}, {{lokasi}}. Periksa kalau ini bukan Anda.',
+    variabelWajib: ['email', 'perangkat', 'lokasi', 'waktu', 'ip'],
+    muka: 'masuk',
     blok: [
       p('{{sapaan}}'),
-      p('Akun Anda baru saja dibuka dari perangkat yang belum pernah dipakai.'),
-      rincian([['Waktu', '{{waktu}}'], ['Perangkat', '{{perangkat}}'], ['Lokasi', '{{lokasi}}'], ['Alamat IP', '{{ip}}']]),
-      p('Kalau ini Anda, tidak ada yang perlu dilakukan. Kalau bukan, ganti sandi dan cabut sesi itu sekarang.'),
-      tombol('Amankan akun', '{{situs}}/keamanan'),
+      p('Akun {{email}} baru saja dibuka dari peramban yang belum kami kenali.'),
+      rincian([['Waktu', '{{waktu}}'], ['Perkiraan lokasi', '{{lokasi}}'], ['Perangkat', '{{perangkat}}'], ['Alamat IP', '{{ip}}']]),
+      bagian('Kalau ini Anda', 'Tidak ada yang perlu dilakukan. Email ini juga terkirim setelah Anda menghapus cookie atau memakai mode penyamaran.'),
+      bagian('Kalau ini bukan Anda', 'Cabut sesinya sekarang, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a>. Kalau Anda biasa masuk lewat Google, Microsoft, GitHub atau LinkedIn, amankan juga akun itu.'),
+      tombol('Amankan akun', '{{situs}}/keamanan#panelSesi'),
+      kecil('Kami tidak pernah meminta sandi atau kode verifikasi lewat email, telepon atau pesan.'),
     ],
-    alasan: 'Pemberitahuan keamanan selalu dikirim untuk perangkat baru.',
+    alasan: 'Email ini dikirim karena akun Anda dibuka dari peramban baru.',
   }),
 
   struk_pembayaran: email({
@@ -225,7 +265,7 @@ export const TEMPLATE = {
       p('Pembayaran Anda sudah kami terima dan {{paket}} sudah aktif di akun ini.'),
       tombol('Buka Proyek Saya', '{{situs}}/klien'),
       rincian([
-        ['Paket', '{{paket}}, {{periode}}'], ['Total', '{{jumlah}}'], ['Status', '{{status}}'],
+        ['Paket', '{{paket}}, {{periode}}'], ['Total', merah('{{jumlah}}')], ['Status', '{{status}}'],
         ['Tanggal', '{{waktu}}'], ['Akun', '{{email}}'], ['Pesanan', NOMOR],
       ]),
       kecil('Simpan email ini sebagai bukti pembayaran. <a href="{{situs}}/pesanan?order_id={{nomor_pesanan}}">Lihat pesanan</a>'),
@@ -247,15 +287,16 @@ export const TEMPLATE = {
   }),
 
   kode_masuk: email({
-    subjek: 'Kode masuk VIVASTIC',
-    preheader: 'Kode berlaku {{berlaku_menit}} menit.',
-    variabelWajib: ['kode', 'berlaku_menit', 'info_lokasi'],
+    subjek: '{{kode}} adalah kode masuk VIVASTIC Anda',
+    preheader: 'Berlaku {{berlaku_menit}} menit. Jangan bagikan ke siapa pun.',
+    variabelWajib: ['kode', 'berlaku_menit', 'info_asal'],
+    muka: 'kode',
+    berkode: true,
     blok: [
       p('{{sapaan}}'),
-      p('Masukkan kode ini untuk menyelesaikan proses masuk. Kode berlaku {{berlaku_menit}} menit.'),
-      kode(),
-      kecil('{{info_lokasi}}Jangan bagikan kode ini. Kami tidak pernah memintanya.'),
-      kecil(BUKAN_ANDA),
+      p('Masukkan kode verifikasi di atas untuk menyelesaikan proses masuk.'),
+      p(RAHASIA),
+      bagian('Tidak meminta ini?', '{{info_asal}} Abaikan email ini, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a> karena ada yang mengetahuinya.'),
     ],
     alasan: 'Email ini dikirim karena ada percobaan masuk ke akun Anda.',
   }),
@@ -267,7 +308,7 @@ export const TEMPLATE = {
     sampul: true,
     blok: [
       p('{{sapaan}}'),
-      p('Akses {{paket}} Anda berakhir dalam {{sisa_hari}} hari. Kalau diperpanjang sekarang, masa barunya disambung dari tanggal berakhir.'),
+      p(`Akses {{paket}} Anda berakhir dalam <strong>${merah('{{sisa_hari}} hari')}</strong>. Kalau diperpanjang sekarang, masa barunya disambung dari tanggal berakhir.`),
       tombol('Perpanjang akses', '{{tautan_perpanjang}}'),
       rincian([['Berakhir', '{{tanggal_berakhir}}'], ['Perpanjangan', '{{jumlah}}']]),
       kecil('Tidak ingin memperpanjang? Tidak perlu melakukan apa pun. Kami tidak menagih otomatis.'),

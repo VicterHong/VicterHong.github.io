@@ -10,7 +10,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const HOME = homedir();
-const ENV_FILE = process.env.TOKEN_SERVICE_ENV ?? join(HOME, '.portfolio-token', 'service.env');
+// Tes tidak membaca kredensial produksi: login di tes bisa memicu email sungguhan.
+const ENV_FILE = process.env.TOKEN_SERVICE_ENV
+  ?? (process.env.NODE_TEST_CONTEXT ? '' : join(HOME, '.portfolio-token', 'service.env'));
 
 /** Baca berkas env sederhana: KEY=VALUE per baris, # komentar. */
 function readEnvFile(path) {

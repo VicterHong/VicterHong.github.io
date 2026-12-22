@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-22",
-  "totalDicatat": 140,
+  "totalDicatat": 142,
   "rilis": [
     {
       "tanggal": "2026-12-22",
       "judul": "Setiap proyek punya halaman sendiri",
       "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
-      "jumlah": 20,
+      "jumlah": 22,
       "kategori": [
         {
           "kunci": "baru",
@@ -123,6 +123,16 @@
           "kunci": "keamanan",
           "label": "Keamanan",
           "item": [
+            {
+              "topik": "Akun",
+              "teks": "Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya.",
+              "aksi": "Perangkat yang masuk",
+              "href": "/docs#sesi-aktif"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta."
+            },
             {
               "topik": "Pembayaran",
               "teks": "Halaman status pesanan tidak lagi menampilkan alamat email pembeli."

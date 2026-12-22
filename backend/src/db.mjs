@@ -739,6 +739,18 @@ function migrate(handle) {
     );
   `);
 
+  // Peramban yang pernah membuka akun, untuk mengenali login dari tempat baru.
+  // `peramban_sejak` terisi pada login pertama yang dicatat.
+  addColumn('users', 'peramban_sejak', 'INTEGER');
+  handle.exec(`
+    CREATE TABLE IF NOT EXISTS peramban_dikenal (
+      user_id    TEXT NOT NULL,
+      sidik      TEXT NOT NULL,
+      dilihat_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, sidik)
+    );
+  `);
+
   // ── LANGGANAN & KUOTA TOKEN ───────────────────────────────────────────────
   //
   // ── KENAPA TABEL TERPISAH, BUKAN KOLOM DI users ───────────────────────────

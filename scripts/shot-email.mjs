@@ -15,9 +15,9 @@ import { CONTOH } from '../email-src/contoh.mjs';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const KELUAR = resolve(process.argv[2] ?? '/tmp/email-shot');
 const CHROME = process.env.CHROME_PATH ?? '/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux-arm64/chrome';
-const JENIS = { jpg: 'image/jpeg', png: 'image/png', woff2: 'font/woff2' };
+const JENIS = { gif: 'image/gif', jpg: 'image/jpeg', png: 'image/png', woff2: 'font/woff2' };
 
-const sematkan = (html) => html.replace(/https:\/\/[^"')]+?(\/assets\/[^"')]+\.(jpg|png|woff2))/g, (url, jalur, ext) =>
+const sematkan = (html) => html.replace(/https:\/\/[^"')]+?(\/assets\/[^"')]+\.(gif|jpg|png|woff2))/g, (url, jalur, ext) =>
   `data:${JENIS[ext]};base64,${readFileSync(join(ROOT, jalur)).toString('base64')}`);
 
 mkdirSync(KELUAR, { recursive: true });

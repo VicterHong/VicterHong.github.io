@@ -162,10 +162,10 @@ cd backend && node src/admin-cli.mjs email-test --to victerphanjaya@gmail.com
 | 2 | Kode hapus akun | Konfirmasi hapus akun (kode + peringatan) |
 | 3 | Kode batal hapus | Pemulihan akun (sisa hari) |
 | 4 | Selamat datang | Setelah pendaftaran |
-| 5 | Masuk perangkat baru | Peringatan keamanan |
+| 5 | Masuk perangkat baru | Akun dibuka dari peramban yang belum dikenal (`perangkat-baru.mjs`) |
 | 6 | Struk pembayaran | Otomatis setelah bayar (Midtrans) |
 | 7 | Akun dinonaktifkan | Masa tenggang dimulai |
-| 8 | Kode masuk | Verifikasi 2FA |
+| 8 | Kode masuk | Belum dipakai: verifikasi dua langkah memakai aplikasi autentikator |
 
 ### Lihat desainnya
 

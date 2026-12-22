@@ -55,7 +55,7 @@ const { CONTOH } = await import(join(AKAR, 'email-src', 'contoh.mjs'));
 const WAJIB = {
   'reset-sandi': [/sandi/i, 'token=abc123', '60 menit'],
   'kode-hapus-akun': [/hapus/i, '483920', '15 menit', '30 hari'],
-  'kode-batal-hapus': [/batal|pulih/i, '112233', '22 hari'],
+  'kode-batal-hapus': [/pemulihan/i, '112233', '22 hari'],
   'selamat-datang': [/selamat datang/i, 'rina@contoh.id', '/klien'],
   'masuk-perangkat-baru': [/masuk/i, 'Chrome di Android', 'Bandung, Indonesia', '103.10.20.30', '10.15 WIB', '/keamanan'],
   'struk-pembayaran': [/pembayaran/i, 'pay_4f0c1a9be27d5530c8a1f6e2', 'Master Plan', 'Rp2.250.000', 'Lunas'],

@@ -65,6 +65,7 @@ import { getDb, transaction } from './db.mjs';
 // berlangganan.
 import { adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan } from './purge-akun.mjs';
 import { sendJson, setCookie, clientIp, clientCountry, clientGeo, ipSamar, readJson, bacaBodyBiner, safe } from './http-util.mjs';
+import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { createSession, validateAccountSession as validateSession, destroySession, hashSession } from './sessions.mjs';
 // ── PENCATATAN PAKET GRATIS ──────────────────────────────────────────────────
 // Dipanggil di buatSesiUntuk() — titik yang dilalui SEMUA cara masuk
@@ -356,6 +357,7 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
     maxAgeSeconds: config.sessionDurationHours * 3600,
     httpOnly: true, secure: true, sameSite: 'Lax',
   });
+  catatPeramban(req, res, pengguna, namaPerangkat(req.headers['user-agent'], det));
 
   // ── CATAT PAKET GRATIS — TAPI HANYA KALAU MEMANG TIDAK BERBAYAR ────────────
   //
@@ -1467,7 +1469,7 @@ function jenisPerangkat(ua, hints = {}) {
   return 'komputer';
 }
 
-function namaPerangkat(ua, hints = {}) {
+export function namaPerangkat(ua, hints = {}) {
   const s = String(ua || '');
 
   // ── BROWSER: dari User-Agent ──────────────────────────────────────────────
@@ -1479,10 +1481,11 @@ function namaPerangkat(ua, hints = {}) {
   // Urutan penting: Edge dan Opera menyamar sebagai Chrome, jadi keduanya
   // harus dicek lebih dulu.
   let browser = '';
-  if (/Edg\//.test(s)) browser = 'Edge';
+  if (/Edg(A|iOS)?\//.test(s)) browser = 'Edge';
   else if (/OPR\/|Opera/.test(s)) browser = 'Opera';
-  else if (/Firefox\//.test(s)) browser = 'Firefox';
-  else if (/Chrome\//.test(s)) browser = 'Chrome';
+  else if (/SamsungBrowser\//.test(s)) browser = 'Samsung Internet';
+  else if (/Firefox\/|FxiOS\//.test(s)) browser = 'Firefox';
+  else if (/Chrome\/|CriOS\//.test(s)) browser = 'Chrome';
   else if (/Safari\//.test(s)) browser = 'Safari';
 
   // ── OS: DETEKSI KLIEN MENANG, UA CADANGAN ─────────────────────────────────
@@ -1507,13 +1510,19 @@ function namaPerangkat(ua, hints = {}) {
   //
   // Tanpa pemeriksaan silang ini, klien yang melaporkan platform "Linux"
   // dengan jenis "ponsel" akan tetap tertulis "Chrome di Linux".
-  let os = String(hints.platform || '');
+  //
+  // Windows dan ChromeOS dikecualikan: mode desktop Android menyamar sebagai
+  // Linux, jadi laptop layar sentuh dengan UA Windows memang Windows.
+  const pasti = /Windows NT/.test(s) ? 'Windows' : /CrOS/.test(s) ? 'ChromeOS' : '';
+  // Nilai lain dari klien diabaikan. Hasilnya dicetak di email keamanan.
+  const dikenal = ['Android', 'iOS', 'ChromeOS', 'Windows', 'macOS', 'Linux'].includes(hints.platform);
+  let os = pasti || (dikenal ? hints.platform : '');
   const jenisHints = String(hints.jenis || '');
 
   // ── PERBAIKI PLATFORM YANG BERTENTANGAN DENGAN LAYAR ──────────────────────
   const platformDesktop = ['Windows', 'macOS', 'Linux', 'ChromeOS'].includes(os);
   const jenisGenggam = jenisHints === 'ponsel' || jenisHints === 'tablet';
-  if (platformDesktop && jenisGenggam) {
+  if (!pasti && platformDesktop && jenisGenggam) {
     os = 'Android';
   }
 
@@ -2139,6 +2148,7 @@ function ruteSso() {
         } catch { /* pencatatan gagal bukan alasan membatalkan pencabutan */ }
 
         getDb().prepare('DELETE FROM sessions WHERE id = ?').run(cocok.id);
+        lupakanPeramban(req, pengguna.id);
 
         sendJson(res, 200, { ok: true, message: 'Sesi dicabut.' });
       },
@@ -2204,6 +2214,7 @@ function ruteSso() {
 
         const hapus = getDb().prepare('DELETE FROM sessions WHERE id = ?');
         for (const r of korban) hapus.run(r.id);
+        lupakanPeramban(req, pengguna.id);
 
         sendJson(res, 200, {
           ok: true,
@@ -2806,6 +2817,7 @@ function ruteSso() {
             nama: pengguna.nama,
             berlakuMenit: 15,
             sisaHari: 30,
+            asal: { ...clientGeo(req), ip: clientIp(req) },
           });
           terkirim = Boolean(r?.ok);
         } catch (err) {
@@ -3179,6 +3191,7 @@ function ruteSso() {
             sisaHari: cek.dihapus_pada
               ? Math.max(0, Math.ceil((Number(cek.dihapus_pada) + 30 * 24 * 60 * 60 * 1000 - Date.now()) / (24 * 60 * 60 * 1000)))
               : undefined,
+            asal: { ...clientGeo(req), ip: clientIp(req) },
           });
           terkirim = Boolean(r?.ok);
         } catch (err) {

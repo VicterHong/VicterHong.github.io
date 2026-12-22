@@ -356,7 +356,9 @@ export function ipSamar(ip) {
 export function clientGeo(req) {
   const ambil = (nama) => {
     const v = req.headers[nama];
-    return typeof v === 'string' ? v.trim().slice(0, 80) : '';
+    // Worker mengirim UTF-8, Node membacanya sebagai latin1. Tanpa ini "São
+    // Paulo" tampil sebagai "SÃ£o Paulo".
+    return typeof v === 'string' ? Buffer.from(v, 'latin1').toString('utf8').trim().slice(0, 80) : '';
   };
 
   // ── URUTAN PEMBACAAN: X- DULU, LALU CF- ─────────────────────────────────────
@@ -373,7 +375,9 @@ export function clientGeo(req) {
   const ambilDua = (x, cf) => (edge && ambil(x)) || ambil(cf);
 
   return {
-    kota: ambilDua('x-geo-city', 'cf-ipcity'),
+    // Tanpa cadangan: kota dicetak di email keamanan, dan `cf-ipcity` bisa
+    // ditulis siapa saja yang memanggil backend langsung.
+    kota: edge ? ambil('x-geo-city') : '',
     wilayah: ambilDua('x-geo-region', 'cf-region'),
     // Cloudflare mengirim ASN sebagai angka telanjang ("7713").
     asn: ambilDua('x-geo-asn', 'cf-asn'),

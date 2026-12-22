@@ -123,6 +123,9 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
   `assets/img/email-akhir-tahun.jpg` (1200 × 1200).
 - `months.py` menggambar dua belas lembar kalender untuk catatan rilis. Warna latarnya
   harus sama dengan `WARNA` di `assets/js/kalender.js`.
+- `tiles.py` menggambar pita ubin bergerak untuk email keamanan
+  (`assets/img/email-ubin-{kode,masuk,hapus,pulih}.gif`, 720 × 180). Animasinya diputar sekali.
+  Jaga setiap berkas di bawah 600 KB, dan pastikan frame pertamanya layak dilihat sendiri.
 - `tonearm.py` merender lengan piringan untuk panduan. Porosnya ada di 79% lebar gambar,
   sama dengan `transform-origin` di `assets/css/docs.css`. `tonearm_web.py` menambahkan bayangan
   dan menyimpannya sebagai `assets/img/lengan.webp` (1200 × 360).

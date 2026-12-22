@@ -26,6 +26,8 @@ MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil se
 - **Perbaikan, Pembayaran.** Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa. [Cek pesanan](https://portfolio-victer.pages.dev/pesanan)
 - **Perbaikan, Pembayaran.** Paket yang lebih rendah tidak bisa dibeli selama paket yang lebih tinggi masih berjalan, supaya Anda tidak kehilangan masa akses.
 - **Perbaikan, Panduan.** Kebijakan Privasi menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil. [Kebijakan Privasi](https://portfolio-victer.pages.dev/privasi#data)
+- **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
+- **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
 - **Keamanan, Pembayaran.** Halaman status pesanan tidak lagi menampilkan alamat email pembeli.
 - **Keamanan, Akun.** Akses dari pembayaran yang dikembalikan berakhir bersama token yang dibuat dari kuotanya. [Pengembalian dana](https://portfolio-victer.pages.dev/syarat#pengembalian)
 

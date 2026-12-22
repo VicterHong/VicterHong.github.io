@@ -499,7 +499,7 @@ async function main() {
         console.log('');
         console.log('  Pakai: admin-cli email-test --to alamat@email.com');
         console.log('  Atau : admin-cli email-test alamat@email.com');
-        console.log('  Salam akhir tahun: tambahkan --template salam [--nama "Nama"]');
+        console.log('  Contoh lain: tambahkan --template kode, masuk atau salam [--nama "Nama"]');
         console.log('');
         console.log('  Perintah ini mengirim email uji NYATA lewat penyedia yang aktif,');
         console.log('  memakai template reset sandi dengan tautan contoh.');
@@ -536,8 +536,14 @@ async function main() {
       }
 
       console.log('  Mengirim email uji...');
-      const hasil = args.template === 'salam'
-        ? await email.kirimSalamAkhirTahun({ ke, nama: String(args.nama ?? '') })
+      const nama = String(args.nama ?? '');
+      const contoh = {
+        salam: () => email.kirimSalamAkhirTahun({ ke, nama }),
+        kode: () => email.kirimKodeMasuk({ ke, nama, kode: '998877', asal: { kota: 'Contoh', negara: 'ID', ip: '203.0.113.7' } }),
+        masuk: () => email.kirimPeringatanMasukBaru({ ke, nama, perangkat: 'Chrome di Android', lokasi: 'Contoh, Indonesia', ip: '203.0.113.7' }),
+      }[args.template];
+      const hasil = contoh
+        ? await contoh()
         : await email.kirimEmailResetSandi({ ke, nama: 'Uji Konfigurasi', token: 'contoh-token-uji-konfigurasi' });
 
       console.log('');

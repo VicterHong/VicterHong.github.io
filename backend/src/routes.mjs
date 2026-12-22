@@ -137,7 +137,8 @@ import {
   safe, publicError,
 } from './http-util.mjs';
 import { mulaiPembayaran, prosesWebhook, ambilPembayaran, statusPembayaran } from './checkout.mjs';
-import { ruteAuth } from './auth-routes.mjs';
+import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
+import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { bolehMasuk, responsPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { projectDetails, totalTestCount } from './project-details.mjs';
@@ -2245,6 +2246,8 @@ export const routes = [
         httpOnly: true, secure: true, sameSite: 'Lax',
       });
 
+      catatPeramban(req, res, user, namaPerangkat(req.headers['user-agent'], det));
+
       // Catat paket gratis bila pengguna ini memang tidak berbayar.
       catatPaketGratisBilaPerlu(user.id);
 
@@ -2398,6 +2401,8 @@ export const routes = [
         maxAgeSeconds: config.sessionDurationHours * 3600,
         httpOnly: true, secure: true, sameSite: 'Lax',
       });
+
+      catatPeramban(req, res, user, namaPerangkat(req.headers['user-agent'], det));
 
       // ── JALUR INI MUDAH TERLUPA ────────────────────────────────────────────
       // Pengguna ber-2FA tidak melewati /api/auth/masuk — dia melewati rute
@@ -2676,6 +2681,7 @@ export const routes = [
       if (!hasil.ok) {
         return sendJson(res, 400, { ok: false, error: hasil.error ?? 'reset_gagal', message: hasil.pesan });
       }
+      lupakanPeramban(req, hasil.userId);
 
       recordEvent({
         action: 'auth_reset_sandi', outcome: 'ok',
