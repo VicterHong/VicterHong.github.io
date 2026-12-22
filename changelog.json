@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-22",
-  "totalDicatat": 33,
+  "totalDicatat": 34,
   "rilis": [
     {
       "tanggal": "2026-12-22",
       "judul": "Setiap proyek punya halaman sendiri",
       "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
-      "jumlah": 11,
+      "jumlah": 12,
       "kategori": [
         {
           "kunci": "proyek",
@@ -48,6 +48,11 @@
               "teks": "Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk. Token milik akun dengan verifikasi dua langkah meminta kodenya di halaman proyek.",
               "aksi": "Panduan token",
               "href": "/docs#menggunakan-token"
+            },
+            {
+              "teks": "Saat mendaftar, Anda bisa memilih menerima kabar dan penawaran langganan lewat email. Pilihannya tidak dicentang dari awal dan bisa dihentikan di pengaturan akun.",
+              "aksi": "Atur email",
+              "href": "/keamanan#panelNotif"
             }
           ],
           "judul": "Email dan akses proyek"

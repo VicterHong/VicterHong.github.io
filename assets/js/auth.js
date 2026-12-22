@@ -937,6 +937,7 @@
         email,
         perusahaan,
         sandi,
+        promosi: $('#chkPromosi')?.checked === true,
         'cf-turnstile-response': tokenTurnstile,
       });
 
@@ -1569,6 +1570,7 @@
             const tujuanAuth = new URL(p.url, location.origin);
             tujuanAuth.searchParams.set('flow', sel.startsWith('#btnDaftar') ? 'signup' : 'signin');
             if (lanjut) tujuanAuth.searchParams.set('lanjut', lanjut);
+            if ($('#chkPromosi')?.checked) tujuanAuth.searchParams.set('promosi', '1');
             await cetak;
             if (pilihan === btn) window.location.href = tujuanAuth.pathname + tujuanAuth.search;
           });

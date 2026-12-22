@@ -126,6 +126,7 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM auth_identities WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM webauthn_challenges WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM kiriman_promosi WHERE user_id = ?').run(uid);
 
     for (const t of semuaToken) {
       db.prepare('DELETE FROM device_fingerprints WHERE token_id = ?').run(t);

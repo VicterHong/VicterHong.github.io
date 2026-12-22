@@ -82,7 +82,7 @@ import { catatPaketGratis, punyaLanggananBerbayar } from './paket-akun.mjs';
 import { statusTotp, verifikasi2fa, totpAktif } from './totp-service.mjs';
 import { recordEvent } from './audit.mjs';
 import {
-  normalEmail, emailValid, cariPengguna, penggunaById, buatPengguna, perbaruiProfil,
+  normalEmail, emailValid, cariPengguna, penggunaById, buatPengguna, aturIzinPromosi, perbaruiProfil,
   simpanKunciAvatar, kunciAvatarPengguna,
 } from './users.mjs';
 // Foto profil: validasi → proses → simpan ke R2. Dipisah dari media galeri
@@ -413,7 +413,7 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
  * Mengembalikan { pengguna, dibuat: bool, disambungkan: bool }.
  */
 export function alurOauthDariState(provider, providerState) {
-  if (providerState === `${provider}:signup`) return 'signup';
+  if (providerState === `${provider}:signup` || providerState === `${provider}:signup:promosi`) return 'signup';
   if (providerState === provider) return 'signin';
   return '';
 }
@@ -431,7 +431,7 @@ export function galatStatusOauth(pengguna) {
   return 'akun_nonaktif';
 }
 
-export async function temukanAtauBuatPengguna({ identitas, provider, req, allowCreate = false }) {
+export async function temukanAtauBuatPengguna({ identitas, provider, req, allowCreate = false, promosi = false }) {
   // ── 1. Identitas ini sudah pernah dipakai masuk? ───────────────────────────
   const sudahAda = cariIdentitas(provider, identitas.providerUserId);
   if (sudahAda) {
@@ -552,6 +552,7 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
     perusahaan: '',
     sandi: acak(32),
     tokenId: diterbitkan.id,
+    promosi,
   });
 
   sambungkanIdentitas({
@@ -611,7 +612,8 @@ function ruteMulai(provider) {
 
       // Simpan intent di state server-side yang sekali pakai; jangan percaya
       // parameter flow yang dikirim kembali browser saat callback.
-      const providerState = flow === 'signup' ? `${provider}:signup` : provider;
+      const promosi = url?.searchParams?.get('promosi') === '1' ? ':promosi' : '';
+      const providerState = flow === 'signup' ? `${provider}:signup${promosi}` : provider;
       simpanStateOauth({ state, provider: providerState, codeVerifier, kembaliKe });
 
       res.writeHead(302, { Location: urlAuth });
@@ -685,6 +687,7 @@ function ruteCallback(provider) {
     try {
       hasil = await temukanAtauBuatPengguna({
         identitas, provider, req, allowCreate: flow === 'signup',
+        promosi: stateRow.provider.endsWith(':promosi'),
       });
     } catch (err) {
       console.error(`[auth] pengguna ${provider} gagal:`, err.message);
@@ -2583,6 +2586,7 @@ function ruteSso() {
           pembayaran: 'notif_pembayaran',
           promosi: 'notif_promosi',
         };
+        if ('promosi' in body) aturIzinPromosi(pengguna.id, Boolean(body.promosi));
 
         const set = [];
         const nilai = [];

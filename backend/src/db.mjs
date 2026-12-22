@@ -725,6 +725,19 @@ function migrate(handle) {
   addColumn('users', 'notif_produk', 'INTEGER NOT NULL DEFAULT 1');
   addColumn('users', 'notif_pembayaran', 'INTEGER NOT NULL DEFAULT 1');
   addColumn('users', 'notif_promosi', 'INTEGER NOT NULL DEFAULT 0');
+  // Kapan izin promosi diberikan. Kosong = belum diizinkan, atau sudah dicabut.
+  addColumn('users', 'notif_promosi_pada', 'INTEGER');
+
+  // Satu baris per penerima per kampanye, supaya perintah yang dijalankan ulang
+  // tidak mengirim email yang sama dua kali.
+  handle.exec(`
+    CREATE TABLE IF NOT EXISTS kiriman_promosi (
+      user_id    TEXT NOT NULL,
+      kampanye   TEXT NOT NULL,
+      dikirim_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, kampanye)
+    );
+  `);
 
   // ── LANGGANAN & KUOTA TOKEN ───────────────────────────────────────────────
   //

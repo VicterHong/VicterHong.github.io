@@ -46,6 +46,12 @@
         "/docs#menggunakan-token"
       ],
       [
+        "Akun",
+        "Saat mendaftar, Anda bisa memilih menerima kabar dan penawaran langganan lewat email. Pilihannya tidak dicentang dari awal dan bisa dihentikan di pengaturan akun.",
+        "Atur email",
+        "/keamanan#panelNotif"
+      ],
+      [
         "Pembayaran",
         "Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Pengingat dikirim lewat email. Tidak ada penagihan otomatis.",
         "Lihat paket",

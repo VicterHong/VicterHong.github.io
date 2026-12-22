@@ -259,7 +259,7 @@ export function penggunaById(id) {
 }
 
 /** Buat pengguna baru + baris token identitasnya. */
-export async function buatPengguna({ email, nama, perusahaan, sandi, tokenId, id }) {
+export async function buatPengguna({ email, nama, perusahaan, sandi, tokenId, id, promosi = false }) {
   const userId = id ?? randomBytes(16).toString('hex');
   const hash = await hashPassword(sandi);
   const at = now();
@@ -269,8 +269,15 @@ export async function buatPengguna({ email, nama, perusahaan, sandi, tokenId, id
     VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?)
   `).run(userId, normalEmail(email), String(nama ?? '').trim(),
          String(perusahaan ?? '').trim(), hash, tokenId, at);
+  if (promosi) aturIzinPromosi(userId, true);
 
   return { id: userId, email: normalEmail(email), tokenId };
+}
+
+/** Catat atau cabut izin email promosi, beserta waktunya sebagai bukti. */
+export function aturIzinPromosi(userId, boleh) {
+  getDb().prepare('UPDATE users SET notif_promosi = ?, notif_promosi_pada = ? WHERE id = ?')
+    .run(boleh ? 1 : 0, boleh ? now() : null, String(userId));
 }
 
 /** Ubah sandi pengguna. */
