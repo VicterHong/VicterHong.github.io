@@ -13,6 +13,7 @@ MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil se
 - **Baru, Proyek.** Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya. [Baca Spareparts](https://portfolio-victer.pages.dev/s/zsvjp554dkt4/)
 - **Baru, Akun.** Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang nyaman dibaca di ponsel. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
 - **Baru, Akun.** Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Versi teksnya memuat data yang sama.
+- **Baru, Akun.** Saat mendaftar, Anda bisa memilih menerima kabar dan penawaran langganan lewat email. Pilihannya tidak dicentang dari awal dan bisa dihentikan di pengaturan akun. [Atur email](https://portfolio-victer.pages.dev/keamanan#panelNotif)
 - **Baru, Pembayaran.** Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Tidak ada penagihan otomatis. [Lihat paket](https://portfolio-victer.pages.dev/pricing)
 - **Baru, Pembayaran.** Pengingat dikirim lewat email tujuh hari sebelum akses berbayar berakhir. [Cara memperpanjang](https://portfolio-victer.pages.dev/docs#perpanjangan)
 - **Baru, Pembayaran.** Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya. [Ketentuan langganan](https://portfolio-victer.pages.dev/syarat#langganan)

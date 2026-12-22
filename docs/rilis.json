@@ -9,6 +9,7 @@
       {"jenis":"baru","topik":"Proyek","teks":"Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya.","aksi":"Baca Spareparts","href":"/s/zsvjp554dkt4/"},
       {"jenis":"baru","topik":"Akun","teks":"Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang nyaman dibaca di ponsel.","aksi":"Pengaturan akun","href":"/keamanan"},
       {"jenis":"baru","topik":"Akun","teks":"Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Versi teksnya memuat data yang sama."},
+      {"jenis":"baru","topik":"Akun","teks":"Saat mendaftar, Anda bisa memilih menerima kabar dan penawaran langganan lewat email. Pilihannya tidak dicentang dari awal dan bisa dihentikan di pengaturan akun.","aksi":"Atur email","href":"/keamanan#panelNotif"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Tidak ada penagihan otomatis.","aksi":"Lihat paket","href":"/pricing"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Pengingat dikirim lewat email tujuh hari sebelum akses berbayar berakhir.","aksi":"Cara memperpanjang","href":"/docs#perpanjangan"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya.","aksi":"Ketentuan langganan","href":"/syarat#langganan"},

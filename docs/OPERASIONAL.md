@@ -351,6 +351,23 @@ Kalau R2 tidak bisa ditulis, skrip itu memakai cadangan: `backend-url.json` di c
 
 ---
 
+## Email promosi
+
+Penerimanya hanya akun aktif yang mengizinkan email promosi, lewat kotak centang di
+halaman daftar atau di Keamanan akun. Izin cookie tidak dihitung.
+
+```bash
+cd ~/portfolio-victer/backend
+node src/admin-cli.mjs promosi --kampanye salam-2026            # hitung penerima
+node src/admin-cli.mjs promosi --kampanye salam-2026 --kirim    # kirim
+```
+
+Setiap akun menerima satu kampanye satu kali, walau perintahnya dijalankan ulang.
+Pengiriman yang gagal bisa dicoba lagi. Kampanye baru didaftarkan di
+`backend/src/promosi.mjs`.
+
+---
+
 ## Keamanan
 
 - Token disimpan **hanya sebagai hash** (SHA-256 + salt). Bocornya database tidak

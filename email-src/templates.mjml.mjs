@@ -334,7 +334,7 @@ export const TEMPLATE = {
         tombolGaris('Ceritakan kebutuhan Anda', '{{situs}}/home#89fk39'),
       ],
     },
-    alasan: 'Anda menerima email ini karena mengizinkan email promosi di pengaturan akun.',
+    alasan: 'Anda menerima email ini karena mengizinkan email promosi dari VIVASTIC.',
     berhenti: '{{situs}}/keamanan#panelNotif',
   }),
 

@@ -82,6 +82,9 @@ Perintah:
   akun      --aksi pulihkan  --email <email>
             (tangguhkan dan blokir langsung memutus semua sesi akun itu;
              batasi tetap mengizinkan masuk untuk menyelesaikan masalahnya)
+  promosi   --kampanye <nama> [--kirim]
+            (tanpa --kirim hanya menghitung penerima; yang dikirimi hanya akun
+             yang mengizinkan email promosi, satu kali per kampanye)
 
 Contoh:
   node src/admin-cli.mjs issue --project mina --to "PT Contoh" --days 30
@@ -557,6 +560,22 @@ async function main() {
       console.log('    • Token kurang izin Email Sending');
       console.log('');
       return 1;
+    }
+
+    case 'promosi': {
+      const { KAMPANYE, penerimaPromosi, kirimKampanye } = await import('./promosi.mjs');
+      const kampanye = String(args.kampanye ?? '');
+      if (!KAMPANYE[kampanye]) {
+        console.error(`--kampanye harus salah satu dari: ${Object.keys(KAMPANYE).join(', ')}`);
+        return 1;
+      }
+      if (args.kirim !== true) {
+        console.log(`  ${penerimaPromosi(kampanye).length} akun akan menerima ${kampanye}. Tambahkan --kirim untuk mengirim.`);
+        return 0;
+      }
+      const r = await kirimKampanye(kampanye);
+      console.log(`  ${r.terkirim} terkirim, ${r.dilewati} dilewati, ${r.gagal} gagal`);
+      return r.gagal ? 1 : 0;
     }
 
     case 'akun': {

@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-22",
-  "totalDicatat": 139,
+  "totalDicatat": 140,
   "rilis": [
     {
       "tanggal": "2026-12-22",
       "judul": "Setiap proyek punya halaman sendiri",
       "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
-      "jumlah": 19,
+      "jumlah": 20,
       "kategori": [
         {
           "kunci": "baru",
@@ -40,6 +40,12 @@
             {
               "topik": "Akun",
               "teks": "Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Versi teksnya memuat data yang sama."
+            },
+            {
+              "topik": "Akun",
+              "teks": "Saat mendaftar, Anda bisa memilih menerima kabar dan penawaran langganan lewat email. Pilihannya tidak dicentang dari awal dan bisa dihentikan di pengaturan akun.",
+              "aksi": "Atur email",
+              "href": "/keamanan#panelNotif"
             },
             {
               "topik": "Pembayaran",

@@ -2029,6 +2029,7 @@ export const routes = [
       await buatPengguna({
         email, nama, perusahaan, sandi,
         tokenId: diterbitkan.id,
+        promosi: body.promosi === true,
       });
 
       recordEvent({
