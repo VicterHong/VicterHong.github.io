@@ -6,18 +6,13 @@ const html = readFileSync(new URL('../../home.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../../assets/css/main.css', import.meta.url), 'utf8');
 const badge = readFileSync(new URL('../../assets/js/ci-badge.js', import.meta.url), 'utf8');
 
-// Count-up menulis prefix + angka + suffix. Teks HTML yang tidak tertampung
-// di prefix/suffix hilang saat animasi, jadi kalimatnya rusak.
-test('count-up visi-misi tidak menghapus kata dari kalimat', () => {
-  const spans = [...html.matchAll(/<span class="angka" data-count([^>]*)>([^<]+)<\/span>/g)];
-  assert.ok(spans.length >= 5);
-  for (const [, attrs, text] of spans) {
-    const get = (k) => (attrs.match(new RegExp(`data-${k}="([^"]*)"`)) || [, ''])[1];
-    const n = Number(get('target'));
-    const rendered = `${get('prefix')}${n.toLocaleString('id-ID')}${get('suffix')}`;
-    const plain = text.trim();
-    assert.equal(rendered, plain.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.'), `"${plain}" dirender sebagai "${rendered}"`);
-  }
+test('prinsip kerja terbaca tanpa penghitung dan animasi angka', () => {
+  const section = html.match(/<section[^>]+id="prinsip-kerja"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.doesNotMatch(section, /data-count|data-target|class="angka"/);
+  const paragraphs = [...section.matchAll(/<article[^>]*>[\s\S]*?<p>(.*?)<\/p>/g)];
+  assert.equal(paragraphs.length, 4);
+  for (const [, content] of paragraphs) assert.doesNotMatch(content.replace(/<[^>]*>/g, ''), /\d/);
 });
 
 // Kalimat penjelas bukan angka; gaya .angka (nowrap) membuatnya keluar kartu.

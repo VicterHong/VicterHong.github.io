@@ -48,10 +48,9 @@ test('akses.js: status terkunci tidak membawa data proyek', () => {
 });
 
 // ── 2. Angka hero bergantung pada status login ──────────────────────────────
-test('renderStats menerima status akses dan menyamarkan angka untuk anonim', () => {
+test('renderStats menerima status akses dan tidak mencetak angka untuk anonim', () => {
   const src = appJs();
   assert.match(src, /function renderStats\(akses\)/, 'harus menerima parameter akses');
-  assert.match(src, /stat-tersamar/, 'harus memakai penanda angka tersamar');
   // Nilai sebenarnya hanya dicetak di jalur "sudah masuk".
   assert.match(src, /if \(!boleh\) \{[\s\S]{0,600}return;/, 'anonim harus berhenti sebelum mencetak angka');
 });
@@ -60,7 +59,7 @@ test('renderStats menerima status akses dan menyamarkan angka untuk anonim', () 
 test('highlight proyek hanya dirender sesuai entitlement proyek', () => {
   const src = appJs();
   assert.match(src, /if \(lihatAngka && p\.highlights\.length\) \{[\s\S]{0,400}project-highlights/, 'highlight membutuhkan entitlement, bukan login saja');
-  assert.match(src, /project-highlights-terkunci/, 'anonim melihat penanda terkunci');
+  assert.equal((src.match(/p\.highlights/g) ?? []).length, 3, 'highlight hanya diisi dari API lalu dirender di satu tempat');
 });
 
 test('metrik proyek memakai bolehLihatAngka, bukan sekadar login', () => {
@@ -69,23 +68,23 @@ test('metrik proyek memakai bolehLihatAngka, bukan sekadar login', () => {
   assert.match(src, /const lihatAngka = bolehLihatAngka\(akses, p\.slug\)/, 'dihitung per slug');
 });
 
-// ── 4. Detail teknis: anonim TIDAK diberi tombol ────────────────────────────
-test('anonim melihat penanda terkunci, bukan tombol menuju sign-in', () => {
+// ── 4. Rincian proyek: halaman publik, isi bertoken tetap di server ─────────
+test('kartu proyek menuju halaman publik tanpa membawa isi terkunci atau tautan masuk', () => {
   const src = appJs();
-  // Aturan: satu halaman hanya boleh punya SATU pintu masuk tambahan selain
-  // header. Versi pertama memasang tombol "Masuk untuk detail teknis" di
-  // setiap kartu → 13 tautan masuk/daftar di satu halaman.
-  assert.match(src, /project-link-terkunci/, 'anonim harus melihat penanda terkunci');
-  assert.match(src, /text: 'Detail teknis terkunci'/, 'teks penanda harus jelas');
-
-  // Pastikan tidak ada lagi tautan sign-in yang dibuat dari kartu proyek.
   const iKartu = src.indexOf('if (p.gated && p.access_codes?.length)');
-  const blokKartu = src.slice(iKartu, iKartu + 900);
-  assert.equal(
-    /sign-in\?lanjut=/.test(blokKartu),
-    false,
-    'kartu proyek tidak boleh membuat tautan sign-in sendiri',
-  );
+  assert.ok(iKartu > 0, 'tautan rincian hanya untuk proyek berkode');
+  const blokKartu = src.slice(iKartu, iKartu + 400);
+  assert.match(blokKartu, /`\/s\/\$\{p\.access_codes\[0\]\}\/`/);
+  assert.doesNotMatch(blokKartu, /sign-in/, 'kartu proyek tidak boleh membuat tautan sign-in sendiri');
+
+  for (const kode of ['e7kz4swubfvg', 'zsvjp554dkt4']) {
+    const html = readFileSync(resolve(ROOT, 's', kode, 'index.html'), 'utf8');
+    // Wadah isi bertoken dikirim kosong. Kalau suatu saat ada isinya di HTML,
+    // siapa pun bisa membacanya tanpa token.
+    assert.match(html, /<div class="locked-content" id="lockedContent"[^>]*hidden><\/div>/, kode);
+    assert.match(html, /<button class="ink-fill" type="submit" id="tokenSubmit" disabled>/, kode);
+    assert.doesNotMatch(html, /sections"|repoAccess|mailto:[^"]*collaborator/i, kode);
+  }
 });
 
 // ── 5. Hanya SATU panel ajakan bertombol ────────────────────────────────────

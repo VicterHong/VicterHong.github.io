@@ -34,14 +34,12 @@ const BAGIAN = (process.argv.find((a) => a.startsWith('--bagian=')) || '--bagian
 const ATURAN = {
   radius: {
     'docs.css':          { 'border-radius: 9px': 'border-radius: var(--radius-sm)' },
-    'narrative.css':     { 'border-radius: 14px': 'border-radius: var(--radius)' },
     'spotlight.css':     { 'border-radius: 14px': 'border-radius: var(--radius)' },
     'keamanan.css':      { 'border-radius: 9px': 'border-radius: var(--radius-sm, 9px)' },
   },
   aksen: {
     'main.css':          { '#f7d77a': 'var(--accent-light)' },
     'interactions.css':  { '#f7d77a': 'var(--accent-light)' },
-    'narrative.css':     { '#0a0a0b': 'var(--bg)', '#f7d77a': 'var(--accent-light)' },
     'pricing.css':       { '#0a0a0b': 'var(--pr-bg)' },
     'tabel-banding.css': { '#0a0a0b': 'var(--bg)' },
     'auth.css':          { '#0a0a0b': 'var(--latar)' },

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Tunnel untuk layanan token portofolio.
 #
-# Cloudflare quick tunnel memberi URL acak yang berubah setiap restart. Supaya frontend
-# di GitHub Pages selalu tahu alamat terbaru, skrip ini menulis URL itu ke berkas
-# backend-url.json di repo portofolio lalu push — frontend membacanya sebelum memanggil API.
+# Cloudflare quick tunnel memberi URL acak yang berubah setiap restart. Alamat baru
+# ditulis ke R2 lewat alamat-backend.mjs, dan Worker situs membacanya dari sana.
+# Hanya kalau R2 gagal, alamatnya ditulis ke backend-url.json lalu di-push: itu
+# cadangan yang dibaca Worker saat R2 kosong.
 #
 # Dijalankan oleh systemd; jangan jalankan dua salinan sekaligus.
 
@@ -13,15 +14,30 @@ REPO="/home/ubuntu/portfolio-victer"
 URL_FILE="$REPO/backend-url.json"
 CLOUDFLARED="/home/ubuntu/.9router/bin/cloudflared"
 LOCAL_PORT="8788"
+NODE="/home/ubuntu/.hermes/node/bin/node"
 LOG_TAG="[portfolio-tunnel]"
 
 log() { echo "$LOG_TAG $*"; }
 
-# Terbitkan URL baru ke GitHub hanya kalau berbeda dari yang sudah tercatat.
 publish_url() {
   local url="$1"
+  for _ in 1 2 3; do
+    if TOKEN_SERVICE_ENV="${TOKEN_SERVICE_ENV:-$HOME/.portfolio-token/service.env}" \
+        "$NODE" "$REPO/backend/scripts/alamat-backend.mjs" "$url"; then
+      log "alamat diumumkan ke Worker: $url"
+      return 0
+    fi
+    sleep 3
+  done
+  log "R2 tidak bisa ditulis, memakai cadangan GitHub"
+  publish_cadangan "$url"
+}
+
+# Cadangan: tulis ke repo hanya kalau berbeda dari yang sudah tercatat.
+publish_cadangan() {
+  local url="$1"
   local current=""
-  [ -f "$URL_FILE" ] && current="$(node -e "try{console.log(JSON.parse(require('fs').readFileSync('$URL_FILE','utf8')).api_base||'')}catch{}" 2>/dev/null)"
+  [ -f "$URL_FILE" ] && current="$("$NODE" -e "try{console.log(JSON.parse(require('fs').readFileSync('$URL_FILE','utf8')).api_base||'')}catch{}" 2>/dev/null)"
 
   if [ "$url" = "$current" ]; then
     log "URL tidak berubah: $url"
@@ -29,7 +45,7 @@ publish_url() {
   fi
 
   log "URL baru: $url (sebelumnya: ${current:-kosong})"
-  node -e "
+  "$NODE" -e "
     const fs = require('fs');
     fs.writeFileSync('$URL_FILE', JSON.stringify({
       api_base: '$url',
@@ -41,7 +57,7 @@ publish_url() {
   git add backend-url.json
   git -c user.email=bot@portfolio -c user.name=portfolio-tunnel \
       commit -q -m "tunnel: perbarui alamat layanan token" 2>/dev/null
-  git push -q origin main 2>/dev/null && log "dipublikasikan ke GitHub Pages" || log "GAGAL push (akan dicoba lagi nanti)"
+  git push -q origin main 2>/dev/null && log "cadangan dipublikasikan ke GitHub" || log "GAGAL push (akan dicoba lagi nanti)"
 }
 
 # Jalankan cloudflared dan tangkap URL dari outputnya.

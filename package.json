@@ -1,51 +1,49 @@
 {
   "name": "portfolio-victer",
   "version": "3.0.0",
-  "description": "Victer Portfolio — Token-gated B2B project showcase on Cloudflare Edge",
+  "description": "VIVASTIC: portofolio web 3D, otomasi, dan akses proyek",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "node scripts/generate-changelog.mjs && node scripts/build-css.mjs && node scripts/generate-discovery.mjs && wrangler pages deploy dist --project-name=portfolio-victer",
-    "discovery": "node scripts/generate-discovery.mjs",
-    "preflight": "node scripts/generate-changelog.mjs && node scripts/build-css.mjs && node scripts/preflight.mjs",
+    "discovery": "npm run changelog && node scripts/generate-discovery.mjs",
+    "preflight": "npm run build && node scripts/preflight.mjs",
     "debug": "node scripts/debug-production.mjs",
     "debug:network": "node scripts/debug-network.mjs",
     "shot": "node scripts/shot.mjs",
-    "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy --env production",
-    "cf:dev": "cf dev",
-    "cf:build": "cf build",
-    "cf:deploy": "cf deploy",
-    "r2:upload": "wrangler r2 object put portfolio-assets/ --file=",
-    "r2:list": "wrangler r2 object list portfolio-assets",
     "logs": "wrangler tail",
     "status": "curl -s https://portfolio-victer.victerphanjaya.workers.dev/health | python3 -m json.tool",
     "build": "node scripts/build-css.mjs",
+    "build:studio": "node scripts/build-studio.mjs",
     "deploy:aman": "node scripts/deploy-aman.mjs",
     "verifikasi": "node scripts/verifikasi-dist.mjs",
     "changelog": "node scripts/generate-changelog.mjs",
-    "email:preview": "node scripts/preview-email.mjs",
     "email:test": "cd backend && node src/admin-cli.mjs email-test",
     "email:domain": "node scripts/setup-domain-email.mjs",
     "email:build": "node scripts/build-email.mjs",
     "email:shot": "node scripts/shot-email.mjs",
-    "email:impor": "node scripts/impor-desain.mjs"
-  },
-  "dependencies": {
-    "cloudflare": "^1.0.0-beta.12"
+    "email:impor": "node scripts/impor-desain.mjs",
+    "deploy:worker": "node scripts/deploy-worker.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261006.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.0",
     "esbuild": "^0.28.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.94.0",
     "mjml": "^5.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.187.0",
     "typescript": "^5.6.0",
+    "vite": "^8.4.4",
     "wrangler": "^4.147.0"
   },
   "keywords": [
@@ -59,5 +57,11 @@
     "aeo"
   ],
   "author": "Victer",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "parse5": "^8.1.1",
+    "css-what": "^8.1.0",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
+  }
 }

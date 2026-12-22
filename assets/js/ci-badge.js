@@ -77,7 +77,7 @@ function gambar(data) {
       // bukan di tengah frasa seperti "7 menit / lalu".
       const rincian = el('div', 'ci-badge-rincian');
       bagian.forEach((teks, i) => {
-        if (i) rincian.append(el('span', 'ci-badge-pemisah', ' · '));
+        if (i) rincian.append(el('span', 'ci-badge-pemisah', ', '));
         rincian.append(el('span', 'ci-badge-bagian', teks));
       });
       host.append(rincian);

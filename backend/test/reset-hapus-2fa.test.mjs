@@ -321,14 +321,34 @@ describe('LUPA SANDI tanpa 2FA — tidak ada langkah tambahan', () => {
     assert.equal(r.data.perlu_2fa, false);
   });
 
-  test('reset berjalan TANPA kode 2FA', async () => {
+  test('sandi ditolak bisa diperbaiki; reset tanpa 2FA mencabut sesi akun ini saja', async () => {
+    const emailLain = 'sesi-lain@perusahaan.co.id';
+    const daftar = await panggil('/api/auth/daftar', {
+      method: 'POST', body: { email: emailLain, nama: 'Sesi Lain', perusahaan: 'PT Uji', sandi: SANDI_LAMA },
+    });
+    assert.equal(daftar.status, 201);
+    async function sesi(email) {
+      const masuk = await panggil('/api/auth/masuk', { method: 'POST', body: { email, sandi: SANDI_LAMA } });
+      assert.equal(masuk.status, 200);
+      return cookieSesi(masuk.setCookie);
+    }
+    const cookie = await sesi(EMAIL);
+    const cookieLain = await sesi(emailLain);
     const token = await buatTautanReset(EMAIL);
+    const lemah = await panggil('/api/auth/reset-sandi', {
+      method: 'POST', turnstile: false, body: { token, sandi: 'password1234' },
+    });
+    assert.equal(lemah.status, 400);
+    assert.equal(lemah.data.error, 'sandi_tidak_valid');
+    assert.equal((await panggil('/api/auth/profil', { cookie })).status, 200);
     const r = await panggil('/api/auth/reset-sandi', {
       method: 'POST', turnstile: false,
       body: { token, sandi: SANDI_BARU },
     });
     assert.equal(r.status, 200, r.teks.slice(0, 200));
 
+    assert.equal((await panggil('/api/auth/profil', { cookie })).status, 401);
+    assert.equal((await panggil('/api/auth/profil', { cookie: cookieLain })).status, 200);
     const m = await panggil('/api/auth/masuk', { method: 'POST', body: { email: EMAIL, sandi: SANDI_BARU } });
     assert.equal(m.status, 200, 'sandi baru harus berlaku tanpa langkah 2FA');
   });

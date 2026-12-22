@@ -45,6 +45,7 @@ import { randomUUID } from 'node:crypto';
 
 import { getDb, now } from './db.mjs';
 import { PAKET_BERBAYAR } from './langganan.mjs';
+import { PAKET } from './pricing.mjs';
 
 /** Berapa hari masa aktif per periode. Sama dengan masa berlaku token. */
 const MASA_HARI = {
@@ -69,8 +70,16 @@ function cariPenggunaDariEmail(email) {
   if (!email) return null;
   const bersih = String(email).trim().toLowerCase();
   return getDb()
-    .prepare('SELECT id, email, nama FROM users WHERE lower(email) = ? AND status = ?')
-    .get(bersih, 'aktif') ?? null;
+    // Akun 'dibatasi' boleh membayar (lihat wajibSudoPembayaran), jadi
+    // pembayarannya juga harus menghasilkan akses.
+    .prepare("SELECT id, email, nama FROM users WHERE lower(email) = ? AND status IN ('aktif', 'dibatasi')")
+    .get(bersih) ?? null;
+}
+
+/** Harga paket lama dibagi paket baru. Paket tanpa harga tetap dinilai setara. */
+function bandingHarga(lama, baru) {
+  const harga = (id) => PAKET.find((p) => p.id === id)?.hargaNormal;
+  return harga(lama) && harga(baru) ? harga(lama) / harga(baru) : 1;
 }
 
 /**
@@ -137,17 +146,21 @@ export function aktifkanLangganan({ paymentId, email, paket, periode = 'bulanan'
   //
   // Kalau langganan sebelumnya sudah lewat, baru mulai dari sekarang.
   const terakhir = db.prepare(`
-    SELECT selesai_at FROM langganan
+    SELECT paket, selesai_at FROM langganan
     WHERE user_id = ? AND status = 'aktif'
     ORDER BY selesai_at DESC LIMIT 1
   `).get(pengguna.id);
 
   const sekarang = now();
-  const mulaiDari = terakhir?.selesai_at && terakhir.selesai_at > sekarang
-    ? terakhir.selesai_at
-    : sekarang;
+  const sisaMs = Math.max(0, (terakhir?.selesai_at ?? 0) - sekarang);
+  const gantiPaket = sisaMs > 0 && terakhir.paket !== paketBersih;
+  const mulaiDari = sisaMs > 0 && !gantiPaket ? terakhir.selesai_at : sekarang;
 
-  const selesaiAt = mulaiDari + hari * 24 * 60 * 60 * 1000;
+  // Ganti paket berlaku sekarang juga. Sisa masa paket lama tidak hangus, tetapi
+  // juga tidak ikut naik harga: ia diubah menjadi masa paket baru menurut
+  // perbandingan harga keduanya.
+  const bawaan = gantiPaket ? sisaMs * bandingHarga(terakhir.paket, paketBersih) : 0;
+  const selesaiAt = Math.round(mulaiDari + hari * 24 * 60 * 60 * 1000 + bawaan);
 
   // ── 6. Tandai langganan lama sebagai digantikan ───────────────────────────
   //
@@ -200,6 +213,33 @@ export function aktifkanLangganan({ paymentId, email, paket, periode = 'bulanan'
       ? `Langganan ${paketBersih} diperpanjang ${hari} hari untuk ${pengguna.email}.`
       : `Langganan ${paketBersih} aktif ${hari} hari untuk ${pengguna.email}.`,
   };
+}
+
+/**
+ * Akhiri langganan yang dananya sudah dikembalikan.
+ *
+ * Kalau pembayaran itu memperpanjang langganan lain yang masih berjalan,
+ * langganan sebelumnya dihidupkan lagi: masa yang sudah dibayar tetap miliknya.
+ *
+ * Mengembalikan true kalau setelah itu tidak ada langganan berbayar yang tersisa.
+ */
+export function batalkanLangganan(paymentId) {
+  const db = getDb();
+  const baris = db.prepare("SELECT id, user_id FROM langganan WHERE payment_id = ? AND status <> 'dibatalkan'").get(paymentId);
+  if (!baris) return false;
+  const sekarang = now();
+  const aktif = db.prepare("SELECT 1 FROM langganan WHERE user_id = ? AND status = 'aktif' AND (selesai_at IS NULL OR selesai_at > ?)");
+  db.prepare("UPDATE langganan SET status = 'dibatalkan', selesai_at = min(selesai_at, ?) WHERE id = ?").run(sekarang, baris.id);
+  if (!aktif.get(baris.user_id, sekarang)) {
+    db.prepare(`
+      UPDATE langganan SET status = 'aktif' WHERE id = (
+        SELECT id FROM langganan
+        WHERE user_id = ? AND status = 'diperpanjang' AND selesai_at > ?
+        ORDER BY selesai_at DESC LIMIT 1
+      )
+    `).run(baris.user_id, sekarang);
+  }
+  return !aktif.get(baris.user_id, sekarang);
 }
 
 /**

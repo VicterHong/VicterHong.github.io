@@ -49,108 +49,52 @@ const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const T = await import(join(AKAR, 'backend', 'src', 'email', 'templates.mjs'));
 
-/** Semua template beserta data contohnya — satu tempat untuk uji menyeluruh. */
-const SEMUA = [
-  {
-    nama: 'reset-sandi',
-    buat: () => T.templateResetSandi({ nama: 'Victer', tautan: 'https://contoh.id/reset?token=abc123', berlakuMenit: 60 }),
-    wajibAda: ['Victer', 'https://contoh.id/reset?token=abc123', '60 menit'],
-    judulHarus: /sandi/i,
-  },
-  {
-    nama: 'kode-hapus-akun',
-    buat: () => T.templateKodeHapusAkun({ nama: 'Victer', kode: '483920', berlakuMenit: 15, sisaHari: 30 }),
-    wajibAda: ['Victer', '483920', '15 menit', '30'],
-    judulHarus: /hapus/i,
-  },
-  {
-    nama: 'kode-batal-hapus',
-    buat: () => T.templateKodeBatalHapus({ nama: 'Victer', kode: '112233', berlakuMenit: 15, sisaHari: 22 }),
-    wajibAda: ['Victer', '112233', '22'],
-    judulHarus: /batal|pulih/i,
-  },
-  {
-    nama: 'selamat-datang',
-    buat: () => T.templateSelamatDatang({ nama: 'Victer', email: 'victer@contoh.id', tautanVerifikasi: 'https://contoh.id/verifikasi?t=xyz' }),
-    wajibAda: ['Victer', 'victer@contoh.id', 'https://contoh.id/verifikasi'],
-    judulHarus: /selamat datang/i,
-  },
-  {
-    nama: 'masuk-perangkat-baru',
-    buat: () => T.templateMasukPerangkatBaru({
-      nama: 'Victer', perangkat: 'Chrome di Android', lokasi: 'Jakarta, Indonesia',
-      ip: '103.10.20.30', waktu: 1760000000000,
-    }),
-    wajibAda: ['Victer', 'Chrome di Android', 'Jakarta, Indonesia', '103.10.20.30'],
-    judulHarus: /masuk/i,
-  },
-  {
-    nama: 'struk-pembayaran',
-    buat: () => T.templateStrukPembayaran({
-      nama: 'Victer', email: 'victer@contoh.id', nomorPesanan: 'VIV-2026-0001',
-      paket: 'Profesional', periode: 'Tahunan (12 bulan)', jumlah: 'Rp1.500.000',
-      status: 'Lunas', waktu: 1760000000000,
-    }),
-    wajibAda: ['Victer', 'VIV-2026-0001', 'Profesional', 'Rp1.500.000', 'Lunas'],
-    judulHarus: /pembayaran|struk/i,
-  },
-  {
-    nama: 'akun-dinonaktifkan',
-    buat: () => T.templateAkunDinonaktifkan({ nama: 'Victer', sisaHari: 30, tautanPulihkan: 'https://contoh.id/pemulihan' }),
-    wajibAda: ['Victer', '30', 'https://victer.is-a.dev/pemulihan'],
-    judulHarus: /nonaktif/i,
-  },
-  {
-    nama: 'kode-masuk',
-    buat: () => T.templateKodeMasuk({ nama: 'Victer', kode: '998877', berlakuMenit: 10, lokasi: 'Bandung', ip: '10.0.0.1' }),
-    wajibAda: ['Victer', '998877', '10 menit'],
-    judulHarus: /kode masuk/i,
-  },
-  // ── SIKLUS LANGGANAN ──────────────────────────────────────────────────────
-  {
-    nama: 'langganan-akan-berakhir',
-    buat: () => T.templateLanggananAkanBerakhir({
-      nama: 'Victer', paket: 'Profesional', sisaHari: 7,
-      tanggalBerakhir: Date.now() + 7 * 86400000, jumlah: 'Rp1.500.000',
-    }),
-    wajibAda: ['Victer', 'Profesional', '7'],
-    judulHarus: /berakhir/i,
-  },
-  {
-    nama: 'langganan-berakhir',
-    buat: () => T.templateLanggananBerakhir({
-      nama: 'Victer', paket: 'Profesional', tanggalBerakhir: Date.now(),
-    }),
-    wajibAda: ['Victer', 'Profesional'],
-    judulHarus: /berakhir/i,
-  },
-  {
-    nama: 'langganan-diperpanjang',
-    buat: () => T.templateLanggananDiperpanjang({
-      nama: 'Victer', paket: 'Profesional',
-      tanggalBerakhir: Date.now() + 365 * 86400000, nomorPesanan: 'VIV-2026-0001',
-    }),
-    wajibAda: ['Victer', 'Profesional', 'VIV-2026-0001'],
-    judulHarus: /aktif|diperpanjang/i,
-  },
-  {
-    nama: 'pembayaran-gagal',
-    buat: () => T.templatePembayaranGagal({
-      nama: 'Victer', paket: 'Standar', jumlah: 'Rp79.000', alasan: 'Kartu ditolak', sisaHari: 7,
-    }),
-    wajibAda: ['Victer', 'Standar', 'Rp79.000', 'Kartu ditolak'],
-    judulHarus: /gagal/i,
-  },
-  {
-    nama: 'token-akan-kedaluwarsa',
-    buat: () => T.templateTokenAkanKedaluwarsa({
-      nama: 'Victer', labelToken: 'Production API', sisaHari: 14,
-      tanggalKedaluwarsa: Date.now() + 14 * 86400000,
-    }),
-    wajibAda: ['Victer', 'Production API', '14'],
-    judulHarus: /kedaluwarsa/i,
-  },
-];
+const { CONTOH } = await import(join(AKAR, 'email-src', 'contoh.mjs'));
+
+/** Data yang harus terbaca di setiap email, dan pola subjeknya. */
+const WAJIB = {
+  'reset-sandi': [/sandi/i, 'token=abc123', '60 menit'],
+  'kode-hapus-akun': [/hapus/i, '483920', '15 menit', '30 hari'],
+  'kode-batal-hapus': [/batal|pulih/i, '112233', '22 hari'],
+  'selamat-datang': [/selamat datang/i, 'rina@contoh.id', '/klien'],
+  'masuk-perangkat-baru': [/masuk/i, 'Chrome di Android', 'Bandung, Indonesia', '103.10.20.30', '10.15 WIB', '/keamanan'],
+  'struk-pembayaran': [/pembayaran/i, 'pay_4f0c1a9be27d5530c8a1f6e2', 'Master Plan', 'Rp2.250.000', 'Lunas'],
+  'akun-dinonaktifkan': [/nonaktif/i, '30 hari', '/sign-in'],
+  'kode-masuk': [/kode masuk/i, '998877', '10 menit'],
+  'langganan-akan-berakhir': [/berakhir/i, 'Tracklist Plan', '7 hari', '29 Desember 2026', '/pricing'],
+  'langganan-berakhir': [/berakhir/i, 'Tracklist Plan', '/pricing'],
+  'langganan-diperpanjang': [/aktif/i, 'Studio Plan', '22 Desember 2027'],
+  'pembayaran-gagal': [/gagal/i, 'Tracklist Plan', 'Rp63.200', 'Ditolak oleh bank', '/pricing'],
+  'token-akan-kedaluwarsa': [/kedaluwarsa/i, 'Tim produk', '14 hari'],
+};
+const SEMUA = Object.entries(CONTOH).map(([nama, hasil]) => {
+  const [judulHarus, ...data] = WAJIB[nama];
+  return { nama, buat: () => hasil, judulHarus, wajibAda: ['Rina Wijaya', ...data] };
+});
+
+test('semua email yang dikompilasi punya contoh dan daftar data wajib', () => {
+  assert.equal(SEMUA.length, T.daftarTemplate().length);
+});
+
+test('tombol menjadi tautan sungguhan, bukan tag yang tidak dikompilasi', () => {
+  // Isi <mj-table> dan <mj-raw> tidak dikompilasi MJML. Email lama menaruh
+  // tombolnya di sana, dan yang sampai ke pembaca hanya teks tanpa tautan.
+  for (const { nama, buat } of SEMUA) {
+    const { html, teks } = buat();
+    assert.doesNotMatch(html, /<\/?mj-/, nama);
+    for (const [alamat] of teks.matchAll(/^https:\/\/\S+$/gm)) {
+      assert.ok(html.includes(`href="${alamat.replaceAll('&', '&amp;')}"`), `${nama}: ${alamat} bukan tautan di HTML`);
+    }
+  }
+});
+
+test('teks email tidak memuat simbol dan alamat dari desain lama', () => {
+  for (const { nama, buat } of SEMUA) {
+    const { subjek, teks, html } = buat();
+    assert.doesNotMatch(subjek + teks, /[—–·›→✓•]|KENAPA|<!--/, nama);
+    assert.doesNotMatch(html, /victer\.is-a\.dev|border-left/, nama);
+  }
+});
 
 // ── 1. Bentuk hasil ───────────────────────────────────────────────────────────
 
@@ -247,7 +191,7 @@ test('semua HTML memakai tabel (Outlook) dan lebar 600px (standar)', () => {
   }
 });
 
-test('semua HTML mendeklarasikan skema gelap (cegah pembalikan warna otomatis)', () => {
+test('semua HTML mendeklarasikan skema warna (cegah pembalikan warna otomatis)', () => {
   for (const t of SEMUA) {
     const hasil = t.buat();
     // ── CATATAN: META INI DITAMBAHKAN LEWAT <mj-raw> ───────────────────────
@@ -260,7 +204,7 @@ test('semua HTML mendeklarasikan skema gelap (cegah pembalikan warna otomatis)',
     assert.ok(
       hasil.html.includes('color-scheme'),
       `${t.nama}: tanpa color-scheme, klien email tertentu membalik warna ` +
-      `secara otomatis — teks gelap di latar gelap, tidak terbaca. ` +
+      `secara otomatis dan teksnya bisa tidak terbaca. ` +
       `Meta ini disisipkan lewat <mj-raw> di <mj-head>.`
     );
   }
@@ -363,7 +307,7 @@ test('email masuk perangkat baru memberi cara mengamankan akun', () => {
 test('struk pembayaran memuat nomor pesanan dan jumlah', () => {
   const hasil = T.templateStrukPembayaran({
     nama: 'A', email: 'a@b.id', nomorPesanan: 'VIV-001',
-    paket: 'Standar', periode: 'Bulanan', jumlah: 'Rp150.000', status: 'Lunas',
+    paket: 'Tracklist Plan', periode: '1 bulan', jumlah: 'Rp150.000', status: 'Lunas',
   });
   assert.ok(hasil.html.includes('VIV-001'), 'nomor pesanan harus ada (bukti transaksi)');
   assert.ok(hasil.html.includes('Rp150.000'), 'jumlah harus ada');

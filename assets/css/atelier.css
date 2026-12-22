@@ -1,0 +1,215 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+
+:root {
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --display: 'Instrument Serif', Georgia, serif;
+  --ease-studio: cubic-bezier(.22, 1, .36, 1);
+}
+
+body { font-family: var(--sans); }
+:where(button, input, select, textarea) { font-family: inherit; }
+.portfolio,
+.public-page {
+  --gutter: clamp(20px, 5.6vw, 92px);
+  --frame: 1640px;
+  --bg: #111210;
+  --bg-card: #1b1c19;
+  --bg-soft: #181916;
+  --accent: #e3bf85;
+  --accent-light: #f2d8ac;
+  --radius-ctl: 8px;
+  --radius: 12px;
+  --text: #f6f4ed;
+  --text-dim: #c1c1b9;
+  --text-faint: #a6a69e;
+  --line: #383934;
+  color: var(--text);
+}
+
+:is(.portfolio, .public-page) :where(h1, h2, h3, .project-name, .section-title, .btn, .brand-text, .footer-merek-teks) {
+  font-family: inherit;
+}
+
+.portfolio-header,
+.hero {
+  --bg: #f7f5ee;
+  --surface-1: #fffef9;
+  --surface-3: #edeae2;
+  --line: #d4d2c9;
+  --line-soft: #dedbd2;
+  --line-strong: #89877e;
+  --text: #21221e;
+  --text-dim: #504f47;
+  --text-faint: #615f56;
+  --accent: #82511e;
+  --accent-line: #a3784a;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.portfolio-header { border-bottom: 1px solid var(--line-soft); }
+.portfolio-header .site-header-inner {
+  max-width: var(--frame);
+  padding: 12px var(--gutter);
+}
+.portfolio-header .brand-logo { box-shadow: none; }
+.portfolio-header .brand-text { color: var(--text); letter-spacing: -.025em; }
+.portfolio-header .nav-signin {
+  border-radius: var(--radius-ctl);
+  min-height: 44px;
+  gap: 12px;
+  justify-content: center;
+}
+.portfolio-header :is(.nav-more-links, .nav-akun-menu) {
+  background: var(--surface-1);
+  border-color: var(--line);
+  box-shadow: 0 12px 28px rgb(47 39 21 / 12%);
+}
+.portfolio-header .nav-akun-avatar { color: #332411; background: #ebdfca; }
+.portfolio-header :is(.nav-akun-tautan, .nav-akun-keluar):hover { background: var(--surface-3); }
+.portfolio-header .nav-akun-keluar { color: #a43229; }
+
+.footer-legal .cookie-fab {
+  position: static;
+  width: auto;
+  height: 44px;
+  gap: 5px;
+  font: inherit;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  animation: none;
+}
+.footer-legal .cookie-fab:hover { color: var(--accent); }
+
+/* One line of live type. The shadow becomes the next line of the roller. */
+.type-reel {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: clip;
+  line-height: 1.4;
+  white-space: pre;
+  pointer-events: none;
+}
+.type-reel i { font: inherit; display: inline-block; }
+
+.public-page { background: var(--bg); }
+.public-page :is(.legal-bagian, .pricing-page [id]) { scroll-margin-top: 92px; }
+.public-page .legal-bagian :is(a, code) { overflow-wrap: anywhere; }
+.public-page [data-cookie-settings][hidden] { display: none; }
+.public-page :is(.pricing-sub, .dialog-bayar-info) a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portfolio-header :is(.nav-more-links a, .nav-more summary) { min-height: 44px; }
+.portfolio-header .nav-more-links a { display: flex; align-items: center; }
+@media (min-width: 901px) {
+  .portfolio-header .nav-more-links {
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1020px) {
+  .portfolio-header .site-nav { gap: 16px; }
+}
+@media (max-width: 900px) {
+  .portfolio-header .site-header-inner { padding-block: 9px; }
+  .portfolio-header .site-nav {
+    gap: 0;
+    background: var(--bg);
+    box-shadow: 0 16px 20px rgb(47 39 21 / 12%);
+  }
+  .portfolio-header .nav-more-links { box-shadow: none; }
+  .portfolio-header .nav-signin { gap: 8px; padding-inline: 12px; }
+}
+@media (max-width: 370px) {
+  .portfolio-header .nav-signin span:not(.type-reel) { display: none; }
+}
+
+.portfolio .hero-stats dt { text-transform: none; letter-spacing: 0; }
+.portfolio .hero-stats dd { font-family: inherit; font-variant-numeric: tabular-nums; }
+
+:is(.portfolio .hero, .portfolio-header) :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.portfolio .btn-primary:not(.hero-actions *) {
+  background: var(--accent);
+  box-shadow: none;
+  color: #1c1913;
+}
+.portfolio .btn-primary:not(.hero-actions *):hover { background: var(--accent-light); }
+.portfolio .btn-ghost { box-shadow: none; }
+.portfolio .section .btn-ghost { background: transparent; }
+.portfolio .section .btn-ghost:hover { background: #ffffff0d; }
+
+@media (min-width: 901px) {
+  .site-nav > a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-nav > a::after,
+  .site-nav > a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .site-nav > a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, .btn, .nav-signin, .service-quote, .contact-link, .project-link, .kam-sisi-item, summary) {
+    transition: scale .2s var(--ease-studio), color .2s, background-color .2s, border-color .2s;
+  }
+  :is(button:enabled, .btn, .nav-signin, .service-quote, .contact-link, .project-link, summary):active {
+    scale: .975;
+  }
+  :is(.nav-signin, .btn, .service-quote, .contact-link, .project-link, .kam-sisi-item) svg {
+    transition: translate .32s var(--ease-studio);
+  }
+  :is(.nav-signin, .btn, .service-quote, .contact-link, .project-link, .kam-sisi-item):is(:hover, :focus-visible) svg {
+    translate: 3px 0;
+  }
+  .hero-actions .btn-ghost:is(:hover, :focus-visible) svg { translate: 0 3px; }
+  .site-nav > a::after { transition: transform .32s var(--ease-studio); }
+  .nav-more[open] .nav-more-links,
+  .nav-akun-menu:not([hidden]),
+  .site-nav.is-open {
+    animation: open-menu .28s var(--ease-studio);
+  }
+}
+
+@keyframes open-menu {
+  from { clip-path: inset(0 0 100%); translate: 0 -6px; }
+  to { clip-path: inset(0); translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -3,15 +3,15 @@
 Panduan untuk pemilik portofolio: cara menerbitkan token akses, mencabutnya, dan
 membaca catatan akses.
 
-**Live:** https://victerhong.github.io
-**Halaman proyek:** https://victerhong.github.io/s/e7kz4swubfvg/
+**Live:** https://portfolio-victer.pages.dev
+**Halaman proyek:** https://portfolio-victer.pages.dev/s/e7kz4swubfvg/
 
 ---
 
 ## Arsitektur singkat
 
 ```
-Pengunjung → GitHub Pages (statis, publik)
+Pengunjung → Cloudflare Pages (situs publik)
                 ↓ token dimasukkan
              Tunnel Cloudflare
                 ↓
@@ -28,7 +28,26 @@ atau token lolos verifikasi.
 
 ## Perintah sehari-hari
 
-Semua perintah dijalankan dari `/home/ubuntu/portfolio-victer/backend`.
+Jalankan perintah `node src/admin-cli.mjs` dari direktori `backend/` di host layanan. Gunakan konfigurasi dan identitas operator yang sesuai dengan lingkungan tujuan.
+
+### Status akun
+
+Pastikan alamat email dan status akun sebelum mengambil tindakan. Contoh pemeriksaan hanya baca:
+
+```sh
+node src/admin-cli.mjs akun --aksi lihat --email klien@example.com
+```
+
+Ganti `lihat` dengan tindakan yang sudah disetujui. Alasan dapat dibaca pemilik akun setelah verifikasi identitas. Gunakan penjelasan singkat tentang dampak dan langkah yang tersedia, tanpa data pihak lain atau informasi internal.
+
+| Aksi | Argumen tambahan | Dampak |
+| --- | --- | --- |
+| `batasi` | `--alasan "..."`, opsional `--hari N` | Tetap bisa masuk dan membaca ulang materi yang telah dibuka. Periksa izin untuk tindakan baru. |
+| `tangguhkan` | `--alasan "..." --hari N`, N positif | Sesi akun dicabut dan akses ditangguhkan sampai batas waktu. |
+| `blokir` | `--alasan "..."` tanpa durasi | Sesi dicabut dan akun tidak dapat masuk. Tidak ada tanggal selesai otomatis. |
+| `pulihkan` | Tidak ada | Angkat pembatasan secara manual. Sesi yang sudah dicabut tidak dihidupkan kembali. |
+
+Jalankan `lihat` lagi dan periksa catatan audit sesudah tindakan. Catat waktu serta hasil, tanpa menyimpan ulang kredensial. Untuk menguji perilaku gunakan akun simulasi dan `node --test backend/test/akun-pembatasan.test.mjs` dari akar repositori. Lihat juga [panduan klien](https://portfolio-victer.pages.dev/docs#status-akun).
 
 ### Menerbitkan token
 
@@ -198,7 +217,7 @@ sudo systemctl restart portfolio-token
 | `MAX_FAILED_ATTEMPTS` | 12 | Batas kegagalan beruntun |
 | `MAX_DEVICES` | 3 | Batas sesi aktif per token |
 | `SESSION_DURATION_HOURS` | 24 | Durasi session cookie |
-| `ALLOWED_ORIGINS` | `https://victerhong.github.io` | Origin yang boleh mengakses API |
+| `ALLOWED_ORIGINS` | `https://portfolio-victer.pages.dev` | Origin yang boleh mengakses API |
 
 ---
 
@@ -319,9 +338,16 @@ curl -s http://127.0.0.1:8788/api/health
 
 ### Alamat backend berubah
 
-Quick tunnel Cloudflare memberi URL acak yang berubah saat restart. Skrip tunnel
-mendeteksi URL baru dan otomatis menulisnya ke `backend-url.json` di repo, lalu push.
-Frontend membaca berkas itu setiap kali halaman dibuka.
+`backend/scripts/tunnel.sh` mengumumkan alamat baru ke R2 lewat `alamat-backend.mjs`, dan Worker membacanya dalam 30 detik. Situs tidak perlu dibangun ulang. Kalau akun atau proyek tidak bisa dibuka:
+
+```bash
+node backend/scripts/alamat-backend.mjs          # alamat yang sedang dipakai Worker
+tail -30 ~/.hermes/logs/portfolio-tunnel.log     # alamat yang diberikan cloudflared
+node backend/scripts/alamat-backend.mjs https://nama.trycloudflare.com
+curl -s https://portfolio-victer.pages.dev/api/ready
+```
+
+Kalau R2 tidak bisa ditulis, skrip itu memakai cadangan: `backend-url.json` di cabang main. Lihat [panduan produksi](PRODUCTION.md).
 
 ---
 
@@ -329,7 +355,9 @@ Frontend membaca berkas itu setiap kali halaman dibuka.
 
 - Token disimpan **hanya sebagai hash** (SHA-256 + salt). Bocornya database tidak
   langsung membuat token bisa dipakai.
-- Session cookie: **httpOnly, Secure, SameSite=None** — tidak bisa diakses JS.
+- Sesi akun (`portfolio_session`) dan sesi token proyek (`portfolio_proyek`) memakai cookie terpisah: **httpOnly, Secure, SameSite=Lax**.
+- Alamat IP pengunjung dari `X-Client-IP` hanya dipercaya kalau permintaan membawa kunci Worker (`X-Edge-Key`). Permintaan langsung ke tunnel memakai alamat yang dicatat Cloudflare.
+- `/media/` hanya melayani folder `spotlight/`. Cadangan database, foto profil dan alamat backend di bucket yang sama tidak punya alamat publik.
 - Rahasia ada di `~/.portfolio-token/service.env` dengan izin `600`, di luar repo.
 - API hanya menerima permintaan dari origin yang terdaftar (CORS).
 - Layanan hanya mendengarkan di `127.0.0.1`; akses publik lewat tunnel.
@@ -440,26 +468,7 @@ ls -lh ~/.portfolio-token/archive/
 
 ## CI/CD (GitHub Actions)
 
-Setiap push & pull request menjalankan **5 job** (`.github/workflows/ci.yml`):
-
-| Job | Yang diperiksa |
-|-----|----------------|
-| **Test backend** | Sintaks semua modul + 153 test |
-| **Preflight situs** | Berkas wajib, anggaran performa, pemindaian rahasia, discovery sinkron |
-| **Struktur HTML** | Halaman wajib, meta SEO/AEO, gate di halaman token |
-| **Panel admin** | Sintaks JS, fitur wajib (filter, modal, tab) |
-| **Dokumentasi** | Dokumen wajib ada, tidak ada rahasia |
-
-**Kenapa penting:** bug filter (argumen `url` tidak diteruskan) yang pernah
-terjadi sekarang **tertangkap otomatis** sebelum sampai produksi.
-
-```bash
-# Jalankan semua pemeriksaan secara lokal sebelum push
-cd backend && npm test
-cd .. && node scripts/preflight.mjs
-```
-
----
+Lihat [konfigurasi CI](../.github/workflows/ci.yml) untuk cabang dan pemicu yang berlaku. Pemeriksaan mencakup tes backend, preflight situs, struktur HTML, panel admin dan dokumentasi. Untuk pemeriksaan lokal dari akar repo, ikuti [urutan build dan tes](PRODUCTION.md#menyiapkan-rilis). Keberhasilan CI tidak membuktikan bahwa artefak sudah terbit.
 
 ## Backup database (otomatis)
 

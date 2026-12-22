@@ -21,8 +21,8 @@
 const JALUR_API = '/api/pricing';
 const TIMEOUT_MS = 8000;
 
-/** Halaman kontak — tujuan semua tautan ajakan. */
-const HREF_KONTAK = '/home#89fk39';
+/** Nama publik dan ID paket pada tagihan. */
+const editions = { gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: 'Master Plan', enterprise: 'Studio Plan' };
 
 const NS = 'http://www.w3.org/2000/svg';
 const JALUR_CEK = 'M20 6 9 17l-5-5';
@@ -55,30 +55,10 @@ function ikon(jalur, ukuran = 11, tebal = 4, bulat = true) {
   return svg;
 }
 
-/** Panah keluar — dua elemen, bukan satu path dengan dua `M`. */
-function panahKeluar() {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('width', '14');
-  svg.setAttribute('height', '14');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  const p1 = document.createElementNS(NS, 'path');
-  p1.setAttribute('d', 'M7 7h10v10');
-  const p2 = document.createElementNS(NS, 'path');
-  p2.setAttribute('d', 'M7 17 17 7');
-  svg.append(p1, p2);
-  return svg;
-}
-
 function tombol(teks, gaya, href) {
   const a = el('a', `tombol tombol--${gaya}`);
   a.href = href;
-  a.append(teks, ' ', panahKeluar());
+  a.textContent = teks;
   return a;
 }
 
@@ -116,7 +96,7 @@ function gambarTabel(data) {
   // Judul tabel — untuk pembaca layar. Pengguna yang melihat sudah punya
   // judul bagian di atasnya, jadi tidak perlu diulang.
   const caption = el('caption', null,
-    `Perbandingan fitur paket ${data.kolom.map((k) => k.nama).join(', ')}`);
+    `Perbandingan fitur paket ${data.kolom.map((k) => editions[k.id] || k.nama).join(', ')}`);
   table.appendChild(caption);
 
   // ── Kepala ──
@@ -128,7 +108,7 @@ function gambarTabel(data) {
   trHead.appendChild(thFitur);
 
   for (const k of data.kolom) {
-    const th = el('th', k.unggulan ? 'kolom-unggulan' : null, k.nama);
+    const th = el('th', k.unggulan ? 'kolom-unggulan' : null, editions[k.id] || k.nama);
     th.setAttribute('scope', 'col');
     trHead.appendChild(th);
   }
@@ -188,7 +168,6 @@ function gambarTabel(data) {
   // menelusuri seluruh sel tanpa perlu digulir.
   const petunjuk = el('p', 'tabel-petunjuk');
   petunjuk.setAttribute('aria-hidden', 'true');
-  petunjuk.appendChild(ikon('M5 12h14 M13 6l6 6-6 6', 14, 2, true));
   petunjuk.appendChild(document.createTextNode(' Geser tabel untuk melihat paket lain'));
 
   wrap.append(petunjuk, table);
@@ -196,22 +175,14 @@ function gambarTabel(data) {
 }
 
 /** Catatan + ajakan di bawah tabel. */
-function gambarAksi(data) {
+function gambarAksi() {
   const frag = document.createDocumentFragment();
 
-  // Cari paket unggulan — ajakannya mengarah ke sana.
-  const unggulan = data.paket.find((p) => p.unggulan) ?? data.paket[0];
-
   const aksi = el('div', 'tabel-aksi');
-  aksi.appendChild(tombol(
-    unggulan ? `Mulai dengan ${unggulan.nama}` : 'Mulai dari sini',
-    'utama',
-    HREF_KONTAK,
-  ));
-  aksi.appendChild(tombol('Lihat halaman harga', 'sekunder', '/pricing'));
-
+  aksi.appendChild(tombol('Bandingkan harga', 'utama', '/pricing#paket'));
+  aksi.appendChild(tombol('Coba demo Studio', 'sekunder', '/pricing#studio-demo'));
   const catatan = el('p', 'tabel-catatan');
-  catatan.textContent = 'Bisa berhenti kapan saja. Tidak ada biaya tersembunyi.';
+  catatan.textContent = 'Untuk memakai ulang kode, bahas ruang lingkup lisensi Studio terlebih dahulu.';
 
   frag.append(aksi, catatan);
   return frag;
@@ -247,7 +218,7 @@ async function mulai() {
 
   try {
     const data = await ambilData();
-    wadah.replaceChildren(gambarTabel(data), gambarAksi(data));
+    wadah.replaceChildren(gambarTabel(data), gambarAksi());
     wadah.setAttribute('aria-busy', 'false');
     wadah.dataset.siap = 'true';
   } catch (err) {

@@ -93,7 +93,8 @@ import { slaSummary, slaReport } from './sla.mjs';
 import { liveness, readiness } from './health.mjs';
 import { isValidSlug, loadLockedContent, sampleLockedContent, loadOwnerDemo } from './content.mjs';
 import { listProjects, isKnownProject } from './projects.mjs';
-import { buildPricing } from './pricing.mjs';
+import { PAKET, buildPricing } from './pricing.mjs';
+import { langgananPengguna } from './langganan-aktivasi.mjs';
 import {
   createCollection, getCollection, listCollections,
   saveItem, getItem, listItems, setItemStatus, deleteItem,
@@ -138,6 +139,7 @@ import {
 import { mulaiPembayaran, prosesWebhook, ambilPembayaran, statusPembayaran } from './checkout.mjs';
 import { ruteAuth } from './auth-routes.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
+import { bolehMasuk, responsPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { projectDetails, totalTestCount } from './project-details.mjs';
 // ── SENTINEL: inspector webhook ──────────────────────────────────────────────
 // Rutenya sudah DIKUNCI di dalam ruteSentinel() — semuanya lewat pembungkus
@@ -219,6 +221,7 @@ const PUBLIC_LIMITS = {
   '/api/token/validate': { limit: 20, windowMs: 60_000 },
   // Sesi: lebih ketat — tiap panggilan memeriksa DB + cookie.
   '/api/token/session': { limit: 10, windowMs: 60_000 },
+  '/api/token/2fa': { limit: 10, windowMs: 60_000 },
   // Form sales: paling ketat — mencegah spam lead.
   '/api/contact/sales': { limit: 5, windowMs: 60_000 },
   // Komentar publik: bisa ditulis siapa saja, rawan spam.
@@ -265,9 +268,10 @@ const PUBLIC_LIMITS = {
   // Bawaan (kalau env kosong) tetap 5/15 menit — aman kalau lupa mengisi.
   '/api/auth/masuk':    { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
   '/api/auth/daftar':   { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
-  '/api/auth/lupa':     { limit: Math.max(3, Math.floor(BATAS_AUTH / 2)), windowMs: JENDELA_AUTH },
-  '/api/auth/2fa':      { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
-  '/api/auth/totp':     { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/lupa-sandi':  { limit: Math.max(3, Math.floor(BATAS_AUTH / 2)), windowMs: JENDELA_AUTH },
+  '/api/auth/reset-sandi': { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/2fa':         { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/checkout/2fa':     { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
 
   // ── Endpoint baca yang di-cache (batas bisa longgar) ─────────────────────
   // /api/ready melakukan query DB + tulis disk + statfs tiap panggilan.
@@ -664,6 +668,13 @@ function defaultRoot() {
   return resolve(import.meta.dirname, '..', '..');
 }
 
+// Token proyek bisa dibagikan. Jangan ungkap alasan atau identitas pemilik.
+function cekPemilikToken(row) {
+  const pemilikToken = row.issued_to && cariPengguna(row.issued_to);
+  if (!pemilikToken || bolehMasuk(pemilikToken)) return null;
+  return { status: 403, body: { ok: false, error: 'token_nonaktif', message: 'Akses token ini tidak aktif.' } };
+}
+
 /**
  * Verifikasi token untuk satu proyek.
  * Mengembalikan { row, error } — error berisi { status, body } kalau gagal.
@@ -702,6 +713,9 @@ function verifyToken(req, body, { projectSlug = '', action = 'validate' } = {}) 
     return { error: { status: 403, body: { ok: false, error: 'token_proyek_lain', message: 'Token ini tidak berlaku untuk proyek tersebut.' } } };
   }
 
+  const ditolak = cekPemilikToken(row);
+  if (ditolak) return { error: ditolak };
+
   const problem = tokenProblem(row);
   if (problem) {
     recordEvent({ tokenId: row.id, projectSlug, action, outcome: problem, ip, userAgent, country });
@@ -729,7 +743,15 @@ function verifyToken(req, body, { projectSlug = '', action = 'validate' } = {}) 
 }
 
 /**
- * Verifikasi session cookie.
+ * Cookie sesi untuk token proyek, terpisah dari `portfolio_session` milik akun.
+ * Keduanya hidup di origin yang sama: kalau namanya sama, membuka proyek
+ * dengan token akan mengeluarkan pengunjung dari akunnya sendiri.
+ */
+const COOKIE_PROYEK = 'portfolio_proyek';
+const OPSI_COOKIE_PROYEK = { httpOnly: true, secure: true, sameSite: 'Lax' };
+
+/**
+ * Verifikasi sesi token proyek.
  * Mengembalikan { tokenRow, sessionRow, error }.
  */
 function verifySession(req, { projectSlug = '', action = 'content' } = {}) {
@@ -737,7 +759,7 @@ function verifySession(req, { projectSlug = '', action = 'content' } = {}) {
   const userAgent = String(req.headers['user-agent'] ?? '').slice(0, 300);
   const country = clientCountry(req);
   const cookies = parseCookies(req);
-  const sessionId = cookies.portfolio_session ?? '';
+  const sessionId = cookies[COOKIE_PROYEK] ?? '';
 
   if (!sessionId) {
     recordEvent({ projectSlug, action, outcome: 'tanpa_sesi', ip, userAgent, country });
@@ -768,6 +790,9 @@ function verifySession(req, { projectSlug = '', action = 'content' } = {}) {
     });
     return { error: { status: 403, body: { ok: false, error: 'token_proyek_lain', message: 'Token ini tidak berlaku untuk proyek tersebut.' } } };
   }
+
+  const ditolak = cekPemilikToken(tokenRow);
+  if (ditolak) return { error: ditolak };
 
   const problem = tokenProblem(tokenRow);
   if (problem) {
@@ -912,7 +937,10 @@ function wajibSudoPembayaran(req, emailDiminta) {
   }
 
   const pengguna = cariPengguna(sesi.tokenRow.issued_to);
-  if (!pengguna || pengguna.status !== 'aktif') {
+  // Pembayaran memakai gerbang yang sama dengan login: akun 'dibatasi'
+  // tetap boleh membayar (sering kali justru itu yang menyelesaikan
+  // pembatasannya), akun yang ditangguhkan atau diblokir tidak.
+  if (!pengguna || !bolehMasuk(pengguna)) {
     return {
       ok: false,
       status: 403,
@@ -1189,7 +1217,7 @@ export const routes = [
       }
 
       const pengguna = cariPengguna(sesi.tokenRow.issued_to);
-      if (!pengguna || pengguna.status !== 'aktif') {
+      if (!pengguna || !bolehMasuk(pengguna)) {
         return sendJson(res, 200, { ok: true, masuk: false, masuk_url: '/sign-in?lanjut=%2Fpricing' });
       }
 
@@ -1218,6 +1246,8 @@ export const routes = [
         // paket yang berlaku untuk akun tanpa langganan berbayar — dan justru
         // itulah yang membuat tombol paket Gratis bisa ditandai dengan benar.
         paket: paketPengguna(pengguna.id),
+        // Halaman harga membuka pembelian lagi menjelang tanggal ini.
+        paket_berakhir_pada: langgananPengguna(pengguna.id)?.selesai_at ?? null,
         punya_2fa: punya2fa,
         // Sudo aktif = tidak perlu kode lagi (baru saja masuk lewat 2FA,
         // atau baru saja memverifikasi). Jendela 30 menit.
@@ -1254,7 +1284,7 @@ export const routes = [
       }
 
       const pengguna = cariPengguna(sesi.tokenRow.issued_to);
-      if (!pengguna || pengguna.status !== 'aktif') {
+      if (!pengguna || !bolehMasuk(pengguna)) {
         return sendJson(res, 403, { ok: false, error: 'akun_tidak_aktif', message: 'Akun tidak aktif.' });
       }
 
@@ -1373,6 +1403,22 @@ export const routes = [
         return sendJson(res, gerbang.status, gerbang.body);
       }
 
+      // Membeli paket yang lebih rendah akan menggantikan paket yang lebih
+      // tinggi sebelum masanya habis. Pembeli diminta menunggu tanggalnya.
+      const berjalan = langgananPengguna(gerbang.pengguna.id);
+      const peringkat = (id) => PAKET.findIndex((p) => p.id === id);
+      const diminta = peringkat(String(body.tier ?? '').trim());
+      if (berjalan && diminta >= 0 && peringkat(berjalan.paket) > diminta) {
+        const nama = PAKET[peringkat(berjalan.paket)].nama;
+        const sampai = berjalan.selesai_at
+          ? ` sampai ${new Date(berjalan.selesai_at).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })}` : '';
+        return sendJson(res, 409, {
+          ok: false,
+          error: 'paket_lebih_tinggi_aktif',
+          message: `${nama} Anda masih aktif${sampai}. Paket ini bisa dipilih setelah itu.`,
+        });
+      }
+
       // ── KENAPA ERROR DITANGKAP DI SINI, BUKAN DIBIARKAN KE safe() ─────────
       // `safe()` menyembunyikan pesan error 5xx jadi "kesalahan_internal" —
       // itu benar untuk mencegah kebocoran detail sistem.
@@ -1444,7 +1490,7 @@ export const routes = [
     // penting: halaman ini bisa dibuka tanpa login, jadi siapa pun yang tahu
     // ID-nya bisa melihat status pembayaran itu.
     //
-    // Yang TIDAK ditampilkan: token akses. Token hanya dikirim sekali saat
+    // Yang TIDAK ditampilkan: alamat email pembeli dan token akses. Token hanya dikirim sekali saat
     // webhook diproses — lewat email. Membiarkannya bisa diambil dari
     // halaman ini berarti siapa pun yang tahu ID-nya bisa mencuri akses.
     method: 'GET',
@@ -1467,7 +1513,6 @@ export const routes = [
           tier: bayar.tier,
           periode: bayar.periode,
           jumlah: bayar.jumlah,
-          email: bayar.email,
           status: bayar.status,
           token_terbit: bayar.tokenTerbit,
           dibuat_pada: bayar.dibuat_pada,
@@ -1678,11 +1723,8 @@ export const routes = [
         country,
       });
 
-      setCookie(res, 'portfolio_session', session.id, {
-        maxAgeSeconds: config.sessionDurationHours * 3600,
-        httpOnly: true,
-        secure: true,
-        sameSite: 'None',
+      setCookie(res, COOKIE_PROYEK, session.id, {
+        ...OPSI_COOKIE_PROYEK, maxAgeSeconds: config.sessionDurationHours * 3600,
       });
 
       sendJson(res, 200, {
@@ -1700,10 +1742,17 @@ export const routes = [
     pattern: '/api/token/logout',
     handler: safe(async (req, res) => {
       const cookies = parseCookies(req);
-      const sessionId = cookies.portfolio_session ?? '';
-      if (sessionId) {
-        destroySession(sessionId, config.secret);
+      const body = await readJson(req);
+
+      // Halaman proyek hanya menutup sesi tokennya sendiri. Keluar dari akun
+      // menutup keduanya, supaya perangkat bersama tidak menyisakan akses.
+      if (cookies[COOKIE_PROYEK]) destroySession(cookies[COOKIE_PROYEK], config.secret);
+      clearCookie(res, COOKIE_PROYEK, OPSI_COOKIE_PROYEK);
+      if (body.lingkup === 'proyek') {
+        return sendJson(res, 200, { ok: true, message: 'Sesi proyek ditutup.' });
       }
+
+      if (cookies.portfolio_session) destroySession(cookies.portfolio_session, config.secret);
       // ── OPSI HARUS SAMA DENGAN SAAT COOKIE DISET ─────────────────────────
       //
       // BUG YANG DIPERBAIKI: sebelumnya `clearCookie(res, 'portfolio_session')`
@@ -1820,12 +1869,8 @@ export const routes = [
       // dinonaktifkan tidak boleh menghasilkan sesi baru. Tanpa ini, token
       // lama menjadi pintu belakang yang melewati status akun.
       const pemilikToken = cariPengguna(identity);
-      if (pemilikToken && pemilikToken.status !== 'aktif') {
-        return sendJson(res, 403, {
-          ok: false,
-          error: pemilikToken.status === 'menunggu_hapus' ? 'menunggu_hapus' : 'akun_nonaktif',
-          message: 'Akun ini tidak aktif. Login diblokir.',
-        });
+      if (pemilikToken && !bolehMasuk(pemilikToken)) {
+        return sendJson(res, 403, { ok: false, error: 'token_nonaktif', message: 'Akses token ini tidak aktif.' });
       }
 
       // Geo dari header Cloudflare — hanya tersedia saat request berlangsung.
@@ -1864,11 +1909,8 @@ export const routes = [
         country,
       });
 
-      setCookie(res, 'portfolio_session', session.id, {
-        maxAgeSeconds: config.sessionDurationHours * 3600,
-        httpOnly: true,
-        secure: true,
-        sameSite: 'None',
+      setCookie(res, COOKIE_PROYEK, session.id, {
+        ...OPSI_COOKIE_PROYEK, maxAgeSeconds: config.sessionDurationHours * 3600,
       });
 
       sendJson(res, 200, {
@@ -2036,7 +2078,7 @@ export const routes = [
       // akun yang benar-benar ada.
       const PESAN_SALAH = 'Email atau sandi salah.';
 
-      const user = cariPengguna(email);
+      let user = cariPengguna(email);
       if (!user) {
         // ── EMAIL TIDAK TERDAFTAR: PESAN JELAS ─────────────────────────────────
         //
@@ -2100,7 +2142,30 @@ export const routes = [
       }
 
       // ── Berhasil ───────────────────────────────────────────────────────────
+      // Status dan sandi bisa berubah selama verifikasi asinkron.
+      const terkini = penggunaById(user.id);
+      if (!terkini || terkini.password_hash !== user.password_hash) {
+        return sendJson(res, 401, { ok: false, error: 'kredensial_salah', message: 'Silakan masuk kembali.' });
+      }
+      user = terkini;
       catatMasukBerhasil(user.id);
+
+      // ── Gerbang 2FA ────────────────────────────────────────────────────────
+      // Sama seperti alur token: kalau identitas ini punya 2FA aktif, JANGAN
+      // buat sesi di sini. Balas `perlu_2fa` dan biarkan klien mengirim kode.
+      //
+      // Pemeriksaan dilakukan SETELAH sandi terbukti benar — kalau sebelum,
+      // penyerang bisa mengetahui akun mana yang punya 2FA tanpa punya sandi.
+      if (totpAktif(email)) {
+        recordEvent({
+          action: 'auth_masuk', outcome: 'perlu_2fa',
+          ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
+        });
+        return sendJson(res, 200, {
+          ok: true, perlu_2fa: true,
+          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
+        });
+      }
 
       // ── GERBANG STATUS: SETELAH SANDI TERBUKTI, SEBELUM SESI DIBUAT ────────
       //
@@ -2112,7 +2177,17 @@ export const routes = [
       //   2. Alur pemulihan — panel "batalkan penghapusan" hanya boleh muncul
       //      untuk orang yang benar-benar pemilik akun, dan itu dibuktikan
       //      oleh sandi.
-      if (user.status !== 'aktif') {
+      if (!bolehMasuk(user)) {
+        // Pembatasan dijawab dengan layar status yang lengkap: judul, alasan,
+        // tanggal berakhir, dan kode rujukan untuk dukungan.
+        const dibatasi = responsPembatasan(segarkanStatusAkun(user));
+        if (dibatasi) {
+          recordEvent({
+            action: 'auth_masuk', outcome: dibatasi.error,
+            ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
+          });
+          return sendJson(res, 403, dibatasi);
+        }
         if (user.status === 'menunggu_hapus') {
           const HARI = 24 * 60 * 60 * 1000;
           const batasMs = Number(user.dihapus_pada || 0) + 30 * HARI;
@@ -2134,23 +2209,6 @@ export const routes = [
         return sendJson(res, 403, {
           ok: false, error: 'akun_nonaktif',
           message: 'Akun ini tidak aktif. Hubungi admin.',
-        });
-      }
-
-      // ── Gerbang 2FA ────────────────────────────────────────────────────────
-      // Sama seperti alur token: kalau identitas ini punya 2FA aktif, JANGAN
-      // buat sesi di sini. Balas `perlu_2fa` dan biarkan klien mengirim kode.
-      //
-      // Pemeriksaan dilakukan SETELAH sandi terbukti benar — kalau sebelum,
-      // penyerang bisa mengetahui akun mana yang punya 2FA tanpa punya sandi.
-      if (totpAktif(email)) {
-        recordEvent({
-          action: 'auth_masuk', outcome: 'perlu_2fa',
-          ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
-        });
-        return sendJson(res, 200, {
-          ok: true, perlu_2fa: true,
-          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
         });
       }
 
@@ -2239,7 +2297,7 @@ export const routes = [
       if (!gate.ok) return sendJson(res, gate.status, gate.body);
 
       const PESAN_SALAH = 'Email atau sandi salah.';
-      const user = cariPengguna(email);
+      let user = cariPengguna(email);
       if (!user) return sendJson(res, 401, { ok: false, error: 'kredensial_salah', message: PESAN_SALAH });
 
       const sisa = sisaKunci(user.id);
@@ -2265,6 +2323,12 @@ export const routes = [
         });
       }
 
+      // Status dan sandi bisa berubah selama verifikasi asinkron.
+      const terkini = penggunaById(user.id);
+      if (!terkini || terkini.password_hash !== user.password_hash) {
+        return sendJson(res, 401, { ok: false, error: 'kredensial_salah', message: 'Silakan masuk kembali.' });
+      }
+      user = terkini;
       catatMasukBerhasil(user.id);
 
       // ── GERBANG STATUS: RUTE INI JUGA MEMBUAT SESI ─────────────────────────
@@ -2277,11 +2341,13 @@ export const routes = [
       // Diperiksa SETELAH sandi dan kode 2FA terbukti benar, supaya pesan
       // status tidak membocorkan keadaan akun kepada orang yang tidak tahu
       // kredensialnya.
-      if (user.status !== 'aktif') {
+      if (!bolehMasuk(user)) {
         recordEvent({
           action: 'auth_masuk_2fa', outcome: user.status || 'nonaktif',
           ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
         });
+        const dibatasi = responsPembatasan(segarkanStatusAkun(user));
+        if (dibatasi) return sendJson(res, 403, dibatasi);
         if (user.status === 'menunggu_hapus') {
           const HARI = 24 * 60 * 60 * 1000;
           const sisaMs = Number(user.dihapus_pada || 0) + 30 * HARI - Date.now();
@@ -2416,7 +2482,7 @@ export const routes = [
       // respons sukses dikirim SETELAH hasil diketahui, dan pesannya tetap
       // seragam untuk email terdaftar maupun tidak.
       let terkirim = null;   // null = tidak dicoba (user tidak ada / tidak aktif)
-      if (user && user.status === 'aktif') {
+      if (bolehMasuk(user)) {
         const token = buatTokenReset(user.id);
         try {
           const { kirimEmailResetSandi } = await import('./email.mjs');
@@ -2437,7 +2503,7 @@ export const routes = [
       recordEvent({
         action: 'auth_lupa_sandi',
         outcome: user
-          ? (user.status !== 'aktif' ? 'akun_tidak_aktif'
+          ? (!bolehMasuk(user) ? 'akun_tidak_aktif'
             : terkirim ? 'dikirim' : 'email_gagal')
           : 'email_tidak_ada',
         ip: clientIp(req),
@@ -2495,7 +2561,7 @@ export const routes = [
       // Akun yang menunggu hapus tidak boleh bisa direset sandinya —
       // permintaan hapusnya sudah tercatat dan bisa dibatalkan lewat
       // halaman masuk. Mereset sandi di sini hanya menunda kebingungan.
-      if (hasil.status !== 'aktif') {
+      if (!bolehMasuk(hasil)) {
         return sendJson(res, 200, {
           ok: true,
           token_sah: false,
@@ -2563,7 +2629,7 @@ export const routes = [
         });
       }
 
-      if (konteks.status !== 'aktif') {
+      if (!bolehMasuk(konteks)) {
         return sendJson(res, 400, {
           ok: false, error: 'reset_gagal',
           message: 'Akun ini tidak aktif. Hubungi dukungan untuk memulihkannya.',
@@ -2607,7 +2673,7 @@ export const routes = [
       // ── SEMUA BUKTI LENGKAP → BARU GANTI SANDI ────────────────────────────
       const hasil = await pakaiTokenReset(token, sandi);
       if (!hasil.ok) {
-        return sendJson(res, 400, { ok: false, error: 'reset_gagal', message: hasil.pesan });
+        return sendJson(res, 400, { ok: false, error: hasil.error ?? 'reset_gagal', message: hasil.pesan });
       }
 
       recordEvent({
@@ -2865,7 +2931,7 @@ export const routes = [
       const owner = account && config.ownerEmails.includes(account.email.trim().toLowerCase());
       if (account && (owner || paketPengguna(account.id) !== 'gratis') && listProjects().some(p => p.slug === slug)) {
         tokenRow = validateAccountSession(cookies.portfolio_session, config.secret).tokenRow;
-      } else if (cookies.portfolio_session) {
+      } else if (cookies[COOKIE_PROYEK]) {
         const result = verifySession(req, { projectSlug: slug, action: 'content' });
         if (result.error) {
           // Kalau session gagal, coba token di header sebagai fallback
@@ -2875,6 +2941,9 @@ export const routes = [
         } else {
           tokenRow = result.tokenRow;
         }
+      } else if (account && !extractToken(req)) {
+        // Sudah masuk, tetapi paketnya tidak mencakup isi internal.
+        return sendJson(res, 403, { ok: false, error: 'perlu_entitlement_internal' });
       } else {
         const { row, error } = verifyToken(req, {}, { projectSlug: slug, action: 'content' });
         if (error) return sendJson(res, error.status, error.body);
@@ -2886,7 +2955,7 @@ export const routes = [
       const accountRow = cariPengguna(tokenRow.issued_to);
       if (accountRow?.token_id === tokenRow.id) {
         const permittedOwner = config.ownerEmails.includes(accountRow.email.trim().toLowerCase());
-        if (accountRow.status !== 'aktif' || (!permittedOwner && paketPengguna(accountRow.id) === 'gratis')) {
+        if (!bolehMasuk(accountRow) || (!permittedOwner && paketPengguna(accountRow.id) === 'gratis')) {
           return sendJson(res, 403, { ok: false, error: 'perlu_entitlement_internal' });
         }
       }
@@ -4422,7 +4491,7 @@ export const routes = [
       }
 
       const pengguna = cariPengguna(sesi.issued_to);
-      if (!pengguna || pengguna.status !== 'aktif') {
+      if (!pengguna || !bolehMasuk(pengguna)) {
         // Sesi ada tapi akunnya tidak aktif (menunggu hapus / ditangguhkan).
         // Diperlakukan seperti belum masuk: jangan bocorkan apa pun.
         return sendJson(res, 200, {

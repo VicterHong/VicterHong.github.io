@@ -6,7 +6,7 @@
  *
  * Kategori yang ditampilkan hanya yang BENAR-BENAR dipakai situs ini:
  *   - Esensial : sesi login token, keamanan gerbang bot.
- *   - Analitik : ID percobaan A/B anonim + metrik performa (angka saja).
+ *   - Analitik : ID acak untuk uji A/B + metrik performa (angka saja).
  *
  * Sengaja TIDAK ada kategori pemasaran atau iklan — situs ini tidak
  * memasang keduanya. Mencantumkan kategori yang tidak dipakai adalah
@@ -47,7 +47,7 @@ const CATEGORIES = [
     icon: 'chart',
     locked: false,
     description:
-      'Mengukur performa halaman (kecepatan muat, responsivitas) dan mencatat varian uji A/B secara anonim. Tidak ada identitas pribadi, tidak dipakai untuk iklan.',
+      'Mengukur kecepatan dan interaksi halaman proyek. Eksperimen tampilan menggunakan pengenal acak di peramban, bukan untuk iklan.',
   },
 ];
 
@@ -89,6 +89,9 @@ export function consentGiven(category) {
 
 /** Terapkan pilihan: beri tahu modul lain yang bergantung padanya. */
 function applyConsent(choices) {
+  if (choices.analytics !== true) {
+    try { localStorage.removeItem('ab_visitor'); } catch {}
+  }
   // Modul uji A/B dan pengukuran performa membaca izin ini sebelum
   // mengirim apa pun. Kalau ditolak, keduanya diam.
   window.dispatchEvent(new CustomEvent('consent:change', {
@@ -96,21 +99,10 @@ function applyConsent(choices) {
   }));
 }
 
-/** Ganti [data-icon] di dalam sebuah elemen dengan SVG dari katalog.
- *  Pakai <template> untuk mengurai string SVG — cara yang andal, dan
- *  penanda span benar-benar hilang dari DOM (bukan disarangkan).
- *  Catatan: replaceWith(null) akan menyisipkan teks "null", jadi
- *  elemen hasilnya diperiksa dulu sebelum dipakai. */
 function paintIcons(root) {
-  const tpl = document.createElement('template');
   root.querySelectorAll('[data-icon]').forEach((el) => {
-    const name = el.getAttribute('data-icon');
-    if (!name) return;
-    const svg = icon(name, { size: 15 });
-    if (!svg) return;
-    tpl.innerHTML = svg;
-    const node = tpl.content.firstElementChild;
-    if (node) el.replaceWith(node);
+    const svg = icon(el.dataset.icon, { size: 15 });
+    if (svg) el.replaceWith(svg);
   });
 }
 
@@ -125,10 +117,9 @@ function build() {
       <div class="cookie-banner-text">
         <h2>Cookie di situs ini</h2>
         <p>
-          Situs memakai penyimpanan browser untuk dua hal: menjaga sesi token
-          Anda tetap aktif, dan mengukur performa halaman secara anonim.
-          Tidak ada iklan, tidak ada pelacakan lintas situs.
-          <a href="/docs#privasi">Selengkapnya</a>
+          Cookie menjaga sesi masuk. Dengan izin Anda, kami
+          mengukur performa, interaksi, dan variasi tampilan.
+          <a href="/privasi#cookie">Selengkapnya</a>
         </p>
       </div>
       <div class="cookie-actions">
@@ -204,15 +195,19 @@ function build() {
   fab.setAttribute('title', 'Preferensi cookie');
   fab.innerHTML = '<span data-icon="shield"></span>';
 
-  document.body.append(banner, scrim, panel, fab);
+  const legal = document.querySelector('.footer-legal');
+  if (legal) fab.append('Cookie');
+  (legal || document.body).append(fab);
+  document.body.append(banner, scrim, panel);
   return { banner, scrim, panel, fab };
 }
 
-export function initCookieConsent() {
+export function initCookieConsent(updateLayout = update => update()) {
   // Kalau modul ikon belum siap, banner tetap tampil tanpa ikon —
   // fungsinya tidak boleh bergantung pada hiasan.
   const { banner, scrim, panel, fab } = build();
-  paintIcons(document.body);
+  paintIcons(panel);
+  paintIcons(fab);
 
   // ── `saved` HARUS BISA DIPERBARUI (BUG YANG DIPERBAIKI) ──────────────────
   // Versi lama memakai `const saved = loadConsent()` — dibaca SEKALI saat
@@ -231,20 +226,32 @@ export function initCookieConsent() {
   //
   // `let` (bukan `const`) supaya commit() bisa memperbaruinya.
   let saved = loadConsent();
+  let opener;
+  panel.inert = true;
+  banner.inert = true;
+  fab.inert = true;
 
   // Keluar lebih cepat dari masuk — saat pengguna sudah memutuskan,
   // jangan tahan mereka menonton animasi. Kelas `is-hiding` mempercepat
   // turunnya bilah dan melepas tahapan muncul bertahap.
   const showBanner = () => {
-    banner.classList.remove('is-hiding');
-    banner.classList.add('is-visible');
+    if (saved || !panel.inert) return;
+    updateLayout(() => {
+      banner.inert = false;
+      banner.classList.remove('is-hiding');
+      banner.classList.add('is-visible');
+    });
   };
-  const hideBanner = () => {
+  const hideBanner = () => updateLayout(() => {
+    banner.inert = true;
     banner.classList.add('is-hiding');
-    banner.classList.remove('is-visible');
-  };
+    banner.classList.remove('is-visible', 'is-pending');
+  });
 
-  const openPanel = () => {
+  const openPanel = (trigger) => {
+    opener = trigger;
+    panel.inert = false;
+    fab.inert = true;
     // ── ISI ULANG TOGGLE SETIAP PANEL DIBUKA ─────────────────────────────────
     // Ini yang membuat panel selalu menampilkan keadaan SEBENARNYA.
     //
@@ -272,7 +279,19 @@ export function initCookieConsent() {
   const closePanel = () => {
     scrim.classList.remove('is-visible');
     panel.classList.remove('is-visible');
+    panel.inert = true;
     document.body.classList.remove('cookie-panel-open');
+    if (saved) {
+      fab.inert = false;
+      fab.classList.add('is-visible');
+    } else {
+      showBanner();
+    }
+    if (opener) {
+      const target = opener.closest('[inert]') ? fab : opener;
+      target.focus({ preventScroll: true });
+      opener = null;
+    }
   };
 
   /**
@@ -293,17 +312,16 @@ export function initCookieConsent() {
     saveConsent(choices);
     applyConsent(choices);
     // Perbarui salinan di memori supaya openPanel() membaca nilai terbaru.
-    saved = loadConsent();
+    saved = loadConsent() ?? { choices };
     hideBanner();
     closePanel();
-    fab.classList.add('is-visible');
   };
 
   banner.addEventListener('click', (e) => {
     const action = e.target.closest('[data-consent]')?.dataset.consent;
     if (action === 'accept-all') commit({ analytics: true });
     else if (action === 'reject-all') commit({ analytics: false });
-    else if (action === 'open-panel') openPanel();
+    else if (action === 'open-panel') openPanel(e.target.closest('[data-consent]'));
   });
 
   panel.addEventListener('click', (e) => {
@@ -312,7 +330,6 @@ export function initCookieConsent() {
       // Menutup tanpa menyimpan = belum memilih. Banner dimunculkan lagi
       // supaya pilihan tetap eksplisit — bukan diam-diam dianggap setuju.
       closePanel();
-      if (!loadConsent()) showBanner();
     } else if (action === 'reject-all') {
       // Perbarui toggle dulu supaya panel mencerminkan pilihan ini kalau
       // pengunjung membukanya lagi dalam sesi yang sama. Tanpa ini, toggle
@@ -334,29 +351,56 @@ export function initCookieConsent() {
     }
   });
 
-  scrim.addEventListener('click', () => {
-    closePanel();
-    if (!loadConsent()) showBanner();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && panel.classList.contains('is-visible')) {
+  scrim.addEventListener('click', closePanel);
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
       closePanel();
-      if (!loadConsent()) showBanner();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const controls = panel.querySelectorAll('button:enabled, input:enabled, a[href]');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
     }
   });
 
-  fab.addEventListener('click', openPanel);
+  fab.addEventListener('click', () => openPanel(fab));
+  const settings = document.querySelector('[data-cookie-settings]');
+  if (settings) {
+    settings.hidden = false;
+    settings.addEventListener('click', () => openPanel(settings));
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    saved = loadConsent();
+    applyConsent(saved?.choices ?? {});
+    if (!panel.inert) closePanel();
+    if (saved) {
+      hideBanner();
+      fab.inert = false;
+      fab.classList.add('is-visible');
+    } else {
+      fab.inert = true;
+      fab.classList.remove('is-visible');
+      showBanner();
+    }
+  });
 
   // Keputusan awal:
   if (saved) {
     // Sudah pernah memilih — jangan ganggu lagi, cukup sediakan tombol
     // mengambang untuk mengubah pilihan.
     applyConsent(saved.choices ?? {});
+    fab.inert = false;
     fab.classList.add('is-visible');
   } else {
     // Belum pernah memilih — tampilkan banner setelah halaman sempat
     // tenang, supaya tidak berebut perhatian dengan konten utama.
+    banner.classList.add('is-pending');
     setTimeout(showBanner, 900);
   }
 }

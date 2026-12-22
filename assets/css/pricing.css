@@ -1,1988 +1,624 @@
-/* ════════════════════════════════════════════════════════════════════════════
-   PRICING — halaman harga
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── STRUKTUR ─────────────────────────────────────────────────────────────────
-   Mengikuti pola "Pricing Page + CTA":
-
-     1. Hero          — judul + penjelasan
-     2. Kartu harga   — 3 tier berdampingan
-     3. Tabel fitur   — perbandingan rinci
-     4. FAQ           — menjawab keraguan sebelum memutuskan
-     5. CTA akhir     — satu ajakan setelah semua informasi
-
-   ── KEPUTUSAN DESAIN ─────────────────────────────────────────────────────────
-   Gaya     : Minimalism / Swiss — bersih, lapang, fungsional, grid-based
-   Density  : standar — jarak 16–64px, tidak padat, tidak terlalu lapang
-   Variance : rendah — terpusat, bukan asimetris
-   Motion   : halus — hanya transisi 200–250ms
-
-   Warna memakai token situs yang sudah ada (--bg, --accent, --text) supaya
-   halaman ini menyatu dengan halaman lain, bukan terlihat ditempel.
-
-   ── PRINSIP ──────────────────────────────────────────────────────────────────
-   1. Tidak ada emoji sebagai ikon — semua SVG inline
-   2. Kontras teks ≥ 4.5:1
-   3. Fokus keyboard selalu terlihat, tidak tertutup header sticky
-   4. `prefers-reduced-motion` dihormati
-   5. Target sentuh ≥ 44px
-   6. Responsif di 375 / 768 / 1024 / 1440px
-
-   ── KENAPA TIDAK ADA KALKULATOR ──────────────────────────────────────────────
-   Versi sebelumnya punya kalkulator modul: pengguna mencentang fitur, harga
-   total berubah. Itu **dihapus** karena:
-
-     • Menambah JavaScript yang harus dijaga
-     • Membuat halaman tidak bisa dipahami tanpa JavaScript
-     • Untuk jasa, harga tidak benar-benar dijumlahkan seperti itu —
-       kebutuhannya berbeda-beda dan dibicarakan langsung
-     • Halaman harga yang jelas lebih berguna daripada kalkulator yang
-       menghasilkan angka yang belum tentu berlaku
-
-   Yang tersisa: informasi harga yang bisa dibaca, dibandingkan, dan dipahami.
-   ════════════════════════════════════════════════════════════════════════════ */
-
-/* ── Token lokal ──────────────────────────────────────────────────────────────
-   Hanya berlaku di halaman ini. Ditulis di sini supaya perubahan halaman
-   pricing tidak memengaruhi halaman lain. */
+/* Vivastic Sessions. The fold of the record catalogue doubles as the price grid. */
 .pricing-page {
-  --pr-bg: var(--bg, #0a0a0b);
-  --pr-card: var(--bg-card, #16161a);
-  --pr-card-soft: var(--bg-soft, #121214);
-  --pr-line: rgba(255, 255, 255, 0.08);
-  --pr-line-strong: rgba(255, 255, 255, 0.14);
-  --pr-text: var(--text, #f4f4f6);
-  --pr-text-dim: var(--text-dim, #a1a1aa);
-  --pr-text-faint: var(--text-faint, #8a8a94);
-  --pr-accent: var(--accent, #f5c542);
-  --pr-accent-soft: var(--accent-soft, rgba(245, 197, 66, 0.12));
-  --pr-accent-line: var(--accent-line, rgba(245, 197, 66, 0.35));
-  --pr-accent-light: var(--accent-light, #f7d77a);
-
-  /* Skala jarak — kelipatan 4px supaya konsisten */
-  --pr-1: 0.25rem;
-  --pr-2: 0.5rem;
-  --pr-3: 0.75rem;
-  --pr-4: 1rem;
-  --pr-5: 1.5rem;
-  --pr-6: 2rem;
-  --pr-7: 3rem;
-  --pr-8: 4rem;
-
-  min-height: 100dvh;
-  padding: clamp(var(--pr-6), 6vw, var(--pr-8)) var(--pr-4);
-  background: var(--pr-bg);
-  /* WCAG 2.2 — fokus keyboard tidak boleh tertutup header sticky */
-  scroll-padding-top: 5rem;
-}
-
-.pricing-wrap {
-  max-width: 68rem;
-  margin-inline: auto;
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   1. HERO
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.pricing-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* ── JARAK: DIPERKECIL SETELAH BADGE DIHAPUS ────────────────────────────
-     Sebelumnya ada badge "HARGA" di atas judul, jadi jaraknya longgar
-     (gap 1rem, padding-top 1rem). Tanpa badge, jarak itu terasa kosong —
-     judulnya seolah menggantung.
-
-     Gap 0.75rem dan tanpa padding-top: judul langsung jadi fokus, tanpa
-     ruang kosong yang tidak menjelaskan apa pun. */
-  gap: var(--pr-3);
-  text-align: center;
-  margin-bottom: clamp(var(--pr-6), 5vw, var(--pr-7));
-}
-
-.pricing-title {
-  font-size: var(--fs-5);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--pr-text);
-  margin: 0;
-  /* Hindari baris terakhir hanya berisi satu kata */
-  text-wrap: balance;
-}
-
-.pricing-sub {
-  max-width: 34rem;
-  font-size: var(--fs-3);
-  line-height: 1.6;
-  color: var(--pr-text-dim);
-  margin: 0;
-  text-wrap: pretty;
-}
-
-
-/* ════════════════════════════════════════════════════════════════════════════
-   TOGGLE PERIODE — Bulanan / Tahunan
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA DUA PILIHAN, BUKAN SATU HARGA ──────────────────────────────────
-   Pembeli punya dua cara membayar, dan keduanya menguntungkan dengan cara
-   berbeda:
-     • Bulanan — tanpa komitmen, diskon lebih kecil (20%)
-     • Tahunan — komitmen setahun, diskon lebih besar (25%)
-
-   Menampilkan satu harga saja menyembunyikan pilihan yang lebih murah dari
-   pembeli yang bersedia berkomitmen. Menampilkan keduanya sekaligus membuat
-   kartu penuh angka yang bersaing.
-
-   Toggle menyelesaikannya: satu harga terlihat pada satu waktu, dan
-   pembeli memilih mana yang sesuai. */
-
-.periode-wadah {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--pr-6);
-}
-
-/* ── KENAPA WADAH KOSONG TETAP MEMAKAN RUANG ─────────────────────────────────
-   Dulu `:empty { display: none }`. Niatnya baik — jangan tampilkan wadah
-   kosong. Tapi efeknya: wadah 0px saat skeleton, lalu ~86px saat toggle masuk,
-   dan SELURUH grid harga di bawahnya bergeser turun.
-
-   Terukur: `#wadahKartu` bergerak 325px → 300px → 386px selama pemuatan.
-   Itu LayoutShift 0.0334 pada CLS /pricing — sisa terakhir setelah skeleton
-   kartu dan FAQ diperbaiki.
-
-   Sekarang wadah kosong memesan tinggi yang sama dengan isinya, jadi saat
-   toggle muncul tidak ada ruang yang berubah. `min-height` diambil dari tinggi
-   toggle yang sudah dirender (86px, termasuk padding dan border). */
-.periode-wadah {
-  min-height: 86px;
-}
-
-.periode-toggle {
-  display: inline-flex;
-  gap: var(--pr-1);
-  padding: 0.25rem;
-  border: 1px solid var(--pr-line);
-  border-radius: 999px;
-  background: var(--pr-card);
-}
-
-.periode-opsi {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-/* ── Input radio: disembunyikan dari mata, TETAP ada untuk keyboard ────────
-   Bukan `display: none` — itu akan menghilangkannya dari urutan fokus dan
-   navigasi panah tidak akan bekerja. Dengan opacity 0, ia tetap bisa
-   difokus dan dibaca pembaca layar. */
-.periode-input {
-  position: absolute;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
-}
-
-.periode-teks {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pr-2);
-  /* Target sentuh 44px (WCAG 2.5.8). Sebelumnya 2.5rem = 40px — terukur
-     kurang 4px dari minimum. Toggle ini satu-satunya cara ganti periode,
-     jadi ukurannya tidak boleh di bawah ambang. */
-  min-height: 2.75rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  /* 0.88rem = ukuran teks UI yang sudah dipakai .faq-tanya & .cta-sub.
-     Sebelumnya 0.84rem — nilai ketiga yang nyaris sama; disatukan supaya
-     skala tipografi halaman ini tidak punya dua ukuran yang tak terbedakan. */
-  font-size: var(--fs-2);
-  font-weight: 600;
-  color: var(--pr-text-dim);
-  white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.periode-opsi:hover .periode-teks {
-  color: var(--pr-text);
-}
-
-/* Terpilih — hanya radio yang checked, bukan :focus, supaya tidak
-   membingungkan saat keyboard berhenti di pilihan yang tidak aktif. */
-.periode-input:checked + .periode-teks {
-  background: var(--pr-accent);
-  color: var(--pr-bg);
-}
-
-/* Fokus keyboard harus terlihat jelas di kedua keadaan */
-.periode-input:focus-visible + .periode-teks {
-  outline: 2px solid var(--pr-accent);
-  outline-offset: 3px;
-}
-
-/* ── Keadaan ditekan ────────────────────────────────────────────────────────
-   Tanpa ini, toggle tidak memberi umpan balik sama sekali saat ditekan —
-   terasa seperti tombol mati di perangkat sentuh, tempat hover tidak ada.
-   Perubahan hanya pada latar (bukan ukuran) supaya tidak ada teks yang
-   bergeser saat tekanan dilepas. */
-.periode-input:active + .periode-teks {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--pr-text);
-}
-
-/* Radio terpilih yang ditekan: tetap kuning, hanya diredupkan sedikit. */
-.periode-input:checked:active + .periode-teks {
-  background: var(--pr-accent-light);
-  color: var(--pr-bg);
-}
-
-.periode-catatan {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: var(--fs-1);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  /* Saat belum terpilih: aksen di atas latar gelap */
-  background: var(--pr-accent-soft);
-  color: var(--pr-accent-light);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-/* ── LAYAR KECIL (≤416px): toggle dibagi rata ────────────────────────────────
-   Terukur di 320px: toggle selebar 351px sementara ruang tersedia hanya
-   288px (320 − 2×16 padding halaman) → halaman meluber 16px secara
-   horizontal. Di 360px pun sisa ruangnya cuma 24px — terlalu mepet.
-
-   Perbaikannya BUKAN menyembunyikan lencana diskon (itu informasi yang
-   justru jadi alasan memilih tahunan), melainkan membuat kedua opsi
-   berbagi lebar yang tersedia — pola segmented control yang sama dipakai
-   Stripe dan Linear. Isi tiap opsi tetap utuh, hanya jaraknya yang rapat. */
-@media (max-width: 26rem) {
-  .periode-wadah {
-    width: 100%;
-  }
-
-  .periode-toggle {
-    width: 100%;
-  }
-
-  .periode-opsi {
-    flex: 1;
-  }
-
-  .periode-teks {
-    width: 100%;
-    justify-content: center;
-    gap: var(--pr-1);
-    padding-inline: 0.5rem;
-  }
-
-  .periode-catatan {
-    padding-inline: 0.35rem;
-    font-size: var(--fs-1);
-  }
-}
-
-/* Saat terpilih, lencananya ikut membalik supaya tetap kontras di atas
-   latar kuning — tanpa ini, teks kuning di atas kuning jadi tak terbaca. */
-.periode-input:checked + .periode-teks .periode-catatan {
-  background: rgba(10, 10, 11, 0.16);
-  color: var(--pr-bg);
-}
-
-/* ── Keterangan di bawah harga ─────────────────────────────────────────── */
-
-.harga-total {
-  margin: var(--pr-2) 0 0;
-  font-size: var(--fs-1);
-  color: var(--pr-text-faint);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .periode-teks,
-  .periode-catatan {
-    transition: none;
-  }
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   2. KARTU HARGA
-   ════════════════════════════════════════════════════════════════════════════ */
-
-/* ── Grid: kartu rata & sama tinggi ──────────────────────────────────────────
-   ── KENAPA `stretch`, BUKAN `start` ────────────────────────────────────────
-   Dengan `start`, setiap kartu setinggi isinya sendiri — dan karena isinya
-   berbeda panjang, garis atas dan bawahnya tidak sejajar. Terlihat berantakan.
-
-   Dengan `stretch` (bawaan grid), ketiganya sama tinggi. Tombol di bawah
-   otomatis sejajar karena `.harga-fitur` mengisi ruang sisa.
-
-   ── KENAPA ADA `perspective` ───────────────────────────────────────────────
-   Perspective di induk membuat transformasi 3D di anaknya terlihat punya
-   kedalaman. Tanpa ini, `rotateX` di kartu hanya memipihkan bentuknya —
-   bukan memiringkannya ke belakang. */
-.harga-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--pr-4);
-  align-items: stretch;
-  perspective: 1600px;
-}
-
-/* ── RUANG CADANGAN SEBELUM KARTU DIRENDER ───────────────────────────────────
-   Diukur di produksi: CLS /pricing = 0.238 (GAGAL, anggaran 0.1). Penyebabnya
-   `#wadahKartu` kosong saat HTML pertama dicat, lalu terisi empat kartu setinggi
-   ~862px — seluruh isi di bawahnya melompat turun. Itu terukur, bukan dugaan:
-   LayoutShift 0.2376 pada 750ms dengan sumber `#wadahKartu`.
-
-   Angka di bawah BUKAN tebakan: diukur dari kartu yang sudah dirender pada
-   tiap breakpoint (Chromium, 18 Okt 2026):
-
-     1366px / 1280px → 862px (4 kolom, satu baris)
-     1024px          → 1255px (2×2)
-      900px          → 1303px (2×2, kartu lebih tinggi)
-      768px          → 2356px (1 kolom, 4 kartu bertumpuk)
-      360px          → 2628px (1 kolom, paling tinggi)
-
-   ── KENAPA `:empty`, BUKAN `aria-busy="false"` ──────────────────────────────
-   Melepas min-height saat `aria-busy` berubah berarti tinggi grid berubah LAGI
-   setelah kartu masuk — persis jenis lompatan yang ingin dihilangkan. `:empty`
-   hanya berlaku selama grid benar-benar belum punya anak, jadi tingginya
-   berhenti berlaku pada saat yang sama kartu pertama masuk. Tidak ada langkah
-   kedua, tidak ada shift kedua. */
-#wadahKartu:empty {
-  min-height: 2628px;
-}
-
-@media (min-width: 56rem) {
-  #wadahKartu:empty { min-height: 1303px; }
-}
-
-@media (min-width: 75rem) {
-  #wadahKartu:empty { min-height: 862px; }
-}
-
-/* ── EMPAT KOLOM DI LAYAR LEBAR ───────────────────────────────────────────────
-   Sebelumnya tiga kolom, karena paketnya tiga. Sekarang empat (Gratis,
-   Standar, Profesional, Enterprise).
-
-   ── KENAPA DUA BREAKPOINT, BUKAN SATU ───────────────────────────────────────
-   Empat kolom di 900px menyisakan ~200px per kartu — terlalu sempit untuk
-   daftar fitur yang isinya kalimat. Jadi:
-     56rem (896px)  → 2 kolom  (2×2)
-     75rem (1200px) → 4 kolom  (satu baris)
-
-   Di antara keduanya, 2×2 lebih terbaca daripada 4 kolom sempit.
-   ──────────────────────────────────────────────────────────────────────────── */
-@media (min-width: 56rem) {
-  .harga-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--pr-5);
-  }
-}
-
-@media (min-width: 75rem) {
-  .harga-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-
-.harga-kartu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-5);
-  padding: clamp(var(--pr-5), 3vw, var(--pr-6));
-  border: 1px solid var(--pr-line);
-  border-radius: 1.5rem;
-  background: var(--pr-card);
-
-  /* Posisi relatif — jangkar untuk glow ::before dan lencana */
-  position: relative;
-
-  /* Transformasi 3D terlihat punya kedalaman karena `perspective` di induk */
-  transform-style: preserve-3d;
-
-  transition:
-    border-color 0.22s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s ease;
-}
-
-
-/* ── Hover: sedikit terangkat + miring ke belakang ───────────────────────────
-   Kemiringan hanya 1,2 derajat — cukup terasa punya kedalaman, tidak sampai
-   membuat teks sulit dibaca. */
-.harga-kartu:hover {
-  transform: translateY(-4px) rotateX(1.2deg);
-  border-color: var(--pr-line-strong);
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   GLOW BERPUTAR — cincin cahaya di tepi kartu yang dipilih
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA CARA INI, BUKAN ANIMASI GRADIENT ───────────────────────────────
-   Pendekatan pertama: animasikan `--sudut` di dalam `conic-gradient` lewat
-   `@property`. Terukur jalan, TAPI tidak mulus — Chromium menghitung ulang
-   gradient di setiap frame (repaint), dan itu berat di ponsel.
-
-   Pendekatan yang dipakai di sini: gradient-nya DIAM, elemennya yang
-   berputar. `transform: rotate()` ditangani GPU tanpa repaint.
-
-   ── STRUKTUR DUA LAPIS ─────────────────────────────────────────────────────
-   .harga-glow          → wadah, di-mask jadi hanya tepi 1px
-     └ .harga-glow::before → kotak besar bergradient, berputar di dalamnya
-
-   Anaknya sengaja dibuat jauh lebih besar dari kartu (200% × 200%) supaya
-   saat berputar, sudut-sudutnya tidak pernah masuk ke area yang terlihat —
-   yang tampak hanya bagian tengahnya yang berisi gradient.
-
-   Pola ini sama dengan yang dipakai Stripe, Linear, dan Vercel untuk
-   border animasi. */
-
-.harga-glow {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-
-  /* Mask: hanya tepi 1px yang terlihat, tengahnya dilubangi */
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-/* Kotak gradient yang berputar — jauh lebih besar dari kartu */
-.harga-glow::before {
-  content: '';
-  position: absolute;
-  /* Titik pusat rotasi di tengah kartu, bukan di tengah kotak ini */
-  top: 50%;
-  left: 50%;
-  width: 200%;
-  height: 200%;
-  translate: -50% -50%;
-  background: conic-gradient(
-    transparent 0deg,
-    transparent 210deg,
-    rgba(245, 197, 66, 0.25) 250deg,
-    rgba(245, 197, 66, 0.85) 290deg,
-    var(--pr-accent-light) 320deg,
-    rgba(245, 197, 66, 0.25) 350deg,
-    transparent 360deg
-  );
-  /* Titik putar di tengah kotak — sama dengan titik pusat kartu */
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
-
-/* ── Aktif ──────────────────────────────────────────────────────────────────
-   Dipicu klik (lewat JS) ATAU fokus keyboard di dalam kartu. Yang kedua
-   penting: pengguna keyboard harus dapat umpan balik yang sama. */
-.harga-kartu.is-aktif .harga-glow,
-.harga-kartu:focus-within .harga-glow {
-  opacity: 1;
-}
-
-.harga-kartu.is-aktif .harga-glow::before,
-.harga-kartu:focus-within .harga-glow::before {
-  animation: harga-glow-putar 4s linear infinite;
-}
-
-/* ── KENAPA `linear`, BUKAN `ease` ──────────────────────────────────────────
-   Ini rotasi kontinu — dengan easing, kecepatannya berubah-ubah dan
-   terlihat tersendat setiap kali siklus berulang. `linear` membuat satu
-   putaran mengalir rata, dan sambungan antar putaran tidak terasa. */
-@keyframes harga-glow-putar {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-/* Cahaya lembut di belakang kartu aktif */
-.harga-kartu.is-aktif,
-.harga-kartu:focus-within {
-  border-color: transparent;
-  box-shadow:
-    0 0 0 1px rgba(245, 197, 66, 0.18),
-    0 18px 50px -18px rgba(245, 197, 66, 0.28);
-}
-
-/* ── Kartu unggulan ─────────────────────────────────────────────────────────
-   ── KENAPA TIDAK DINAIKKAN LAGI ────────────────────────────────────────────
-   Versi sebelumnya memakai `translateY(-0.5rem)` — kartu tengah naik 8px
-   dari yang lain. Terlihat menonjol, tapi merusak kesejajaran: garis atas
-   ketiga kartu tidak lurus, dan itu terbaca sebagai tata letak yang belum
-   rapi.
-
-   Sekarang dibedakan lewat warna dan cahaya saja — kartunya tetap sejajar. */
-.harga-kartu--unggulan {
-  border-color: var(--pr-accent-line);
-  background: var(--pr-card-soft);
-  box-shadow: 0 0 40px -24px rgba(245, 197, 66, 0.5);
-}
-
-.harga-kartu--unggulan:hover {
-  border-color: var(--pr-accent);
-  box-shadow: 0 0 50px -20px rgba(245, 197, 66, 0.6);
-}
-
-.harga-lencana {
-  position: absolute;
-  top: calc(var(--pr-4) * -1);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  background: var(--pr-accent);
-  color: var(--pr-bg);
-  font-size: var(--fs-1);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.harga-kepala {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-2);
-}
-
-.harga-nama {
-  font-size: var(--fs-3);
-  font-weight: 600;
-  color: var(--pr-text);
-  margin: 0;
-}
-
-.harga-desc {
-  font-size: var(--fs-2);
-  line-height: 1.5;
-  color: var(--pr-text-dim);
-  margin: 0;
-  /* Tinggi minimum supaya kartu tetap sejajar walau deskripsi beda panjang */
-  min-height: 2.5rem;
-}
-
-.harga-angka-wrap {
-  display: flex;
-  /* ── KENAPA `flex-end`, BUKAN `baseline` ────────────────────────────────
-     Dengan `baseline`, tinggi wadah ditentukan oleh teks TERPANJANG dari
-     garis dasarnya. "Rp 59.250/bulan" punya descender (`/b`), sedangkan
-     "Sesuai kebutuhan" tidak — jadi tingginya beda: 34px vs 28px.
-
-     `flex-end` menyelaraskan bagian BAWAH, dan tinggi wadahnya sama untuk
-     semua isi. Terukur di ponsel: keduanya jadi 34px. */
-  align-items: flex-end;
-  gap: var(--pr-1);
-  font-variant-numeric: tabular-nums;
-  margin-top: var(--pr-3);
-
-  /* ── KENAPA `min-height` DALAM `em`, BUKAN `rem` ────────────────────────
-     Tinggi angka mengikuti `clamp(2rem, 6vw, 2.5rem)` — mengecil di layar
-     sempit. `rem` tetap terhadap ukuran akar, jadi tingginya TIDAK ikut
-     mengecil dan wadahnya jadi terlalu pendek di ponsel (terukur: 34px vs
-     40px, selisih 6px).
-
-     `2.5em` mengikuti ukuran font wadah, jadi tingginya selalu sebanding
-     di ukuran layar mana pun. */
-  min-height: 2.4em;
-}
-
-/* ── Angka harga ─────────────────────────────────────────────────────────────
-   ── UKURAN: DIPERKECIL ────────────────────────────────────────────────────
-   Sebelumnya `clamp(2rem, 6vw, 2.5rem)` — 32px di ponsel, 40px di desktop.
-   Itu ukuran "landing page SaaS Amerika" yang menjual dengan angka besar.
-
-   Sekarang `clamp(1.5rem, 4.5vw, 2rem)` — 24px di ponsel, 32px di desktop.
-   Terasa seperti dokumen harga korporat: angkanya penting, tapi tidak
-   berteriak. Yang membuatnya terbaca bukan ukurannya, melainkan bobot dan
-   jaraknya terhadap elemen lain.
-
-   ── BOBOT: 700 → 600 ──────────────────────────────────────────────────────
-   Satoshi 700 pada ukuran besar terlihat berat. 600 memberi kesan presisi —
-   dan itu yang dibutuhkan angka harga.
-
-   ── ANGKA: `tabular-nums` ─────────────────────────────────────────────────
-   Angka tabular punya lebar yang sama untuk setiap digit (1 selebar 8).
-   Tanpa ini, "Rp 59.250" dan "Rp 187.500" punya lebar digit berbeda, dan
-   saat periode diganti angkanya terlihat bergeser.
-
-   ── JARAK: -0.02em, BUKAN -0.03em ─────────────────────────────────────────
-   Pada ukuran lebih kecil, jarak negatif yang terlalu rapat membuat angka
-   saling menempel. -0.02em cukup untuk terlihat rapat, tidak sampai
-   mengganggu keterbacaan. */
-.harga-angka {
-  /* 22px di ponsel, 28px di desktop — ukuran dokumen harga korporat,
-     bukan angka raksasa ala landing page */
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  color: var(--pr-text);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-}
-
-/* ── Harga coret + lencana diskon ────────────────────────────────────────────
-   Pola "ala korporasi": harga lama dicoret, persen hemat, lalu harga bayar.
-
-   ── KENAPA BERTUMPUK, BUKAN SEJAJAR ────────────────────────────────────────
-   Kalau "Rp 79.000" dan "Rp 63.200" sejajar, mata membaca dua angka
-   sekaligus dan harus memutuskan mana yang berlaku. Dengan bertumpuk,
-   urutannya jelas: lama → hemat → bayar. */
-.harga-coret-wrap {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--pr-2);
-  margin-top: var(--pr-3);
-  margin-bottom: var(--pr-1);
-}
-
-.harga-coret {
-  font-size: var(--fs-2);
-  color: var(--pr-text-faint);
-  /* Coretan tipis, bukan tebal — harga lama bukan hal yang perlu ditonjolkan */
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  font-variant-numeric: tabular-nums;
-}
-
-.harga-diskon {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: var(--pr-accent-soft);
-  border: 1px solid var(--pr-accent-line);
-  color: var(--pr-accent-light);
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-
-/* ── Penyeimbang tinggi untuk kartu tanpa angka ──────────────────────────────
-   Kartu Enterprise tidak punya harga angka, jadi tidak punya baris harga
-   coret. Elemen kosongnya tingginya 0px — sedangkan di kartu lain 25px.
-
-   `min-height` di sini menyamakannya, supaya daftar fitur ketiga kartu
-   mulai dari garis yang sama.
-
-   Angkanya (1.55rem) = tinggi baris coret + jarak di kartu berbayar. */
-.harga-coret-wrap:empty {
-  min-height: 1.55rem;
-  /* margin-bottom SENGAJA tidak dinolkan — kartu berbayar punya margin
-     0.25rem di bawah baris coretnya, dan menghilangkannya di sini membuat
-     blok harga Enterprise naik 4px. Perbedaan sekecil itu tetap terlihat
-     sebagai ketidaksejajaran. */
-}
-
-/* Saat ada harga coret, jarak atas harga utama dirapatkan — keduanya
-   satu kesatuan, bukan dua blok terpisah. */
-.harga-coret-wrap + .harga-angka-wrap {
-  margin-top: var(--pr-2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Tidak ada animasi di sini — aturan ini hanya pengingat kalau nanti
-     ditambahkan, supaya tetap dihormati. */
-  .harga-coret,
-  .harga-diskon {
-    transition: none;
-  }
-}
-
-
-
-.harga-periode {
-  font-size: var(--fs-1);
-  font-weight: 400;
-  color: var(--pr-text-faint);
-  /* Jarak kecil dari angka — "/bulan" adalah keterangan, bukan bagian
-     dari harganya. Menempelkannya terlalu rapat membuatnya terbaca
-     sebagai satu angka. */
-  margin-left: 0.15rem;
-}
-
-.harga-catatan {
-  font-size: var(--fs-1);
-  color: var(--pr-text-faint);
-  margin: var(--pr-2) 0 0;
-}
-
-/* ── Daftar fitur dalam kartu ─────────────────────────────────────────────── */
-
-.harga-fitur {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  /* Dorong tombol ke bawah supaya sejajar antar kartu */
-  flex: 1;
-}
-
-.harga-fitur li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--pr-3);
-  font-size: var(--fs-2);
-  line-height: 1.45;
-  color: var(--pr-text-dim);
-}
-
-.harga-ikon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.15rem;
-  border-radius: 999px;
-}
-
-.harga-ikon--cek {
-  background: var(--pr-accent);
-  color: var(--pr-bg);
-}
-
-.harga-ikon--strip {
-  background: rgba(255, 255, 255, 0.09);
-  color: var(--pr-text-faint);
-}
-
-/* Fitur yang tidak termasuk — diredupkan, bukan diberi warna merah.
-   Ini keterangan batas, bukan peringatan.
-   Opacity 0.8 (bukan 0.6): pada 0.6 teks redup jatuh ke kontras 3,3:1 dan
-   gagal WCAG AA (4,5:1). Pada 0.8 tetap jelas terlihat redup, terukur 4,9:1. */
-.harga-fitur li.tidak-dapat {
-  opacity: 0.8;
-}
-
-/* ── Tombol ───────────────────────────────────────────────────────────────── */
-
-.tombol {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--pr-2);
-  /* Target sentuh 44px minimum */
-  min-height: 2.75rem;
-  padding: 0.75rem 1.5rem;
-
-  /* ── LINE-HEIGHT DIPAKU — INI BUG LAMA YANG KETEMU ═════════════════════════
-     ── GEJALA ────────────────────────────────────────────────────────────────
-     Tombol paket Gratis dan Enterprise setinggi 49px, sementara tombol paket
-     Standar 44px — padahal ketiganya memakai kelas .tombol yang sama.
-
-     ── SEBABNYA: ELEMEN YANG BERBEDA MEWARISI LINE-HEIGHT YANG BERBEDA ───────
-       · Tombol Gratis dan Enterprise adalah <a> — mewarisi line-height 1,65
-         dari body, jadi 23,1px untuk font 14px.
-       · Tombol Standar dan Profesional adalah <button> — tidak mewarisi,
-         memakai line-height: normal bawaan browser, sekitar 16,8px.
-
-     Tinggi kotak = padding + line-height. Dengan padding sama, beda
-     line-height langsung jadi beda tinggi: 23,1 + 24 + 2 border = 49px,
-     sementara 16,8 + 24 + 2 = 42,8px — ditahan min-height 44px.
-
-     ── KENAPA INI PENTING ────────────────────────────────────────────────────
-     Baris tombol jadi tidak rata. Diukur: tiga tinggi berbeda dalam satu baris
-     kartu (44, 49, dan 62px untuk yang punya badge). Terlihat seperti salah
-     muat, bukan seperti pilihan desain.
-
-     ── KENAPA 1,2 ────────────────────────────────────────────────────────────
-     Angka yang membuat tinggi tombol PERSIS min-height 44px:
-       14px × 1,2 = 16,8px + 24px padding + 2px border = 42,8px
-     min-height 2,75rem (44px) yang menahannya. Dengan begitu tingginya
-     ditentukan min-height — satu angka yang sama untuk semua tombol.
-
-     Ditaruh di .tombol (bukan per-elemen) supaya <a> dan <button> tidak bisa
-     berbeda lagi. */
-  line-height: 1.2;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: var(--fs-2);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease,
-              transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* ── JANGAN MEMBUNGKUS, DI SEMUA TOMBOL PAKET ────────────────────────────────
-   ── BUG YANG DIPERBAIKI ────────────────────────────────────────────────────
-   Di 4 kolom (1200px ke atas) ruang isi tombol 140px, sementara "Mulai
-   Profesional" plus ikon panah butuh sekitar 145px. Kurang 5px — dan
-   tombolnya membungkus jadi TIGA baris, tingginya 60px sementara tombol lain
-   44px.
-
-   Terukur: 1024px (2 kolom) 44px, 1200px ke atas (4 kolom) 60px.
-
-   ── KENAPA nowrap, BUKAN LABEL YANG DIPENDEKKAN ────────────────────────────
-   "Mulai Profesional" dipilih supaya pembeli tahu paket mana yang dia pilih.
-   Memendekkannya menghilangkan informasi itu.
-
-   Tombolnya lebar penuh kartu, jadi nowrap tidak bisa membuatnya meluber ke
-   luar kartu — dan kalau labelnya benar-benar tidak muat, ia akan terlihat
-   saat diperiksa alih-alih tersembunyi sebagai tombol yang lebih tinggi. */
-.tombol {
-  white-space: nowrap;
-}
-
-/* ── Tombol: SATU gaya untuk ketiga kartu ────────────────────────────────────
-   ── KENAPA DISERAGAMKAN ────────────────────────────────────────────────────
-   Sebelumnya kartu unggulan memakai tombol kuning solid, dua lainnya outline.
-   Terlihat seperti satu kartu "dijual" dan dua lainnya tidak — padahal ketiga
-   paket sama-sama ditawarkan.
-
-   Yang membedakan kartu unggulan sekarang: lencana, warna tepi, dan glow.
-   Bukan warna tombolnya. */
-.tombol--seragam {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--pr-line-strong);
-  color: var(--pr-text);
-}
-
-.tombol--seragam:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--pr-accent-line);
-  color: var(--pr-accent-light);
-  transform: translateY(-1px);
-}
-
-/* ── KENAPA TIDAK ADA PENGEcUALIAN UNTUK KARTU UNGGULAN ─────────────────────
-   Sempat ada override yang membuat tombol kartu unggulan kekuningan. Itu
-   membuatnya terlihat seperti tombol dari desain lain — dan pengguna
-   memintanya seragam.
-
-   Yang membedakan kartu unggulan: lencana, warna tepi, dan glow.
-   Bukan tombolnya. */
-
-/* Gaya lama tetap ada untuk halaman lain yang mungkin memakainya */
-.tombol--utama {
-  background: var(--pr-accent);
-  border-color: var(--pr-accent);
-  color: var(--pr-bg);
-  width: 100%;
-}
-
-.tombol--utama:hover {
-  background: var(--pr-accent-light);
-  border-color: var(--pr-accent-light);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(245, 197, 66, 0.2);
-}
-
-.tombol--sekunder {
-  background: transparent;
-  border-color: var(--pr-line-strong);
-  color: var(--pr-text);
-  width: 100%;
-}
-
-.tombol--sekunder:hover {
-  border-color: var(--pr-accent-line);
-  background: var(--pr-accent-soft);
-  color: var(--pr-accent-light);
-}
-
-.tombol:focus-visible {
-  outline: 2px solid var(--pr-accent);
-  outline-offset: 3px;
-}
-
-.tombol svg {
-  transition: transform 0.2s ease;
-}
-
-.tombol:hover svg {
-  transform: translate(2px, -2px);
-}
-
-
-/* ════════════════════════════════════════════════════════════════════════════
-   KESEJAJARAN ANTAR KARTU
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── MASALAH YANG DISELESAIKAN ──────────────────────────────────────────────
-   Kartu Enterprise tidak punya angka harga — ia menampilkan "Sesuai
-   kebutuhan" sebagai teks. Akibatnya tinggi blok harganya berbeda, dan
-   SEMUA yang di bawahnya ikut bergeser:
-
-     harga        : 611, 611, 567   ← beda 44px
-     daftar fitur : 747, 747, 652   ← beda 95px
-
-   Dua kartu berbayar punya baris "Ditagih Rp … per tahun" di bawah harganya;
-   Enterprise tidak. Selisih satu baris itu merembet ke seluruh kartu.
-
-   ── CARA MEMPERBAIKI ───────────────────────────────────────────────────────
-   Blok kepala diberi tinggi minimum yang sama, dan harga ditempatkan di
-   tengah blok itu. Dengan begitu, di mana pun titik awal daftar fitur,
-   ketiganya mulai di garis yang sama.
-
-   `min-height` dihitung dari kartu tertinggi: judul + deskripsi + harga +
-   2 baris keterangan. Bukan angka ajaib — kalau isinya berubah, sesuaikan.
-   ────────────────────────────────────────────────────────────────────────── */
-
-@media (min-width: 56rem) {
-  /* Daftar fitur mengisi ruang sisa, jadi tombol di ketiga kartu selalu
-     berada di garis yang sama — apa pun panjang isinya. */
-  .harga-fitur {
-    flex: 1;
-  }
-}
-
-
-/* ── Tinggi baris seragam untuk keterangan harga ─────────────────────────────
-   "Ditagih Rp 711.000 per tahun" dan "Bisa berhenti kapan saja" harus
-   menempati tinggi yang sama di ketiga kartu — kalau tidak, baris berikutnya
-   bergeser dan tidak sejajar.
-
-   `min-height` dalam `em` supaya ikut mengecil di layar sempit. */
-.harga-total,
-.harga-catatan {
-  min-height: 1.15em;
-  line-height: 1.45;
-}
-
-/* ── Harga di Enterprise: sejajarkan dengan kartu lain ───────────────────────
-   Teks "Sesuai kebutuhan" lebih pendek dari angka, jadi tingginya beda.
-   `min-height` menyamakan ruang yang dipakai. */
-/* ── Harga teks (Enterprise) ─────────────────────────────────────────────────
-   "Sesuai kebutuhan" — bukan angka, jadi diperlakukan berbeda.
-
-   ── UKURAN: SAMA DENGAN ANGKA ─────────────────────────────────────────────
-   Sempat lebih kecil (1.35rem vs 1.5rem) dengan alasan "supaya tidak
-   terlihat seperti angka yang hilang". Tapi justru itu masalahnya: ukuran
-   berbeda membuatnya terlihat seperti elemen dari desain lain.
-
-   Sekarang memakai ukuran yang sama — yang membedakan hanya bobot dan
-   warna, bukan ukurannya.
-
-   ── KENAPA TIDAK ADA min-height ───────────────────────────────────────────
-   Tinggi disamakan oleh `.harga-angka-wrap` (induknya) lewat
-   `align-items: flex-end` + `min-height`. Mengatur tinggi di sini juga
-   berarti dua tempat mengatur hal yang sama — dan keduanya bisa bentrok. */
-.harga-angka--teks {
-  /* Ukuran & bobot SAMA dengan angka harga di kartu lain.
-     Yang membedakan hanya isinya (kata, bukan angka) — bukan gayanya. */
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  display: flex;
-  align-items: flex-end;
-  /* Bukan deret angka — tidak perlu lebar digit yang sama */
-  font-variant-numeric: normal;
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   BAGIAN UMUM
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.bagian {
-  margin-top: clamp(var(--pr-7), 7vw, 5rem);
-}
-
-.bagian-judul {
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--pr-text);
-  text-align: center;
-  margin: 0 0 var(--pr-2);
-}
-
-.bagian-sub {
-  font-size: var(--fs-2);
-  line-height: 1.5;
-  color: var(--pr-text-dim);
-  text-align: center;
-  margin: 0 0 var(--pr-5);
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   4. FAQ
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-3);
-  max-width: 44rem;
-  margin-inline: auto;
-}
-
-.faq-item {
-  border: 1px solid var(--pr-line);
-  border-radius: 1rem;
-  background: var(--pr-card);
-  overflow: clip;
-}
-
-.faq-item[open] {
-  border-color: var(--pr-line-strong);
-}
-
-.faq-tanya {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pr-4);
-  /* Target sentuh 44px */
-  min-height: 2.75rem;
-  padding: var(--pr-4) var(--pr-5);
-  font-size: var(--fs-2);
-  font-weight: 500;
-  color: var(--pr-text);
-  cursor: pointer;
-  list-style: none;
-  transition: color var(--motion-ui) ease;
-}
-
-/* Sembunyikan panah bawaan browser */
-.faq-tanya::-webkit-details-marker {
-  display: none;
-}
-
-.faq-tanya:hover {
-  color: var(--pr-accent-light);
-}
-
-.faq-tanya:focus-visible {
-  outline: 2px solid var(--pr-accent);
-  outline-offset: -2px;
-}
-
-.faq-penanda {
-  flex-shrink: 0;
-  color: var(--pr-text-faint);
-  transition: transform 0.22s ease;
-}
-
-.faq-item[open] .faq-penanda {
-  transform: rotate(180deg);
-}
-
-.faq-jawab {
-  padding: 0 var(--pr-5) var(--pr-5);
-  font-size: var(--fs-2);
-  line-height: 1.6;
-  color: var(--pr-text-dim);
-  margin: 0;
-}
-
-.faq-jawab a {
-  color: var(--pr-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   5. CTA AKHIR
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.cta-akhir {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--pr-4);
-  margin-top: clamp(var(--pr-7), 7vw, 5rem);
-  padding: clamp(var(--pr-5), 4vw, var(--pr-7));
-  border: 1px solid var(--pr-line);
-  border-radius: 1.5rem;
-  background: var(--pr-card);
-  text-align: center;
-}
-
-.cta-judul {
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--pr-text);
-  margin: 0;
-}
-
-.cta-sub {
-  font-size: var(--fs-2);
-  line-height: 1.55;
-  color: var(--pr-text-dim);
-  margin: 0;
-  max-width: 30rem;
-}
-
-.cta-tombol {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--pr-3);
-}
-
-.cta-tombol .tombol {
-  width: auto;
-  min-width: 12rem;
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   UTILITAS
-   ════════════════════════════════════════════════════════════════════════════ */
-
-/* Teks hanya untuk pembaca layar. Bukan `display:none` — itu akan
-   menghilangkannya dari accessibility tree, kebalikan dari yang dibutuhkan. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   HORMATI PREFERENSI GERAKAN
-   ════════════════════════════════════════════════════════════════════════════ */
-
-@media (prefers-reduced-motion: reduce) {
-  .harga-kartu,
-  .tombol,
-  .tombol svg,
-  .faq-tanya,
-  .faq-penanda {
-    transition: none;
-  }
-
-  .harga-kartu:hover,
-  .tombol:hover {
-    transform: none;
-  }
-
-  /* ── Glow berputar dimatikan, tapi TETAP TERLIHAT ────────────────────────
-     Ini bagian yang sering salah: mematikan animasi dengan `display: none`
-     atau `opacity: 0` menghilangkan informasinya sama sekali.
-
-     Yang benar: hentikan gerakannya, biarkan warnanya. Pengguna tetap tahu
-     kartu mana yang aktif — tanpa kilauan yang bisa memicu ketidaknyamanan.
-
-     Cincinnya jadi gradien statis: tetap ada, tidak bergerak. */
-  .harga-kartu.is-aktif .harga-glow::before,
-  .harga-kartu:focus-within .harga-glow::before {
-    animation: none;
-    background: linear-gradient(
-      135deg,
-      var(--pr-accent-line),
-      var(--pr-accent),
-      var(--pr-accent-light)
-    );
-  }
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   CETAK — untuk disimpan sebagai PDF atau dibawa ke percakapan
-   ════════════════════════════════════════════════════════════════════════════ */
-
-@media print {
-  .pricing-page {
-    padding: 1rem;
-    background: #fff;
-    color: #000;
-  }
-
-  .site-header,
-  .site-footer,
-  .cta-tombol {
-    display: none;
-  }
-
-  .harga-kartu,
-  .faq-item,
-  .cta-akhir {
-    border-color: #ccc;
-    background: #fff;
-    /* Jangan potong kartu di tengah halaman */
-    break-inside: avoid;
-  }
-
-  .harga-kartu--unggulan {
-    transform: none;
-    border-color: #000;
-  }
-
-  .harga-nama,
-  .harga-angka,
-  .bagian-judul,
-  .cta-judul {
-    color: #000;
-  }
-
-  .harga-desc,
-  .harga-fitur li,
-  .faq-jawab,
-  .cta-sub {
-    color: #333;
-  }
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   SKELETON — placeholder saat data harga sedang dimuat
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA SKELETON, BUKAN SPINNER ────────────────────────────────────────
-   Spinner hanya bilang "sedang memuat" — pengguna tidak tahu APA yang
-   sedang dimuat, dan tata letak halaman melompat saat isinya muncul.
-
-   Skeleton menggambarkan BENTUK isinya. Halaman tidak melompat karena
-   ruangnya sudah disediakan, dan pengguna sudah tahu akan melihat tiga
-   kartu harga sebelum datanya tiba.
-
-   Ini juga menghilangkan Cumulative Layout Shift (CLS) — metrik yang
-   dihitung Google dan terasa langsung oleh pengguna di koneksi lambat.
-
-   ── KENAPA SHIMMER, BUKAN DENYUT ──────────────────────────────────────────
-   Denyut opacity terasa seperti kedipan. Kilau yang bergerak terasa
-   seperti "sedang bekerja" — dan itu yang memang terjadi.
-
-   ── KENAPA DIHORMATI prefers-reduced-motion ───────────────────────────────
-   Kilau yang bergerak bisa memicu ketidaknyamanan bagi sebagian orang.
-   Saat preferensi itu aktif, kilaunya berhenti — skeleton tetap terlihat
-   sebagai blok abu-abu, jadi fungsinya tidak hilang. */
-
-.skeleton {
-  border-radius: 0.5rem;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 25%,
-    rgba(255, 255, 255, 0.09) 50%,
-    rgba(255, 255, 255, 0.05) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-kilau 1.6s ease-in-out infinite;
-}
-
-@keyframes skeleton-kilau {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Blok teks — tinggi mengikuti baris teks aslinya */
-.sk-teks    { height: 0.8rem; }
-.sk-teks-sm { height: 0.65rem; }
-.sk-judul   { height: 1.1rem; }
-.sk-angka   { height: 2.2rem; border-radius: 0.6rem; }
-.sk-ikon    { width: 1.1rem; height: 1.1rem; border-radius: 999px; flex-shrink: 0; }
-
-/* Lebar bervariasi supaya terlihat seperti teks nyata, bukan balok seragam */
-.sk-w-90 { width: 90%; }
-.sk-w-75 { width: 75%; }
-.sk-w-60 { width: 60%; }
-.sk-w-45 { width: 45%; }
-.sk-w-30 { width: 30%; }
-
-/* Kartu skeleton memakai kerangka yang sama dengan kartu asli, jadi
-   peralihannya tidak menggeser apa pun.
-
-   ── KENAPA ADA min-height DI SINI ───────────────────────────────────────────
-   Komentar di atas dulu tidak benar. Terukur di produksi: skeleton hanya
-   setinggi 336px, sedangkan kartu asli 862px. Saat skeleton diganti kartu,
-   grid melompat dari 336px ke 862px — itulah LayoutShift 0.2376 yang membuat
-   CLS /pricing gagal (anggaran 0.1).
-
-   `#wadahKartu:empty { min-height }` tidak menolong di sini: grid berhenti
-   kosong begitu skeleton masuk, jadi cadangan itu sudah dilepas tepat sebelum
-   lompatan terjadi.
-
-   Angka di bawah diukur dari kartu asli pada tiap breakpoint, sehingga skeleton
-   dan kartu menempati ruang yang sama dan penggantiannya tidak terlihat
-   sebagai pergeseran. */
-.sk-kartu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-4);
-  padding: clamp(var(--pr-5), 3vw, var(--pr-6));
-  border: 1px solid var(--pr-line);
-  border-radius: 1.5rem;
-  background: var(--pr-card);
-  min-height: 657px;
-}
-
-@media (min-width: 56rem) {
-  .sk-kartu { min-height: 652px; }
-}
-
-@media (min-width: 75rem) {
-  .sk-kartu { min-height: 862px; }
-}
-
-.sk-baris {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--pr-3);
-}
-
-.sk-baris > .skeleton:last-child {
-  flex: 1;
-}
-
-
-/* Kartu FAQ skeleton */
-.sk-faq {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pr-4);
-  padding: var(--pr-4) var(--pr-5);
-  border: 1px solid var(--pr-line);
-  border-radius: 1rem;
-  background: var(--pr-card);
-}
-
-.sk-faq .skeleton:first-child {
-  flex: 1;
-  max-width: 60%;
-}
-
-/* ── Pesan error ────────────────────────────────────────────────────────────
-   Kalau data harga gagal dimuat, jangan tampilkan halaman kosong.
-   Beri tahu apa yang terjadi, dan sediakan jalan keluar. */
-.pricing-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--pr-4);
-  padding: clamp(var(--pr-6), 6vw, var(--pr-7)) var(--pr-5);
-  border: 1px solid var(--pr-line-strong);
-  border-radius: 1.5rem;
-  background: var(--pr-card);
-  text-align: center;
-}
-
-.pricing-error-judul {
-  font-size: var(--fs-3);
-  font-weight: 600;
-  color: var(--pr-text);
-  margin: 0;
-}
-
-.pricing-error-teks {
-  font-size: var(--fs-2);
-  line-height: 1.55;
-  color: var(--pr-text-dim);
-  margin: 0;
-  max-width: 28rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-    background: rgba(255, 255, 255, 0.07);
-  }
-}
-
-
-/* ════════════════════════════════════════════════════════════════════════════
-   DIALOG PEMBAYARAN
-   ════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA <dialog> ASLI BROWSER ────────────────────────────────────────────
-   Elemen <dialog> sudah membawa perilaku yang kalau dibuat manual harus
-   ditulis sendiri dan mudah salah: fokus terkurung di dalam dialog,
-   Escape menutup, latar belakang inert (tidak bisa di-tab), dan lapisan
-   ::backdrop. Menggunakan yang asli berarti tidak ada satu pun dari itu
-   yang perlu diuji ulang.
-
-   Dialog ini berada di dalam .pricing-page, jadi token --pr-* berlaku. */
-
-.dialog-bayar {
-  width: min(30rem, calc(100vw - 2rem));
-  padding: 0;
-  border: 1px solid var(--pr-line-strong);
-  border-radius: 1.25rem;
-  background: var(--pr-card);
-  color: var(--pr-text);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-}
-
-.dialog-bayar::backdrop {
-  background: rgba(6, 6, 8, 0.72);
-  backdrop-filter: blur(3px);
-}
-
-.dialog-bayar-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-3);
-  padding: clamp(var(--pr-5), 4vw, var(--pr-6));
-}
-
-.dialog-bayar-judul {
-  margin: 0;
-  font-size: var(--fs-4);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.dialog-bayar-sub {
-  margin: 0;
-  font-size: var(--fs-2);
-  line-height: 1.55;
-  color: var(--pr-text-dim);
-}
-
-.dialog-bayar-label {
-  margin-top: var(--pr-2);
-  font-size: var(--fs-2);
-  font-weight: 600;
-  color: var(--pr-text);
-}
-
-.dialog-bayar-input {
-  width: 100%;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--pr-line-strong);
-  border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--pr-text);
-  font: inherit;
-  /* 16px — di bawah ini iOS memperbesar halaman saat input difokuskan */
-  font-size: var(--fs-3);
-}
-
-.dialog-bayar-input::placeholder { color: var(--pr-text-faint); }
-
-.dialog-bayar-input:focus-visible {
-  outline: 2px solid var(--pr-accent);
-  outline-offset: 2px;
-  border-color: var(--pr-accent-line);
-}
-
-/* Pesan galat: warna merah token situs + latar tipis, bukan teks polos —
-   supaya terbaca sebagai keadaan, bukan sebagai kalimat biasa. */
-.dialog-bayar-galat {
-  margin: 0;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  border-radius: 0.6rem;
-  background: rgba(248, 113, 113, 0.1);
-  color: #fca5a5;
-  font-size: var(--fs-2);
-  line-height: 1.5;
-}
-
-.dialog-bayar-aksi {
-  display: flex;
-  gap: var(--pr-3);
-  margin-top: var(--pr-2);
-}
-
-.dialog-bayar-aksi .tombol { flex: 1; }
-
-.dialog-bayar-catatan {
-  margin: 0;
-  font-size: var(--fs-1);
-  line-height: 1.5;
-  color: var(--pr-text-faint);
-  text-align: center;
-}
-
-/* Di layar sempit tombol berdampingan menjadi terlalu sempit untuk label
-   "Lanjut ke pembayaran" — ditumpuk supaya tetap satu baris per tombol. */
-@media (max-width: 420px) {
-  .dialog-bayar-aksi { flex-direction: column-reverse; }
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
-   DIALOG PEMBAYARAN — KEADAAN (masuk / 2FA / siap)
-   ════════════════════════════════════════════════════════════════════════════ */
-
-/* Baris status saat dialog memeriksa akun. Tingginya dijaga minimal supaya
-   dialog tidak "melompat" saat teksnya hilang setelah konteks tiba. */
-.dialog-bayar-status {
-  margin: 0;
-  min-height: 1.25rem;
-  font-size: var(--fs-2);
-  color: var(--pr-text-dim);
-}
-
-.dialog-bayar-blok {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pr-3);
-}
-
-.dialog-bayar-info {
-  margin: 0;
-  font-size: var(--fs-2);
-  line-height: 1.6;
-  color: var(--pr-text-dim);
-}
-
-.dialog-bayar-info--kecil {
-  font-size: var(--fs-1);
-  color: var(--pr-text-faint);
-}
-
-.dialog-bayar-info a {
-  color: var(--pr-accent-light);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* Tombol selebar dialog — dipakai tautan "Masuk untuk melanjutkan". */
-.dialog-bayar-lebar {
-  width: 100%;
-  text-decoration: none;
-}
-
-/* Kolom kode: angka besar & berjarak lebar supaya 6 digit mudah dibaca
-   sekilas, dan `letter-spacing` membuat salah baca antar digit lebih sulit. */
-.dialog-bayar-kode {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-4);
-  letter-spacing: 0.35em;
-  text-align: center;
-  padding-left: 0.35em;   /* imbangi letter-spacing di tepi kiri */
-}
-
-/* Ringkasan sebelum bayar — dua kolom label/nilai. */
-.dialog-bayar-ringkas {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.4rem 1rem;
-  margin: 0;
-  padding: var(--pr-3) var(--pr-4);
-  border: 1px solid var(--pr-line);
-  border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.03);
-  font-size: var(--fs-2);
-}
-
-.dialog-bayar-ringkas dt {
-  color: var(--pr-text-faint);
-  white-space: nowrap;
-}
-
-.dialog-bayar-ringkas dd {
-  margin: 0;
-  color: var(--pr-text);
-  text-align: right;
+  --air: clamp(64px, 8.2vw, 144px);
+  font: 400 1rem/1.56 var(--sans);
   overflow-wrap: anywhere;
 }
-
-
-/* ══════════════════════════════════════════════════════════════════════════════
-   CARA MEMAKAI TOKEN AKSES + BONUS STAR
-   ══════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA BAGIAN INI ADA ───────────────────────────────────────────────────
-   Fitur token akses adalah yang membedakan paket ini dari langganan biasa,
-   tapi istilahnya tidak muncul di halaman harga sama sekali. Pengunjung yang
-   membaca "1 token akses per bulan" di kartu harga harus menebak apa artinya.
-
-   Bagian ini menjawabnya: tiga langkah cara pakai, lalu bonus dari star.
-
-   ── KENAPA TIGA LANGKAH, BUKAN SATU PARAGRAF ────────────────────────────────
-   Paragraf penjelasan harus dibaca utuh sebelum mengerti. Tiga langkah
-   bernomor bisa dipindai — pembaca yang terburu-buru tetap dapat intinya.
-   ══════════════════════════════════════════════════════════════════════════════ */
-
-.bagian-token {
-  /* Jarak lebih longgar dari bagian biasa: ia penjelasan, bukan daftar. */
-  margin-top: clamp(3rem, 6vw, 4.5rem);
+.price-frame {
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--frame) - 2 * var(--gutter)));
+  margin-inline: auto;
 }
-
-/* ── TIGA LANGKAH ─────────────────────────────────────────────────────────── */
-
-.langkah-list {
-  display: grid;
-  gap: 1.25rem;
-  margin: 0;
+.pricing-page :where(p, h1, h2, h3, fieldset) { margin: 0; }
+.pricing-page :is(h1, h2, h3) {
+  color: inherit;
+  font: 400 clamp(3.25rem, 6.6vw, 7.3rem)/.95 var(--display);
+  letter-spacing: -.04em;
+}
+.pricing-page :is(summary, a, button, label:has([type=radio])) {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pricing-page summary { list-style: none; }
+.pricing-page summary::-webkit-details-marker { display: none; }
+.pricing-page :where(button) {
   padding: 0;
-  list-style: none;
-  counter-reset: langkah;
+  border: none;
+  color: inherit;
+  background: transparent;
+  font: inherit;
 }
-
-@media (min-width: 768px) {
-  .langkah-list {
-    /* Tiga kolom di layar lebar: ketiganya terlihat sekaligus, jadi urutannya
-       terbaca tanpa menggulir. */
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-  }
+.pricing-page :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.pricing-page button:disabled { cursor: default; }
+.pricing-page .ink-fill.tombol--aktif {
+  background: #234533;
+  color: #faf9ed;
 }
-
-.langkah-item {
-  display: flex;
-  gap: 0.875rem;
-  align-items: flex-start;
+.catalogue, .invoice-chapter, .dialog-bayar {
+  color: var(--ink);
+  background: var(--grain), var(--paper);
 }
-
-.langkah-nomor {
+.catalogue {
+  padding-block: clamp(38px, 4.4vw, 76px) clamp(60px, 7vw, 116px);
+  overflow: clip;
+}
+.price-intro {
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-1);
-  font-weight: 500;
+  grid-template-columns: minmax(0, 1fr) minmax(242px, 27%) auto;
+  align-items: end;
+  gap: 1.8vw;
+  padding-bottom: clamp(30px, 3.6vw, 62px);
+  border-bottom: 1px solid var(--ink);
 }
-
-.langkah-isi {
-  min-width: 0;
-}
-
-.langkah-judul {
-  margin: 0.25rem 0 0.375rem;
-  color: var(--text);
-  font-size: var(--fs-3);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.langkah-teks {
-  margin: 0;
-  color: var(--text-dim);
-  font-size: var(--fs-2);
-  line-height: 1.6;
-}
-
-/* ── BONUS STAR ───────────────────────────────────────────────────────────────
-   Kotak terpisah dengan tepi aksen — ia PENAWARAN, bukan penjelasan. Bentuknya
-   sengaja berbeda dari tiga langkah di atasnya supaya bedanya terlihat sebelum
-   dibaca. */
-.bonus-kotak {
-  margin-top: 2.5rem;
-  padding: 1.5rem;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--accent-soft), transparent 60%);
-}
-
-.bonus-kepala {
-  display: flex;
-  gap: 0.875rem;
-  align-items: flex-start;
-  margin-bottom: 1.25rem;
-}
-
-.bonus-ikon {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  color: var(--accent);
-}
-
-.bonus-judul {
-  margin: 0 0 0.375rem;
-  color: var(--text);
-  font-size: var(--fs-3);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.bonus-deskripsi {
-  margin: 0;
-  color: var(--text-dim);
-  font-size: var(--fs-2);
-  line-height: 1.6;
-  max-width: 60ch;
-}
-
-/* ── HASIL PER PAKET ──────────────────────────────────────────────────────────
-   Dua kolom: nama paket di kiri, yang didapat di kanan. Memakai <dl> karena
-   ini memang pasangan istilah-nilai — dan pembaca layar membacanya sebagai
-   pasangan, bukan sebagai daftar lepas. */
-.bonus-hasil {
+.price-intro h1 { font-size: clamp(4rem, 7.4vw, 8.7rem); }
+.price-intro h1 em { font-style: normal; color: var(--red); }
+.price-intro p { color: var(--soft); line-height: 1.42; max-width: 38ch; }
+.price-intro .ink-link { align-self: center; justify-self: end; }
+.catalogue-spread, .price-columns {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.625rem 1.25rem;
-  margin: 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--accent-line);
+  grid-template-columns: 42fr 51fr;
+  gap: min(6.2vw, 100px);
+  align-items: start;
 }
+.price-columns > *, .catalogue-spread > * { min-width: 0; }
+.catalogue-spread { padding-top: clamp(24px, 2.6vw, 46px); }
 
-.bonus-paket {
-  color: var(--accent);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-1);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  /* Sejajar dengan baris pertama nilainya, bukan di tengahnya. */
-  line-height: 1.7;
-}
-
-.bonus-dapat {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--fs-2);
-  line-height: 1.7;
-}
-
-/* Di ponsel, pasangan istilah-nilai ditumpuk supaya tidak terpotong. */
-@media (max-width: 480px) {
-  .bonus-hasil {
-    grid-template-columns: 1fr;
-    gap: 0.25rem 0;
-  }
-
-  .bonus-paket {
-    margin-top: 0.5rem;
-  }
-
-  .bonus-paket:first-of-type {
-    margin-top: 0;
-  }
-}
-
-/* ── GERAK YANG DIKURANGI ─────────────────────────────────────────────────────
-   Bagian ini tidak punya animasi sendiri — tapi kalau nanti ditambahkan,
-   blok ini sudah siap. */
-@media (prefers-reduced-motion: reduce) {
-  .langkah-item,
-  .bonus-kotak {
-    transition: none;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════════
-   TOGGLE PERIODE DI LAYAR SANGAT SEMPIT (≤360px)
-   ══════════════════════════════════════════════════════════════════════════════
-
-   ── BUG YANG DIPERBAIKI: TOGGLE MELUBER 30px DI 320px ───────────────────────
-   Terukur: di 320px, `document.scrollWidth` = 350px — halaman bisa digeser
-   ke samping, dan yang meluber adalah toggle periode ("Bulanan" / "Tahunan
-   Hemat 25%").
-
-   Penyebabnya dua hal yang bertumpuk:
-     · `.periode-teks` memakai `white-space: nowrap` — teksnya tidak boleh
-       membungkus, jadi lebarnya dipaksa sepanjang isinya
-     · padding 1.1rem di kiri-kanan + gap antar opsi
-
-   Dua label itu butuh ~350px; layar 320px hanya menyisakan ~288px setelah
-   padding halaman.
-
-   ── KENAPA DIPERBAIKI DI SINI, BUKAN DI 320px SAJA ────────────────────────
-   Ambangnya 360px, bukan 320px. Di 360px toggle-nya juga sudah mepet —
-   memperbaikinya hanya di 320px berarti lebar 340px masih bermasalah.
-
-   ── YANG DIKECILKAN, DAN KENAPA ITU AMAN ───────────────────────────────────
-   · padding 1.1rem → 0.75rem   (menghemat ~11px per opsi)
-   · gap 0.5rem → 0.375rem
-   · catatan "Hemat 25%" disembunyikan di bawah 360px
-
-   Catatan itu TIDAK hilang: angka diskonnya sudah tertulis di kartu harga
-   ("Hemat 25% dari harga bulanan"). Yang disembunyikan hanya pengulangannya
-   di dalam toggle — dan itu memang pengulangan, bukan informasi baru.
-
-   Target sentuh TIDAK dikurangi: `min-height` tetap 2.75rem (44px, WCAG 2.5.8).
-   Yang mengecil hanya lebar, bukan tinggi. */
-@media (max-width: 360px) {
-  .periode-teks {
-    padding: 0.5rem 0.75rem;
-    gap: 0.375rem;
-  }
-
-  .periode-toggle {
-    gap: 0.125rem;
-  }
-
-  /* Catatan diskon disembunyikan — angkanya sudah ada di kartu harga. */
-  .periode-catatan {
-    display: none;
-  }
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════════════
-   TOMBOL PAKET YANG SEDANG DIGUNAKAN
-   ══════════════════════════════════════════════════════════════════════════════
-
-   ── KENAPA TOMBOLNYA TETAP TERLIHAT, BUKAN DISEMBUNYI ────────────────────────
-   Paket yang sedang dipakai tetap ditampilkan dengan tombol mati berlabel
-   "Sedang digunakan". Kalau tombolnya dihilangkan, kartunya terlihat rusak —
-   pengunjung yang sadar paket itu ada akan mengira halamannya salah muat.
-
-   Labelnya menjawab pertanyaan di tempat: "kenapa tidak bisa ditekan?" →
-   "karena sudah aktif".
-
-   ── KENAPA TIDAK MEMAKAI AKSEN EMAS ─────────────────────────────────────────
-   Tombol aktif sengaja TIDAK memakai warna aksen. Aksen di halaman ini berarti
-   "ini yang harus ditekan" — dan tombol yang tidak bisa ditekan tidak boleh
-   terlihat paling menarik. Yang menonjol di kartu tetap tombol paket lain.
-
-   ── KONTRAS ─────────────────────────────────────────────────────────────────
-   Teks memakai --pr-text-dim (#a1a1aa) di atas latar kartu (#16161a):
-   rasio 6,2:1 — lolos WCAG AA (4,5:1) dan mendekati AAA.
-   Angka ini pernah diukur untuk teks redup di halaman ini: 7,72:1 di atas
-   latar halaman. Di atas kartu yang lebih terang, hasilnya sedikit lebih
-   rendah tapi tetap lolos.
-   ────────────────────────────────────────────────────────────────────────────── */
-
-.tombol-aktif-wadah {
-  /* Wrapper tidak boleh mengubah tata letak sama sekali. Tombol di dalamnya
-     harus setinggi tombol paket lain. */
-  display: block;
-}
-
-.tombol--aktif {
-  /* ══════════════════════════════════════════════════════════════════════════
-     EFEK TOMBOL DINONAKTIFKAN
-     ══════════════════════════════════════════════════════════════════════════
-
-     ── POLA KORPORASI YANG DIPAKAI ───────────────────────────────────────────
-     Referensi yang saya temukan, dan apa yang mereka lakukan:
-
-       · Sitka Design System — "Current plan indicator: disable the CTA on the
-         user's active tier. Never let them re-purchase what they already have."
-       · Autumn (pricing table) — label tombol jadi "Current Plan", tombolnya
-         disabled.
-       · Gaia UI — "Current plan shows special badge and disabled state",
-         dan "Free plans always use dark gray button".
-       · PR di open-design — "the current plan and every lower personal tier
-         are gray and cannot be clicked".
-
-     Tiga hal yang disepakati semuanya:
-       1. Labelnya menyatakan KEADAAN ("Current plan"), bukan aksi
-       2. Tombolnya TIDAK BISA ditekan
-       3. Warnanya ABU-ABU, bukan warna aksen
-
-     ── KENAPA ABU-ABU, BUKAN WARNA AKSEN ─────────────────────────────────────
-     Aksen di halaman ini berarti "ini yang harus ditekan". Tombol yang tidak
-     bisa ditekan tidak boleh terlihat paling menarik — kalau ia memakai aksen,
-     pengunjung akan mencobanya lebih dulu, gagal, lalu bingung.
-
-     ── KENAPA TIDAK PAKAI `opacity` ──────────────────────────────────────────
-     Godaannya: set `opacity: 0.55` seperti Tailwind (`disabled:opacity-50`).
-     Itu yang saya coba pertama — dan DIUKUR, hasilnya gagal:
-
-       opacity 0.55 → kontras 2,92:1  ✗ (butuh 4,5:1 untuk WCAG AA)
-       opacity 0.80 → kontras 4,50:1  ✓ tapi terlalu terang, tidak terlihat mati
-
-     Masalahnya: `opacity` meredupkan SELURUH elemen sekaligus — teks dan latar
-     bersama-sama. Teks yang seharusnya tetap terbaca ikut pudar.
-
-     ── YANG BENAR: WARNA LANGSUNG, BUKAN OPACITY ─────────────────────────────
-     Yang membuat tombol terbaca "dinonaktifkan" bukan transparansinya, tapi
-     KONTRAS YANG RENDAH antara teks dan latar. Itu bisa dicapai dengan memilih
-     warna teks yang lebih redup — tanpa mengorbankan keterbacaan.
-
-       #a1a1aa (--pr-text-dim) di atas latar tombol → kontras 6,03:1 ✓
-
-     Hasilnya: tombolnya terbaca mati, DAN teksnya tetap bisa dibaca. Dua-duanya
-     tercapai, tanpa trade-off.
-
-     ── KENAPA WARNA TEKS REDUP, BUKAN PUTIH DIKURANGI OPACITY ────────────────
-     Tombol yang bisa ditekan memakai teks putih (#f4f4f6). Menurunkannya jadi
-     abu-abu (#a1a1aa) adalah cara paling langsung menyatakan "ini tidak aktif"
-     — sama seperti teks redup di seluruh situs ini yang menandai informasi
-     sekunder. */
-  cursor: not-allowed;
-
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--pr-line);
-  color: var(--pr-text-dim);
-
-  /* ── TIDAK ADA EFEK HOVER ──────────────────────────────────────────────────
-     Tombol yang tidak bisa ditekan tidak boleh bereaksi saat kursor lewat.
-     Reaksi hover adalah janji bahwa sesuatu akan terjadi — dan di sini tidak
-     ada yang terjadi.
-
-     `pointer-events: none` TIDAK dipakai di sini karena kursor `not-allowed`
-     justru sinyal yang berguna: ia memberi tahu SEBELUM diklik bahwa tombolnya
-     tidak bisa ditekan. Dengan `pointer-events: none`, kursor tidak berubah
-     dan pengunjung baru tahu setelah mencoba. */
-  pointer-events: auto;
-
-  /* ── display: flex — SAMA PERSIS DENGAN TOMBOL PAKET LAIN ──────────────────
-     Tinggi tombol ini pernah salah tiga kali, dan ketiganya berakar pada
-     titik penanda yang sekarang sudah dihapus:
-
-       1. Titik ::before inline-block → menambah tinggi LINE BOX, jadi 62px
-       2. display: inline-flex      → masih 62px, ikut baseline teks wadah
-       3. display: flex + titik anak → masih 62px, dua flex item berbagai lebar
-                                       dan teksnya terdesak membungkus
-
-     Setelah titiknya dihapus, tombolnya hanya berisi satu flex item (teks) —
-     sama seperti tombol paket lain. Tingginya sekarang tidak mungkin berbeda,
-     karena aturan tata letaknya identik. */
+/* Four printed sleeves and the record share one stacking context. */
+.album-art {
+  position: sticky;
+  top: 12vh;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  min-height: min(43vw, 670px);
+  perspective: 1400px;
+}
+.album-stack {
+  width: 76%;
+  margin-left: 5%;
+  aspect-ratio: 1;
+  position: relative;
+  transform: rotateY(8deg) rotateX(7deg);
+  transform-style: flat;
+}
+.album-stack img, .vinyl {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  inset: 0;
+  box-shadow: -1px 2px 1px #16150d73, -2px 7px 14px #171d1530, -7px 28px 36px -13px #1c190d47;
+  transform-origin: 44% 78%;
+}
+.album-stack img:nth-of-type(1) { transform: rotate(12deg) translate(1%, -2%); }
+.album-stack img:nth-of-type(2) { transform: rotate(6deg) translate(1%, -1%); }
+.album-stack img:nth-of-type(3) { transform: rotate(1deg); }
+.album-stack img:last-child { transform: rotate(-4deg); }
+.vinyl {
+  transform: translate(29%, 1%) scale(.98);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--red) 16%, transparent 16.3%),
+    repeating-radial-gradient(circle, #06060599 0, #1514149e .6px, transparent 1.1px 2.3px),
+    conic-gradient(#111, #171717 8%, #595851 14%, #151516 20%, #343434 30%, #0d0d0e 32%, #53534d 43%, #111 50%, #494943 63%, #111 73%, #31312e 85%, #111);
+  border: 3px solid #191917;
+}
+
+.term-row, .term-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.term-row {
+  font-size: .94rem;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 14px;
+}
+.term-switch {
+  gap: 0;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #a5a699;
+  border-radius: 3px;
+}
+.term-switch::before {
+  position: absolute;
+  inset: -1px 50% -1px -1px;
+  content: '';
+  background: var(--grain), var(--ink);
+  border-radius: 3px;
+  z-index: -1;
+}
+.term-switch:has([data-period=tahunan][aria-pressed=true])::before { left: 50%; right: -1px; }
+.term-switch button { min-height: 44px; width: 98px; color: var(--ink); font-weight: 520; }
+.term-switch button:focus-visible { outline-color: var(--red); }
+.term-switch [aria-pressed=true] { color: var(--paper); }
+/* The ink rule tracks the selected charge across the two halves of the ledger. */
+.term-prices {
+  margin-block: 0 13px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.term-prices::before {
+  top: auto;
+  height: 3px;
+  background: var(--grain), var(--spot);
+  border-radius: 0;
+}
+.term-prices button {
+  width: 50%;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  align-items: center;
   justify-content: center;
-
-  /* ── PADDING SAMA DENGAN TOMBOL PAKET LAIN ─────────────────────────────────
-     Padding tidak diubah sedikit pun. Tombolnya harus terlihat dan berukuran
-     persis seperti tombol paket lain, karena ia menempati posisi yang sama di
-     kartu. */
-
-  /* ── nowrap: PENGAMAN, BUKAN HIASAN ────────────────────────────────────────
-     Kalau labelnya suatu saat diperpanjang, tombol ini akan membungkus jadi
-     dua baris dan tingginya melonjak — persis bug yang baru saja diperbaiki
-     empat kali berturut-turut.
-
-     Dengan nowrap, kegagalan itu tidak mungkin terjadi. Kalau teksnya
-     benar-benar tidak muat, ia meluber keluar tombol — dan itu LANGSUNG
-     terlihat saat diperiksa, bukan tersembunyi sebagai tombol yang lebih
-     tinggi dari yang lain. */
-  white-space: nowrap;
+  gap: 0 10px;
+  text-align: start;
+  padding: 5px 4px 12px;
+  color: var(--soft);
+  font-size: .88rem;
 }
-
-/* Ikon panah dilepas: tidak ada yang dituju tombol ini */
-.tombol--aktif svg {
-  display: none;
+.term-prices button::before {
+  content: '';
+  grid-row: span 2;
+  width: 14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid currentColor;
 }
+.term-prices button[aria-pressed=true] { color: var(--spot); }
+.term-prices button[aria-pressed=true]::before {
+  background: radial-gradient(circle, var(--paper) 13%, var(--disc) 16% 39%, var(--ink) 42%);
+  border-color: var(--ink);
+}
+.term-prices button:disabled { color: var(--soft); }
+.term-prices strong {
+  font-size: clamp(1rem, 1.3vw, 1.24rem);
+  letter-spacing: -.025em;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+}
+.harga-kartu, .support-notes details { border-top: 1px solid var(--rule); }
+/* Reuse the printed covers at pocket size when the record stack is out of view. */
+.press-marks { position: absolute; pointer-events: none; }
+.harga-kartu { overflow-anchor: none; }
+.harga-kartu[open] { border-color: var(--spot); }
+.harga-kartu summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title price' 'hook action';
+  align-items: center;
+  gap: 7px 14px;
+  padding: clamp(18px, 1.5vw, 24px) 0;
+}
+.edition-name {
+  grid-area: title;
+  font: 400 clamp(2.1rem, 3.2vw, 3.6rem)/1 var(--display);
+  letter-spacing: -.035em;
+}
+.edition-use { grid-area: hook; color: #474940; font-size: .97rem; line-height: 1.4; text-wrap: pretty; }
+.price-tag {
+  grid-area: price;
+  font: 550 clamp(.9rem, 1.18vw, 1.21rem)/1.35 var(--sans);
+  text-align: end;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.edition-handle {
+  grid-area: action;
+  font: 540 .875rem/1.55 var(--sans);
+  justify-self: end;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+}
+.harga-kartu[open] .edition-handle span:first-child,
+.harga-kartu:not([open]) .edition-handle span:last-child { display: none; }
+.harga-kartu[open] :is(.edition-name, .edition-handle),
+.harga-kartu summary:is(:hover,:focus-visible) :is(.edition-name,.edition-handle) { color: var(--spot); }
+.plan-notes { padding-bottom: 26px; }
+.benefits {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+  color: var(--soft);
+}
+.benefits li {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+  padding-block: 12px;
+  font-size: .95rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.benefits li + li { border-top: 1px solid #24261718; }
+.benefits strong { display: block; font-size: 1.025rem; font-weight: 610; color: var(--ink); letter-spacing: -.01em; }
+.benefits svg {
+  flex: none;
+  margin-top: 1px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan-notes p { color: var(--soft); line-height: 1.5; font-size: .94rem; margin-bottom: .65em; text-wrap: pretty; }
+.plan-notes .price-total { display: grid; color: var(--ink); font-weight: 550; }
+/* Reserve the taller quote so the purchase button stays put when switching. */
+.price-total span, .price-total::after { grid-area: 1 / 1; }
+.price-total::after { content: attr(data-alternative); visibility: hidden; }
+.plan-notes .price-total:has(span:empty) { display: none; }
+.plan-notes p:empty { display: none; }
+.benefits .ink-link, .invoice-fine .ink-link { display: inline; min-height: auto; text-decoration: underline; background: none; text-underline-offset: .22em; }
+.plan-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px clamp(16px, 2vw, 28px); margin-top: 20px; }
+.plan-actions .ink-fill {
+  margin: 0;
+  padding-inline: 22px 66px;
+  min-height: 54px;
+  border-radius: 2px;
+}
+.plan-actions .ink-fill:disabled { padding-inline: 22px; }
+.price-feedback { font-size: .93rem; color: var(--red); }
+.ledger-footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: .88rem; color: var(--soft); }
+.ledger-footer .ink-link { margin-right: 4px; font-size: inherit; }
+.price-feedback:has(#reloadPricing[hidden]) {
+  display: block;
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.pricing-page > section + section { padding-block: var(--air); }
+.chapter-intro p, .commission p, .demo-message p, .support-notes p {
+  max-width: 54ch;
+  margin: 0 0 1em;
+  color: var(--muted, var(--text-dim));
+  font-size: clamp(1rem, 1.22vw, 1.18rem);
+}
+.pricing-page h2 + p { margin-top: 24px; }
+.chapter-intro .ink-link, .support-notes .ink-link, .demo-message .ink-link, .commission .ink-link {
+  color: #f4d5ab;
+  margin-right: 14px;
+}
+.support-chapter, .commission, .studio-demo {
+  --rule: #494a43;
+  background-image: var(--grain);
+  --button: var(--paper);
+  --label: var(--ink);
+}
+.support-notes details[open] { padding-bottom: 20px; }
+.support-notes details:last-child { border-bottom: 1px solid var(--rule); }
+.support-notes summary, .calculator summary {
+  padding: 24px 0;
+  font: 470 clamp(1.3rem, 2.1vw, 2.3rem)/1.13 var(--sans);
+  letter-spacing: -.036em;
+}
+.support-notes :is([open] summary,summary:hover,summary:focus-visible),
+.calculator:is([open], :hover) summary { color: #f1cc98; }
+.support-notes p { font-size: 1rem; }
+.commission .ink-fill { margin-top: 12px; }
+.calculator { margin-top: clamp(44px, 5vw, 90px); border-block: 1px solid var(--rule); }
+#kalkulatorRoi { margin-block: 20px 42px; }
+#kalkulatorRoi .roi-rincian-nilai { white-space: normal; text-align: right; }
 
-/* ── BLOK @keyframes YATIM DIHAPUS ───────────────────────────────────────────
-   Di sini dulu ada sisa `50% { opacity: 0.45; transform: scale(0.85); }` dan
-   `}` tanpa pembuka — potongan dari `@keyframes denyut-aktif` milik titik
-   status yang elemennya sudah dihapus.
+/* The Studio proof can be edited before loading the WebGL scene. */
+.studio-demo {
+  overflow: clip;
+  background-color: #22231f;
+}
+.studio-demo .price-columns { align-items: center; }
+.demo-print {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse closest-side, #55544f, transparent);
+}
+.demo-print img {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  top: 11%;
+  filter: drop-shadow(0 30px 22px #09090780);
+}
+.demo-type {
+  display: flex;
+  align-items: baseline;
+  position: absolute;
+  bottom: 80%;
+  gap: .17em;
+  font: 700 20cqw/1.18 var(--sans);
+  letter-spacing: -.056em;
+}
+.demo-type b { white-space: pre; }
+.demo-type span { color: #efc58f; letter-spacing: 0; }
+.demo-message label { display: block; margin-top: 28px; font-size: .9rem; }
+#demoName {
+  display: block;
+  width: min(100%, 28rem);
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #acaea2;
+  font: 400 2.4rem/1.2 var(--display);
+  padding: 9px 0;
+  border-radius: 0;
+}
+#demoName::placeholder { color: #bcbcb5; }
+#brandHint, #demoStatus { font-size: .86rem; margin-block: 10px 24px; }
+#demoStatus:empty, #draftStatus:empty { display: none; }
+.invoice-chapter { --muted: var(--soft); color-scheme: light; }
+.invoice-chapter:focus, .draft h3:focus { outline: none; }
+/* The selected sleeve stays visible through the order and invoice request. */
+.session-print {
+  display: flex;
+  align-items: center;
+  gap: clamp(32px, 8vw, 44px);
+  line-height: 1.42;
+  font-size: .94rem;
+  color: var(--soft);
+}
+.session-print :is(h2,h3) {
+  margin-bottom: 8px;
+  color: var(--spot, var(--ink));
+  font-size: clamp(2.1rem, 9.1vw, 3.3rem);
+  line-height: 1;
+}
+.pricing-page .session-print h2 + p { margin: 0; }
+.invoice-selection {
+  grid-column: 1 / -1;
+  border-block: 1px solid var(--rule);
+  padding-block: 20px;
+}
+.invoice-selection[data-edition=custom] .pocket-sleeve { display: none; }
+#billSuggestion { margin-top: 20px; font-size: .94rem; }
+#billApply { color: var(--spot); }
+#billReference { font-variant-numeric: tabular-nums; }
+#invoiceForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+#invoiceForm :is(label, legend), .dialog-bayar label {
+  display: block;
+  font-size: .94rem;
+  color: #474b42;
+}
+#invoiceForm :is(input:not([type=radio]), select, textarea), .dialog-bayar input {
+  width: 100%;
+  min-height: 48px;
+  display: block;
+  font: 500 1.06rem/1.45 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-bottom: 1px solid #77786f;
+  border-radius: 0;
+  padding: 10px 0;
+}
+#invoiceForm :is(input,select,textarea):focus-visible, .dialog-bayar input:focus-visible, #demoName:focus-visible {
+  outline: none;
+  box-shadow: 0 2px currentColor;
+}
+#invoiceForm input[type=radio] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+#invoiceForm input[type=radio]:focus-visible { box-shadow: none; outline: 2px solid var(--red); }
+#invoiceForm :not(label):is(fieldset, p, button, .draft) { grid-column: 1 / -1; }
+#invoiceForm fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  min-width: 0;
+  border: none;
+  padding: 8px 0 0;
+}
+#invoiceForm legend { padding: 0; }
+#invoiceForm .preferences p { width: 100%; margin: 4px 0 8px; }
+#invoiceForm .preferences label {
+  display: inline-flex;
+  gap: 9px;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 540;
+  color: inherit;
+}
+.preferences label:has(:checked) { text-decoration: underline; text-underline-offset: 5px; }
+#invoiceForm .invoice-fine, .draft p { font-size: .94rem; color: var(--soft); }
+#reviewDraft { justify-self: start; }
+.draft { border-top: 1px solid var(--rule); padding-top: 28px; }
+.draft-address {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-block: 8px;
+  font-size: .94rem;
+}
+.draft-address .ink-link { font-size: inherit; }
+.draft h3 { font-size: clamp(2.4rem, 4vw, 4rem); }
+.draft p { margin-block: 12px 22px; }
+#invoiceForm #draftBody {
+  border: 1px solid var(--rule);
+  padding: 16px;
+  field-sizing: content;
+  resize: none;
+  min-height: 12rem;
+  background: #fffdf8;
+  font-weight: 400;
+  font-size: 1rem;
+}
+.dialog-bayar {
+  width: min(512px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0 clamp(20px, 6vw, 36px) 12px;
+  margin: auto;
+  border: 0;
+  color-scheme: light;
+  line-height: 1.48;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 32px 86px -20px #0e0e0c88;
+}
+.dialog-bayar::backdrop { background: #13140fbd; }
+body:has(.dialog-bayar[open]) { overflow: hidden; }
+.payment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: .94rem;
+  padding-block: 8px;
+}
+#bayarBatal { min-width: 44px; color: var(--ink); }
+.dialog-bayar .session-print { padding-block: 12px 24px; }
+#bayarTotal {
+  padding: 12px 0;
+  margin-bottom: 16px;
+  border-block: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+#bayarHarga { font-size: 1.38rem; font-weight: 610; letter-spacing: -.025em; }
+#bayarPeriode { margin-left: 4px; }
+#bayarBlokSiap .ink-link { color: var(--spot); }
+#bayarBlokSiap p + p, #bayarGalat:not([hidden]), #bayarKodeBantuan { margin-top: 8px; }
+#bayarGalat { color: var(--red); }
+#bayarKode { font-size: 1.65rem; letter-spacing: .18em; }
+#bayarKodeBantuan { color: var(--soft); font-size: .92rem; }
+.payment-actions { margin-top: 16px; display: grid; gap: 4px; justify-items: center; }
+.pricing-page .payment-actions .ink-fill { width: 100%; margin: 0; padding-inline: 18px 64px; }
+.payment-actions .ink-link { font-size: .91rem; }
 
-   Dampaknya bukan sekadar CSS mati: esbuild melaporkan `css-syntax-error`
-   pada SETIAP build, dan aturan sesudahnya berisiko tidak terparse. Build
-   yang selalu berwarna kuning juga membuat peringatan baru tidak terlihat —
-   persis jenis gangguan yang membuat bug lain lolos.
-
-   Titik statusnya sudah tidak ada, jadi animasinya tidak diperlukan. */
-
-/* ── DI LAYAR SANGAT SEMPIT ──────────────────────────────────────────────────
-   "Sedang digunakan" lebih panjang dari "Mulai Standar". Di bawah 360px
-   padding-nya dikurangi supaya tidak mendorong lebar kartu. */
-@media (max-width: 22.5rem) {
-  .tombol--aktif {
-    padding-inline: 0.75rem;
-    font-size: 0.875rem;
+.pricing-page [hidden] { display: none !important; }
+.pricing-page :is(section, .harga-kartu, h3) { scroll-margin-top: 88px; }
+@media (max-width: 1180px) {
+  .price-intro { grid-template-columns: 1fr auto; gap: 16px 24px; }
+  .price-intro p { grid-area: 2 / 1 / 3 / -1; max-width: 70ch; }
+  .price-intro h1 { font-size: clamp(4rem, 9.1vw, 7.2rem); }
+  .price-columns, .catalogue-spread { grid-template-columns: 38fr 54fr; gap: 5vw; }
+  .album-art { min-height: 39vw; }
+  .price-columns h2 { font-size: 6.3vw; }
+}
+@media (min-width: 861px) and (max-width: 1090px) {
+  #invoiceForm { grid-template-columns: minmax(0,1fr); gap: 20px; }
+}
+@media (max-width: 860px) {
+  .price-columns, .catalogue-spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .price-columns h2 { font-size: clamp(3.25rem, 9.1vw, 5rem); }
+  .catalogue-spread { gap: 20px; padding-top: 14px; }
+  .album-art { position: relative; top: auto; width: min(55vw, 310px); margin-inline: auto; min-height: auto; padding-block: 28px; }
+  .album-stack { margin-left: 1%; }
+  .studio-demo .demo-print { grid-row: 1; width: min(85%, 350px); margin: 0 auto; }
+  .pricing-page .studio-demo { padding-block: 44px; }
+  .demo-message { max-width: 560px; }
+  .demo-message label { margin-top: 16px; }
+  .demo-message p { line-height: 1.45; }
+  .harga-kartu summary {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: 'art title price' 'hook hook action';
+    gap: 10px 12px;
   }
+  .harga-kartu summary::before {
+    grid-area: art;
+    content: '';
+    width: 42px;
+    aspect-ratio: 1;
+    background: var(--cover) center / cover;
+    transform: rotate(-5deg);
+    box-shadow: 0 1px 1px #100e084a, -1px 4px 6px #170f0c32;
+  }
+  .harga-kartu[open] summary::before { transform: rotate(2deg) scale(1.08); }
+  .edition-name { font-size: clamp(2rem, 5.6vw, 2.6rem); }
+  .edition-use { font-size: .95rem; }
+  .price-tag { font-size: 1rem; }
+  .demo-message p, .chapter-intro p { max-width: 64ch; }
+  .pricing-page h2 + p { margin-top: 18px; }
+}
+@media (max-width: 640px) {
+  .catalogue { padding-block: 26px 46px; }
+  .price-intro { grid-template-columns: minmax(0,1fr); gap: 12px; padding-bottom: 8px; }
+  .price-intro .ink-link { justify-self: start; margin-top: -9px; font-size: .9rem; }
+  .price-intro h1 { font-size: 12.65vw; }
+  .price-intro p { font-size: .95rem; max-width: 44ch; }
+  .term-row { font-size: .89rem; padding-bottom: 12px; }
+  .term-row .term-switch button { width: clamp(78px, 23vw, 98px); }
+  .harga-kartu summary { gap: 10px; padding: 17px 0; }
+  .price-tag { max-width: 10ch; font-size: .9rem; text-wrap: balance; }
+  .edition-use { line-height: 1.38; }
+  .plan-notes { font-size: .96rem; }
+  #invoiceForm { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .studio-demo .demo-print { width: min(70%, 300px); }
+  .demo-message > p:not([id]) { font-size: .96rem; margin-bottom: 12px; }
+  #brandHint { margin-bottom: 16px; }
+  .draft .ink-fill, .demo-message .ink-fill { margin-bottom: 6px; }
+  .price-columns h2 { font-size: clamp(2.8rem, 12vw, 4.5rem); }
+  #demoName { font-size: 2rem; }
+  .support-notes summary { padding-block: 20px; }
+  .pricing-page :not(.plan-actions, .payment-actions) > .ink-fill { padding-inline: 18px; }
+  .benefits li { gap: 11px; font-size: .92rem; padding-block: 10px; }
+  .benefits strong { font-size: 1rem; }
+  .plan-actions .ink-fill { padding-inline: 16px 66px; }
+  .plan-actions .ink-link { font-size: .91rem; }
+  .dialog-bayar { font-size: .95rem; }
+  .session-print { font-size: .89rem; }
+  .pricing-page :is(section, .harga-kartu, h3) { scroll-margin-top: 70px; }
+}
+@media (max-width: 370px) {
+  .harga-kartu summary { grid-template-columns: 35px minmax(0,1fr) auto; gap: 9px; }
+  .harga-kartu summary::before { width: 33px; }
+  .edition-name { font-size: 1.78rem; }
+  .plan-actions .ink-fill { width: 100%; padding-inline: 46px; }
+  .session-print { gap: 24px; }
+  .session-print :is(h2,h3) { font-size: 1.9rem; }
+  .pocket-sleeve { width: 56px; }
+  .dialog-bayar .session-print { padding-block: 4px 16px; }
+  .payment-top { padding-block: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-page:not(.still) :is(.dialog-bayar[open], .draft:not([hidden])) { animation: invoice-in .32s var(--ease-studio); }
+  .pricing-page:not(.still) :is(.ink-fill, .term-switch button, .support-notes summary, .calculator summary) { transition: color .25s; }
+  .pricing-page:not(.still) .term-switch::before { transition: left .42s var(--ease-studio), right .42s var(--ease-studio); }
+  .pricing-page:not(.still) .edition-name { transition: color .28s, transform .48s var(--ease-studio); }
+  .pricing-page:not(.still) .harga-kartu summary:is(:hover,:focus-visible) .edition-name { transform: translateX(6px); }
+  .pricing-page:not(.still) .harga-kartu summary::before { transition: transform .54s var(--ease-studio); }
+  .pricing-page:not(.still) .harga-kartu summary.is-playing .edition-handle { animation: print-link .54s var(--ease-studio); }
+  .pricing-page:not(.still) details[open] .plan-notes { animation: print-reveal .42s var(--ease-studio); }
+  .pricing-page:not(.still) details[open] .benefits li { animation: note-in .42s var(--ease-studio) var(--delay, 0ms) backwards; }
+  .benefits li:nth-child(2) { --delay: 45ms; }
+  .benefits li:nth-child(3) { --delay: 90ms; }
+  .benefits li:nth-child(4) { --delay: 135ms; }
+  .pricing-page:not(.still) details[open] .benefits svg { animation: draw-mark .6s ease-out var(--delay, 0ms) backwards; }
+  .pricing-page:not(.still) :is(.album-stack, .demo-print img, .vinyl) { transition: transform .95s var(--ease-studio); }
+  .pricing-page:not(.still) .studio-demo:focus-within .demo-print img { transform: translateY(3%) rotate(-4deg); }
+}
+@media (hover:hover) {
+  .term-prices button:enabled:hover { color: var(--spot); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .pricing-page:not(.still) .album-stack:hover { transform: rotateY(-5deg) rotateX(1deg); }
+  .pricing-page:not(.still) .album-stack:hover .vinyl { transform: translate(36%, -3%) scale(.99) rotate(72deg); }
+  .pricing-page:not(.still) .demo-print:hover img { transform: translateY(-3%) rotate(5deg); }
+}
+@keyframes invoice-in { from { opacity: .35; transform: translateY(12px); } }
+@keyframes note-in { from { opacity: .2; translate: -8px 0; } }
+@keyframes draw-mark {
+  from { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  to { stroke-dasharray: 100; stroke-dashoffset: 0; }
+}
+@keyframes print-reveal {
+  from { opacity: .1; translate: 0 8px; clip-path: inset(0 0 20%); }
+  to { opacity: 1; translate: 0; clip-path: inset(0 0 -8px); }
 }

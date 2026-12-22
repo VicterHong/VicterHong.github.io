@@ -30,6 +30,7 @@ akses/assets/fonts/
 # Video latar /akses/. Berkas 2,6 MB; disalin dari aset privat, tidak di-commit.
 akses/media/
 akses/assets/
+studio/assets/
 *.glb
 *.gltf
 *.bin
@@ -37,3 +38,6 @@ akses/assets/
 # Sumber unggahan proyek hanya ada di server. Yang masuk repo publik hanyalah
 # metadata yang sudah disaring + cover/video terpilih di assets/projects/.
 /projects/
+
+# Rekaman layar untuk peninjauan, tidak ikut repo.
+design/*.mp4

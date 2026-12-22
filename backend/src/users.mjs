@@ -37,7 +37,8 @@
 
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
-import { getDb } from './db.mjs';
+import { getDb, transaction } from './db.mjs';
+import { bolehMasuk, segarkanStatusAkun } from './akun-status.mjs';
 
 const scryptAsync = promisify(scrypt);
 
@@ -369,54 +370,42 @@ export function ambilTokenReset(token) {
   ).get(hash);
 
   if (!row) return { ok: false };
-  if (row.kedaluwarsa < now()) return { ok: false };
+  if (row.kedaluwarsa <= now()) return { ok: false };
 
-  const akun = getDb().prepare('SELECT id, email, status FROM users WHERE id = ?').get(row.user_id);
+  const akun = segarkanStatusAkun(penggunaById(row.user_id));
   if (!akun) return { ok: false };
 
   return { ok: true, userId: row.user_id, email: akun.email, status: akun.status };
 }
 
-/**
- * Pakai token reset: verifikasi + ganti sandi + tandai terpakai.
- *
- * Mengembalikan { ok, userId, pesan }. Semua kegagalan memakai pesan yang
- * SAMA ke pengguna ("Tautan tidak valid atau sudah kedaluwarsa") supaya
- * penyerang tidak bisa membedakan token yang salah dari yang kedaluwarsa.
- */
 export async function pakaiTokenReset(token, sandiBaru) {
-  const hash = createHash('sha256').update(String(token ?? '')).digest('hex');
-  const row = getDb().prepare(
-    'SELECT * FROM password_resets WHERE token_hash = ? AND dipakai_at IS NULL'
-  ).get(hash);
-
-  if (!row) return { ok: false, pesan: 'Tautan tidak valid atau sudah kedaluwarsa.' };
-  if (row.kedaluwarsa < now()) return { ok: false, pesan: 'Tautan tidak valid atau sudah kedaluwarsa.' };
+  const tidakSah = { ok: false, pesan: 'Tautan tidak valid atau sudah kedaluwarsa.' };
+  const konteks = ambilTokenReset(token);
+  if (!konteks.ok || !bolehMasuk(konteks)) return tidakSah;
 
   const periksa = periksaSandi(sandiBaru);
-  if (!periksa.ok) return { ok: false, pesan: periksa.pesan };
+  if (!periksa.ok) return { ...periksa, error: 'sandi_tidak_valid' };
 
-  await ubahSandi(row.user_id, sandiBaru);
-  getDb().prepare('UPDATE password_resets SET dipakai_at = ? WHERE id = ?').run(now(), row.id);
+  const hashSandi = await hashPassword(sandiBaru);
+  const hashToken = createHash('sha256').update(String(token)).digest('hex');
+  return transaction(() => {
+    const db = getDb();
+    const waktu = now();
+    const akun = db.prepare(`
+      UPDATE users SET password_hash = ?, gagal_masuk = 0, terkunci_sampai = NULL
+      WHERE id = ? AND status IN ('aktif', 'dibatasi') AND EXISTS (
+        SELECT 1 FROM password_resets
+        WHERE user_id = users.id AND token_hash = ? AND dipakai_at IS NULL AND kedaluwarsa > ?
+      )
+      RETURNING id, email, token_id
+    `).get(hashSandi, konteks.userId, hashToken, waktu);
+    if (!akun) return tidakSah;
 
-  // Buka kunci akun — pengguna yang berhasil reset tidak boleh tetap terkunci.
-  getDb().prepare('UPDATE users SET gagal_masuk = 0, terkunci_sampai = NULL WHERE id = ?').run(row.user_id);
-
-  // ── EMAIL DIKEMBALIKAN UNTUK LAYAR SUKSES ───────────────────────────────────
-  //
-  // Layar sukses menampilkan akun mana yang sandinya berubah. Email diambil
-  // DI SINI — dari akun yang tokennya cocok — bukan dari input pengguna.
-  //
-  // ── KENAPA TIDAK DARI INPUT ─────────────────────────────────────────────────
-  // Kolom email di halaman reset bisa diisi siapa saja. Kalau layar sukses
-  // menampilkan nilai dari input, penyerang yang membuka tautan orang lain
-  // akan melihat email korbannya. Dari sini, email hanya keluar kalau
-  // tokennya memang sah untuk akun itu.
-  //
-  // Aman dikembalikan: pemanggil sudah membuktikan kepemilikan token.
-  const akun = getDb().prepare('SELECT email FROM users WHERE id = ?').get(row.user_id);
-
-  return { ok: true, userId: row.user_id, email: akun?.email ?? null };
+    db.prepare('UPDATE password_resets SET dipakai_at = ? WHERE user_id = ? AND dipakai_at IS NULL')
+      .run(waktu, akun.id);
+    db.prepare('DELETE FROM sessions WHERE token_id = ?').run(akun.token_id);
+    return { ok: true, userId: akun.id, email: akun.email };
+  });
 }
 
 /** Bersihkan token reset yang sudah kedaluwarsa/dipakai. */

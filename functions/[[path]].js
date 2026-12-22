@@ -110,26 +110,18 @@ export async function onRequest(context) {
   // adalah stream — makin cepat diteruskan, makin sedikit memori terpakai.
   const target = `${WORKER}${pathname}${url.search}`;
 
-  // ── TERUSKAN IP DI X-Client-IP (UNTUK RATE LIMIT & AUDIT) ────────────────
-  // Di hop INI (pages.dev), `CF-Connecting-IP` berisi IP pengunjung yang
-  // sungguhan. Cloudflare baru menimpanya di hop BERIKUTNYA. Jadi di sini
-  // adalah tempat TERBAIK untuk membacanya.
-  //
-  // ── BATAS KEMAMPUANNYA — SUDAH DIUJI ────────────────────────────────────
-  // Meski fungsi ini meneruskan IP dengan benar, terukur backend TETAP
-  // menerima IP Cloudflare (`2a06:98c0:3600::103`). Rantai empat hop
-  // (pages.dev → workers.dev → tunnel → backend) terlalu panjang — Cloudflare
-  // menimpa header di salah satu hop setelah ini.
-  //
-  // Nilainya tetap berguna untuk rate limit dan audit log. TAPI JANGAN
-  // dipakai untuk mengikat cookie ke mesin — itu sebabnya clearance gate
-  // memakai nonce acak, bukan IP.
+  // ── ALAMAT IP PENGUNJUNG ─────────────────────────────────────────────────
+  // Di hop INI `CF-Connecting-IP` berisi alamat pengunjung. Hop berikutnya
+  // menimpanya, jadi nilainya disalin ke `X-Client-IP` sekarang. Header IP dan
+  // geo kiriman klien dibuang dulu supaya tidak ada nilai palsu yang ikut.
   const headers = new Headers(context.request.headers);
 
   // JANGAN pakai `context.request.cf.clientIp` — nilainya bisa sudah
   // tertimpa tergantung bagaimana permintaan masuk. Header lebih andal.
-  const ipAsli = context.request.headers.get('CF-Connecting-IP') || '';
-  if (ipAsli) headers.set('X-Client-IP', ipAsli);
+  headers.set('X-Client-IP', context.request.headers.get('CF-Connecting-IP') || '');
+  for (const nama of [...headers.keys()]) {
+    if (nama.startsWith('x-geo-') || nama === 'x-edge-key') headers.delete(nama);
+  }
 
   // ── DATA GEO DARI CLOUDFLARE ────────────────────────────────────────────────
   //
@@ -224,7 +216,7 @@ export async function onRequest(context) {
     return new Response(JSON.stringify({
       ok: false,
       error: 'backend_tidak_terjangkau',
-      message: 'Layanan gambar sedang tidak bisa dihubungi.',
+      message: 'Layanan sedang tersambung ulang. Coba lagi sebentar lagi.',
     }), {
       status: 502,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },

@@ -1,0 +1,144 @@
+/* Setiap proyek adalah satu poster: warna sampulnya, satu janji, satu ajakan.
+   Bidang dan perangkatnya melewati tepi layar; teks tetap di kolom baca. */
+.portfolio .project-entry {
+  --panel: #fb5a22;
+  --panel-ink: #1d110b;
+  --panel-soft: #3d1a0b;
+  --bg: var(--panel);
+  --text: var(--panel-ink);
+  --text-dim: var(--panel-soft);
+  --accent: var(--panel-ink);
+  --accent-light: var(--panel-ink);
+  --line: color-mix(in srgb, var(--panel-ink) 34%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100vw;
+  min-height: min(94svh, 960px);
+  margin: 0 calc(50% - 50vw);
+  padding: clamp(48px, 5.6vw, 104px) max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: center;
+  border: 0;
+  background: url('../img/session-paper.webp'), var(--panel);
+  color: var(--text);
+}
+.portfolio #case-spareparts { --panel: #a4c3fb; --panel-ink: #101d63; --panel-soft: #26336f; }
+.portfolio #case-whatsapp-bot { --panel: #cbe470; --panel-ink: #191c0f; --panel-soft: #3a4119; }
+.portfolio .aura-entry { --panel: #eee3cd; --panel-ink: #211d16; --panel-soft: #4d4538; }
+.portfolio .project-entry:nth-child(even) { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+.portfolio .project-entry .project-copy { grid-row: 1; grid-column: 1; padding: 0; position: relative; z-index: 2; }
+.portfolio .project-entry > :is(figure, .aura-art) { grid-row: 1; grid-column: 2; z-index: 1; }
+.portfolio .project-entry:nth-child(even) .project-copy { grid-column: 2; }
+.portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) { grid-column: 1; }
+.portfolio .project-entry .chapter { color: var(--text-dim); margin-bottom: clamp(10px, 1.2vw, 20px); font-weight: 550; }
+.portfolio .project-copy h3 {
+  max-width: none;
+  margin: 0 0 clamp(18px, 2vw, 36px) -.035em;
+  color: inherit;
+  font: 400 clamp(4.4rem, 10.4vw, 12.4rem)/.84 var(--display);
+  letter-spacing: -.055em;
+}
+.portfolio #case-mina h3 { font-size: clamp(7rem, 17vw, 20rem); }
+.portfolio .project-copy h3 > span:not(.type-word) { display: block; font-size: .46em; line-height: 1.02; letter-spacing: -.04em; }
+.portfolio .aura-entry h3 > span:not(.type-word) { display: inline; font-size: inherit; line-height: inherit; }
+.portfolio .project-copy .project-intro {
+  margin: 0;
+  max-width: 19em;
+  color: inherit;
+  font: 400 clamp(1.62rem, 2.55vw, 2.95rem)/1.1 var(--display);
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+.project-gains { max-width: 36em; margin: clamp(22px, 2.4vw, 42px) 0 0; padding: 0; list-style: none; }
+.project-gains li {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  font: 500 clamp(1rem, 1.12vw, 1.16rem)/1.42 var(--sans);
+  text-wrap: pretty;
+}
+.portfolio .project-copy .project-links {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px 28px;
+  margin: clamp(14px, 1.5vw, 26px) 0 0;
+}
+.portfolio .project-entry .project-links a { display: inline-flex; align-items: center; color: var(--text); }
+.portfolio .project-entry .service-quote {
+  min-height: 52px;
+  padding: 0 clamp(20px, 2vw, 32px);
+  border: 0;
+  background: var(--panel-ink);
+  color: var(--panel);
+  --on-wave: var(--panel-ink);
+  --wave: color-mix(in srgb, var(--panel) 40%, #fffdf6);
+}
+.portfolio .project-entry .project-links .service-quote { color: var(--panel); }
+.portfolio .project-entry .service-quote::before { background: var(--wave); }
+.portfolio .project-entry .project-links .service-quote:is(:hover, :focus-visible, :active, .is-playing) { color: var(--panel-ink); text-decoration: none; }
+.portfolio .project-entry .text-link {
+  min-height: 44px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 550;
+  background: linear-gradient(currentColor, currentColor) var(--ink-end, left) calc(50% + .84em) / 100% 1px no-repeat;
+}
+.portfolio .project-entry .text-link:hover { text-decoration: none; }
+.portfolio .project-entry :focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 4px; }
+.portfolio .project-copy details { max-width: 44em; margin-top: clamp(16px, 1.6vw, 28px); border: 0; }
+.portfolio .project-copy summary { display: inline-flex; width: auto; min-height: 44px; padding: 0; font-size: 1rem; background-size: 100% 1px; background-position: left calc(50% + .84em); background-image: linear-gradient(currentColor, currentColor); }
+.portfolio .project-copy details[open] summary { color: inherit; }
+.case-story { padding-top: 18px; }
+.case-story p { margin: 0 0 14px; }
+.portfolio .case-stack { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.portfolio .project-copy .project-metrics { gap: 12px clamp(24px, 3vw, 52px); margin: 24px 0 0; }
+.portfolio .project-metrics dd { font: 400 clamp(1.9rem, 2.6vw, 2.9rem)/1 var(--display); color: inherit; letter-spacing: -.02em; }
+.portfolio .project-metrics dt { margin-top: 6px; color: var(--text-dim); font: 500 .9375rem/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+.portfolio .project-highlights { margin-top: 18px; }
+.portfolio .project-highlights .highlight { padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+
+/* Perangkat lebih besar dari kolomnya dan boleh terpotong tepi poster. */
+.portfolio .device { width: 128%; max-width: none; margin-inline-start: -2%; pointer-events: none; }
+.portfolio .project-entry:nth-child(even) .device { margin-inline-start: -26%; }
+.portfolio .device img { filter: drop-shadow(0 34px 26px color-mix(in srgb, var(--panel-ink) 34%, transparent)); }
+.portfolio .aura-entry .aura-art { order: 0; width: 122%; margin-inline-start: -4%; }
+
+.portfolio .project-access { margin-top: clamp(56px, 7vw, 120px); }
+.portfolio .aura-entry + .project-access { border-top: 0; }
+.side-stack { color: var(--text-faint); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio .project-entry .service-quote::before { transition: clip-path .52s var(--ease-studio); }
+  .portfolio .project-entry .text-link:is(:hover, :focus-visible, .is-down) { animation: ink-return .54s var(--ease-studio); }
+}
+@keyframes ink-return {
+  0% { background-position-x: right; background-size: 100% 1px; }
+  48% { background-position-x: right; background-size: 0 1px; }
+  49% { background-position-x: left; background-size: 0 1px; }
+  100% { background-position-x: left; background-size: 100% 1px; }
+}
+@media (max-width: 830px) {
+  .portfolio .project-entry, .portfolio .project-entry:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 0 44px;
+  }
+  .portfolio .project-entry > :is(figure, .aura-art),
+  .portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) {
+    grid-area: 1 / 1;
+    justify-self: center;
+    width: min(126vw, 660px);
+    margin: -4% calc(50% - min(63vw, 330px)) -9%;
+  }
+  .portfolio .project-entry:nth-child(even) > figure { translate: -7vw 0; }
+  .portfolio .project-entry:nth-child(odd) > figure { translate: 7vw 0; }
+  .portfolio .project-entry .project-copy, .portfolio .project-entry:nth-child(even) .project-copy { grid-area: 2 / 1; }
+  .portfolio .project-copy h3 { font-size: clamp(4.1rem, 23vw, 9rem); }
+  .portfolio #case-mina h3 { font-size: clamp(6.4rem, 37vw, 14rem); }
+  .portfolio .aura-entry h3 { font-size: clamp(4.8rem, 26.5vw, 11rem); }
+  .portfolio #case-spareparts > figure { margin-bottom: 0; }
+  .portfolio #case-spareparts h3 { font-size: clamp(3.7rem, 20.4vw, 8rem); }
+}
+@media print {
+  .portfolio .project-entry { background: none; color: #000; min-height: 0; break-inside: avoid; }
+}

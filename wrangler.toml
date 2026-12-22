@@ -2,6 +2,9 @@ name = "portfolio-victer"
 main = "workers/site.ts"
 compatibility_date = "2025-10-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+# URL pratinjau versi lama tetap menjalankan kode lama. Jangan dibuka.
+preview_urls = false
 
 [vars]
 ENVIRONMENT = "production"
@@ -9,9 +12,3 @@ ENVIRONMENT = "production"
 [[r2_buckets]]
 binding = "ASSETS"
 bucket_name = "portfolio-assets"
-
-[env.staging]
-name = "portfolio-victer-staging"
-
-[env.production]
-name = "portfolio-victer-production"

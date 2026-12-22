@@ -150,8 +150,12 @@ export function validateSession(sessionId, secret) {
 export function validateAccountSession(sessionId, secret) {
   const result = validateSession(sessionId, secret);
   if (!result) return null;
-  const user = getDb().prepare("SELECT token_id FROM users WHERE email=? AND status='aktif'")
-    .get(result.tokenRow.issued_to);
+  // 'dibatasi' masih memegang sesi akun (lihat akun-status.mjs). Status
+  // ditulis di sini sebagai daftar SQL, bukan lewat bolehMasuk(), supaya
+  // modul sesi tidak bergantung pada modul status akun.
+  const user = getDb().prepare(
+    "SELECT token_id FROM users WHERE email=? AND status IN ('aktif','dibatasi')"
+  ).get(result.tokenRow.issued_to);
   return user?.token_id === result.tokenRow.id ? result : null;
 }
 

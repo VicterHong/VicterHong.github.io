@@ -3,74 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Just a moment...</title>
+<title>Pemeriksaan akses | VIVASTIC</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
-<meta name="theme-color" content="#0a0a0b">
-<!-- Font: font stack asli Cloudflare (sistem), tanpa unduhan eksternal.
-     Detail lengkap ada di komentar #cf-gate pada assets/css/cf-gate.css. -->
+<meta name="theme-color" content="#f3efe4">
 <link rel="stylesheet" href="assets/css/cf-gate.css">
 </head>
 <body>
 
-<!-- ── GERBANG VERIFIKASI ──────────────────────────────────────────────────
-     Replikasi interstitial Cloudflare Managed Challenge (locale id, tema
-     gelap) — pola yang sama dipakai ko-fi.com dan situs besar lain.
-
-     Alur: "Melakukan verifikasi keamanan" (spinner)
-         → widget Turnstile
-         → "Verifikasi berhasil. Menunggu response dari <host>."
-         → konten di home.html.
-
-     Token diverifikasi SERVER-SIDE lewat /api/verify-turnstile; callback
-     klien saja tidak cukup. Setelah lolos, clearance disimpan 30 menit
-     (seperti cf_clearance) sehingga halaman lain tidak ditanya lagi. -->
 <div id="cf-gate">
   <div class="main-wrapper" role="main">
     <div class="main-content">
-      <div class="cf-brand">
-        <img src="/favicon.svg" alt="" onerror="this.style.display='none'">
-        <h1 data-cf-host>portfolio-victer.pages.dev</h1>
-      </div>
-      <h2 class="cf-sub" data-cf-t="title">Verifying you are human</h2>
-      <p class="cf-lead" data-cf-t="lead">This website uses a security service to protect against malicious bots. This page is displayed while we verify that you are not a bot.</p>
-
-      <div class="cf-status" id="cf-checking" role="status" aria-live="polite">
-        <div class="cf-ring" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
-        <!-- Peringatan "verifikasi lama" — teks persis Cloudflare. Muncul hanya
-             setelah timeout 20 detik; lihat showLoadHint() di cf-gate.js. -->
-        <div class="cf-lama cf-hidden" id="cf-lama">
-          <p data-cf-t="lama"></p>
-          <p data-cf-t="lamaSaran"></p>
+      <div class="cf-copy">
+        <div class="cf-brand">
+          <img src="/assets/favicon-32.png" alt="" width="32" height="32">
+          <h1>VIVASTIC</h1>
         </div>
+        <h2 class="cf-sub" data-cf-t="title">Memeriksa akses</h2>
+        <p class="cf-lead" data-cf-t="lead">Kami memeriksa koneksi Anda untuk mencegah akses otomatis. Jika muncul permintaan verifikasi, ikuti petunjuk di bawah.</p>
+        <div>
+          <div class="cf-status" id="cf-checking" role="status" aria-live="polite">
+            <p class="cf-proses"><span data-cf-t="proses">Memeriksa koneksi ini</span><span class="cf-dots"></span></p>
+            <div class="cf-ring" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+            <div class="cf-lama cf-hidden" id="cf-lama">
+              <p data-cf-t="lama"></p>
+              <p data-cf-t="lamaSaran"></p>
+            </div>
+          </div>
+
+          <div class="cf-status cf-hidden" id="cf-success" role="status">
+            <h2 class="cf-status-title"><span data-cf-t="success">Verifikasi berhasil. Membuka</span> <span>VIVASTIC</span><span class="cf-dots"></span></h2>
+          </div>
+
+          <div id="cf-widget"></div>
+
+          <noscript>
+            <p class="cf-noscript" data-cf-t="noscript">Aktifkan JavaScript dan cookie untuk melanjutkan.</p>
+          </noscript>
+        </div>
+        <ul class="cf-rincian">
+          <li><b data-cf-t="rincianApaLabel">Yang diperiksa</b><span data-cf-t="rincianApa">Sinyal peramban dari Cloudflare Turnstile. Bukan sandi, bukan isi formulir.</span></li>
+          <li><b data-cf-t="rincianLamaLabel">Berlaku</b><span data-cf-t="rincianLama">Akses terbuka 30 menit di peramban ini.</span></li>
+          <li><b data-cf-t="rincianSimpanLabel">Yang disimpan</b><span data-cf-t="rincianSimpan">Satu cookie bertanda tangan. Skrip di halaman ini tidak bisa membacanya.</span></li>
+        </ul>
       </div>
-
-      <div class="cf-status cf-hidden" id="cf-success">
-        <h2 class="cf-status-title"><span data-cf-t="success">Verification successful. Waiting for response from</span> <span data-cf-host>portfolio-victer.pages.dev</span><span class="cf-dots"></span></h2>
+      <div class="cf-rekaman" aria-hidden="true">
+        <div class="cf-rekaman-piringan"></div>
+        <div class="cf-rekaman-sampul"></div>
       </div>
-
-      <div id="cf-widget"></div>
-
-      <noscript>
-        <p class="cf-noscript" data-cf-t="noscript">Enable JavaScript and cookies to continue</p>
-      </noscript>
     </div>
   </div>
 
-  <div class="footer" role="contentinfo">
-    <div class="footer-inner">
-      <div class="footer-wrapper">
-        <div class="ray-id"><span data-cf-t="rayId">Ray ID</span>: <code data-cf-ray>0000000000000000</code></div>
-        <div class="footer-link-wrapper">
-          <span class="footer-text"><span data-cf-t="footer">Performance and Security by</span> <a rel="noopener noreferrer" href="https://www.cloudflare.com" target="_blank">Cloudflare</a></span>
-          <span class="footer-divider"></span>
-          <a target="_blank" rel="noopener noreferrer" href="https://www.cloudflare.com/privacypolicy/" class="footer-text" data-cf-t="privacy">Privacy</a>
-        </div>
-      </div>
-    </div>
+  <div class="cf-footer" role="contentinfo">
+    <a href="/privasi" target="_blank" rel="noopener noreferrer" data-cf-t="privacy">Privasi</a>
+    <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" lang="en">Cloudflare Turnstile</a>
   </div>
 </div>
 

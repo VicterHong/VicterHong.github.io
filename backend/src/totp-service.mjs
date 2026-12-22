@@ -444,7 +444,7 @@ export function verifikasi2fa(identity, kode, config, { ip = '', cekReplay = tru
       kode_pemulihan_tersisa: sisaKode,
       pesan: sisaKode > 0
         ? `Berhasil. Sisa ${sisaKode} kode pemulihan.`
-        : 'Berhasil. Kode pemulihan HABIS — segera buat yang baru.',
+        : 'Berhasil. Kode pemulihan sudah habis. Segera buat yang baru.',
     };
   }
 

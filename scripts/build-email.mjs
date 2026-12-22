@@ -32,17 +32,9 @@
  * dengan nilai berbeda-beda (nama, kode, tautan). Mengganti di build berarti
  * butuh file terkompilasi per kombinasi nilai — mustahil.
  *
- * ══════════════════════════════════════════════════════════════════════════════
- * ── VERSI TEKS IKUT DIBANGUN ────────────────────────────────────────────────
- * ══════════════════════════════════════════════════════════════════════════════
- *
- * MJML tidak menghasilkan versi teks polos. Padahal versi teks wajib:
- *   1. Sebagian klien hanya menampilkan teks — email tanpa versi teks rusak
- *   2. Filter spam memberi nilai lebih untuk email yang punya kedua versi
- *   3. Pengguna pembaca layar lebih memilih versi teks
- *
- * Versi teks dibangun dari SUMBER MJML, bukan dari HTML hasil kompilasi —
- * supaya isinya kalimat asli, bukan sisa tag dan atribut gaya.
+ * Versi teks disusun blok demi blok di sumbernya, bersama MJML-nya. Build gagal
+ * kalau ada tag MJML yang tidak terkompilasi, variabel yang tidak terdaftar,
+ * atau data yang hanya muncul di salah satu versi.
  *
  * Jalankan: node scripts/build-email.mjs
  */
@@ -87,67 +79,29 @@ try {
   process.exit(1);
 }
 
-// ── 3. Bangun versi teks dari sumber MJML ─────────────────────────────────────
-//
-// ── KENAPA DARI SUMBER, BUKAN DARI HTML ─────────────────────────────────────
-// HTML hasil kompilasi penuh tabel dan atribut gaya. Kalau teksnya diekstrak
-// dari sana, hasilnya berisi potongan CSS dan angka — bukan kalimat.
-//
-// Sumber MJML justru berisi teks aslinya (di dalam <mj-text>), jadi
-// membersihkan tag dari sumber memberi kalimat yang benar.
+// ── 3. Pemeriksaan hasil ──────────────────────────────────────────────────────
 
-function keTeks(mjml) {
-  let t = mjml;
+/** Diisi templates.mjs untuk setiap email, jadi tidak perlu ada di variabelWajib. */
+const BAWAAN = new Set(['judul', 'sapaan', 'situs']);
+const placeholder = (teks) => [...teks.matchAll(/\{\{([a-z_]+)\}\}/g)].map((m) => m[1]);
 
-  // Ambil hanya isi <mj-body> — kepala berisi meta dan gaya, bukan konten.
-  const body = t.match(/<mj-body[\s\S]*<\/mj-body>/);
-  if (body) t = body[0];
+/** Masalah yang hanya terlihat setelah email sampai ke penerima. */
+function periksa(def, { html, subjek, teks }) {
+  const masalah = [];
+  const mentah = html.match(/<mj-[a-z]+/g);
+  if (mentah) masalah.push(`tag tidak terkompilasi: ${[...new Set(mentah)].join(', ')}`);
 
-  // Buang seluruh <mj-head> kalau masih ada di dalam body.
-  t = t.replace(/<mj-head[\s\S]*?<\/mj-head>/g, '');
+  const dikenal = new Set([...BAWAAN, ...def.variabelWajib]);
+  const asing = [...new Set(placeholder(html + subjek + teks))].filter((v) => !dikenal.has(v));
+  if (asing.length) masalah.push(`variabel tidak terdaftar: ${asing.join(', ')}`);
 
-  // <mj-button> → tulis label + URL-nya di baris terpisah.
-  // Tombol tanpa URL di versi teks tidak ada gunanya: penerima tidak bisa
-  // mengeklik apa pun.
-  t = t.replace(/<mj-button([^>]*)>([\s\S]*?)<\/mj-button>/g, (_, atr, isi) => {
-    const href = (atr.match(/href="([^"]+)"/) ?? [])[1] ?? '';
-    const label = isi.replace(/<[^>]+>/g, '').trim();
-    return `\n${label}${href ? `\n${href}` : ''}\n`;
-  });
-
-  // <mj-divider> → garis pemisah visual.
-  t = t.replace(/<mj-divider[^>]*\/?>/g, '\n' + '─'.repeat(46) + '\n');
-
-  // <mj-table> → buang tabelnya, sisakan teks di dalam sel.
-  // Isi sel struk sudah berisi label dan nilai berpasangan; membuang tag
-  // tabel menyisakan teks yang tetap terbaca.
-  t = t.replace(/<\/?(mj-table|table|tr|td|thead|tbody)[^>]*>/g, '\n');
-
-  // <mj-text> dan elemen lain → buang tag, sisakan isi.
-  t = t.replace(/<mj-text[^>]*>/g, '').replace(/<\/mj-text>/g, '\n');
-  t = t.replace(/<[^>]+>/g, '');
-
-  // Entitas HTML → karakter aslinya, supaya versi teks tidak menampilkan
-  // "&amp;" atau "&nbsp;" mentah.
-  t = t
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&middot;/g, '·')
-    .replace(/&hellip;/g, '…')
-    .replace(/&#847;|&zwnj;/g, '');
-
-  // Rapikan spasi: baris kosong beruntun jadi satu, spasi ganda jadi satu,
-  // dan baris dengan spasi saja jadi kosong.
-  t = t
-    .split('\n')
-    .map((b) => b.replace(/\s+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-
-  return t;
+  // Pembaca versi teks harus menerima data dan tautan yang sama. Alamat gambar
+  // dan font tidak dihitung.
+  const terlihat = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/ (?:src|style)="[^"]*"/g, '');
+  const hilang = [...new Set(placeholder(terlihat))].filter((v) => v !== 'situs' && v !== 'sampul' && !placeholder(teks).includes(v));
+  if (hilang.length) masalah.push(`tidak ada di versi teks: ${hilang.join(', ')}`);
+  if (/<[a-z!/]/i.test(teks)) masalah.push('versi teks masih memuat tag HTML');
+  return masalah;
 }
 
 // ── 4. Kompilasi setiap template ──────────────────────────────────────────────
@@ -200,43 +154,17 @@ for (const [nama, def] of Object.entries(TEMPLATE)) {
     continue;
   }
 
-  const teks = keTeks(mjml);
-
-  // ── Verifikasi: semua placeholder {{...}} yang dipakai template HARUS
-  //    terdaftar di variabelWajib ─────────────────────────────────────────────
-  //
-  // Kalau tidak, email sampai ke pengguna dengan "{{nama}}" mentah — dan
-  // kesalahan itu baru ketahuan dari keluhan, setelah email terkirim.
-  const dipakai = [...new Set([...html.matchAll(/\{\{([a-z_]+)\}\}/g)].map((m) => m[1]))];
-  const terdaftar = new Set([
-    ...def.variabelWajib,
-    // ── VARIABEL INTERNAL — diisi kerangka, bukan pemanggil template ──────────
-    // Kerangka (kepala, kaki, judul kartu) memakai variabel yang sama untuk
-    // SEMUA template. Memasukkannya ke `variabelWajib` tiap template akan
-    // mengulang daftar yang sama 8 kali.
-    'judul', 'judul_email', 'tahun',
-    // Blok HTML opsional — diisi templates.mjs saat kondisinya terpenuhi
-    'blok_sisa_hari', 'blok_verifikasi', 'blok_lokasi',
-    // Kalimat sapaan lengkap ("Halo Nama," / "Halo,")
-    'sapaan',
-    // Nilai yang selalu dikirim templates.mjs
-    'ip', 'tanggal', 'status',
-    // Tautan tindakan — muncul di atribut href, jadi diperlakukan sebagai
-    // "mentah" (tidak di-escape). Dikirim oleh fungsi template langganan.
-    'tautan_perpanjang', 'tautan_bayar',
-    // Sisa hari perbaikan pembayaran — hanya dipakai template pembayaran_gagal
-    'sisa_hari',
-  ]);
-
-  const takTerdaftar = dipakai.filter((v) => !terdaftar.has(v));
-  if (takTerdaftar.length) {
-    console.error(`  ⚠️  ${nama}: variabel tidak terdaftar: ${takTerdaftar.join(', ')}`);
+  const jadi = { subjek: def.subjek, html, teks: def.teks(), variabel: def.variabelWajib };
+  const masalah = periksa(def, jadi);
+  if (masalah.length) {
+    console.error(`  ❌ ${nama}: ${masalah.join('; ')}`);
+    gagal += 1;
+    continue;
   }
-
-  hasil[nama] = { subjek: def.subjek, html, teks, variabel: def.variabelWajib };
+  hasil[nama] = jadi;
 
   const kb = Math.round(html.length / 1024);
-  console.log(`  ✅ ${nama.padEnd(22)} ${String(kb).padStart(4)} KB html · ${String(teks.length).padStart(4)} char teks`);
+  console.log(`  ✅ ${nama.padEnd(22)} ${String(kb).padStart(4)} KB html · ${String(jadi.teks.length).padStart(4)} char teks`);
 }
 
 console.log('');
@@ -277,8 +205,6 @@ const isiBerkas = `/**
  * Penggantian nilai terjadi saat email dikirim (src/email/variabel.mjs).
  * Satu template melayani semua penerima; mengganti di build berarti butuh
  * file terkompilasi per kombinasi nilai.
- *
- * Dibangun: ${new Date().toISOString()}
  */
 
 export const HTML_EMAIL = ${JSON.stringify(hasil, null, 2)};

@@ -108,6 +108,9 @@ import {
 import {
   urlOtorisasiSso, tukarCodeSso, verifikasiIdTokenSso, identitasDariKlaimSso,
 } from './sso.mjs';
+import {
+  bolehMasuk, keteranganStatus, ringkasanPembatasan, segarkanStatusAkun, statusPembatasan,
+} from './akun-status.mjs';
 
 // ── Konstanta ─────────────────────────────────────────────────────────────────
 
@@ -291,17 +294,9 @@ function tujuanAman(nilai) {
  * sama seperti pendaftaran mandiri — bukan jalur istimewa.
  */
 function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
-  // ── GERBANG STATUS: SATU TEMPAT UNTUK SEMUA CARA MASUK ────────────────────
-  //
-  // Fungsi ini adalah chokepoint yang dilalui SEMUA jalur login — sandi,
-  // OAuth, SSO perusahaan, dan passkey. Memeriksa status di masing-masing
-  // handler berarti setiap jalur baru bisa lupa memeriksanya (dan itulah
-  // yang terjadi: OAuth sempat memberi sesi ke akun nonaktif).
-  //
-  // Gagal-tertutup: status apa pun selain 'aktif' tidak mendapat sesi.
-  // Pemanggil WAJIB memeriksa nilai kembalian `null` sebelum mengalihkan
-  // pengguna, dan menampilkan pesan status yang sesuai.
-  if (pengguna?.status !== 'aktif') {
+  // Periksa lagi setelah pertukaran identitas eksternal, sebelum membuat sesi.
+  pengguna = segarkanStatusAkun(pengguna && penggunaById(pengguna.id));
+  if (!bolehMasuk(pengguna)) {
     return null;
   }
 
@@ -424,8 +419,15 @@ export function alurOauthDariState(provider, providerState) {
 }
 
 export function galatStatusOauth(pengguna) {
-  if (pengguna?.status === 'aktif') return '';
-  if (pengguna?.status === 'menunggu_hapus') return 'akun_menunggu_hapus';
+  // Penangguhan yang sudah lewat dipulihkan dulu, supaya akun yang masa
+  // tangguhnya habis tadi pagi tidak ditolak oleh pembacaan baris lama.
+  const akun = segarkanStatusAkun(pengguna);
+  if (bolehMasuk(akun)) return '';
+  if (akun?.status === 'menunggu_hapus') return 'akun_menunggu_hapus';
+  // Pembatasan punya kode sendiri supaya halaman masuk bisa menjelaskan apa
+  // yang terjadi. Tanpa ini, akun yang ditangguhkan tiga hari dan akun yang
+  // diblokir permanen membaca kalimat yang sama persis.
+  if (statusPembatasan(akun?.status)) return keteranganStatus(akun.status).kode;
   return 'akun_nonaktif';
 }
 
@@ -458,10 +460,14 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
   if (email && identitas.emailTerverifikasi) {
     const pengguna = cariPengguna(email);
     if (pengguna) {
-      // Jangan sambungkan provider baru ke akun yang dinonaktifkan. Callback
-      // tetap mengenali pemiliknya dan akan menampilkan peringatan, tetapi
-      // keadaan auth_identities tidak berubah selama akun terkunci.
-      if (pengguna.status !== 'aktif') {
+      // Jangan sambungkan provider baru ke akun yang dikunci. Callback tetap
+      // mengenali pemiliknya dan akan menampilkan peringatan, tetapi keadaan
+      // auth_identities tidak berubah selama akun terkunci.
+      //
+      // Akun 'dibatasi' dikecualikan: ia masih boleh masuk, jadi menolak
+      // penyambungan hanya membuat pemiliknya terkunci dari satu-satunya
+      // cara masuk yang ia punya.
+      if (!bolehMasuk(pengguna)) {
         return { pengguna, dibuat: false, disambungkan: false };
       }
 
@@ -1022,18 +1028,26 @@ const rutePasskeyMasukSelesai = {
     if (!pengguna) {
       return sendJson(res, 401, { ok: false, error: 'akun_tidak_ada', message: 'Akun tidak ditemukan.' });
     }
-    if (pengguna.status !== 'aktif') {
+    if (pengguna.status !== 'aktif' && !statusPembatasan(pengguna.status)) {
       return sendJson(res, 403, { ok: false, error: 'akun_tidak_aktif', message: 'Akun tidak aktif. Hubungi dukungan.' });
     }
+    // Pembatasan ditangani buatSesiUntuk() di bawah: ia memulihkan penangguhan
+    // yang sudah lewat, meloloskan status 'dibatasi', dan menolak sisanya
+    // dengan kode yang menjelaskan keadaannya.
 
     tandaiDipakai(idn.id, hasil.signCountBaru);
 
     const sesi = buatSesiUntuk(res, req, pengguna, { tujuan: '/', hints: clientHints(req) });
     if (!sesi) {
+      // Pembatasan dikirim lengkap (judul, alasan, rujukan, tanggal berakhir)
+      // supaya halaman masuk bisa menampilkan layar status yang jujur, bukan
+      // satu kalimat umum yang sama untuk semua keadaan.
+      const pembatasan = ringkasanPembatasan(pengguna);
       return sendJson(res, 403, {
         ok: false,
         error: galatStatusOauth(pengguna),
-        message: 'Akun ini tidak aktif. Login diblokir.',
+        message: pembatasan?.ringkas ?? 'Akun ini tidak aktif. Login diblokir.',
+        ...(pembatasan ? { pembatasan } : {}),
       });
     }
     const { tujuan } = sesi;
@@ -2684,12 +2698,11 @@ function ruteSso() {
         const langganan = adaLanggananAktif(pengguna.email);
 
         if (langganan.ada) {
-          const jenis = langganan.rincian.map((r) => r.tier || 'langganan').join(', ');
           return sendJson(res, 409, {
             ok: false,
             error: 'ada_langganan',
-            message: `Anda masih punya ${langganan.jumlah} langganan/tagihan aktif (${jenis}). `
-              + 'Batalkan dulu di menu Pembayaran, baru hapus akun.',
+            message: 'Ada pesanan yang baru dibuat atau masih diproses. Coba lagi setelah 24 jam, '
+              + 'atau kirim nomor pesanannya ke vivastic.id@gmail.com.',
             jumlah: langganan.jumlah,
           });
         }
@@ -3076,7 +3089,7 @@ function ruteSso() {
 
         sendJson(res, 200, {
           ok: true,
-          pesan: 'Penghapusan dibatalkan. Akun Anda kembali aktif — silakan masuk.',
+          pesan: 'Penghapusan dibatalkan. Akun Anda kembali aktif. Silakan masuk.',
         });
       },
     },

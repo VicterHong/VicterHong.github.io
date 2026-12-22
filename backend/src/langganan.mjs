@@ -342,7 +342,7 @@ export function pesanTolak(alasan, konteks = {}) {
         : 'Jatah token akses bulan ini sudah habis. Jatah baru tersedia saat bulan berganti.';
     }
     case 'bukan-langganan':
-      return 'Membuat token akses tersedia untuk paket Standar, Profesional, dan Enterprise.';
+      return 'Token akses tersedia mulai Tracklist Plan.';
     case 'trial-habis-proyek-lain':
       return 'Jatah melihat data metrik gratis sudah dipakai. Beri star untuk 2 proyek lagi, atau berlangganan untuk membuka seluruh proyek.';
     default:

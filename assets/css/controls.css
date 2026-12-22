@@ -1,0 +1,177 @@
+/* Type and artwork are the controls. The ink line stays visible at rest. */
+:where(.portfolio) :where(a, button, summary) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.portfolio :is(.desk-actions a, .computer-caption a, .nav-signin, .nav-toggle, .play-record, .service-quote, .contact-link, .cookie-banner .cookie-btn),
+.portfolio .contact-business .btn.btn-primary {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  scale: 1;
+  padding: 0;
+  min-height: 44px;
+}
+.portfolio .desk .desk-actions a { min-height: 48px; }
+.portfolio .desk-actions a:is(:hover,:focus-visible) { color: var(--accent); }
+.portfolio .portfolio-header .nav-signin {
+  min-width: 44px;
+  font: 550 .91rem/1.35 var(--sans);
+  color: var(--text);
+}
+.portfolio .portfolio-header .nav-toggle { width: 46px; height: 44px; color: var(--accent); }
+.portfolio .portfolio-header .nav-signin:hover { color: var(--accent); }
+.portfolio .cookie-banner .cookie-btn { color: var(--ink); min-width: 44px; }
+.portfolio .cookie-banner .cookie-actions { display: flex; gap: clamp(16px, 2vw, 32px); }
+.portfolio .cookie-banner .cookie-actions .cookie-btn:is(:hover,:focus-visible) { color: var(--accent); }
+.portfolio .cookie-banner .cookie-btn--decision { width: auto; }
+.portfolio .contact-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  text-underline-offset: .38em;
+}
+.portfolio .contact-links { gap: 8px 22px; }
+.portfolio .contact-link { color: var(--text-dim); }
+.portfolio .service-quote { min-width: 44px; }
+.portfolio .contact-business .btn.btn-primary { font: 400 clamp(1.8rem,3vw,3.25rem)/1.2 var(--display); color: var(--accent); }
+.portfolio .record-wall .play-record {
+  color: var(--label);
+  font: 500 clamp(.94rem, 1.2vw, 1.15rem)/1.42 var(--sans);
+  max-width: 100%;
+}
+.portfolio :is(.service-quote, .contact-link, .record-wall .play-record):is(:hover,:focus-visible,:active) {
+  color: var(--accent);
+  background: none;
+}
+.portfolio .page-controls button { position: relative; }
+.portfolio :is(.desk-work, .nav-signin, .nav-toggle, .computer-caption a, .contact-business .btn, .play-record, .page-controls button, .cookie-banner .cookie-btn--decision)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 max(2px, calc(50% - .72em)) 0;
+  height: 1px;
+  background: currentColor;
+  opacity: .68;
+}
+.portfolio .desk-work:has(.sleeve-stack)::after { left: 1.76em; }
+.portfolio .desk-work::after, .portfolio .contact-business .btn::after { opacity: 1; height: .045em; }
+.portfolio .portfolio-header :is(.nav-signin, .nav-toggle)::after { transform: scaleX(0); }
+.portfolio .portfolio-header :is(.nav-signin, .nav-toggle):is(:hover, :focus-visible, [aria-expanded=true])::after { transform: scaleX(1); }
+@media (max-width:760px) {
+  .portfolio .cookie-banner .cookie-actions { display: flex; gap: 6px; justify-content: space-between; width: 100%; }
+  .portfolio .cookie-banner .cookie-btn { font-size: .8125rem; }
+}
+@media (max-width:365px) {
+  .portfolio .cookie-banner .cookie-btn { font-size: .75rem; }
+}
+
+/* Let the colour enter from the visitor's finger, only on conversation links. */
+.portfolio .desk .desk-actions .desk-contact,
+.portfolio :is(.service-row, .project-entry) .service-quote {
+  --on-wave: var(--paper);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 58%, transparent);
+  min-height: 44px;
+  padding-inline: clamp(14px, 1.6vw, 26px);
+  color: var(--text);
+  font: 500 clamp(.875rem, 1.12vw, 1.125rem)/1.35 var(--sans);
+  letter-spacing: -.01em;
+  background: transparent;
+}
+.portfolio :is(.service-row, .project-entry) .service-quote { --on-wave: var(--ink); }
+.portfolio :is(.desk-contact, .service-quote)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  clip-path: circle(0% at var(--wave-x, 50%) var(--wave-y, 85%));
+}
+.portfolio :is(.desk .desk-contact, :is(.service-row, .project-entry) .service-quote):is(:focus-visible, .is-playing, :active) {
+  color: var(--on-wave);
+  border-color: var(--accent);
+}
+.portfolio :is(.desk-contact, .service-quote):is(:focus-visible, .is-playing, :active)::before {
+  clip-path: circle(146% at var(--wave-x, 50%) var(--wave-y, 85%));
+}
+@media (hover:hover) {
+  .portfolio :is(.desk .desk-contact, :is(.service-row, .project-entry) .service-quote):hover {
+    color: var(--on-wave);
+    border-color: var(--accent);
+  }
+  .portfolio :is(.desk-contact, .service-quote):hover::before {
+    clip-path: circle(146% at var(--wave-x, 50%) var(--wave-y, 85%));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio :is(.desk-contact, .service-quote)::before { transition: clip-path .48s var(--ease-studio); }
+  .portfolio :is(.desk-work, .nav-signin, .nav-toggle, .computer-caption a, .contact-business .btn, .play-record, .page-controls button, .cookie-banner .cookie-btn--decision).is-playing::after {
+    animation: ink-stroke .42s cubic-bezier(.35,.02,.25,1);
+  }
+}
+@keyframes ink-stroke {
+  0% { transform: scaleX(1); transform-origin: var(--ink-end); }
+  38% { transform: scaleX(0); transform-origin: var(--ink-end); }
+  39% { transform: scaleX(0); transform-origin: var(--ink-start); }
+  100% { transform: scaleX(1); transform-origin: var(--ink-start); }
+}
+
+.portfolio .mail-flight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 100;
+  width: 42px;
+  translate: -50% -50%;
+  fill: var(--paper);
+  filter: drop-shadow(0 2px 4px #14130d55);
+}
+.mail-flight .letter { transform: translateY(-7px); }
+.mail-flight .flap { stroke: var(--ink); }
+.portfolio :is(.desk-actions a, .computer-keys button, .nav-signin, .nav-toggle, .cookie-btn, .play-record, .btn):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.chapter-index button { position: relative; }
+.chapter-index button::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.chapter-index button[aria-pressed=true]::before { transform: scaleX(1); }
+@media (max-width: 1120px) {
+  .chapter-index button::before { inset: auto 0 -1px; height: 2px; }
+}
+@media (max-width: 900px) {
+  .portfolio .site-nav > a { padding: .28em var(--gutter); font: 400 clamp(1.75rem, 4.2svh, 2.4rem)/1 var(--display); }
+  .portfolio .site-nav > a .type-reel { line-height: 1.22; }
+  .portfolio .site-nav .nav-more summary { padding-inline: var(--gutter); -webkit-tap-highlight-color: transparent; }
+  .portfolio .site-nav .nav-more[open] summary { background: transparent; color: var(--accent); }
+  .portfolio .site-nav .nav-more-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 0 var(--gutter) 8px;
+    background: var(--bg);
+  }
+  .portfolio .site-nav .nav-more-links a { padding: 8px 0; font-size: .875rem; border-radius: 0; }
+  .portfolio:has(.cookie-banner.is-visible) .site-nav { max-height: calc(100dvh - 202px); }
+}
+@media (max-width: 900px) and (prefers-reduced-motion:no-preference) {
+  .site-nav.is-open > * { animation: enter-line .42s var(--ease-studio) calc(var(--order) * 35ms) backwards; }
+}
+@keyframes enter-line { from { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-index button::before { transition: transform .52s var(--ease-studio); }
+  .portfolio .desk-actions a { transition: color .25s; }
+  .portfolio .portfolio-header :is(.nav-signin, .nav-toggle)::after { transition: transform .38s var(--ease-studio); }
+}

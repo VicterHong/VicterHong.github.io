@@ -1,32 +1,12 @@
 /**
- * Tes: CSP `connect-src` harus memuat alamat backend yang benar-benar dipakai.
- *
- * ── MASALAH YANG DITUTUP ────────────────────────────────────────────────────
- * `_headers` memuat `connect-src` yang ditulis tangan. Daftarnya berisi
- * `workers.dev` (backend lama) tapi TIDAK memuat alamat tunnel yang ditulis
- * di `backend-url.json`.
- *
- * Akibatnya browser memblokir setiap panggilan API sebelum request keluar:
- *
- *     Refused to connect because it violates the document's Content Security Policy.
- *
- * Rantai kegagalannya:
- *     /api/config diblokir → turnstile.enabled dianggap false
- *     → widget Turnstile tidak pernah dirender
- *     → tombol "Buka" tetap terkunci selamanya
- *
- * Tidak ada error yang terlihat pengguna. Widgetnya hanya tidak muncul, dan
- * mudah disalahartikan sebagai "memang tidak ada widget di halaman ini".
- *
- * ── ATURAN YANG DIJAGA ──────────────────────────────────────────────────────
- *   1. connect-src memuat origin dari backend-url.json
- *   2. connect-src tetap memuat challenges.cloudflare.com (Turnstile butuh)
- *   3. _headers dihasilkan oleh skrip, bukan disunting tangan
+ * Halaman memanggil API lewat alamat situs sendiri. Alamat tunnel berganti
+ * setiap restart, jadi halaman yang menghubunginya langsung akan mati sampai
+ * situs dibangun ulang, dan cookie sesinya menjadi cookie pihak ketiga.
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -44,24 +24,28 @@ function connectSrc() {
   return m[1].trim().split(/\s+/);
 }
 
-test('backend-url.json ada dan berisi api_base yang valid', () => {
-  const f = `${ROOT}backend-url.json`;
-  assert.ok(existsSync(f), 'backend-url.json harus ada — situs membacanya untuk menemukan API');
-  const data = JSON.parse(readFileSync(f, 'utf8'));
-  assert.equal(typeof data.api_base, 'string');
-  assert.doesNotThrow(() => new URL(data.api_base), 'api_base harus URL valid');
+test('galeri memakai proxy satu origin tanpa mencoba Worker lama saat API gagal', async context => {
+  const { ambilManifest } = await import('../../assets/js/media-loader.js');
+  const request = context.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  assert.equal(await ambilManifest(), null);
+  assert.deepEqual(request.mock.calls.map(call => call.arguments[0]), ['/api/media/manifest']);
+
+  const manifest = { ok: true, aktif: true, images: [{ slug: 'mina', url: '/media/mina.webp' }] };
+  request.mock.mockImplementation(async () => Response.json(manifest));
+  assert.deepEqual(await ambilManifest(), manifest);
 });
 
-test('connect-src memuat origin backend dari backend-url.json', () => {
-  const data = JSON.parse(readFileSync(`${ROOT}backend-url.json`, 'utf8'));
-  const origin = new URL(data.api_base).origin;
-  const daftar = connectSrc();
-  assert.ok(
-    daftar.includes(origin),
-    `connect-src harus memuat "${origin}" (dari backend-url.json). `
-    + `Tanpa itu browser memblokir /api/config → Turnstile tidak pernah dirender. `
-    + `Ditemukan: ${daftar.join(' ')}`,
-  );
+test('halaman tidak pernah menghubungi backend selain lewat situs', () => {
+  assert.deepEqual(connectSrc(), ["'self'", 'https://challenges.cloudflare.com']);
+  const folder = `${ROOT}assets/js`;
+  for (const nama of readdirSync(folder).filter(f => f.endsWith('.js'))) {
+    const sumber = readFileSync(`${folder}/${nama}`, 'utf8');
+    assert.doesNotMatch(sumber, /backend-url\.json|trycloudflare|workers\.dev/, nama + ' memakai alamat backend langsung');
+  }
+});
+
+test('alamat tunnel tidak ikut diterbitkan', () => {
+  assert.match(readFileSync(`${ROOT}scripts/build-css.mjs`, 'utf8'), /'backend-url\.json',/);
 });
 
 test('connect-src tetap mengizinkan Turnstile dan origin sendiri', () => {
@@ -84,7 +68,6 @@ test('build-css memanggil build-headers setiap build', () => {
   const b = readFileSync(`${ROOT}scripts/build-css.mjs`, 'utf8');
   assert.match(
     b, /build-headers\.mjs/,
-    'build-css.mjs harus memanggil build-headers.mjs — kalau tidak, CSP akan basi lagi '
-    + 'setiap kali URL tunnel berubah',
+    'build-css.mjs harus memanggil build-headers.mjs, karena CSP memuat hash skrip hasil build',
   );
 });

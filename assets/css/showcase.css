@@ -1,0 +1,83 @@
+/* Sampul mengorbit monogram dan melintas keluar layar. Ombak titanium berada di
+   antara keduanya: sampul yang menjauh tenggelam di baliknya. */
+.portfolio .case-panel { scroll-margin-top: 62px; }
+.showcase {
+  --cover: clamp(148px, 23vw, 344px);
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100vw;
+  height: clamp(430px, 53vw, 830px);
+  max-height: max(430px, 92svh);
+  margin: 0 calc(50% - 50vw);
+}
+.orbit-mark {
+  position: absolute;
+  z-index: 30;
+  top: 3%;
+  left: 50%;
+  width: clamp(270px, 42vw, 620px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.orbit-mark > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.showcase:not(.is-rendered) canvas, .showcase.is-rendered .orbit-mark img { visibility: hidden; }
+.orbit-ring { margin: 0; padding: 0; list-style: none; }
+.orbit-ring li {
+  position: absolute;
+  z-index: 40;
+  top: 45%;
+  left: 50%;
+  width: var(--cover);
+  aspect-ratio: 1;
+  margin: calc(var(--cover) / -2);
+  background: #11120f;
+  /* Susunan diam untuk gerak terbatas, hemat data, atau tanpa skrip. */
+  transform: translateX(calc((var(--slot) - 1.5) * 27vw)) rotate(calc((var(--slot) - 1.5) * 5deg));
+}
+.orbit-ring :is(a, img) { display: block; width: 100%; height: 100%; }
+.orbit-ring a { -webkit-tap-highlight-color: transparent; user-select: none; }
+.orbit-ring a:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.orbit-ring img { box-shadow: 0 1px 2px #0009, 0 26px 38px -20px #000d; }
+.showcase.is-turning li { will-change: transform; }
+.tide {
+  position: absolute;
+  z-index: 20;
+  bottom: -5%;
+  left: 50%;
+  width: max(112%, 1080px);
+  height: auto;
+  max-width: none;
+  transform: translate3d(calc(-50% + var(--sway, 0px)), 0, 0);
+  pointer-events: none;
+}
+.showcase::after {
+  content: '';
+  position: absolute;
+  z-index: 60;
+  inset: auto 0 0;
+  height: 23%;
+  background: linear-gradient(transparent, var(--bg) 92%);
+  pointer-events: none;
+}
+.portfolio .story-copy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  column-gap: inherit;
+  align-items: end;
+  padding: 0;
+}
+.portfolio .story-copy #aboutBody { margin: 0; max-width: 50ch; }
+.portfolio .tool-strip { margin-top: 0; }
+@media (max-width: 760px) {
+  .portfolio .story-copy { display: block; }
+  .portfolio .story-copy #aboutBody { margin-top: 22px; }
+  .showcase { height: clamp(410px, 118vw, 560px); }
+  .orbit-mark { width: clamp(250px, 72vw, 400px); }
+  .orbit-ring li { top: 47%; }
+  .tide { bottom: 3%; }
+}
+@media print { .showcase { display: none; } }

@@ -18,6 +18,8 @@
  * flicker dan tidak bisa dimanipulasi client.
  */
 
+import { consentGiven } from './cookies.js';
+
 const STORAGE_KEY = 'ab_visitor';
 let activeExperiment = null;
 let activeVariant = null;
@@ -36,17 +38,6 @@ function visitorId() {
   }
 }
 
-async function resolveApiBase() {
-  try {
-    const res = await fetch('/backend-url.json', { cache: 'no-store' });
-    if (!res.ok) return '';
-    const d = await res.json();
-    return d?.api_base ? d.api_base.replace(/\/$/, '') : '';
-  } catch {
-    return '';
-  }
-}
-
 /**
  * Jalankan eksperimen.
  * @param {string} slug — nama eksperimen
@@ -54,13 +45,13 @@ async function resolveApiBase() {
  */
 export async function runExperiment(slug, variants) {
   try {
-    const base = await resolveApiBase();
-    const res = await fetch(`${base}/api/experiment/${slug}?v=${encodeURIComponent(visitorId())}`, {
+    if (!consentGiven('analytics')) return null;
+    const res = await fetch(`/api/experiment/${slug}?v=${encodeURIComponent(visitorId())}`, {
       cache: 'no-store',
     });
     if (!res.ok) return null;
     const data = await res.json();
-    if (!data?.variant) return null;
+    if (!consentGiven('analytics') || !data?.variant) return null;
 
     activeExperiment = slug;
     activeVariant = data.variant;
@@ -82,7 +73,7 @@ export async function runExperiment(slug, variants) {
 
 /** Catat konversi (mis. setelah form terkirim). */
 export function trackConversion(event = 'conversion') {
-  if (!activeExperiment || !activeVariant) return;
+  if (!consentGiven('analytics') || !activeExperiment || !activeVariant) return;
   const payload = JSON.stringify({
     slug: activeExperiment,
     variant: activeVariant,
@@ -91,12 +82,11 @@ export function trackConversion(event = 'conversion') {
   });
 
   try {
-    const base = window.__apiBase ?? '';
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(`${base}/api/experiment/convert`, new Blob([payload], { type: 'application/json' }));
+      navigator.sendBeacon('/api/experiment/convert', new Blob([payload], { type: 'application/json' }));
       return;
     }
-    fetch(`${base}/api/experiment/convert`, {
+    fetch('/api/experiment/convert', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: payload,

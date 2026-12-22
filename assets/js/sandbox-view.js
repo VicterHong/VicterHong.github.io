@@ -150,7 +150,8 @@ function tabelBarang(onDetail) {
 
     // Penanda kolom yang sedang jadi urutan.
     if (urutKolom === k.id) {
-      tombol.append(el('span', 'sandbox-urut-panah', urutNaik ? '↑' : '↓'));
+      th.setAttribute('aria-sort', urutNaik ? 'ascending' : 'descending');
+      tombol.append(el('span', 'sandbox-urut-panah', urutNaik ? ' naik' : ' turun'));
     }
 
     tombol.addEventListener('click', () => {
@@ -263,7 +264,7 @@ function panelDetail(p) {
       const li = el('li', `sandbox-gerak-item sandbox-gerak-item--${m.jenis}`);
       li.append(el('span', 'sandbox-gerak-jenis', m.jenis === 'masuk' ? '+' : '−'));
       li.append(el('span', 'sandbox-gerak-jumlah', `${m.jumlah} ${p.satuan}`));
-      li.append(el('span', 'sandbox-gerak-catatan', `${m.catatan} · ${m.oleh} · ${m.tanggal}`));
+      li.append(el('span', 'sandbox-gerak-catatan', `${m.catatan}, ${m.oleh}, ${m.tanggal}`));
       ul.append(li);
     }
     kotak.append(ul);
@@ -278,7 +279,7 @@ function panelDetail(p) {
     b.type = 'button';
     b.disabled = true;
     b.append(label, ' ', el('span', 'sandbox-lencana-contoh', 'contoh'));
-    b.title = 'Aksi ini tidak bekerja di demo — di sistem sungguhan, ia menulis ke database.';
+    b.title = 'Aksi ini dinonaktifkan di demo. Di sistem aslinya, perubahan disimpan ke database.';
     aksi.append(b);
   }
 

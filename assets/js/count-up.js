@@ -64,7 +64,7 @@
  */
 
 const prefersReduced = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.navigator?.connection?.saveData;
 
 /** Durasi animasi. 1,4 detik: cukup untuk diikuti mata, tidak sampai menunggu. */
 const DURASI = 1400;

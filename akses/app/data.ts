@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Bentuk data dari akses/data/penawaran.json. Satu sumber untuk halaman ini. */
 export type Plan = {
@@ -7,21 +7,18 @@ export type Plan = {
   idr: number;
   anchorIdr: number;
   months: number | null;
-  badge?: string;
   points: string[];
 };
 
-export type Method = { id: string; label: string; note: string };
+export type PlanId = 'year' | 'lifetime';
 
 export type PolicyLine = { title: string; body: string };
 
 export type Penawaran = {
   idr: number;
   note: string;
-  plans: Record<'year' | 'lifetime', Plan>;
-  methods: Method[];
+  plans: Record<PlanId, Plan>;
   policy: { refundDays: number; lines: PolicyLine[] };
-  sampleOrder: { code: string; plan: 'year' | 'lifetime'; amountIdr: number };
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -79,50 +76,18 @@ export function usePenawaran() {
   return { state, reload: load };
 }
 
-/** Apakah pengunjung meminta gerak dikurangi. Dipakai untuk mematikan transisi. */
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  return reduced;
-}
-
 /** Satu tempat untuk memutuskan apa yang boleh dikatakan tentang status rilis. */
 export const RELEASE = {
   stage: 'Dalam pengembangan',
-  headline: 'Portofolio 3D sedang dibangun.',
-  body:
-    'Harga, alur pembayaran, dan riwayat transaksi di halaman ini sudah final. ' +
-    'Pembayaran belum dibuka karena aplikasi 3D-nya belum siap dipakai.',
   paymentsOpen: false,
   closedCta: 'Pembayaran belum dibuka',
-  closedReason:
-    'Tombol pembayaran aktif setelah aplikasi 3D lolos uji di perangkat nyata. ' +
-    'Harga di bawah tidak akan berubah saat itu.',
+  closedReason: 'Pembayaran dibuka setelah aplikasinya siap dipakai. Untuk sekarang, salin rinciannya jika ingin dibahas bersama tim.',
 } as const;
-
-export const ORDER_STATUS: Record<string, string> = {
-  paid: 'Lunas',
-  pending: 'Menunggu',
-  failed: 'Gagal',
-  expired: 'Kedaluwarsa',
-};
-
-export function usePlanOrder(): Array<'year' | 'lifetime'> {
-  return useMemo(() => ['year', 'lifetime'], []);
-}
 
 /** Salin ringkasan sebagai teks biasa supaya bisa ditempel ke chat. */
 export function copySummary(
   data: Penawaran,
-  plan: 'year' | 'lifetime',
+  plan: PlanId,
   setCopied: (value: boolean) => void,
   timer: { current: number | null },
 ) {

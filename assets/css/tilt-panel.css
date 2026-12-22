@@ -20,7 +20,6 @@
   background: rgba(17, 17, 20, 0.88);
   backdrop-filter: blur(14px);
   transform-style: preserve-3d;
-  will-change: transform;
   transition: transform 0.5s var(--ease), border-color 0.4s var(--ease),
               box-shadow 0.4s var(--ease);
   overflow: hidden;
@@ -29,10 +28,8 @@
 .tilt-panel.is-active {
   transition: transform var(--motion-fast) linear, border-color 0.4s var(--ease),
               box-shadow 0.4s var(--ease);
-  border-color: rgba(245, 197, 66, 0.35);
-  box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(245, 197, 66, 0.12);
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-3);
 }
 
 /* Kilau yang mengikuti kursor */
@@ -91,7 +88,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.7rem 0.4rem 0.6rem;
+  padding: .5rem 0;
   border-radius: var(--radius-ctl);
   cursor: pointer;
   --tech-color: var(--accent);
@@ -131,9 +128,11 @@
 }
 
 .tech-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: var(--fs-1);
   font-family: 'JetBrains Mono', monospace;
-  color: var(--text-faint);
+  color: var(--text-dim);
   text-align: center;
   line-height: 1.15;
   transition: color 0.3s var(--ease);
@@ -153,18 +152,19 @@
 /* ── Responsif ───────────────────────────────────────────────────────────────── */
 
 @media (max-width: 720px) {
-  .tech-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+  .tech-row { gap: .5rem; }
   .tech-icon { width: 28px; height: 28px; }
   .tech-icon svg { border-radius: var(--radius-hair); }
   .tech-name { font-size: var(--fs-1); }
   .tilt-panel { padding: 1.35rem 1.1rem; }
 }
 
-@media (max-width: 420px) {
-  .tech-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
-  .tech-icon { width: 24px; height: 24px; }
-  .tech-icon svg { border-radius: var(--radius-hair); }
-  .tech-name { font-size: var(--fs-1); }
+@media (max-width: 475px) {
+  .tech-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tech-item { flex-direction: row; gap: .5rem; }
+  .tech-name { text-align: left; font-family: inherit; }
+  .tech-icon { width: 24px; height: 24px; flex-shrink: 0; }
+  .tilt-panel, .about-layout .about-body { padding: 1rem; }
 }
 
 /* ── Layout section Tentang ──────────────────────────────────────────────────── */

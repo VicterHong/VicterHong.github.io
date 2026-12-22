@@ -220,7 +220,7 @@ export function periksaClientData({
 export function periksaRpId(rpIdHash, rpId) {
   const diharapkan = createHash('sha256').update(rpId).digest();
   if (!Buffer.from(rpIdHash).equals(diharapkan)) {
-    throw new Error('rpIdHash tidak cocok — kredensial milik domain lain');
+    throw new Error('rpIdHash tidak cocok, kredensial milik domain lain');
   }
 }
 

@@ -15,11 +15,13 @@
  * Hormati privasi: tidak ada ID pengguna, tidak ada cookie, hanya angka.
  */
 
+import { consentGiven } from './cookies.js';
+
 const ENDPOINT = '/api/vitals';
 const sent = new Set();
 
 function send(name, value, rating) {
-  if (sent.has(name)) return;
+  if (!consentGiven('analytics') || sent.has(name)) return;
   sent.add(name);
 
   const payload = JSON.stringify({
@@ -44,19 +46,6 @@ function send(name, value, rating) {
     body: payload,
     keepalive: true,
   }).catch(() => { /* gagal-diam: metrik tidak boleh mengganggu pengguna */ });
-}
-
-/** Ambil endpoint dari berkas tunnel (backend mungkin di host lain). */
-async function resolveEndpoint() {
-  try {
-    const res = await fetch('/backend-url.json', { cache: 'no-store' });
-    if (!res.ok) return ENDPOINT;
-    const d = await res.json();
-    if (!d?.api_base) return ENDPOINT;
-    return d.api_base.replace(/\/$/, '') + '/api/vitals';
-  } catch {
-    return ENDPOINT;
-  }
 }
 
 export function initVitals() {

@@ -61,8 +61,11 @@ export function ambilAkses({ paksa = false } = {}) {
   if (_janji) return _janji;
 
   _janji = (async () => {
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 5000);
     try {
       const res = await fetch('/api/akses', {
+        signal: controller.signal,
         credentials: 'include',
         headers: { accept: 'application/json' },
       });
@@ -76,6 +79,7 @@ export function ambilAkses({ paksa = false } = {}) {
     } catch {
       return statusTerkunci('gagal');
     } finally {
+      clearTimeout(deadline);
       _janji = null;
     }
   })();
@@ -127,8 +131,8 @@ export function ajakanUntuk(akses) {
   if (!akses) return null;
   if (!akses.masuk) {
     return {
-      judul: 'Data lengkap tersedia untuk akun terdaftar',
-      teks: 'Angka terverifikasi, demo interaktif, dan diagram arsitektur terbuka setelah masuk. Akun Free langsung mendapat akses ke 3 proyek.',
+      judul: 'Jelajahi cara kerja sistem',
+      teks: 'Masuk untuk mencoba demo inventaris dan menelusuri diagram arsitektur. Hasil uji tersedia sesuai akses proyek Anda.',
       aksi: 'Masuk',
       href: '/sign-in',
     };
@@ -138,21 +142,13 @@ export function ajakanUntuk(akses) {
   if (akses.sisa > 0) {
     return {
       judul: `Anda punya ${akses.sisa} proyek tersisa`,
-      teks: 'Buka proyek mana pun di bawah untuk melihat angka dan detailnya. Jatah ini tidak berkurang kalau Anda membuka proyek yang sama lagi.',
+      teks: 'Buka proyek pilihan Anda untuk melihat angka dan detailnya. Jatah ini tidak berkurang kalau Anda membuka proyek yang sama lagi.',
       aksi: null,
     };
   }
-  if (akses.bonusStarTersedia > 0) {
-    return {
-      judul: 'Jatah Free sudah terpakai',
-      teks: `Beri star di GitHub untuk membuka ${akses.bonusStarTersedia} proyek lagi, atau berlangganan untuk akses tanpa batas.`,
-      aksi: 'Lihat paket',
-      href: '/pricing',
-    };
-  }
   return {
-    judul: 'Semua jatah Free sudah terpakai',
-    teks: 'Berlangganan untuk membuka seluruh proyek tanpa batas, atau minta akses langsung lewat halaman kontak.',
+    judul: 'Kuota Sleeve Plan sudah terpakai',
+    teks: 'Anda tetap bisa membaca metrik yang sudah dibuka. Pilih paket berbayar untuk mengakses semua proyek.',
     aksi: 'Lihat paket',
     href: '/pricing',
   };

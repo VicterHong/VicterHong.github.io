@@ -1129,6 +1129,27 @@ function migrate(handle) {
   addColumn('users', 'dihapus_pada', 'INTEGER');
   addColumn('users', 'alasan_hapus', "TEXT NOT NULL DEFAULT ''");
 
+  // ── KOLOM PEMBATASAN AKUN ───────────────────────────────────────────────────
+  //
+  // Dipakai tiga status: 'dibatasi', 'ditangguhkan', 'diblokir'. Keterangan
+  // lengkap tiap status ada di backend/src/akun-status.mjs.
+  //
+  // ── KENAPA EMPAT KOLOM, BUKAN SATU JSON ────────────────────────────────────
+  // Nilai-nilai ini dibaca per baris oleh penegakan login, dan `batas_sampai`
+  // perlu dibandingkan dengan waktu sekarang di dalam SQL saat admin melihat
+  // daftar akun. JSON memaksa setiap pembacaan mengurai dulu, dan membuat
+  // "akun yang masa tangguhnya habis hari ini" tidak bisa ditanyakan ke basis
+  // data sama sekali.
+  //
+  // ── KENAPA `batas_sampai` BOLEH NULL ───────────────────────────────────────
+  // NULL berarti "berlaku sampai dicabut manusia" — itu keadaan yang sah untuk
+  // blokir permanen. Memakai 0 atau tanggal jauh di masa depan sebagai
+  // penanda membuat setiap pembanding harus tahu konvensi tersembunyi itu.
+  addColumn('users', 'batas_sampai', 'INTEGER');
+  addColumn('users', 'batas_alasan', "TEXT NOT NULL DEFAULT ''");
+  addColumn('users', 'batas_rujukan', "TEXT NOT NULL DEFAULT ''");
+  addColumn('users', 'batas_sejak', 'INTEGER');
+
   // ── KOLOM PERSETUJUAN ADMIN ──────────────────────────────────────────────────
   //
   // ── MODEL KORPORAT: NONAKTIF → PERSETUJUAN → HAPUS ───────────────────────────
@@ -1189,6 +1210,9 @@ function migrate(handle) {
   // ulang tidak membuat transaksi kedua.
   addColumn('payments', 'payment_url', 'TEXT');
   addColumn('payments', 'snap_token', 'TEXT');
+
+  // Kapan pengingat perpanjangan dikirim. Kosong = belum (pengingat-langganan.mjs).
+  addColumn('langganan', 'diingatkan_at', 'INTEGER');
 
   // ── INDEX PEMBAYARAN ───────────────────────────────────────────────────────
   //

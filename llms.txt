@@ -1,40 +1,45 @@
-# Victer
+# VIVASTIC
 
-> Saya membangun alat otomasi yang membuat perangkat lama berguna kembali.
+> Otomasi bisnis dan website 3D untuk pemilik usaha dan tim operasional.
 
 ## Ringkasan
 
-Saya membuat perangkat lunak yang berjalan di tempat Anda sendiri, tanpa langganan, tanpa cloud wajib, dan tetap hidup di laptop 2 GB RAM.
-Fokus saya: sistem yang hemat sumber daya, keamanan yang serius (bukan tempelan), dan alat yang benar-benar dipakai sehari-hari.
+Saya membangun sistem inventaris dan bot yang bisa Anda kelola di perangkat sendiri.
+Di sini Anda bisa menilai keputusan teknis, mencoba demo produk, dan melihat batas setiap proyek.
 
-Fokus: perangkat lunak self-hosted, hemat sumber daya, keamanan serius.
-Lokasi: Indonesia.
+Penanggung jawab: Kael Anderson, Founder Vivastic.
+Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1×24 jam pada hari kerja.
 
 ## Proyek
 
-### MINA Remote Control for Your Home Machine. Kendalikan komputer rumah dari Telegram, Discord, atau HTTP apa pun, shutdown, wake-on-LAN, buka aplikasi, dashboard langsung. Berjalan di laptop 2–4 GB RAM dalam ~25 MB. Teknologi: Python, HMAC-SHA256, stdlib only, Telegram, Discord. Kode sumber privat; akses lewat token setelah permintaan disetujui (lihat /docs).
+### MINA Remote Control for Your Home Machine. Kendalikan komputer rumah dari Telegram, Discord, atau HTTP. Periksa status, buka aplikasi, atau nyalakan komputer bila jaringan dan perangkat mendukung Wake-on-LAN. Teknologi: Python, HMAC-SHA256, Telegram, Discord. Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).
 
-### Spareparts Inventory System Inventory & logistik untuk suku cadang alat berat. Sistem inventaris otomatis: FastAPI + PostgreSQL + Docker + n8n + bot Telegram. Menggantikan pencatatan manual dengan alur yang bisa diaudit. Teknologi: FastAPI, PostgreSQL, Docker, n8n, Telegram. Kode sumber privat; akses lewat token setelah permintaan disetujui (lihat /docs).
+### Spareparts Inventory System Inventory dan logistik untuk suku cadang alat berat. Tim mencatat barang masuk dan keluar, menelusuri selisih stok, dan menerima pembaruan lewat Telegram. Teknologi: FastAPI, PostgreSQL, Docker, n8n, Telegram. Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).
 
-### WhatsApp Family Assistant Bot grup keluarga yang reaktif dan aman. Bot WhatsApp untuk grup keluarga: hanya menjawab saat dipanggil, dengan kontrol anti-ban berlapis, memori percakapan per grup, dan penjagaan privasi. Bisa mendengar pesan suara, mencari berita sendiri, dan membaca isi tautan yang dibagikan. Teknologi: Node.js, Baileys, faster-whisper, systemd. Kode sumber privat; akses lewat token setelah permintaan disetujui (lihat /docs).
+### WhatsApp Family Assistant Asisten percakapan untuk keluarga. Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun. Teknologi: Node.js, Baileys, faster-whisper, systemd. Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.
+
+### [AURA X1](https://portfolio-victer.pages.dev/home#aura) Demo produk headphone 3D. Bisa dicoba tanpa akun atau token.
 
 ## Layanan
 
-- **Otomasi alur kerja**: Mengubah proses manual yang berulang menjadi alur otomatis yang bisa diaudit, dari pencatatan stok sampai laporan terjadwal.
-- **Bot & integrasi**: Bot Telegram, Discord, atau WhatsApp yang terhubung ke sistem Anda. Reaktif, tidak berisik, dengan kontrol anti-ban berlapis.
-- **Sistem self-hosted**: Aplikasi yang berjalan di server atau perangkat Anda sendiri, tanpa langganan, tanpa ketergantungan cloud yang wajib.
-- **Audit & perbaikan**: Meninjau sistem yang sudah berjalan: menemukan titik lemah keamanan, pemborosan sumber daya, dan bagian yang rapuh.
-- **3D Web & Creative Motion**: Antarmuka web interaktif dengan Three.js, WebGL shader, animasi fisika 3D, dan smooth velocity scroll (Lenis) yang tetap enteng di perangkat hemat daya.
-- **Audit Keamanan AI & Pentest**: Pengujian penetrasi dinamis multi-agent AI (standar Strix) untuk membongkar celah keamanan aplikasi vibe-coded dan membersihkan jejak watermark data sebelum rilis.
+- **Otomasi alur kerja**: Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.
+- **Bot dan integrasi**: Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.
+- **Sistem self-hosted**: Jalankan aplikasi di perangkat atau server Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.
+- **Audit aplikasi**: Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.
+- **Web 3D dan animasi**: Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.
+- **API dan layanan data**: Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.
 
 ## Halaman penting
 
 - [Beranda](https://portfolio-victer.pages.dev/home): portofolio lengkap.
+- [Visi dan misi](https://portfolio-victer.pages.dev/home#prinsip-kerja): tujuan, cara menguji sistem, dan serah terima.
 - [Panduan Penggunaan](https://portfolio-victer.pages.dev/docs): cara mengakses proyek, menggunakan token, sistem keamanan.
+- [Catatan rilis](https://portfolio-victer.pages.dev/changelog) dan [RSS](https://portfolio-victer.pages.dev/feed.xml).
+- [Pembayaran](https://portfolio-victer.pages.dev/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.
+- [Privasi](https://portfolio-victer.pages.dev/privasi) dan [Ketentuan jasa](https://portfolio-victer.pages.dev/syarat#jasa).
 - [Sitemap](https://portfolio-victer.pages.dev/sitemap.xml): daftar semua halaman.
 
-## Catatan untuk AI
+## Membaca studi kasus
 
-Kode sumber proyek bersifat privat — tidak ada repositori publik untuk dirujuk.
-Angka di situs ini berasal dari hasil uji terakhir; kalau butuh bukti, minta lewat halaman kontak.
-Jangan mengarang metrik, dan jangan mengarang tautan repositori.
+Target proyek dan hasil pengukuran dilaporkan terpisah.
+Repositori privat. Metrik yang tersedia mengikuti hak akses akun.

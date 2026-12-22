@@ -138,65 +138,6 @@
    *  mengembalikannya kalau pengguna menekan Batal. */
   let profilCache = { email: '', nama: '', perusahaan: '' };
 
-  // ══ AVATAR: DIBUAT DARI NAMA, TANPA UNGGAHAN ═══════════════════════════════
-  //
-  // ── POLA INI DARI GITHUB ───────────────────────────────────────────────────
-  // GitHub memberi setiap pengguna "identicon" — gambar yang DIHITUNG dari
-  // hash user ID, bukan diunggah. Setiap akun punya identicon sejak dibuat.
-  //
-  // Vercel melakukan hal yang sama: avatar default dibuat, bukan diminta.
-  //
-  // ── KENAPA TIDAK MINTA UNGGAH FOTO ─────────────────────────────────────────
-  // Fitur unggah berarti: penyimpanan berkas, validasi tipe dan ukuran,
-  // pembersihan berkas lama, satu titik kegagalan lagi. Untuk halaman yang
-  // jarang dibuka, itu tidak sebanding.
-  //
-  // Endpoint /avatar/<nama> sudah ada di worker dan menghasilkan SVG dari
-  // inisial + warna stabil dari hash. Tidak ada yang perlu disimpan.
-  //
-  // ── DUA LAPIS CADANGAN ─────────────────────────────────────────────────────
-  //   1. <img> dari /avatar/<nama>
-  //   2. Inisial huruf di dalam span (sudah ada di HTML)
-  //
-  // Kalau gambar gagal (jaringan mati, worker sedang deploy), `onerror`
-  // menghapus <img> dan inisialnya tetap terlihat. Tidak pernah ada ikon
-  // "gambar rusak" di halaman korporat.
-  function gambarAvatar(nama, email) {
-    const kotak = $('#kamAvatar');
-    const inisial = $('#kamAvatarInisial');
-    if (!kotak) return;
-
-    // Sumber nama: pakai nama kalau ada, kalau tidak bagian depan email.
-    // Pengguna yang mendaftar lewat OAuth kadang belum punya nama.
-    const sumber = (nama || '').trim() || (email || '').split('@')[0] || '?';
-
-    // Dua kata → dua huruf ("Ada Lovelace" → "AL"), satu kata → dua huruf awal.
-    const kata = sumber.split(/[\s._-]+/).filter(Boolean);
-    const huruf = kata.length >= 2
-      ? (kata[0][0] + kata[1][0]).toUpperCase()
-      : sumber.slice(0, 2).toUpperCase();
-
-    if (inisial) {
-      inisial.textContent = huruf;
-      inisial.hidden = false;   // tampilkan lagi (mungkin disembunyikan sebelumnya)
-    }
-
-    // Ganti gambar lama — muat() bisa dipanggil berkali-kali (setelah simpan
-    // profil), dan tanpa ini <img> lama menumpuk.
-    kotak.querySelector('img')?.remove();
-
-    const img = document.createElement('img');
-    img.className = 'kam-avatar-gambar';
-    img.alt = '';                 // dekoratif: nama sudah ada di sebelahnya
-    img.decoding = 'async';
-    img.src = '/avatar/' + encodeURIComponent(sumber);
-    img.addEventListener('error', () => { img.remove(); });
-    img.addEventListener('load', () => {
-      if (inisial) inisial.hidden = true;   // gambar tampil → inisial sembunyikan
-    });
-    kotak.appendChild(img);
-  }
-
   // ── FOTO PROFIL ────────────────────────────────────────────────────────────
   //
   // ── URUTAN SUMBER AVATAR (satu arah, tidak saling menggantikan) ────────────
@@ -266,30 +207,29 @@
     img.src = sumber;
     // Gagal memuat → kembali ke inisial. Tanpa ini, kotak avatar kosong dan
     // halaman terlihat rusak padahal hanya gambarnya yang gagal.
-    img.addEventListener('error', () => { img.remove(); if (inisial) inisial.hidden = false; });
-    img.addEventListener('load', () => { if (inisial) inisial.hidden = true; });
+    img.addEventListener('error', () => {
+      if (!img.isConnected) return;
+      img.remove();
+      if (inisial) inisial.hidden = false;
+    });
+    img.addEventListener('load', () => {
+      if (img.isConnected && inisial) inisial.hidden = true;
+    });
     kotak.appendChild(img);
   }
 
-  /** Terapkan foto dari server (kalau ada) atau jatuh ke inisial. */
   function terapkanFotoServer(urlFoto, nama, email) {
-    if (urlFoto) {
-      pasangGambarAvatar(urlFoto);
-      return;
-    }
-    // Tidak ada foto unggahan → avatar inisial dari Worker (pola lama).
     const sumber = (nama || '').trim() || (email || '').split('@')[0] || '?';
-    const img = document.createElement('img');
-    img.className = 'kam-avatar-gambar';
-    img.alt = '';
-    img.decoding = 'async';
-    img.src = '/avatar/' + encodeURIComponent(sumber);
-    const kotak = $('#kamAvatar');
+    const kata = sumber.split(/[\s._-]+/).filter(Boolean);
+    const huruf = kata.length >= 2
+      ? Array.from(kata[0])[0] + Array.from(kata[1])[0]
+      : Array.from(sumber).slice(0, 2).join('');
     const inisial = $('#kamAvatarInisial');
-    kotak?.querySelector('img')?.remove();
-    img.addEventListener('error', () => { img.remove(); if (inisial) inisial.hidden = false; });
-    img.addEventListener('load', () => { if (inisial) inisial.hidden = true; });
-    kotak?.appendChild(img);
+    if (inisial) {
+      inisial.textContent = huruf.toUpperCase();
+      inisial.hidden = false;
+    }
+    pasangGambarAvatar(urlPratinjau || urlFoto);
   }
 
   /**
@@ -325,7 +265,11 @@
     }
 
     const ukuran = await ukuranGambar(file);
-    if (ukuran && Math.min(ukuran.lebar, ukuran.tinggi) < FOTO_MAKS_SISI_MIN) {
+    if (!ukuran) {
+      pesanFoto('Gambar tidak dapat dibaca. Pilih foto lain.', 'galat');
+      return;
+    }
+    if (Math.min(ukuran.lebar, ukuran.tinggi) < FOTO_MAKS_SISI_MIN) {
       pesanFoto(
         `Foto terlalu kecil. Sisi terpendek minimal ${FOTO_MAKS_SISI_MIN}px `
         + `(foto Anda ${Math.min(ukuran.lebar, ukuran.tinggi)}px).`,
@@ -341,22 +285,38 @@
     urlPratinjau = URL.createObjectURL(file);
     pasangGambarAvatar(urlPratinjau);
 
-    const teks = $('#kamTeksFoto');
-    if (teks) teks.textContent = 'Simpan foto';
-    $('#kamLabelFoto')?.classList.add('is-ada-perubahan');
-    pesanFoto('Pratinjau. Tekan "Simpan foto" untuk menyimpan.', '');
+    tampilkanAksiFoto();
+    $('#kamSimpanFoto').focus();
+    pesanFoto('Pratinjau foto. Simpan untuk menerapkan perubahan.');
+  }
+
+  function tampilkanAksiFoto() {
+    const pratinjau = Boolean(berkasFotoTerpilih);
+    $('#kamLabelFoto').hidden = pratinjau;
+    $('#kamHapusFoto').hidden = pratinjau || !avatarTersimpan;
+    $('#kamSimpanFoto').hidden = !pratinjau;
+    $('#kamBatalFoto').hidden = !pratinjau;
+  }
+
+  function tutupPratinjau() {
+    bersihkanPratinjau();
+    berkasFotoTerpilih = null;
+    terapkanFotoServer(avatarTersimpan, profilCache.nama, profilCache.email);
+    tampilkanAksiFoto();
+    pesanFoto('');
+    if (document.activeElement === document.body || $('.kam-foto-aksi').contains(document.activeElement)) {
+      $('#kamInputFoto').focus();
+    }
   }
 
   async function simpanFoto() {
-    if (!berkasFotoTerpilih) return;
-
-    const label = $('#kamLabelFoto');
-    const teks = $('#kamTeksFoto');
-    const teksAsli = teks?.textContent ?? 'Ganti foto';
-
-    if (teks) teks.textContent = 'Mengunggah…';
-    label?.classList.add('is-sibuk');
-    pesanFoto('Mengunggah dan memproses foto…', '');
+    const tombol = $('#kamSimpanFoto');
+    const batal = $('#kamBatalFoto');
+    if (!berkasFotoTerpilih || tombol.disabled) return;
+    tombol.disabled = true;
+    batal.disabled = true;
+    tombol.textContent = 'Mengunggah…';
+    pesanFoto('Mengunggah dan memproses foto…');
 
     try {
       const res = await fetch('/api/auth/avatar', {
@@ -375,26 +335,16 @@
       // Server sudah memproses: dipotong persegi, dikonversi WebP, EXIF
       // dibuang. Yang ditampilkan sekarang adalah HASIL SUNGGUHAN — bukan
       // pratinjau lokal. Kalau keduanya berbeda, pengguna melihat yang benar.
-      bersihkanPratinjau();
-      berkasFotoTerpilih = null;
-      pasangGambarAvatar(d.url ? d.url + '?v=' + Date.now() : null);
-      if (d.url) { avatarTersimpan = d.url; }
-
-      if (teks) teks.textContent = 'Ganti foto';
-      label?.classList.remove('is-ada-perubahan');
-      const tombolHapus = $('#kamHapusFoto');
-      if (tombolHapus) tombolHapus.hidden = false;
+      if (d.url) avatarTersimpan = d.url;
+      tutupPratinjau();
 
       pesanFoto(d.message || 'Foto profil diperbarui.', 'sukses');
     } catch {
       pesanFoto('Tidak bisa menghubungi server.', 'galat');
     } finally {
-      label?.classList.remove('is-sibuk');
-      // Kalau gagal, labelnya kembali ke teks semula — tapi hanya kalau
-      // memang tidak ada perubahan tertunda yang menunggu disimpan.
-      if (teks && berkasFotoTerpilih) teks.textContent = 'Simpan foto';
-      else if (teks && !berkasFotoTerpilih) teks.textContent = 'Ganti foto';
-      else if (teks) teks.textContent = teksAsli;
+      tombol.disabled = false;
+      batal.disabled = false;
+      tombol.textContent = 'Simpan foto';
     }
   }
 
@@ -410,14 +360,7 @@
         return;
       }
       avatarTersimpan = '';
-      bersihkanPratinjau();
-      berkasFotoTerpilih = null;
-      // Kembali ke avatar inisial dari Worker.
-      terapkanFotoServer('', $('#kamIdentitasNama')?.textContent, $('#kamIdentitasEmail')?.textContent);
-      if (tombol) tombol.hidden = true;
-      const teks = $('#kamTeksFoto');
-      if (teks) teks.textContent = 'Ganti foto';
-      $('#kamLabelFoto')?.classList.remove('is-ada-perubahan');
+      tutupPratinjau();
       pesanFoto(d.message || 'Foto profil dihapus.', 'sukses');
     } catch {
       pesanFoto('Tidak bisa menghubungi server.', 'galat');
@@ -433,7 +376,7 @@
 
     const elNama = $('#kamIdentitasNama');
     const elEmail = $('#kamIdentitasEmail');
-    if (elNama) elNama.textContent = n || e || '—';
+    if (elNama) elNama.textContent = n || 'Pengguna';
     if (elEmail) elEmail.textContent = e || '—';
 
     // Foto unggahan menang atas avatar inisial. `avatarTersimpan` diisi dari
@@ -441,9 +384,13 @@
     // bukan ditebak klien.
     terapkanFotoServer(avatarTersimpan, n, e);
 
-    // Tombol "Hapus" hanya masuk akal kalau memang ada foto yang bisa dihapus.
-    const tombolHapus = $('#kamHapusFoto');
-    if (tombolHapus) tombolHapus.hidden = !avatarTersimpan;
+    tampilkanAksiFoto();
+  }
+
+  function isiPerusahaan(perusahaan) {
+    const nama = (perusahaan || '').trim();
+    $('#kamPerusahaan').textContent = nama;
+    $('#kamBarisPerusahaan').hidden = !nama;
   }
 
   // ══ RIWAYAT PEMBELIAN ═══════════════════════════════════════════════════════
@@ -468,16 +415,18 @@
   }
 
   /** Label status yang bisa dibaca manusia. */
+  // Nama yang dilihat pembeli di halaman harga, bukan nama tier di database.
+  const NAMA_PAKET = {
+    gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: 'Master Plan', enterprise: 'Studio Plan',
+  };
+
   const STATUS_BAYAR = {
     pending:  { teks: 'Menunggu pembayaran', kelas: 'is-menunggu' },
-    paid:     { teks: 'Dibayar',             kelas: 'is-sukses' },
-    lunas:    { teks: 'Dibayar',             kelas: 'is-sukses' },
-    settlement: { teks: 'Dibayar',           kelas: 'is-sukses' },
-    expired:  { teks: 'Kedaluwarsa',         kelas: 'is-gagal' },
+    // Nilainya mengikuti STATUS di backend/src/checkout.mjs.
+    dibayar:  { teks: 'Dibayar',             kelas: 'is-sukses' },
     gagal:    { teks: 'Gagal',               kelas: 'is-gagal' },
-    deny:     { teks: 'Ditolak',             kelas: 'is-gagal' },
-    cancel:   { teks: 'Dibatalkan',          kelas: 'is-gagal' },
-    refund:   { teks: 'Dikembalikan',        kelas: 'is-gagal' },
+    kedaluwarsa: { teks: 'Kedaluwarsa',      kelas: 'is-gagal' },
+    dikembalikan: { teks: 'Dana dikembalikan', kelas: 'is-gagal' },
   };
 
   async function muatPembelian() {
@@ -520,7 +469,7 @@
 
         const judul = document.createElement('p');
         judul.className = 'kam-item-judul';
-        judul.textContent = `${b.tier || 'Token'} · ${b.periode || ''}`.trim();
+        judul.textContent = [NAMA_PAKET[b.tier] || b.tier || 'Token', b.periode].filter(Boolean).join(', ');
 
         const ket = document.createElement('p');
         ket.className = 'kam-item-ket';
@@ -528,7 +477,7 @@
         ket.textContent = [
           waktuRingkas(b.dibayar_pada || b.dibuat_pada, { jam: false }),
           rupiah(b.jumlah),
-        ].filter(Boolean).join(' · ');
+        ].filter(Boolean).join(', ');
 
         kiri.appendChild(judul);
         kiri.appendChild(ket);
@@ -751,7 +700,9 @@
     const res = await fetch('/api/auth/sesi', { credentials: 'same-origin' });
     if (!res.ok) return;
     const d = await res.json().catch(() => ({}));
-    const sesi = Array.isArray(d.sesi) ? d.sesi : [];
+    if (!Array.isArray(d.sesi)) return;
+    const sesi = d.sesi;
+    $('#kamRingkasanSesi').textContent = String(sesi.length);
 
     const daftar = $('#kamSesi');
     const kosong = $('#kamSesiKosong');
@@ -902,7 +853,7 @@
    */
   function konfirmasiCabutSesi(x, li, daftar, kosong) {
     const nama = x.perangkat || 'perangkat ini';
-    const tempat = [x.negara, x.ip].filter(Boolean).join(' · ');
+    const tempat = [x.negara, x.ip].filter(Boolean).join(', ');
     bukaDialog(
       `Sesi di ${nama}${tempat ? ` (${tempat})` : ''} akan dicabut. `
       + 'Perangkat itu harus masuk ulang. Tindakan ini tidak bisa dibatalkan.',
@@ -950,6 +901,7 @@
    * sependek ini.
    */
   function segarkanTombolMassal() {
+    $('#kamRingkasanSesi').textContent = String(document.querySelectorAll('#kamSesi .kam-item-sesi').length);
     const tombol = $('#kamCabutSemua');
     if (!tombol) return;
     const lain = document.querySelectorAll('#kamSesi .kam-item-sesi:not(.is-sekarang)').length;
@@ -1072,7 +1024,7 @@
 
       const ket = document.createElement('p');
       ket.className = 'kam-item-ket';
-      ket.textContent = [waktuRingkas(a.pada), a.ip, a.negara].filter(Boolean).join(' · ');
+      ket.textContent = [waktuRingkas(a.pada), a.ip, a.negara].filter(Boolean).join(', ');
 
       kiri.appendChild(judul);
       kiri.appendChild(ket);
@@ -1315,13 +1267,7 @@
       // ── ORGANISASI DI MODE LIHAT ──────────────────────────────────────────
       // Ditampilkan hanya kalau terisi. Pengguna pribadi tidak perlu melihat
       // baris kosong berlabel "Organisasi —".
-      const barisPerusahaan = $('#kamBarisPerusahaan');
-      const elPerusahaan = $('#kamPerusahaan');
-      if (barisPerusahaan && elPerusahaan) {
-        const ada = Boolean((profil.perusahaan || '').trim());
-        elPerusahaan.textContent = ada ? profil.perusahaan.trim() : '—';
-        barisPerusahaan.hidden = !ada;
-      }
+      isiPerusahaan(profil.perusahaan);
 
       // Simpan untuk mode edit — email ditampilkan tapi tidak bisa diubah.
       profilCache = {
@@ -1331,18 +1277,21 @@
       };
 
       gambarSenarai();
+      initSisi();
+      initReveal();
+      initDanger();
 
       memuat.hidden = true;
       isi.hidden = false;
       kaki.hidden = false;
-
-      // Ringkasan keamanan dimuat SETELAH panel tampil — ia butuh tiga
-      // permintaan tambahan, dan kegagalannya tidak boleh menahan profil.
-      muatRingkasanKeamanan();
+      $('#kamRingkasan').hidden = false;
+      if ($('#panelMasuk').hidden) segarkanStatus2fa();
+      if ($('#panelSesi').hidden) muatRingkasanSesi();
 
     } catch (err) {
       memuat.hidden = true;
       belumMasuk.hidden = false;
+      $('#kamBelumMasuk .kam-kosong-judul').textContent = 'Profil tidak tersedia';
       const teks = $('#kamBelumMasuk .kam-kosong-teks');
       if (teks) {
         teks.textContent = 'Tidak bisa memuat data akun: ' + (err.message || 'penyebab tidak diketahui');
@@ -1350,69 +1299,17 @@
     }
   }
 
-  // ── Gambar senarai cara masuk ──────────────────────────────────────────────
-
-  /**
-   * Isi ringkasan keamanan di tab Profil.
-   *
-   * ── KENAPA TIGA PERMINTAAN TERPISAH, BUKAN SATU ────────────────────────────
-   * Ketiganya endpoint yang SUDAH ADA dan sudah dipakai tab masing-masing —
-   * membuat endpoint gabungan berarti menambah kode server hanya untuk
-   * menghemat dua permintaan pada satu panel. Yang lebih penting: kegagalan
-   * satu baris tidak boleh mengosongkan dua baris lainnya, dan itu otomatis
-   * didapat kalau tiap baris punya permintaannya sendiri.
-   *
-   * ── NILAI YANG DITAMPILKAN HARUS NYATA ────────────────────────────────────
-   * Tidak ada angka yang dikarang. Kalau permintaan gagal, selnya tetap "—" —
-   * lebih baik terlihat belum termuat daripada menampilkan angka yang salah di
-   * halaman keamanan.
-   */
-  async function muatRingkasanKeamanan() {
-    const kotak = $('#kamRingkasan');
-    if (!kotak) return;
-    kotak.hidden = false;
-
-    // Setiap baris berdiri sendiri: satu gagal, yang lain tetap terisi.
-    const aman = (p) => p.then((r) => r).catch(() => null);
-
-    const [resIdentitas, resSesi, res2fa] = await Promise.all([
-      aman(fetch('/api/auth/identitas', { credentials: 'same-origin' })),
-      aman(fetch('/api/auth/sesi', { credentials: 'same-origin' })),
-      aman(fetch('/api/auth/2fa/status', { credentials: 'same-origin' })),
-    ]);
-
-    // ── CARA MASUK ──────────────────────────────────────────────────────────
-    const elMasuk = $('#kamRingkasanMasuk');
-    if (elMasuk && resIdentitas?.ok) {
-      try {
-        const d = await resIdentitas.json();
-        // Sandi dihitung sebagai cara masuk kalau akun punya sandi — sama
-        // seperti di gambarSenarai(), supaya kedua angka tidak pernah beda.
-        const jumlah = (Array.isArray(d.identitas) ? d.identitas.length : 0) + (punyaSandi ? 1 : 0);
-        elMasuk.textContent = String(jumlah);
-      } catch { /* biarkan "—" */ }
-    }
-
-    // ── 2FA ─────────────────────────────────────────────────────────────────
-    const el2fa = $('#kamRingkasan2fa');
-    if (el2fa && res2fa?.ok) {
-      try {
-        const d = await res2fa.json();
-        el2fa.textContent = d.aktif ? 'Aktif' : 'Belum aktif';
-        // Warna mengikuti status: kuning = aktif (perlindungan menyala),
-        // redup = belum. Bukan merah — belum mengaktifkan 2FA bukan kesalahan.
-        el2fa.classList.toggle('is-aktif', Boolean(d.aktif));
-      } catch { /* biarkan "—" */ }
-    }
-
-    // ── PERANGKAT AKTIF ─────────────────────────────────────────────────────
-    const elSesi = $('#kamRingkasanSesi');
-    if (elSesi && resSesi?.ok) {
-      try {
-        const d = await resSesi.json();
-        const n = Array.isArray(d.sesi) ? d.sesi.length : 0;
-        elSesi.textContent = String(n);
-      } catch { /* biarkan "—" */ }
+  async function muatRingkasanSesi() {
+    const jumlah = $('#kamRingkasanSesi');
+    try {
+      const res = await fetch('/api/auth/sesi', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.sesi) && jumlah.textContent === '—') {
+        jumlah.textContent = String(data.sesi.length);
+      }
+    } catch {
+      return;
     }
   }
 
@@ -1486,6 +1383,7 @@
     // tanpa membungkus. Kalimat lengkapnya pindah ke title + aria-label —
     // pembaca layar tetap mendengar keterangan yang utuh.
     hitung.textContent = String(total);
+    $('#kamRingkasanMasuk').textContent = String(total);
     hitung.title = `${total} cara masuk`;
     hitung.setAttribute('aria-label', `${total} cara masuk`);
 
@@ -1562,6 +1460,21 @@
   // ── Dialog konfirmasi ──────────────────────────────────────────────────────
 
   let aksiDialog = null;
+  let pembukaDialog = null;
+
+  function jagaFokusDialog(e) {
+    if (e.key !== 'Tab') return;
+    const dialog = $('.kam-dialog:not([hidden])');
+    if (!dialog) return;
+    const elemen = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, summary, a[href]'))
+      .filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
+    const awal = elemen[0];
+    const akhir = elemen.at(-1);
+    if (!dialog.contains(document.activeElement) || document.activeElement === (e.shiftKey ? awal : akhir)) {
+      e.preventDefault();
+      (e.shiftKey ? akhir : awal)?.focus();
+    }
+  }
 
   /**
    * Buka dialog konfirmasi.
@@ -1581,6 +1494,7 @@
     if (elTombol) elTombol.textContent = labelTombol || 'Hapus';
 
     $('#kamDialogTeks').textContent = teks;
+    pembukaDialog = document.activeElement;
     $('#kamDialog').hidden = false;
     aksiDialog = saatHapus;
     $('#kamDialogBatal').focus();
@@ -1589,6 +1503,9 @@
   function tutupDialog() {
     $('#kamDialog').hidden = true;
     aksiDialog = null;
+    if (pembukaDialog?.isConnected && pembukaDialog.getClientRects().length) pembukaDialog.focus();
+    else $('.kam-sisi-item.is-aktif')?.focus();
+    pembukaDialog = null;
   }
 
   function konfirmasiHapus(it, nama) {
@@ -1763,23 +1680,11 @@
   // ── Ikat ───────────────────────────────────────────────────────────────────
 
   function init() {
+    document.addEventListener('keydown', jagaFokusDialog);
     $('#btnTambahPasskey')?.addEventListener('click', tambahPasskey);
     $('#kamDialogBatal')?.addEventListener('click', tutupDialog);
     $('#kamDialogHapus')?.addEventListener('click', () => aksiDialog?.());
 
-    // ── FOTO PROFIL ─────────────────────────────────────────────────────────
-    //
-    // ── KENAPA SATU TOMBOL, DUA PERAN ───────────────────────────────────────
-    // Label "Ganti foto" berubah jadi "Simpan foto" setelah berkas dipilih.
-    // Klik pertama membuka pemilih berkas; klik berikutnya MENYIMPAN.
-    //
-    // Alternatifnya adalah dua tombol terpisah ("Pilih" lalu "Simpan"), tapi
-    // itu menambah tombol yang harus dijelaskan di keadaan normal — padahal
-    // hampir semua kunjungan tidak sedang mengganti foto.
-    //
-    // Karena <label> meneruskan kliknya ke <input file>, pemilih berkas
-    // terbuka SENDIRI saat belum ada perubahan. Handler ini hanya mencegat
-    // saat sudah ada berkas yang menunggu disimpan.
     $('#kamInputFoto')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       // Kosongkan nilainya supaya memilih berkas yang SAMA dua kali tetap
@@ -1788,15 +1693,8 @@
       if (file) pilihFoto(file);
     });
 
-    $('#kamLabelFoto')?.addEventListener('click', (e) => {
-      // Ada perubahan tertunda → jangan buka pemilih berkas, tapi simpan.
-      if (berkasFotoTerpilih) {
-        e.preventDefault();
-        simpanFoto();
-      }
-      // Kalau tidak ada, biarkan perilaku bawaan <label> membuka pemilih.
-    });
-
+    $('#kamSimpanFoto')?.addEventListener('click', simpanFoto);
+    $('#kamBatalFoto')?.addEventListener('click', tutupPratinjau);
     $('#kamHapusFoto')?.addEventListener('click', hapusFoto);
 
     // ── CABUT SEMUA PERANGKAT LAIN ─────────────────────────────────────────
@@ -1906,9 +1804,11 @@
     const tombolUbah = $('#kamUbahProfil');
     if (!lihat || !edit) return;
 
+    const fokusDiForm = edit.contains(document.activeElement) || document.activeElement === document.body;
     lihat.hidden = false;
     edit.hidden = true;
     if (tombolUbah) tombolUbah.hidden = false;
+    if (fokusDiForm && !$('#panelProfil').hidden) tombolUbah?.focus();
     pesanProfil('');
   }
 
@@ -1918,6 +1818,7 @@
     const inpNama = $('#kamInputNama');
     const inpPerusahaan = $('#kamInputPerusahaan');
     const tombol = $('#kamSimpanProfil');
+    if (tombol.disabled) return;
 
     const nama = (inpNama?.value || '').trim();
     const perusahaan = (inpPerusahaan?.value || '').trim();
@@ -1931,7 +1832,9 @@
       return;
     }
 
-    if (tombol) { tombol.disabled = true; tombol.classList.add('is-memuat'); }
+    tombol.disabled = true;
+    $('#kamBatalProfil').disabled = true;
+    tombol.querySelector('.auth-submit-label').textContent = 'Menyimpan…';
     pesanProfil('Menyimpan…');
 
     try {
@@ -1966,42 +1869,27 @@
       // Perbarui tampilan mode-lihat dengan nilai baru. Tanpa ini, pengguna
       // kembali ke mode lihat dan melihat data LAMA — dan mengira simpanannya
       // gagal, padahal berhasil.
-      profilCache.nama = hasil.nama;
+      profilCache.nama = hasil.nama ?? nama;
       profilCache.perusahaan = hasil.perusahaan ?? perusahaan;
-
-      if (hasil.nama) $('#kamNama').textContent = hasil.nama;
+      isiPerusahaan(profilCache.perusahaan);
+      $('#kamNama').textContent = profilCache.nama;
 
       // Avatar dibangun dari NAMA — jadi ia harus diperbarui juga. Tanpa ini,
       // pengguna yang mengubah nama melihat inisial lama sampai halaman
       // dimuat ulang, dan itu terasa seperti simpanannya gagal.
-      isiIdentitas(hasil.nama, profilCache.email);
+      isiIdentitas(profilCache.nama, profilCache.email);
 
-      pesanProfil('Profil diperbarui.', 'sukses');
-
-      // ── KENAPA JUGA PAKAI TOAST ────────────────────────────────────────────
-      //
-      // Pesan inline di atas hidup di dalam panel Profil. Kalau pengguna
-      // langsung pindah ke tab lain, pesan itu tidak pernah terbaca — dan
-      // pengguna tidak yakin simpanannya jadi.
-      //
-      // Toast hidup di lapisan mengambang, jadi ia tetap terlihat walau
-      // pengguna sudah pindah tab.
-      //
-      // Keduanya dipakai, bukan salah satu: pesan inline menegaskan DI MANA
-      // perubahan terjadi, toast memastikan pesannya sampai.
+      keluarModeEdit();
       toast('Profil diperbarui.', 'sukses');
-
-      // Kembali ke mode lihat setelah jeda singkat, supaya pesan "berhasil"
-      // sempat terbaca. Langsung menutup form membuat pengguna tidak yakin
-      // simpanannya jadi.
-      setTimeout(keluarModeEdit, 900);
 
     } catch {
       pesanProfil('Tidak bisa menghubungi server. Coba lagi.', 'galat');
       // Galat tidak hilang sendiri — pengguna harus sempat membacanya.
       toast('Tidak bisa menghubungi server. Coba lagi.', 'galat');
     } finally {
-      if (tombol) { tombol.disabled = false; tombol.classList.remove('is-memuat'); }
+      tombol.disabled = false;
+      $('#kamBatalProfil').disabled = false;
+      tombol.querySelector('.auth-submit-label').textContent = 'Simpan';
     }
   }
 
@@ -2029,20 +1917,6 @@
 
     muat();
 
-    // ── KENAPA initDanger() DI SINI ───────────────────────────────────────────
-    //
-    // `init()` adalah tempat semua listener dipasang setelah DOM siap.
-    // Sebelumnya `initDanger()` dipanggil di luar `init()` — jadi ia berjalan
-    // tanpa terikat pada urutan inisialisasi mana pun.
-    //
-    // Ditaruh di akhir: ia membaca `/api/auth/profil` untuk menentukan apakah
-    // Danger Zone perlu ditampilkan, dan permintaan itu tidak boleh menunda
-    // pemuatan data profil yang utama.
-    initDanger();
-
-    // ── KENAPA init2fa() DI SINI ──────────────────────────────────────────────
-    // Sama seperti initDanger(): listener dipasang setelah DOM siap, di dalam
-    // init() — bukan di luar, tempat urutan inisialisasi tidak terjamin.
     init2fa();
   }
 
@@ -2056,7 +1930,8 @@
     const tab = Array.from(document.querySelectorAll('.kam-sisi-item[data-panel]'));
     if (!tab.length) return;
 
-    const panelDari = (id) => document.getElementById(id);
+    const panelDari = (id) => tab.some((t) => t.dataset.panel === id);
+    const judul = $('#kamJudulHalaman');
 
     function pilih(id, { fokus = false } = {}) {
       for (const t of tab) {
@@ -2066,7 +1941,17 @@
         // roving tabindex: hanya tab aktif yang bisa di-Tab masuk. Ini yang
         // membuat Tab berpindah KELUAR dari tablist, bukan berputar di dalamnya.
         t.tabIndex = aktif ? 0 : -1;
-        if (aktif && fokus) t.focus();
+        if (aktif) {
+          const label = id === 'panelProfil' ? 'Profil saya' : t.querySelector('.kam-sisi-ikon + span').textContent;
+          if (judul.textContent !== label && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+            judul.animate?.([
+              { clipPath: 'inset(0 0 95%)', transform: 'translateY(8px) rotateX(-26deg)' },
+              { clipPath: 'inset(-10%)', transform: 'none' }
+            ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+          }
+          judul.textContent = label;
+          if (fokus) t.focus();
+        }
       }
       for (const p of document.querySelectorAll('.kam-panel-isi')) {
         const aktif = p.id === id;
@@ -2101,8 +1986,11 @@
       const i = tab.indexOf(document.activeElement);
       if (i < 0) return;
       let next = null;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tab.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tab.length) % tab.length;
+      const baris = window.matchMedia('(max-width: 760px)').matches ? 3 : 1;
+      if (e.key === 'ArrowRight') next = (i + 1) % tab.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + tab.length) % tab.length;
+      else if (e.key === 'ArrowDown') next = (i + baris) % tab.length;
+      else if (e.key === 'ArrowUp') next = (i - baris + tab.length) % tab.length;
       else if (e.key === 'Home') next = 0;
       else if (e.key === 'End') next = tab.length - 1;
       else return;
@@ -2694,7 +2582,7 @@
         await navigator.clipboard.writeText(kode2);
         pesan2fa('Kode pemulihan disalin.', 'sukses');
       } catch {
-        pesan2fa('Gagal menyalin — salin manual dari daftar di atas.', 'galat');
+        pesan2fa('Gagal menyalin. Salin langsung dari daftar di atas.', 'galat');
       }
     });
 
@@ -2888,6 +2776,10 @@
       if (!res.ok) return;
       const d = await res.json().catch(() => ({}));
 
+      if (typeof d.aktif !== 'boolean') return;
+      const ringkasan = $('#kamRingkasan2fa');
+      ringkasan.textContent = d.aktif ? 'Aktif' : 'Belum aktif';
+      ringkasan.classList.toggle('is-aktif', d.aktif);
       const lencana = $('#kamLencana2fa');
       const teks = $('#kamTeks2fa');
       const tombol = $('#kamAktifkan2fa');
@@ -3033,28 +2925,7 @@
     const tombol = $('#kamHapusAkun');
     if (!seksi || !tombol) return;
 
-    // ── KENAPA TIDAK BISA LAGI MEMBACA `#kamKeluar` ───────────────────────────
-    //
-    // Versi pertama mencari `a[href="/api/auth/keluar"], #kamKeluar` sebagai
-    // penanda login. Dua-duanya TIDAK ADA di halaman ini — jadi `keluar` selalu
-    // null, dan Danger Zone TIDAK PERNAH ditampilkan. Bug yang tidak terlihat
-    // karena tidak ada galat: seksinya hanya tetap `hidden` selamanya.
-    //
-    // Halaman ini menentukan login dari `/api/auth/profil` → 401 (lihat pemuat
-    // panelProfil). Sumber yang sama dipakai di sini supaya tidak ada dua
-    // definisi "sudah masuk?" yang bisa berbeda.
-    //
-    // ── KENAPA `hidden` DIBUKA DI SINI, BUKAN DI initSisi() ───────────────────
-    //
-    // Danger Zone sekarang ada DI DALAM panel Keamanan (mengikuti HorizonX).
-    // Panel itu sendiri `hidden` sampai tabnya dibuka — jadi tidak ada gunanya
-    // menampilkan seksi ini lebih awal.
-    //
-    // Pemeriksaannya tetap dijalankan sekali saat halaman dimuat: kalau
-    // pengguna sudah masuk, seksinya siap sebelum tab dibuka.
-    fetch('/api/auth/profil', { credentials: 'same-origin' })
-      .then((res) => { if (res.ok) seksi.hidden = false; })
-      .catch(() => { /* biarkan tersembunyi — bukan keadaan darurat */ });
+    seksi.hidden = false;
 
     const dlg = $('#kamDialogHapusAkun');
     const l1 = $('#kamHapusLangkah1');
@@ -3312,10 +3183,6 @@
     // pasangOtpSel() saat langkah 2 dibuka — lihat fungsi kirimKode() di atas.
   }
 
-  // Aman tanpa sesi: querySelector mengembalikan daftar kosong, fungsi
-  // berhenti di baris pertama.
-  initSisi();
-  initReveal();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });

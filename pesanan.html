@@ -6,7 +6,7 @@
 <title>Status pesanan | VIVASTIC</title>
 <meta name="description" content="Status pembayaran dan rincian pesanan langganan VIVASTIC.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f7f5ee">
 <!--
   ── noindex ─────────────────────────────────────────────────────────────────
   Halaman ini hanya berarti bagi orang yang punya nomor pesanan. Ia juga
@@ -21,22 +21,10 @@
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 
-<!-- Font — sama dengan halaman lain supaya konsisten -->
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-<!-- CSS -->
+<meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
-<link rel="stylesheet" href="assets/css/pesanan.css">
 
-<!--
-  ── GERBANG VERIFIKASI ──────────────────────────────────────────────────────
-  Sama seperti halaman publik lain. CSS di head supaya aturan anti-FOUC
-  (`html.cf-gating body { visibility: hidden }`) aktif sebelum konten digambar.
--->
 <link rel="stylesheet" href="assets/css/cf-gate.css">
 <link rel="stylesheet" href="assets/css/skip-link.css">
 <script>
@@ -52,15 +40,19 @@
     }
   } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
 </script>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/controls.css">
+<link rel="stylesheet" href="/assets/css/session.css">
+<link rel="stylesheet" href="/assets/css/pesanan.css">
+<script type="module" src="/assets/js/navigation.js"></script>
 </head>
-<body>
+<body class="public-page">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
-<!-- ══ HEADER ══════════════════════════════════════════════════════════════
-     Disalin dari pricing.html supaya navigasi terasa sama di seluruh situs. -->
-<header class="site-header">
+<header class="site-header portfolio-header">
   <div class="site-header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text">VIVASTIC</span>
     </a>
@@ -68,105 +60,74 @@
       <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
-      <a href="/pricing">Harga</a>
-      <a href="/docs">Panduan</a>
-      <a href="/changelog">Changelog</a>
+      <a href="/home#5nfyzw">Proses</a>
       <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/pricing">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
     </nav>
-    <!-- Grup akun — TERPISAH dari nav. -->
-      <div class="nav-akun" id="navAkun">
-        <a class="nav-signin" href="/sign-in">Sign in</a>
+        <div class="nav-akun" id="navAkun">
+        <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
 
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18"/>
-      </svg>
+      <span class="menu-label">Menu</span>
     </button>
   </div>
 </header>
 
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-<main id="konten-utama" class="pesanan-page" tabindex="-1">
-
-  <div class="pesanan-head">
-    <h1 class="pesanan-judul">Pesanan Anda</h1>
-    <p class="pesanan-sub">Status pembayaran langganan, langsung dari sistem.</p>
-  </div>
-
-  <noscript>
-    <div class="pesanan-kosong" role="alert">
-      <h2 class="pesanan-kosong-judul">Halaman ini memerlukan JavaScript</h2>
-      <p class="pesanan-kosong-teks">
-        Status pesanan dibaca langsung dari server supaya selalu yang terbaru,
-        dan itu memerlukan JavaScript. Nyalakan JavaScript, atau
-        <a href="/home#89fk39">hubungi saya</a> untuk menanyakan status pesanan.
-      </p>
+<main id="konten-utama" class="pesanan-page session-page session-sheet" tabindex="-1">
+  <div class="receipt-layout">
+    <div class="receipt-intro">
+      <p class="paper-note" id="receipt-caption">Pesanan Anda</p>
+      <h1 id="receipt-title" tabindex="-1" aria-live="polite">Cek pesanan</h1>
+      <p id="receipt-info">Masukkan nomor pesanan dari halaman pembayaran atau tanda terima.</p>
     </div>
-  </noscript>
-
-  <!--
-    ══ ISI DIISI OLEH assets/js/pesanan.js ══════════════════════════════════
-    Nomor pesanan diambil dari URL (Midtrans menambahkannya saat pembeli
-    kembali), lalu statusnya dibaca dari /api/pesanan/:id. Yang ditampilkan
-    adalah jawaban server — parameter `status` di URL hanya petunjuk.
-  -->
-  <div id="wadahPesanan" aria-busy="true" aria-live="polite"></div>
-
+    <div id="wadahPesanan" class="record-actions">
+      <noscript>Aktifkan JavaScript untuk melihat status, atau <a class="ink-link" href="/home#89fk39">hubungi saya</a>.</noscript>
+      <form id="order-search" hidden>
+        <label for="order-number">Nomor pesanan</label>
+        <input id="order-number" placeholder="pay_…" spellcheck="false" autocapitalize="none" autocomplete="off" required aria-describedby="order-error">
+        <p id="order-error" class="paper-error" role="alert"></p>
+        <button type="submit" class="ink-fill">Periksa status</button>
+      </form>
+      <article id="receipt" hidden aria-label="Rincian pesanan">
+        <div class="receipt-record">
+          <span class="pocket-sleeve" aria-hidden="true"></span>
+          <div><h2 id="order-plan"></h2><p id="order-period" class="paper-note"></p></div>
+        </div>
+        <dl>
+          <div><dt>Total tagihan</dt><dd id="order-total"></dd></div>
+          <div id="receipt-date"><dt id="order-date-label"></dt><dd id="order-date"></dd></div>
+          <div class="receipt-id"><dt>Nomor pesanan</dt><dd id="order-id"></dd></div>
+        </dl>
+        <a href="/klien" id="order-open" class="ink-fill" hidden>Buka proyek saya</a>
+        <a id="order-pay" class="ink-fill" referrerpolicy="no-referrer" hidden>Lanjutkan pembayaran</a>
+      </article>
+      <div class="receipt-review">
+        <p id="order-feedback" class="paper-note" role="status"></p>
+        <button type="button" id="order-refresh" class="ink-link" hidden>Periksa lagi</button>
+      </div>
+      <div class="receipt-links">
+        <button type="button" id="order-other" class="ink-link" hidden>Cek pesanan lain</button>
+        <a href="/home#89fk39" class="ink-link">Hubungi saya</a>
+      </div>
+    </div>
+  </div>
 </main>
 
-<footer class="site-footer">
-  <p>
-    &copy; <span id="year"></span> VIVASTIC. Seluruh hak cipta dilindungi.
-    <span class="mono" style="opacity:.5">&middot;</span>
-    <a href="/privasi">Privasi</a>
-    <span class="mono" style="opacity:.5">&middot;</span>
-    <a href="/syarat">Syarat</a>
-  </p>
-</footer>
-
-<!--
-  ══════════════════════════════════════════════════════════════════════════
-   SKRIP
-  ══════════════════════════════════════════════════════════════════════════
-
-   1. Navigasi header (toggle menu mobile, tahun footer) — kecil, inline
-   2. assets/js/pesanan.js — membaca status pesanan dari server
--->
-<script>
-(function () {
-  'use strict';
-
-  // Tahun di footer
-  var elTahun = document.getElementById('year');
-  if (elTahun) elTahun.textContent = String(new Date().getFullYear());
-
-  // Toggle menu mobile
-  var tombolNav = document.getElementById('navToggle');
-  var nav = document.getElementById('siteNav');
-  var scrim = document.getElementById('navScrim');
-
-  if (tombolNav && nav) {
-    tombolNav.addEventListener('click', function () {
-      var terbuka = nav.classList.toggle('is-open');
-      tombolNav.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
-      if (scrim) scrim.classList.toggle('is-open', terbuka);
-    });
-
-    if (scrim) {
-      scrim.addEventListener('click', function () {
-        nav.classList.remove('is-open');
-        tombolNav.setAttribute('aria-expanded', 'false');
-        scrim.classList.remove('is-open');
-      });
-    }
-  }
-})();
-</script>
-
-<script src="assets/js/pesanan.js" defer></script>
-
+<script type="module" src="/assets/js/pesanan.js"></script>
 <!-- Gerbang verifikasi (mode dinamis — cf-gate.js membangun overlay sendiri).
      cf-gate-i18n.js HARUS lebih dulu: cf-gate.js membacanya saat dijalankan. -->
 <script>

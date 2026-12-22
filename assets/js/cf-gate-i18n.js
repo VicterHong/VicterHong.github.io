@@ -35,30 +35,40 @@
 /** Kode bahasa yang didukung Turnstile + terjemahannya. */
 const MESSAGES = {
   'en': {
-    title: 'Verifying you are human',
-    lead: 'This website uses a security service to protect against malicious bots. This page is displayed while we verify that you are not a bot.',
-    success: 'Verification successful. Waiting for response from',
+    title: 'Checking your access',
+    lead: 'We check your connection to prevent automated access. If prompted, follow the instructions below.',
+    success: 'Access verified. Opening',
     noscript: 'Enable JavaScript and cookies to continue',
     retry: 'Verification could not load.',
     retryLink: 'Reload page',
       lama: 'Verification is taking longer than expected.',
       lamaSaran: 'Check your Internet connection and refresh the page if the issue persists.',
-    rayId: 'Ray ID',
-    footer: 'Performance and Security by',
     privacy: 'Privacy',
-    ariaBusy: 'Verification in progress'
+    ariaBusy: 'Verification in progress',
+    proses: 'Checking this connection',
+    rincianApaLabel: 'What is checked',
+    rincianApa: 'Browser signals from Cloudflare Turnstile. No password, no form content.',
+    rincianLamaLabel: 'How long',
+    rincianLama: 'Access stays open for 30 minutes on this browser.',
+    rincianSimpanLabel: 'What is stored',
+    rincianSimpan: 'One signed cookie. It cannot be read by scripts on this page.'
   },
   'id': {
-    title: 'Melakukan verifikasi keamanan',
-    lead: 'Situs web menggunakan layanan keamanan untuk melindungi dari bot jahat. Halaman ini ditunjukkan semasa kami memverifikasi bahwa Anda bukan bot.',
-    success: 'Verifikasi berhasil. Menunggu response dari',
+    title: 'Memeriksa akses',
+    lead: 'Kami memeriksa koneksi Anda untuk mencegah akses otomatis. Jika muncul permintaan verifikasi, ikuti petunjuk di bawah.',
+    proses: 'Memeriksa koneksi ini',
+    rincianApaLabel: 'Yang diperiksa',
+    rincianApa: 'Sinyal peramban dari Cloudflare Turnstile. Bukan sandi, bukan isi formulir.',
+    rincianLamaLabel: 'Berlaku',
+    rincianLama: 'Akses terbuka 30 menit di peramban ini.',
+    rincianSimpanLabel: 'Yang disimpan',
+    rincianSimpan: 'Satu cookie bertanda tangan. Skrip di halaman ini tidak bisa membacanya.',
+    success: 'Verifikasi berhasil. Membuka',
     noscript: 'Aktifkan JavaScript dan cookie untuk melanjutkan',
     retry: 'Verifikasi tidak dapat dimuat.',
     retryLink: 'Muat ulang halaman',
       lama: 'Verifikasi memakan waktu lebih lama dari biasanya.',
       lamaSaran: 'Periksa koneksi internet Anda dan muat ulang halaman jika masalah berlanjut.',
-    rayId: 'Ray ID',
-    footer: 'Performa dan Keamanan dari',
     privacy: 'Privasi',
     ariaBusy: 'Verifikasi sedang berjalan'
   },
@@ -71,8 +81,6 @@ const MESSAGES = {
     retryLink: 'إعادة تحميل الصفحة',
       lama: 'يستغرق التحقق وقتًا أطول من المتوقع.',
       lamaSaran: 'تحقق من اتصالك بالإنترنت وأعد تحميل الصفحة إذا استمرت المشكلة.',
-    rayId: 'معرّف الطلب',
-    footer: 'الأداء والأمان من',
     privacy: 'الخصوصية',
     ariaBusy: 'التحقق قيد التنفيذ'
   },
@@ -85,8 +93,6 @@ const MESSAGES = {
     retryLink: 'Презареди страницата',
       lama: 'Проверката отнема повече време от очакваното.',
       lamaSaran: 'Проверете интернет връзката си и презаредете страницата, ако проблемът продължава.',
-    rayId: 'Ray ID',
-    footer: 'Производителност и сигурност от',
     privacy: 'Поверителност',
     ariaBusy: 'Проверката е в ход'
   },
@@ -99,8 +105,6 @@ const MESSAGES = {
     retryLink: '重新加载页面',
       lama: '验证耗时比预期更长。',
       lamaSaran: '请检查您的网络连接，如果问题仍然存在，请刷新页面。',
-    rayId: 'Ray ID',
-    footer: '性能与安全由以下提供：',
     privacy: '隐私',
     ariaBusy: '正在验证'
   },
@@ -113,8 +117,6 @@ const MESSAGES = {
     retryLink: 'Ponovno učitaj stranicu',
       lama: 'Provjera traje dulje od očekivanog.',
       lamaSaran: 'Provjerite internetsku vezu i ponovno učitajte stranicu ako se problem nastavi.',
-    rayId: 'Ray ID',
-    footer: 'Performanse i sigurnost od',
     privacy: 'Privatnost',
     ariaBusy: 'Provjera je u tijeku'
   },
@@ -127,8 +129,6 @@ const MESSAGES = {
     retryLink: 'Znovu načíst stránku',
       lama: 'Ověření trvá déle, než se očekávalo.',
       lamaSaran: 'Zkontrolujte připojení k internetu a pokud problém přetrvává, obnovte stránku.',
-    rayId: 'Ray ID',
-    footer: 'Výkon a zabezpečení od',
     privacy: 'Soukromí',
     ariaBusy: 'Probíhá ověřování'
   },
@@ -141,8 +141,6 @@ const MESSAGES = {
     retryLink: 'Genindlæs siden',
       lama: 'Verificeringen tager længere tid end forventet.',
       lamaSaran: 'Tjek din internetforbindelse, og genindlæs siden, hvis problemet fortsætter.',
-    rayId: 'Ray ID',
-    footer: 'Ydeevne og sikkerhed fra',
     privacy: 'Privatliv',
     ariaBusy: 'Bekræftelse i gang'
   },
@@ -155,8 +153,6 @@ const MESSAGES = {
     retryLink: 'Pagina opnieuw laden',
       lama: 'Verificatie duurt langer dan verwacht.',
       lamaSaran: 'Controleer je internetverbinding en herlaad de pagina als het probleem aanhoudt.',
-    rayId: 'Ray ID',
-    footer: 'Prestaties en beveiliging van',
     privacy: 'Privacy',
     ariaBusy: 'Verificatie wordt uitgevoerd'
   },
@@ -169,8 +165,6 @@ const MESSAGES = {
     retryLink: 'بارگذاری مجدد صفحه',
       lama: 'تأیید بیشتر از حد انتظار طول می‌کشد.',
       lamaSaran: 'اتصال اینترنت خود را بررسی کنید و اگر مشکل ادامه داشت صفحه را دوباره بارگذاری کنید.',
-    rayId: 'شناسه درخواست',
-    footer: 'کارایی و امنیت از',
     privacy: 'حریم خصوصی',
     ariaBusy: 'بررسی در حال انجام است'
   },
@@ -183,8 +177,6 @@ const MESSAGES = {
     retryLink: 'Lataa sivu uudelleen',
       lama: 'Vahvistus kestää odotettua kauemmin.',
       lamaSaran: 'Tarkista internetyhteytesi ja päivitä sivu, jos ongelma jatkuu.',
-    rayId: 'Ray ID',
-    footer: 'Suorituskyky ja tietoturva:',
     privacy: 'Tietosuoja',
     ariaBusy: 'Vahvistus käynnissä'
   },
@@ -197,8 +189,6 @@ const MESSAGES = {
     retryLink: 'Recharger la page',
       lama: 'La vérification prend plus de temps que prévu.',
       lamaSaran: 'Vérifiez votre connexion Internet et actualisez la page si le problème persiste.',
-    rayId: 'Ray ID',
-    footer: 'Performance et sécurité par',
     privacy: 'Confidentialité',
     ariaBusy: 'Vérification en cours'
   },
@@ -211,8 +201,6 @@ const MESSAGES = {
     retryLink: 'Seite neu laden',
       lama: 'Die Überprüfung dauert länger als erwartet.',
       lamaSaran: 'Überprüfen Sie Ihre Internetverbindung und laden Sie die Seite neu, wenn das Problem weiterhin besteht.',
-    rayId: 'Ray ID',
-    footer: 'Leistung und Sicherheit von',
     privacy: 'Datenschutz',
     ariaBusy: 'Überprüfung läuft'
   },
@@ -225,8 +213,6 @@ const MESSAGES = {
     retryLink: 'Επαναφόρτωση σελίδας',
       lama: 'Η επαλήθευση διαρκεί περισσότερο από το αναμενόμενο.',
       lamaSaran: 'Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και ανανεώστε τη σελίδα αν το πρόβλημα παραμένει.',
-    rayId: 'Ray ID',
-    footer: 'Απόδοση και ασφάλεια από',
     privacy: 'Απόρρητο',
     ariaBusy: 'Η επαλήθευση είναι σε εξέλιξη'
   },
@@ -239,8 +225,6 @@ const MESSAGES = {
     retryLink: 'טען מחדש את הדף',
       lama: 'האימות אורך יותר מהצפוי.',
       lamaSaran: 'בדוק את חיבור האינטרנט שלך ורענן את הדף אם הבעיה נמשכת.',
-    rayId: 'מזהה בקשה',
-    footer: 'ביצועים ואבטחה מאת',
     privacy: 'פרטיות',
     ariaBusy: 'האימות מתבצע'
   },
@@ -253,8 +237,6 @@ const MESSAGES = {
     retryLink: 'पृष्ठ पुनः लोड करें',
       lama: 'सत्यापन अपेक्षा से अधिक समय ले रहा है।',
       lamaSaran: 'अपना इंटरनेट कनेक्शन जांचें और समस्या बनी रहने पर पेज रीफ्रेश करें।',
-    rayId: 'Ray ID',
-    footer: 'प्रदर्शन और सुरक्षा द्वारा',
     privacy: 'गोपनीयता',
     ariaBusy: 'सत्यापन जारी है'
   },
@@ -267,8 +249,6 @@ const MESSAGES = {
     retryLink: 'Oldal újratöltése',
       lama: 'Az ellenőrzés a vártnál tovább tart.',
       lamaSaran: 'Ellenőrizze az internetkapcsolatát, és ha a probléma továbbra is fennáll, töltse újra az oldalt.',
-    rayId: 'Ray ID',
-    footer: 'Teljesítmény és biztonság:',
     privacy: 'Adatvédelem',
     ariaBusy: 'Ellenőrzés folyamatban'
   },
@@ -281,8 +261,6 @@ const MESSAGES = {
     retryLink: 'Ricarica la pagina',
       lama: 'La verifica sta richiedendo più tempo del previsto.',
       lamaSaran: 'Controlla la connessione a Internet e ricarica la pagina se il problema persiste.',
-    rayId: 'Ray ID',
-    footer: 'Prestazioni e sicurezza di',
     privacy: 'Privacy',
     ariaBusy: 'Verifica in corso'
   },
@@ -295,8 +273,6 @@ const MESSAGES = {
     retryLink: 'ページを再読み込み',
       lama: '確認に予想以上の時間がかかっています。',
       lamaSaran: 'インターネット接続を確認し、問題が解決しない場合はページを再読み込みしてください。',
-    rayId: 'Ray ID',
-    footer: 'パフォーマンスとセキュリティ提供：',
     privacy: 'プライバシー',
     ariaBusy: '確認中です'
   },
@@ -309,8 +285,6 @@ const MESSAGES = {
     retryLink: '페이지 새로고침',
       lama: '확인이 예상보다 오래 걸리고 있습니다.',
       lamaSaran: '인터넷 연결을 확인하고 문제가 계속되면 페이지를 새로 고침하세요.',
-    rayId: 'Ray ID',
-    footer: '성능 및 보안 제공:',
     privacy: '개인정보',
     ariaBusy: '확인 중입니다'
   },
@@ -323,8 +297,6 @@ const MESSAGES = {
     retryLink: 'Įkelti puslapį iš naujo',
       lama: 'Patvirtinimas trunka ilgiau nei tikėtasi.',
       lamaSaran: 'Patikrinkite interneto ryšį ir jei problema išlieka, įkelkite puslapį iš naujo.',
-    rayId: 'Ray ID',
-    footer: 'Našumas ir saugumas:',
     privacy: 'Privatumas',
     ariaBusy: 'Vyksta patvirtinimas'
   },
@@ -337,8 +309,6 @@ const MESSAGES = {
     retryLink: 'Muat semula halaman',
       lama: 'Pengesahan mengambil masa lebih lama daripada biasa.',
       lamaSaran: 'Semak sambungan internet anda dan muat semula halaman jika masalah berterusan.',
-    rayId: 'Ray ID',
-    footer: 'Prestasi dan Keselamatan oleh',
     privacy: 'Privasi',
     ariaBusy: 'Pengesahan sedang berjalan'
   },
@@ -351,8 +321,6 @@ const MESSAGES = {
     retryLink: 'Last inn siden på nytt',
       lama: 'Verifiseringen tar lengre tid enn forventet.',
       lamaSaran: 'Sjekk internettforbindelsen din og last inn siden på nytt hvis problemet vedvarer.',
-    rayId: 'Ray ID',
-    footer: 'Ytelse og sikkerhet fra',
     privacy: 'Personvern',
     ariaBusy: 'Bekreftelse pågår'
   },
@@ -365,8 +333,6 @@ const MESSAGES = {
     retryLink: 'Odśwież stronę',
       lama: 'Weryfikacja trwa dłużej niż oczekiwano.',
       lamaSaran: 'Sprawdź połączenie z internetem i odśwież stronę, jeśli problem nadal występuje.',
-    rayId: 'Ray ID',
-    footer: 'Wydajność i bezpieczeństwo od',
     privacy: 'Prywatność',
     ariaBusy: 'Trwa weryfikacja'
   },
@@ -379,8 +345,6 @@ const MESSAGES = {
     retryLink: 'Recarregar página',
       lama: 'A verificação está demorando mais que o esperado.',
       lamaSaran: 'Verifique sua conexão com a internet e recarregue a página se o problema persistir.',
-    rayId: 'Ray ID',
-    footer: 'Desempenho e segurança por',
     privacy: 'Privacidade',
     ariaBusy: 'Verificação em andamento'
   },
@@ -393,8 +357,6 @@ const MESSAGES = {
     retryLink: 'Reîncarcă pagina',
       lama: 'Verificarea durează mai mult decât de obicei.',
       lamaSaran: 'Verificați conexiunea la internet și reîncărcați pagina dacă problema persistă.',
-    rayId: 'Ray ID',
-    footer: 'Performanță și securitate de la',
     privacy: 'Confidențialitate',
     ariaBusy: 'Verificare în curs'
   },
@@ -407,8 +369,6 @@ const MESSAGES = {
     retryLink: 'Перезагрузить страницу',
       lama: 'Проверка занимает больше времени, чем ожидалось.',
       lamaSaran: 'Проверьте подключение к интернету и обновите страницу, если проблема не исчезнет.',
-    rayId: 'Ray ID',
-    footer: 'Производительность и безопасность от',
     privacy: 'Конфиденциальность',
     ariaBusy: 'Идёт проверка'
   },
@@ -421,8 +381,6 @@ const MESSAGES = {
     retryLink: 'Поново учитај страницу',
       lama: 'Провера траје дуже од очекиваног.',
       lamaSaran: 'Проверите интернет везу и поново учитајте страницу ако се проблем настави.',
-    rayId: 'Ray ID',
-    footer: 'Перформансе и безбедност од',
     privacy: 'Приватност',
     ariaBusy: 'Провера је у току'
   },
@@ -435,8 +393,6 @@ const MESSAGES = {
     retryLink: 'Znovu načítať stránku',
       lama: 'Overenie trvá dlhšie, ako sa očakávalo.',
       lamaSaran: 'Skontrolujte internetové pripojenie a ak problém pretrváva, obnovte stránku.',
-    rayId: 'Ray ID',
-    footer: 'Výkon a zabezpečenie od',
     privacy: 'Súkromie',
     ariaBusy: 'Prebieha overovanie'
   },
@@ -449,8 +405,6 @@ const MESSAGES = {
     retryLink: 'Ponovno naloži stran',
       lama: 'Preverjanje traja dlje od pričakovanega.',
       lamaSaran: 'Preverite internetno povezavo in znova naložite stran, če se težava nadaljuje.',
-    rayId: 'Ray ID',
-    footer: 'Zmogljivost in varnost od',
     privacy: 'Zasebnost',
     ariaBusy: 'Preverjanje poteka'
   },
@@ -463,8 +417,6 @@ const MESSAGES = {
     retryLink: 'Recargar página',
       lama: 'La verificación está tardando más de lo esperado.',
       lamaSaran: 'Comprueba tu conexión a Internet y recarga la página si el problema persiste.',
-    rayId: 'Ray ID',
-    footer: 'Rendimiento y seguridad por',
     privacy: 'Privacidad',
     ariaBusy: 'Verificación en curso'
   },
@@ -477,8 +429,6 @@ const MESSAGES = {
     retryLink: 'Ladda om sidan',
       lama: 'Verifieringen tar längre tid än väntat.',
       lamaSaran: 'Kontrollera din internetanslutning och ladda om sidan om problemet kvarstår.',
-    rayId: 'Ray ID',
-    footer: 'Prestanda och säkerhet från',
     privacy: 'Integritet',
     ariaBusy: 'Verifiering pågår'
   },
@@ -491,8 +441,6 @@ const MESSAGES = {
     retryLink: 'I-reload ang pahina',
       lama: 'Mas matagal ang pagpapatunay kaysa inaasahan.',
       lamaSaran: 'Suriin ang iyong koneksyon sa internet at i-refresh ang pahina kung magpatuloy ang problema.',
-    rayId: 'Ray ID',
-    footer: 'Performance at Seguridad mula sa',
     privacy: 'Privacy',
     ariaBusy: 'Kasalukuyang nagbe-verify'
   },
@@ -505,8 +453,6 @@ const MESSAGES = {
     retryLink: 'โหลดหน้าใหม่',
       lama: 'การยืนยันใช้เวลานานกว่าที่คาดไว้',
       lamaSaran: 'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณและรีเฟรชหน้าเว็บหากปัญหายังคงอยู่',
-    rayId: 'Ray ID',
-    footer: 'ประสิทธิภาพและความปลอดภัยโดย',
     privacy: 'ความเป็นส่วนตัว',
     ariaBusy: 'กำลังตรวจสอบ'
   },
@@ -519,8 +465,6 @@ const MESSAGES = {
     retryLink: 'Sayfayı yenile',
       lama: 'Doğrulama beklenenden uzun sürüyor.',
       lamaSaran: 'İnternet bağlantınızı kontrol edin ve sorun devam ederse sayfayı yenileyin.',
-    rayId: 'Ray ID',
-    footer: 'Performans ve Güvenlik:',
     privacy: 'Gizlilik',
     ariaBusy: 'Doğrulama sürüyor'
   },
@@ -533,8 +477,6 @@ const MESSAGES = {
     retryLink: 'Перезавантажити сторінку',
       lama: 'Перевірка триває довше, ніж очікувалося.',
       lamaSaran: 'Перевірте підключення до інтернету та оновіть сторінку, якщо проблема не зникне.',
-    rayId: 'Ray ID',
-    footer: 'Продуктивність і безпека від',
     privacy: 'Конфіденційність',
     ariaBusy: 'Триває перевірка'
   },
@@ -547,8 +489,6 @@ const MESSAGES = {
     retryLink: 'Tải lại trang',
       lama: 'Quá trình xác minh mất nhiều thời gian hơn dự kiến.',
       lamaSaran: 'Kiểm tra kết nối internet của bạn và tải lại trang nếu sự cố vẫn tiếp diễn.',
-    rayId: 'Ray ID',
-    footer: 'Hiệu suất và Bảo mật bởi',
     privacy: 'Quyền riêng tư',
     ariaBusy: 'Đang xác minh'
   }

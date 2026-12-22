@@ -1,37 +1,27 @@
 # Setup Pembayaran — Midtrans
 
-**Status:** kode selesai, menunggu kredensial
-**Terakhir diperbarui:** 8 Oktober 2026
+## Vivastic Sessions
 
----
+Harga rupiah selalu berasal dari `/api/pricing`. Nama di katalog dipetakan ke nama
+akun, pesanan dan tagihan berikut. ID paket tidak berubah.
 
-## Kenapa Midtrans
+| Katalog | Akun / ID | Jalur |
+| --- | --- | --- |
+| Sleeve Plan | Free / `gratis` | Studi kasus publik dan pendaftaran gratis |
+| Tracklist Plan | Standar / `standar` | Midtrans, bulanan atau tahunan |
+| Master Plan | Profesional / `profesional` | Midtrans, bulanan atau tahunan |
+| Studio Plan | Enterprise / `enterprise` | Penawaran tertulis, lisensi, SLA dan satu demo web bermerek |
 
-Stripe **tidak mendukung Indonesia secara penuh** — statusnya *preview*
-(undangan saja). Kebanyakan bisnis Indonesia tidak bisa mendaftar sendiri,
-dan yang di-approve hanya settle IDR lewat metode lokal.
+Di halaman harga, nilai tahunan adalah total tagihan untuk dua belas bulan.
+Sebelum mengarahkan pengunjung ke Snap, periksa kecocokan paket, periode
+dan jumlah dengan ringkasan yang dikonfirmasi. Pesanan yang sudah lunas
+dibuka di halaman pesanan. Pengujian lokal memakai respons simulasi.
 
-Jalan "pakai rekening Payoneer" **tidak sah**. Stripe mensyaratkan empat hal
-sekaligus:
-
-```
-1. Badan hukum terdaftar di negara itu    (PT/CV di negara tersebut)
-2. NPWP / Tax ID negara itu               (EIN untuk US)
-3. Alamat fisik yang bisa terima surat    (bukan PO Box)
-4. Rekening bank FISIK di negara itu      (bukan virtual account)
-```
-
-Payoneer hanya menjawab nomor 4 — dan Stripe secara eksplisit
-**mengecualikan virtual account** untuk jalur ini. Kalau dipaksa, akunnya bisa
-dibekukan setelah ada pembayaran masuk.
-
-Midtrans berlisensi Bank Indonesia (bagian dari GoTo Financial) dan
-**menerima merchant INDIVIDU dengan KTP saja** — tanpa PT, tanpa NPWP.
-
-Dengan KTP saja: QRIS, GoPay, dan Virtual Account sudah tersedia. NPWP baru
-diperlukan kalau mau kartu kredit.
-
----
+Formulir `/pricing#international` hanya merangkai permintaan invoice di browser.
+Klien meninjau lalu mengirimkannya sendiri melalui email. Stripe Link dan
+Bitcoin adalah preferensi untuk dibicarakan, bukan kanal pembayaran aktif.
+Draf tidak membuat pesanan, mengaktifkan akses, atau meminta rincian kartu
+atau dompet. Konfirmasikan mata uang, biaya dan metode yang tersedia secara tertulis.
 
 ## Yang Perlu Anda Lakukan
 
@@ -376,25 +366,46 @@ Akun **tanpa** 2FA tidak melihat perubahan apa pun di kedua alur.
 
 ---
 
+## Pencocokan, Pengembalian, dan Perpanjangan
+
+**Webhook yang hilang.** `cocokkanPesanan()` berjalan 30 detik setelah backend mulai
+dan setiap 10 menit. Setiap pesanan `pending` ditanyakan ke Midtrans. Pesanan
+yang sudah dibayar langsung diaktifkan. Pesanan menjadi `kedaluwarsa` hanya kalau
+batas 24 jam lewat dan Midtrans tidak mengenal transaksinya. Pembayaran yang datang
+sesudah itu tetap diproses.
+
+**Pengembalian dana.** Lakukan di dashboard Midtrans. Status `refund` atau
+`chargeback` mencabut token pembelian, mengakhiri langganan, dan mencabut token
+yang dibuat dari kuotanya. Kalau pembayaran itu memperpanjang langganan yang masih
+berjalan, langganan sebelumnya hidup lagi. Pengembalian sebagian tidak mengubah
+akses.
+
+**Ganti paket.** Paket yang lebih tinggi berlaku saat pembayaran diterima. Sisa masa
+paket lama diubah menjadi masa paket baru menurut perbandingan `hargaNormal`.
+Pembelian paket yang lebih rendah ditolak selama paket yang lebih tinggi berjalan.
+
+**Pengingat.** `pengingat-langganan.mjs` mengirim satu email dalam tujuh hari
+terakhir. Tombol perpanjangan terbuka 14 hari sebelum masa berakhir. Tidak ada
+penagihan otomatis.
+
+---
+
 ## Yang Belum Dibangun
 
-| # | Item | Catatan |
-|---|---|---|
-| 1 | Kirim token lewat email | Struk sudah dikirim (`kirimStrukPembayaran`), tapi token aksesnya belum ikut — untuk sekarang hanya ada di log webhook |
-| 2 | Perpanjangan otomatis | Belum ada; pembeli bayar lagi secara manual |
-| 3 | Refund lewat API | Belum ada; lewat dashboard Midtrans |
+| Item | Keadaan sekarang |
+|---|---|
+| Penagihan otomatis | Pembeli memperpanjang sendiri dari email pengingat |
+| Refund lewat API | Dilakukan di dashboard Midtrans, aksesnya dicabut otomatis |
 
 ---
 
 ## Pengujian
 
 ```bash
-node /tmp/uji-midtrans.mjs
+node --test backend/test/p0-payment.test.mjs backend/test/pesanan-dan-langganan.test.mjs
 ```
 
-**40 pemeriksaan:** konfigurasi, harga, verifikasi tanda tangan (5 kasus),
-pemetaan status (10 kasus), webhook palsu, pembayaran berhasil, kiriman
-ulang, jumlah tidak cocok, expire, deny, capture belum lunas, pembayaran
-tidak ada.
+Mencakup tanda tangan palsu, kiriman ulang bersamaan, jumlah tidak cocok, pesanan
+yang webhook-nya hilang, kedaluwarsa, pengembalian dana, dan ganti paket.
 
 Yang paling penting: **jumlah tidak cocok → token tidak diterbitkan**.

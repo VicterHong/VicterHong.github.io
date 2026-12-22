@@ -84,7 +84,12 @@ jobs:
       - name: Periksa situs (berkas wajib, anggaran, rahasia)
         run: node scripts/preflight.mjs
 
-      - name: Pastikan berkas discovery tidak berubah (sudah di-commit)
+      - name: Email terkompilasi sama dengan sumbernya
+        run: |
+          node scripts/build-email.mjs
+          git diff --exit-code -- backend/src/email/html.mjs
+
+      - name: Pastikan berkas hasil build sudah di-commit
         run: |
           # sitemap.xml memuat <lastmod> yang diisi TANGGAL HARI INI oleh
           # generator. Membandingkan berkas mentah berarti check ini GAGAL
@@ -94,17 +99,17 @@ jobs:
           norm() { sed -E 's#<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}</lastmod>#<lastmod>TANGGAL</lastmod>#g'; }
 
           gagal=0
-          for f in sitemap.xml robots.txt llms.txt; do
+          for f in sitemap.xml robots.txt llms.txt _headers CHANGELOG.md changelog.json; do
             norm < "$f" > "/tmp/sekarang.$f"
             git show "HEAD:$f" | norm > "/tmp/head.$f"
             if ! diff -q "/tmp/sekarang.$f" "/tmp/head.$f" > /dev/null; then
-              echo "::error::$f belum diperbarui — jalankan: npm run discovery lalu commit hasilnya."
+              echo "::error::$f belum diperbarui. Jalankan npm run build lalu commit hasilnya."
               diff "/tmp/sekarang.$f" "/tmp/head.$f" | head -40 || true
               gagal=1
             fi
           done
           if [ "$gagal" -ne 0 ]; then exit 1; fi
-          echo "✓ berkas discovery sinkron (tanggal lastmod diabaikan)"
+          echo "✓ berkas hasil build sinkron (tanggal lastmod diabaikan)"
 
   # ── 3. Validasi HTML & tautan penting ──────────────────────────────────────
   html-check:
@@ -126,7 +131,7 @@ jobs:
       - name: Periksa meta SEO/AEO di halaman utama
         run: |
           missing=0
-          for marker in 'rel="canonical"' 'og:title' 'og:image' 'application/ld+json' 'data-wave-reveal'; do
+          for marker in 'rel="canonical"' 'og:title' 'og:image' 'application/ld+json'; do
             if ! grep -q "$marker" home.html; then
               echo "::error::home.html kehilangan penanda: $marker"
               missing=1

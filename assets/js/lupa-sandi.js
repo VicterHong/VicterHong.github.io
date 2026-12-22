@@ -50,8 +50,13 @@
   // ══════════════════════════════════════════════════════════════════════════
 
   function tampilkanPanel(nama) {
-    for (const p of document.querySelectorAll('.auth-panel')) {
-      p.classList.toggle('is-active', p.dataset.panel === nama);
+    for (const panel of document.querySelectorAll('.auth-panel')) {
+      panel.classList.toggle('is-active', panel.dataset.panel === nama);
+    }
+    const judul = document.querySelector('.auth-panel.is-active h2');
+    if (judul) {
+      judul.tabIndex = -1;
+      judul.focus();
     }
   }
 
@@ -91,13 +96,15 @@
     try {
       widgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        // `size: 'flexible'` mengikuti lebar wadah. Widget ukuran tetap
-        // (300px) akan terpotong di layar 320px.
-        size: 'flexible',
+        theme: 'dark',
+        language: 'id',
+        size: slot.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
         callback: (t) => { tokenTurnstile = t; },
         'expired-callback': () => { tokenTurnstile = null; },
         'error-callback': () => { tokenTurnstile = null; },
       });
+      slot.classList.add('is-ada');
+      slot.removeAttribute('aria-hidden');
     } catch {
       // Widget gagal dirender — biarkan. Server tetap memvalidasi, dan
       // menahan pengguna karena widget rusak lebih buruk daripada
@@ -204,10 +211,6 @@
       pesan('');
       tampilkanPanel('terkirim');
 
-      // Gulir ke atas — di ponsel, kartu bisa lebih tinggi dari layar dan
-      // pengguna mungkin tidak melihat panel baru muncul.
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
     } catch (err) {
       pesan(
         err?.name === 'AbortError'
@@ -246,12 +249,9 @@
   // Aman: nilainya hanya diisikan ke kolom, tidak dikirim ke mana pun, dan
   // tidak ditampilkan sebagai teks HTML (memakai .value, bukan innerHTML).
   const dariUrl = new URLSearchParams(location.search).get('email');
-  if (dariUrl && inpEmail && !inpEmail.value) {
-    inpEmail.value = dariUrl;
-    // Fokuskan tombol kirim — pengguna tinggal menekan Enter.
-    requestAnimationFrame(() => btnKirim?.focus());
-  } else {
-    requestAnimationFrame(() => inpEmail?.focus());
+  if (dariUrl && inpEmail && !inpEmail.value) inpEmail.value = dariUrl;
+  if (document.activeElement === document.body && matchMedia('(pointer: fine)').matches) {
+    (inpEmail?.value ? btnKirim : inpEmail)?.focus({ preventScroll: true });
   }
 
   // ── SITE KEY TURNSTILE ──────────────────────────────────────────────────────

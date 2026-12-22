@@ -162,21 +162,9 @@ export const PAKET = [
     // rekomendasi akan bertentangan dengan tujuannya sendiri — ia pintu
     // masuk, bukan tujuan.
     id: 'gratis',
-    // ── NAMA: "Free", BUKAN "Gratis" ──────────────────────────────────────────
-    //
-    // Referensi korporasi: Linear, Notion, GitHub, Supabase, dan Cloudflare
-    // semuanya memakai kata INGGRIS "Free" — bahkan di halaman harga berbahasa
-    // Inggris. Vercel memakai "Hobby", Figma "Starter".
-    //
-    // ── KENAPA "Free", BUKAN "Gratis" ─────────────────────────────────────────
-    // "Free" adalah istilah yang sudah dikenal di dunia software: pembaca yang
-    // terbiasa melihat halaman harga produk asing langsung tahu artinya tanpa
-    // perlu menerjemahkan. Ia juga lebih pendek, jadi label kolom di tabel
-    // perbandingan tidak perlu ruang ekstra.
-    //
-    // Nama paket lain (Standar, Profesional, Enterprise) tetap bahasa Indonesia
-    // — "Enterprise" memang sudah dipakai apa adanya.
-    nama: 'Free',
+    // Nama di sini dipakai di halaman harga, struk, email, dan tagihan Midtrans.
+    // Pembeli harus melihat satu nama dari awal sampai bukti bayar.
+    nama: 'Sleeve Plan',
 
     // ── DESKRIPSI: "UNTUK SIAPA", BUKAN "APA ISINYA" ──────────────────────────
     //
@@ -208,10 +196,10 @@ export const PAKET = [
     // Tiga hal yang dijawab sekaligus: tidak ada kartu kredit (tidak akan
     // ditagih diam-diam), tidak ada batas waktu (tidak akan berhenti), dan
     // tidak ada kejutan.
-    catatan: 'Free selamanya, tanpa kartu kredit',
+    catatan: 'Gratis selamanya, tanpa kartu kredit',
     unggulan: false,
     lencana: null,
-    cta: { teks: 'Mulai Free', gaya: 'seragam' },
+    cta: { teks: 'Mulai Sleeve Plan', gaya: 'seragam' },
     urutan: 0,
     fitur: [
       // ── LIMIT DITULIS EKSPLISIT — POLA SUPABASE ────────────────────────────
@@ -256,7 +244,7 @@ export const PAKET = [
   },
   {
     id: 'standar',
-    nama: 'Standar',
+    nama: 'Tracklist Plan',
     deskripsi: 'Untuk yang ingin menilai kode dan metrik dengan data sendiri.',
     // ── HARGA ────────────────────────────────────────────────────────────
       // `hargaNormal` — harga patokan, selalu ditampilkan dicoret.
@@ -269,7 +257,7 @@ export const PAKET = [
       // memformat sendiri dan tidak ada kesalahan satuan.
       hargaNormal: 79000,
       diskon: { bulanan: 20, tahunan: 25 },
-    catatan: 'Bisa berhenti kapan saja, tanpa penalti',
+    catatan: 'Dibayar di muka, tanpa penagihan otomatis',
     unggulan: false,
     lencana: null,
     // ── GAYA TOMBOL: SERAGAM ─────────────────────────────────────────────
@@ -279,7 +267,7 @@ export const PAKET = [
     //
     // Yang membedakan kartu unggulan sekarang: lencana, warna tepi, dan
     // glow, bukan warna tombolnya.
-    cta: { teks: 'Mulai Standar', gaya: 'seragam' },
+    cta: { teks: 'Pilih Tracklist Plan', gaya: 'seragam' },
     urutan: 1,
     fitur: [
       // ── "Dokumentasi publik" DIHAPUS DARI SINI ───────────────────────────
@@ -310,21 +298,21 @@ export const PAKET = [
       //
       // Tanpa baris ini, paket Standar terlihat seperti MENGGANTI paket
       // Gratis — padahal ia menambah.
-      { teks: 'Mencakup seluruh fitur paket Free', termasuk: true },
+      { teks: 'Mencakup seluruh fitur Sleeve Plan', termasuk: true },
       { teks: 'Kode sumber belum termasuk', termasuk: false },
       { teks: 'Hak pakai ulang kode belum termasuk', termasuk: false },
     ],
   },
   {
     id: 'profesional',
-    nama: 'Profesional',
+    nama: 'Master Plan',
     deskripsi: 'Untuk developer yang belajar dari kode produksi nyata.',
     hargaNormal: 250000,
     diskon: { bulanan: 20, tahunan: 25 },
-    catatan: 'Bisa berhenti kapan saja, tanpa penalti',
+    catatan: 'Dibayar di muka, tanpa penagihan otomatis',
     unggulan: true,
     lencana: 'Paling sering dipilih',
-    cta: { teks: 'Mulai Profesional', gaya: 'seragam' },
+    cta: { teks: 'Pilih Master Plan', gaya: 'seragam' },
     urutan: 2,
     fitur: [
       { teks: 'Baca seluruh kode sumber, termasuk berkas internal', termasuk: true, tebal: true },
@@ -344,13 +332,13 @@ export const PAKET = [
       //
       // Yang benar: sebut urutannya sebagai urutan, tanpa membandingkan.
       { teks: 'Balasan prioritas, selalu lebih dulu', termasuk: true },
-      { teks: 'Mencakup seluruh fitur paket Standar', termasuk: true },
+      { teks: 'Mencakup seluruh fitur Tracklist Plan', termasuk: true },
       { teks: 'Hak pakai ulang kode belum termasuk', termasuk: false },
     ],
   },
   {
     id: 'enterprise',
-    nama: 'Enterprise',
+    nama: 'Studio Plan',
     deskripsi: 'Untuk tim yang membangun produk di atas fondasi yang sudah terbukti.',
     // null = tidak ada angka. Frontend menampilkan `teksHarga`.
     hargaNormal: null,
@@ -376,7 +364,7 @@ export const PAKET = [
       { teks: 'Hak pakai ulang kode di produk Anda sendiri', termasuk: true, tebal: true },
       { teks: 'Jaminan layanan yang disepakati bersama', termasuk: true },
       { teks: 'Pendampingan integrasi sampai berjalan', termasuk: true },
-      { teks: 'Mencakup seluruh fitur paket Profesional', termasuk: true },
+      { teks: 'Mencakup seluruh fitur Master Plan', termasuk: true },
     ],
   },
 ];
@@ -532,60 +520,51 @@ export const FAQ = [
   // pilihan ini SEBELUM dia memikirkan Enterprise.
   // ══════════════════════════════════════════════════════════════════════════
   {
-    tanya: 'Apa bedanya paket Free dan bonus dari memberi star?',
-    jawab: 'Paket Free membuka lima proyek penuh, termasuk data metriknya. Tiga proyek pertama langsung tersedia begitu Anda masuk. Dua sisanya terbuka setelah Anda memberi star ke repositori. Setelah lima proyek terpakai, tidak ada jalan Free lagi. Di situ paket berbayar masuk: seluruh proyek, selama berlangganan.',
+    tanya: 'Apa bedanya Sleeve Plan dan bonus dari memberi star?',
+    jawab: 'Sleeve Plan memberi kuota metrik tiga proyek setelah masuk. Verifikasi star GitHub membuka dua tambahan sekali per akun. Paket berbayar membuka metrik seluruh proyek selama langganan aktif.',
   },
   {
-    tanya: 'Apakah paket Free benar-benar gratis selamanya?',
-    jawab: 'Ya. Tidak ada batas waktu, tidak ada kartu kredit, dan tidak ada tagihan yang muncul kemudian. Paket Free bukan uji coba yang berakhir. Ia paket yang bisa Anda pakai selama Anda mau. Anda hanya berpindah ke paket berbayar kalau memang butuh membuka kode sumber atau membuat token akses.',
+    tanya: 'Apakah Sleeve Plan gratis selamanya?',
+    jawab: 'Ya. Tidak ada batas waktu, kartu kredit, atau tagihan yang menyusul. Pindah ke paket berbayar hanya kalau Anda perlu membuka kode sumber atau membuat token akses.',
   },
   {
-    tanya: 'Apa bedanya Profesional dan Enterprise?',
-    jawab: 'Profesional memberi akses membaca seluruh kode sumber, untuk belajar, memahami arsitektur, dan berdiskusi teknis. Anda tidak boleh memakai ulang kodenya di produk Anda. Enterprise menambahkan hak untuk memakai ulang kodenya di proyek Anda sendiri, tanpa batas jumlah proyek, plus jaminan layanan dan pendampingan langsung.',
+    tanya: 'Apa bedanya Master Plan dan Studio Plan?',
+    jawab: 'Master Plan membuka seluruh kode sumber untuk dibaca, dipelajari, dan didiskusikan. Studio Plan menambahkan hak memakai ulang kode di produk Anda sendiri, jaminan layanan, dan pendampingan langsung.',
   },
   {
-    tanya: 'Kenapa Enterprise tidak ada harganya?',
-    jawab: 'Karena kebutuhannya berbeda-beda, jumlah proyek, lama dukungan, seberapa jauh kode perlu disesuaikan. Menaruh satu angka akan salah untuk hampir semua orang. Percakapan singkat biasanya cukup untuk menentukan angkanya. Hubungi saya, tidak ada kewajiban setelahnya.',
+    tanya: 'Kenapa Studio Plan tidak mencantumkan harga?',
+    jawab: 'Jumlah proyek, lama dukungan, dan banyaknya penyesuaian berbeda di setiap tim. Ceritakan kebutuhan Anda lewat halaman kontak dan saya kirim penawaran tertulis.',
   },
   {
-    tanya: 'Bisakah saya berhenti kapan saja?',
-    jawab: 'Bisa. Paket Standar dan Profesional ditagih bulanan, dan Anda bisa berhenti kapan saja tanpa penalti dan tanpa perlu memberi alasan. Tidak ada kontrak minimum. Akses tetap berjalan sampai akhir periode yang sudah Anda bayar, lalu berhenti sendiri. Untuk Enterprise, jangka waktunya dibicarakan saat menentukan kebutuhan karena biasanya melibatkan komitmen dukungan.',
+    tanya: 'Apakah langganan ditagih otomatis?',
+    jawab: 'Tidak. Tracklist Plan dan Master Plan dibayar di muka untuk satu bulan atau 12 bulan. Saya kirim pengingat lewat email sebelum aksesnya berakhir. Kalau tidak diperpanjang, akses berhenti sendiri tanpa penalti. Jangka waktu Studio Plan mengikuti perjanjian.',
   },
   {
-    // ── FAQ INI DIPERBARUI, BUKAN DIHAPUS ────────────────────────────────────
-    //
-    // Versi lamanya menjawab "Apakah ada uji coba gratis?" dengan menyebut
-    // dokumentasi publik dan garansi 7 hari — karena waktu itu TIDAK ADA
-    // paket gratis. Jawaban itu sekarang menyesatkan: pengunjung bisa
-    // menyimpulkan tidak ada cara mencoba tanpa membayar.
-    //
-    // Pertanyaannya tetap dipertahankan karena masih ditanyakan — tapi
-    // jawabannya diarahkan ke paket Gratis yang sekarang ada.
+    tanya: 'Bagaimana kalau saya ingin naik paket?',
+    jawab: 'Paket baru berlaku setelah pembayaran diterima. Sisa masa paket lama tidak hangus: nilainya diubah menjadi tambahan masa untuk paket baru sesuai perbandingan harga keduanya.',
+  },
+  {
     tanya: 'Apakah ada uji coba gratis?',
-    jawab: 'Tidak ada uji coba berbatas waktu, karena paket Free tidak berakhir. Anda bisa memakainya selama yang Anda mau, tanpa kartu kredit. Paket Free membuka lima proyek penuh: tiga langsung setelah masuk, dua lagi setelah memberi star. Untuk paket berbayar, ada garansi 7 hari: kalau ternyata tidak sesuai harapan, hubungi saya dan pembayaran bulan itu dikembalikan.',
+    jawab: 'Tidak ada uji coba berbatas waktu, karena Sleeve Plan tidak berakhir. Paket itu membuka lima proyek penuh: tiga setelah masuk dan dua lagi setelah memberi star. Pembelian pertama paket berbayar dilindungi jaminan pengembalian dana 7 hari.',
   },
   {
     tanya: 'Kode yang saya lihat, apakah boleh saya pakai di proyek saya?',
-    jawab: 'Tergantung paketnya, dan bedanya jelas. Standar: hanya pratinjau, yaitu struktur dan daftar berkas. Profesional: seluruh kode bisa dibaca dan dipelajari, tapi tidak boleh dipakai ulang di produk Anda. Enterprise: kode boleh dipakai ulang di produk Anda sendiri, tanpa batas jumlah proyek. Kalau tujuan Anda belajar dan memahami, Profesional cukup. Kalau tujuan Anda memakai kodenya, Enterprise yang tepat.',
+    jawab: 'Tracklist Plan hanya memberi pratinjau struktur dan daftar berkas. Master Plan membuka seluruh kode untuk dibaca dan dipelajari, tetapi tidak untuk dipakai ulang di produk Anda. Studio Plan memberi hak pakai ulang di produk Anda sendiri.',
   },
   {
     tanya: 'Apa itu token akses, dan berapa yang saya dapat?',
-    // ── KENAPA FAQ INI ADA ─────────────────────────────────────────────────
-    // Token akses adalah fitur inti yang membedakan paket ini, tapi istilahnya
-    // tidak muncul di halaman harga sama sekali. Pengunjung yang membaca
-    // "token akses" tanpa penjelasan harus menebak apa yang dia beli.
-    jawab: 'Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Standar memberi 1 token per bulan, Profesional 5 per bulan, Enterprise tanpa batas. Token dibuat sendiri di halaman Proyek Saya setelah masuk. Jatah bulanan Anda terlihat di sana, dan jatah baru tersedia saat bulan berganti.',
+    jawab: 'Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi 1 token per bulan, Master Plan 5 per bulan, Studio Plan tanpa batas. Periksa kuota di Proyek Saya. Untuk bagian privat, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.',
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
-    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk paket Free, bonusnya melengkapi akses menjadi lima proyek penuh, dan itu berlaku sekali per akun. Paket Standar dan Profesional sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu.',
+    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Tracklist Plan dan Master Plan sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu.',
   },
 ];
 
 /** Judul bagian di halaman pricing. */
 export const JUDUL = {
-  title: 'Paket yang jelas, tanpa biaya tersembunyi',
-  sub: 'Pilih Free, Standar, Profesional, atau Enterprise sesuai hak akses yang dibutuhkan. Jasa pembangunan sistem memiliki penawaran terpisah.',
+  title: 'Paket akses kode',
+  sub: 'Pilih paket sesuai hak akses yang dibutuhkan. Jasa pembangunan sistem memiliki penawaran terpisah.',
   judulTabel: 'Bandingkan paket',
   subTabel: 'Semua yang Anda dapatkan di setiap paket, berdampingan.',
   judulFaq: 'Pertanyaan yang sering muncul',
@@ -691,17 +670,17 @@ export function buildPricing() {
       {
         nomor: '01',
         judul: 'Pilih paket',
-        teks: 'Berlangganan Standar atau Profesional. Enterprise dibicarakan dulu karena kebutuhannya berbeda-beda.',
+        teks: 'Pilih Tracklist Plan atau Master Plan. Studio Plan dimulai dari penawaran tertulis.',
       },
       {
         nomor: '02',
-        judul: 'Buat token di halaman Proyek Saya',
-        teks: 'Setelah masuk, buka halaman Proyek Saya lalu tekan Buat token. Jatah bulanan Anda terlihat di sana.',
+        judul: 'Minta akses di halaman proyek',
+        teks: 'Periksa kuota di Proyek Saya. Pilih Minta akses di halaman proyek. Jika disetujui, token dikirim lewat email.',
       },
       {
         nomor: '03',
         judul: 'Pakai token untuk membuka proyek',
-        teks: 'Token membuka data metrik dan kode sumber, sesuai hak paket Anda. Sesi berlaku 24 jam, jadi tidak perlu memasukkan berulang.',
+        teks: 'Tempelkan token di halaman proyek yang sesuai dan pilih Buka. Hak baca dan pemakaian ulang kode mengikuti paket Anda.',
       },
     ],
 
@@ -716,12 +695,7 @@ export function buildPricing() {
       // bonusnya untuk dia adalah pratinjau metrik.
       // Hasil per paket DIHITUNG dari KUOTA_DASAR + BONUS_STAR — bukan diketik.
       // Kalau bonusnya diubah jadi 2, keempat baris ini ikut berubah sendiri.
-      hasil: [
-        { paket: 'Free', dapat: hasilBonusStar('gratis') },
-        { paket: 'Standar', dapat: hasilBonusStar('standar') },
-        { paket: 'Profesional', dapat: hasilBonusStar('profesional') },
-        { paket: 'Enterprise', dapat: hasilBonusStar('enterprise') },
-      ],
+      hasil: paket.map((p) => ({ paket: p.nama, dapat: hasilBonusStar(p.id) })),
     },
     // Nama kolom tabel diambil dari paket — supaya tidak ada daftar kedua
     // yang harus dijaga sinkron.

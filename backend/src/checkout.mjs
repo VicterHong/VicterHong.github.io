@@ -28,8 +28,8 @@ import {
   midtransAktif, buatTransaksiSnap, ambilStatusTransaksi,
   verifikasiTandaTanganMidtrans, statusInternalMidtrans, pesanGalatMidtrans,
 } from './midtrans.mjs';
-import { issueToken } from './tokens.mjs';
-import { aktifkanLangganan } from './langganan-aktivasi.mjs';
+import { issueToken, revokeToken } from './tokens.mjs';
+import { aktifkanLangganan, batalkanLangganan } from './langganan-aktivasi.mjs';
 import { listProjects } from './projects.mjs';
 
 const MS_SEHARI = 86_400_000;
@@ -291,7 +291,7 @@ export async function mulaiPembayaran({ tier, periode, email, nama = '', idempot
     const trx = await buatTransaksiSnap({
       orderId: id,
       jumlah: harga.total,
-      deskripsi: `Langganan ${harga.namaPaket} — ${harga.periode}`,
+      deskripsi: `VIVASTIC ${harga.namaPaket}, ${harga.periode === 'tahunan' ? '12 bulan' : '1 bulan'}`,
       emailPelanggan: emailBersih,
       namaPelanggan: String(nama).slice(0, 120),
       metadata: {
@@ -515,7 +515,12 @@ function terapkanTransaksi(payload) {
   if (status === 'dikembalikan') {
     db.prepare('UPDATE payments SET status = ?, alasan_gagal = ? WHERE id = ?')
       .run(STATUS.DIKEMBALIKAN, 'dana_dikembalikan', orderId);
-    return { pesan: 'Dana dikembalikan' };
+    akhiriAkses(bayar);
+    return { pesan: 'Dana dikembalikan, akses diakhiri' };
+  }
+
+  if (status === 'dikembalikan_sebagian') {
+    return { pesan: 'Sebagian dana dikembalikan, akses tidak diubah' };
   }
 
   if (status !== 'dibayar') {
@@ -541,13 +546,13 @@ function terapkanTransaksi(payload) {
     projectSlug: 'semua',
     scopes: listProjects().map(p => p.slug),
     tier: tierToken,
-    label: `${bayar.nama || bayar.email} — ${bayar.tier} ${bayar.periode}`,
+    label: `${bayar.nama || bayar.email}, ${bayar.tier} ${bayar.periode}`,
     issuedTo: bayar.email,
     issuedBy: 'midtrans',
     expiresInDays: masaHari,
     maxIps: 5,
     maxDevices: 5,
-    notes: `Pembayaran ${bayar.id} · transaksi ${payload.transaction_id ?? ''}`,
+    notes: `Pembayaran ${bayar.id}, transaksi ${payload.transaction_id ?? ''}`,
     prefix: config.tokenPrefix,
     segments: config.tokenSegments,
     segmentLength: config.tokenSegmentLength,
@@ -619,8 +624,8 @@ function kirimStrukSesudahCommit(payload, bayar) {
         nama: bayar.nama,
         email: bayar.email,
         nomorPesanan: orderId,
-        paket: bayar.tier === 'profesional' ? 'Profesional' : 'Standar',
-        periode: bayar.periode === 'tahunan' ? 'Tahunan (12 bulan)' : 'Bulanan',
+        paket: PAKET.find((p) => p.id === bayar.tier)?.nama ?? bayar.tier,
+        periode: bayar.periode === 'tahunan' ? '12 bulan' : '1 bulan',
         jumlah: rupiah(payload.gross_amount ?? bayar.jumlah),
         status: 'Lunas',
         waktu: Date.now(),
@@ -630,6 +635,78 @@ function kirimStrukSesudahCommit(payload, bayar) {
     }
   })();
 
+}
+
+/**
+ * Cabut semua yang diberikan sebuah pembayaran.
+ *
+ * Token yang dibuat pembeli dari kuotanya ikut dicabut, kecuali ia masih punya
+ * langganan lain. Token itu berlaku sampai 35 hari dan bisa dibagikan, jadi
+ * menghentikan langganannya saja masih menyisakan akses ke isi berbayar.
+ */
+function akhiriAkses(bayar) {
+  if (bayar.token_id) revokeToken(bayar.token_id, 'dana_dikembalikan', { automatic: true });
+  if (!batalkanLangganan(bayar.id)) return;
+  const dariKuota = getDb().prepare(`
+    SELECT id FROM tokens
+    WHERE issued_by = 'klien' AND lower(issued_to) = lower(?) AND issued_at >= ? AND revoked_at IS NULL
+  `).all(bayar.email, bayar.dibayar_pada ?? bayar.dibuat_pada);
+  for (const { id } of dariKuota) revokeToken(id, 'dana_dikembalikan', { automatic: true });
+}
+
+/**
+ * Cocokkan pesanan yang masih menunggu dengan catatan Midtrans.
+ *
+ * Webhook bisa hilang: backend sedang restart, atau tunnel sedang berganti
+ * alamat. Tanpa pemeriksaan ini pembeli yang sudah membayar menunggu tanpa
+ * batas, dan pesanan yang ditinggalkan tertulis "menunggu" selamanya.
+ *
+ * Status hanya berubah berdasarkan jawaban Midtrans. Pesanan ditandai
+ * kedaluwarsa kalau batas waktunya lewat DAN Midtrans tidak mengenal
+ * transaksinya, yang berarti halaman bayarnya tidak pernah dibuka. Pembayaran
+ * yang datang sesudah itu tetap diproses oleh webhook.
+ */
+export async function cocokkanPesanan({ batas = 40, sekarang = Date.now() } = {}) {
+  const ringkas = { diperiksa: 0, dibayar: 0, kedaluwarsa: 0, gagal: 0 };
+  if (!midtransAktif()) return ringkas;
+
+  const pesanan = getDb().prepare(`
+    SELECT * FROM payments WHERE status = ? AND dibuat_pada < ? ORDER BY dibuat_pada DESC LIMIT ?
+  `).all(STATUS.PENDING, sekarang - 120_000, batas);
+
+  for (const bayar of pesanan) {
+    ringkas.diperiksa += 1;
+    try {
+      const trx = await statusAtauKosong(bayar.midtrans_order_id ?? bayar.id);
+      if (trx) {
+        if (trx.order_id !== bayar.id) throw new Error('order_id dari Midtrans tidak cocok');
+        const hasil = tanganiTransaksi(trx);
+        if (hasil.tokenId) ringkas.dibayar += 1;
+        continue;
+      }
+      // Satu jam kelonggaran: jam server dan Midtrans tidak selalu sama persis.
+      const habis = Number(bayar.kedaluwarsa_pada ?? bayar.dibuat_pada + MS_SEHARI) + 3_600_000;
+      if (habis > sekarang) continue;
+      ringkas.kedaluwarsa += getDb().prepare(
+        'UPDATE payments SET status = ?, alasan_gagal = ? WHERE id = ? AND status = ?',
+      ).run(STATUS.KEDALUWARSA, 'tidak_dibayar_sampai_batas_waktu', bayar.id, STATUS.PENDING).changes;
+    } catch (err) {
+      ringkas.gagal += 1;
+      console.error(`[pesanan] ${bayar.id} belum bisa dicocokkan: ${err?.message ?? err}`);
+    }
+  }
+  return ringkas;
+}
+
+/** Status transaksi, atau null kalau Midtrans menjawab transaksinya tidak ada. */
+async function statusAtauKosong(orderId) {
+  try {
+    const trx = await ambilStatusTransaksi(orderId);
+    return String(trx?.status_code) === '404' ? null : trx;
+  } catch (err) {
+    if (err?.midtransStatus === 404 || String(err?.kode) === '404') return null;
+    throw err;
+  }
 }
 
 /**

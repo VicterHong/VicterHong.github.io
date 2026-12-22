@@ -117,7 +117,7 @@ test('SEO: sitemap memuat item CMS yang published', () => {
   assert.ok(xml.includes('di-sitemap'), 'item published masuk sitemap');
 });
 
-test('SEO: robots.txt mengizinkan AI bot (AEO) dan memblokir halaman token', () => {
+test('SEO: robots.txt mengizinkan bot pencarian dan memblokir halaman token', () => {
   const robots = buildRobots();
   assert.ok(robots.includes('Disallow: /s/'), 'halaman token tidak boleh diindeks');
   assert.ok(robots.includes('GPTBot'), 'GPTBot diizinkan (AEO)');
@@ -126,7 +126,7 @@ test('SEO: robots.txt mengizinkan AI bot (AEO) dan memblokir halaman token', () 
   assert.ok(robots.includes('Sitemap:'), 'harus menunjuk sitemap');
 });
 
-test('AEO: llms.txt memuat ringkasan + proyek + catatan untuk AI', () => {
+test('AEO: llms.txt memuat ringkasan + proyek + panduan membaca studi kasus', () => {
   const txt = buildLlmsTxt({
     profile: { name: 'Victer', tagline: 'Alat otomasi', bio: ['Bio satu.'], location: 'Indonesia' },
     projects: [{ name: 'MINA', summary: 'Remote control.', stack: ['Python'], repo: 'https://github.com/x/y' }],
@@ -134,7 +134,7 @@ test('AEO: llms.txt memuat ringkasan + proyek + catatan untuk AI', () => {
   assert.ok(txt.startsWith('# Victer'), 'harus mulai dengan H1 nama');
   assert.ok(txt.includes('> Alat otomasi'), 'ringkasan blok kutipan');
   assert.ok(txt.includes('### MINA'), 'proyek terdaftar');
-  assert.ok(txt.includes('Catatan untuk AI'), 'panduan untuk AI');
+  assert.ok(txt.includes('Membaca studi kasus') && txt.includes('konteks pengujian'), 'panduan memeriksa sumber metrik');
 });
 
 test('AEO: JSON-LD punya Person, WebSite, ItemList', () => {

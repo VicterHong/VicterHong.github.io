@@ -105,10 +105,11 @@ seperti `api.victer.id` — **tidak lagi URL acak `trycloudflare.com`**:
    sudo systemctl enable --now cloudflared
    ```
 
-6. **Perbarui `backend-url.json` di repo:**
-   ```json
-   { "api_base": "https://api.victer.id" }
+6. **Umumkan alamatnya ke Worker:**
+   ```bash
+   node backend/scripts/alamat-backend.mjs https://api.victer.id
    ```
+   Lalu hentikan `portfolio-tunnel` supaya tidak menimpanya.
 
 7. **Perbarui `ALLOWED_ORIGINS`** di `~/.portfolio-token/service.env`:
    ```
@@ -117,7 +118,7 @@ seperti `api.victer.id` — **tidak lagi URL acak `trycloudflare.com`**:
    Lalu restart: `sudo systemctl restart portfolio-token`
 
 **Keuntungan named tunnel:**
-- URL tidak berubah saat restart (tidak perlu update `backend-url.json` terus)
+- URL tidak berubah saat restart
 - Bisa pakai Cloudflare Access untuk proteksi tambahan
 - Analytics + WAF gratis dari Cloudflare
 
@@ -153,7 +154,7 @@ SALES_EMAIL=sales@victer.id
 - [ ] GitHub Pages custom domain diset
 - [ ] HTTPS enforced (sertifikat terbit)
 - [ ] Named tunnel dibuat (kalau pakai Cloudflare)
-- [ ] `backend-url.json` diperbarui
+- [ ] Alamat backend diumumkan ke Worker
 - [ ] `ALLOWED_ORIGINS` diperbarui + service restart
 - [ ] Email routing dikonfigurasi
 - [ ] `SALES_EMAIL` diperbarui

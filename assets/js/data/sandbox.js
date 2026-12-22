@@ -102,7 +102,7 @@ export function ringkasDemo(parts = contohParts) {
 export const PEMBERITAHUAN_SANDBOX = {
   judul: 'Ini demo, bukan sistem sungguhan',
   poin: [
-    'Semua data di sini dibuat untuk contoh — bukan data pelanggan.',
+    'Contoh ini memakai data simulasi.',
     'Tidak ada perubahan yang tersimpan. Anda bisa mengklik apa pun tanpa merusak apa pun.',
     'Tombol yang tidak bekerja diberi label "contoh" supaya jelas.',
     'Ini bentuk antarmukanya, bukan kemampuan penuh sistemnya.',

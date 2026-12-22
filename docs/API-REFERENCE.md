@@ -1,85 +1,54 @@
-# API Reference — Layanan Token Portofolio
+# Rujukan API Vivastic
 
-**Base URL produksi:** `https://translation-davidson-searches-prescription.trycloudflare.com`
-(alamat berubah saat tunnel restart — selalu baca `backend-url.json`)
+Alamat dasar publik: `https://portfolio-victer.pages.dev/api/...`. Halaman situs
+memakai jalur relatif `/api/...` (lihat [klien web](../assets/js/api.js)). Pages
+meneruskannya ke Worker, dan Worker ke backend. Jangan memakai alamat tunnel:
+alamatnya berganti setiap restart. Di host layanan, alamat lokalnya
+`http://127.0.0.1:8788`.
 
-**Lokal (di server):** `http://127.0.0.1:8788`
+Kirim JSON dengan `Content-Type: application/json`. Token
+proyek bukan kunci admin. Header `X-Admin-Key` hanya untuk proses tepercaya
+di server, bukan kode frontend. Simpan token, kode verifikasi dan cookie di
+luar URL, log dan cuplikan masalah.
 
-**Autentikasi admin:** header `X-Admin-Key: <ADMIN_KEY>`
-**Autentikasi token:** header `X-Project-Token: VP-XXXX-...` atau cookie sesi
+## Akun dan akses klien
 
----
+Daftar ini mengikuti [router utama](../backend/src/routes.mjs),
+[rute akun](../backend/src/auth-routes.mjs) dan [rute klien](../backend/src/klien-routes.mjs).
+Semua jalur tabel relatif terhadap `/api`. Ketersediaan penyedia tergantung konfigurasi.
 
-## Ringkasan Endpoint
+| Tujuan | Metode dan jalur |
+| --- | --- |
+| Daftar, masuk dan faktor kedua | POST `/auth/daftar`, `/auth/masuk`, `/auth/2fa` |
+| Lupa sandi | POST `/auth/lupa-sandi`, GET `/auth/reset-sandi/konteks`, POST `/auth/reset-sandi` |
+| Google, Microsoft, GitHub dan LinkedIn | GET `/auth/:provider`, kembali ke `/auth/:provider/callback` |
+| SSO organisasi | GET `/auth/sso` dan `/auth/sso/callback` |
+| Passkey | POST `/auth/passkey/{registrasi,masuk}/{mulai,selesai}` |
+| Data akun | GET atau POST `/auth/profil`. GET `/auth/identitas`, `/auth/pembelian`, `/auth/sesi` |
+| Cabut sesi | POST `/auth/sesi/cabut` atau `/auth/sesi/cabut-semua` |
+| Koleksi pribadi | GET `/klien/ringkasan`, `/klien/proyek`, `/klien/proyek/:slug/metrik`, `/klien/evidence` |
+| Token dan favorit | GET atau POST `/klien/token` dan `/klien/star` |
+| Paket dan konteks | GET `/pricing`, `/pembayaran/status`, `/checkout/konteks` |
+| Pembayaran | POST `/checkout/2fa` saat diminta, POST `/checkout`, GET `/pesanan/:id` |
+| Notifikasi penyedia | POST `/midtrans/webhook`, dari Midtrans ke server |
 
-| Kategori | Jumlah | Akses |
-|----------|--------|-------|
-| Health & readiness | 2 | Publik |
-| Token (validasi & sesi) | 4 | Publik |
-| Konten terkunci | 1 | Token/sesi |
-| Turnstile | 1 | Publik |
-| Sales & analytics | 3 | Publik |
-| Vitals (performa) | 1 | Publik |
-| Eksperimen | 2 | Publik |
-| Komentar | 2 | Publik |
-| CMS (publik) | 3 | Publik (published saja) |
-| SEO/AEO | 4 | Publik |
-| Admin — token | 8 | Admin |
-| Admin — lead & audit | 5 | Admin |
-| Admin — CMS | 6 | Admin |
-| Admin — performa | 2 | Admin |
-| Admin — kolaborasi | 7 | Admin |
-| Admin — eksperimen | 4 | Admin |
-| Admin — publish | 4 | Admin |
-
----
+Hak baca bergantung pada sesi, paket, kuota dan [status akun](OPERASIONAL.md#status-akun).
+Kode proyek pada URL hanya menentukan tujuan. Periksa [alur Midtrans](PEMBAYARAN-MIDTRANS.md)
+untuk status pembayaran. Permintaan invoice internasional disiapkan di aplikasi
+email pengunjung. Tidak ada endpoint untuk menagih Stripe Link atau Bitcoin.
 
 ## 1. Health & Readiness
 
-### `GET /api/health` — Liveness
+### `GET /api/health`
 
-"Proses ini hidup?" Cepat, tidak menyentuh database. Dipakai uptime monitor
-dan systemd watchdog.
+Proses hidup: HTTP 200 dan `ok: true`. Memuat waktu aktif, penggunaan memori
+dan latensi event loop. Tidak membaca database. Batas 120 permintaan per menit per IP.
 
-```json
-{
-  "ok": true,
-  "service": "portfolio-token-service",
-  "version": "1.0.0",
-  "uptime_seconds": 3600,
-  "pid": 12345,
-  "node": "v22.0.0",
-  "memory_mb": 27,
-  "time": "2026-10-04T16:00:00.000Z"
-}
-```
+### `GET /api/ready`
 
-Selalu **200** selama proses bisa menjawab.
-
-### `GET /api/ready` — Readiness
-
-"Siap menerima trafik?" Memeriksa dependensi nyata: database bisa dibaca,
-disk bisa ditulis, ruang cukup, konfigurasi ada.
-
-```json
-{
-  "ok": true,
-  "checks": [
-    { "name": "database", "ok": true, "detail": "12 token terbaca" },
-    { "name": "disk_write", "ok": true, "detail": "/home/ubuntu/.portfolio-token" },
-    { "name": "disk_space", "ok": true, "detail": "4823 MB tersisa" },
-    { "name": "content_dir", "ok": true, "detail": ".../content" },
-    { "name": "config", "ok": true, "detail": "secret & admin key ada" }
-  ],
-  "uptime_seconds": 3600,
-  "time": "2026-10-04T16:00:00.000Z"
-}
-```
-
-**200** kalau siap, **503** kalau ada yang gagal. Monitoring memakai ini,
-bukan `/api/health` — karena proses bisa "hidup" tapi tidak bisa melayani.
-
----
+Pemeriksaan database, disk, direktori konten dan konfigurasi. Periksa `ok`
+dan setiap elemen `checks`. HTTP 200 jika siap, 503 bila ada pemeriksaan
+yang gagal. Hasil disimpan selama 10 detik. Batas 30 permintaan per menit per IP.
 
 ## 2. Konfigurasi Publik
 
@@ -104,64 +73,37 @@ Nilai yang aman dilihat siapa pun (site key Turnstile, daftar proyek).
 
 ### `POST /api/token/validate`
 
-Cek token tanpa membuat sesi (untuk pratinjau).
+Kirim `{"project":"mina","token":"VP-XXXX-XXXX-XXXX-XXXX"}` sebagai JSON.
+Klien web juga bisa mengirim token lewat `X-Project-Token` dan `project` di badan
+permintaan. Hasil sukses berisi `ok`, `project`, `tier`, `scopes`, `label`,
+`issued_to`, `company` dan `expires_at`. Validasi tidak membuat sesi.
 
-```json
-// Request
-{ "project": "mina", "token": "VP-XXXX-XXXX-XXXX-XXXX" }
+### `POST /api/token/session` dan `POST /api/token/2fa`
 
-// 200 OK
-{
-  "ok": true,
-  "project": "mina",
-  "tier": "standard",
-  "scopes": ["mina"],
-  "label": "",
-  "issued_to": "PT Contoh",
-  "company": "PT Contoh",
-  "expires_at": 1790000000000
-}
-```
+Kirim `project` dan `token` ke `/api/token/session`. Sertakan jawaban
+`cf-turnstile-response` atau `turnstile_token` bila verifikasi aktif.
+Perangkat dapat menyertakan `device_fp`.
 
-Batas: **20 permintaan/menit per IP**.
+Jika `perlu_2fa: true`, HTTP 200 dengan `ok: true`, `project` dan `pesan`
+belum berarti sesi aktif. Kirim ulang `project` dan `token` bersama `code`
+serta bukti Turnstile baru bila diperlukan ke `/api/token/2fa`.
 
-### `POST /api/token/session`
-
-Tukar token dengan cookie sesi (httpOnly, Secure, SameSite=None).
-
-```json
-// Request
-{ "project": "mina", "token": "VP-...", "device_fp": "abc123", "turnstile_token": "..." }
-
-// 200 OK + Set-Cookie: session=...
-{
-  "ok": true,
-  "session": { "expires_at": 1790000000000, "devices": 1, "max_devices": 3 }
-}
-```
-
-Batas: **10 permintaan/menit per IP**. Gerbang Turnstile diperiksa **sebelum**
-token dinilai — bot tidak bisa menguji token.
+Sesi berhasil: cookie `portfolio_proyek` (HttpOnly, Secure, SameSite=Lax). Cookie
+ini terpisah dari `portfolio_session` milik akun, jadi membuka proyek dengan token
+tidak mengeluarkan pengunjung dari akunnya.
+Respons JSON memuat `ok`, `project`, `tier`, `scopes` dan `session_expires`
+pada tingkat teratas. Waktu sesi berbeda dari kedaluwarsa token.
 
 ### `POST /api/token/logout`
 
-Hapus sesi aktif. Cookie dibersihkan.
+Mengakhiri sesi akun dan sesi proyek lalu menghapus cookie-nya. Kirim
+`{"lingkup":"proyek"}` untuk menutup sesi proyek saja.
 
 ### `GET /api/project/:slug/locked`
 
-Konten sensitif. Butuh sesi valid atau token di header.
-
-```json
-{
-  "ok": true,
-  "content": { "slug": "mina", "title": "...", "sections": [...] },
-  "watermark": "Lisensi: PT Contoh • STANDARD"
-}
-```
-
-Konten **tidak pernah** ada di HTML statis — hanya dikirim setelah verifikasi.
-
----
+Gunakan sesi dengan hak akses yang sesuai atau token proyek di header.
+Respons sukses memuat `ok`, `project`, `tier`, `issued_to`, `company` dan
+`content`. Kuota pratinjau akun gratis tidak memberi hak atas materi internal.
 
 ## 4. Turnstile
 
@@ -293,7 +235,7 @@ Draft **tidak pernah** terlihat tanpa kunci admin.
 
 ### `GET /api/seo/robots` — `text/plain`
 
-### `GET /api/seo/llms` — `text/plain` (llms.txt untuk AI)
+### `GET /api/seo/llms` — `text/plain` (ringkasan publik llms.txt)
 
 ### `GET /api/seo/jsonld` — structured data
 
@@ -463,8 +405,13 @@ Verifikasi URL publik benar-benar hidup (bukan asumsi).
 
 | Endpoint | Batas |
 |----------|-------|
+| `/api/health` | 120/menit |
+| `/api/ready` | 30/menit |
 | `/api/token/validate` | 20/menit |
 | `/api/token/session` | 10/menit |
+| `/api/token/2fa` | 10/menit |
+| `/api/auth/lupa-sandi` | 3 per 15 menit |
+| `/api/auth/reset-sandi`, `/api/auth/2fa`, `/api/checkout/2fa` | 10 per 15 menit |
 | `/api/contact/sales` | 5/menit |
 | `/api/analytics/track` | 60/menit |
 | `/api/vitals` | 60/menit |

@@ -13,7 +13,7 @@ korporat, preheader, versi teks, dan dukungan Outlook. Yang tersisa hanya
 ✅ 8 template          siap (lihat daftar di bawah)
 ✅ Desain              tabel + 600px + preheader + versi teks
 ✅ Perbaikan bug       kode hapus akun tidak lagi pakai template reset sandi
-✅ Pratinjau           npm run email:preview
+✅ Pratinjau           npm run email:shot
 ❌ Kredensial          BELUM DIISI — ini yang menghambat
 ```
 
@@ -67,7 +67,7 @@ punya izin Email Sending. Yang perlu:
 4. Tambahkan ke `~/.portfolio-token/service.env`:
 
 ```bash
-CF_ACCOUNT_ID=33dc8afdebc36de42802c8092ece6aed
+CF_ACCOUNT_ID=<ACCOUNT_ID>
 CF_API_TOKEN=token_baru_dengan_izin_email
 EMAIL_FROM=noreply@domain-anda.com
 ```
@@ -171,12 +171,12 @@ cd backend && node src/admin-cli.mjs email-test --to victerphanjaya@gmail.com
 
 ```bash
 cd /home/ubuntu/portfolio-victer
-npm run email:preview
-# lalu buka file:///home/ubuntu/portfolio-victer/preview-email.html
+npm run email:shot
+# hasilnya di /tmp/email-shot
 ```
 
-Halaman itu menampilkan semua template dalam iframe — bisa diperiksa di
-ukuran ponsel sebelum satu email pun dikirim.
+Setiap email digambar pada lebar ponsel dan desktop, lengkap dengan versi
+teksnya. Data contohnya ada di `email-src/contoh.mjs`.
 
 ---
 
@@ -231,7 +231,7 @@ tidak terjebak.
 
 ```bash
 # Pratinjau desain
-npm run email:preview
+npm run email:shot
 
 # Uji kirim (perintah baru)
 cd backend && node src/admin-cli.mjs email-test --to alamat@anda.com

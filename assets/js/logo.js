@@ -22,7 +22,7 @@ export function createInteractiveLogo() {
   svg.setAttribute('viewBox', '0 0 64 64');
   svg.setAttribute('class', 'logo-mark');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Victer logo');
+  svg.setAttribute('aria-label', 'Logo VIVASTIC');
 
   // Kurung kiri: {
   const left = document.createElementNS(NS, 'path');

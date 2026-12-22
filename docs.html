@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panduan Penggunaan | VIVASTIC</title>
-<meta name="description" content="Panduan lengkap penggunaan layanan: cara mengakses proyek, menggunakan token, dan memahami sistem keamanan.">
+<title>Panduan klien | VIVASTIC</title>
+<meta name="description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f3f0e9">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://portfolio-victer.pages.dev/docs">
 
@@ -15,52 +15,48 @@
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 
-<meta property="og:title" content="Panduan Penggunaan, VIVASTIC">
-<meta property="og:description" content="Cara mengakses proyek, menggunakan token, dan memahami sistem keamanan.">
+<meta property="og:title" content="Panduan klien, VIVASTIC">
+<meta property="og:description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/hero-poster.jpg">
-<meta property="og:image:alt" content="VIVASTIC: otomasi dan sistem self-hosted">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/docs">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Panduan Penggunaan, VIVASTIC">
-<meta name="twitter:description" content="Cara mengakses proyek, menggunakan token, dan memahami sistem keamanan.">
+<meta name="twitter:title" content="Panduan klien, VIVASTIC">
+<meta name="twitter:description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "Panduan Penggunaan Layanan Token Portofolio",
-  "description": "Panduan lengkap: cara mengakses proyek terkunci, menggunakan token akses, dan memahami sistem keamanan.",
+  "headline": "Panduan klien VIVASTIC",
+  "description": "Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.",
   "inLanguage": "id-ID",
   "author": { "@type": "Person", "name": "VIVASTIC" },
   "publisher": { "@type": "Person", "name": "VIVASTIC" }
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Satoshi (Fontshare) = body. Playfair Display = heading serif. JetBrains Mono = kode/angka. -->
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
-<link rel="stylesheet" href="assets/css/docs.css">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/cookies.css">
-<link rel="stylesheet" href="assets/css/interactions.css">
-<link rel="stylesheet" href="assets/css/tabel-banding.css">
+<link rel="stylesheet" href="assets/css/logo.css">
+<link rel="stylesheet" href="assets/css/cf-gate.css">
+<link rel="stylesheet" href="assets/css/skip-link.css">
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<script type="module" src="/assets/js/navigation.js"></script>
+<link rel="stylesheet" href="assets/css/publication.css">
+<link rel="stylesheet" href="assets/css/docs.css">
 </head>
-<body>
+<body class="public-page publication">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
-<!-- Latar animasi — sama dengan halaman utama supaya konsisten.
-     Video di-scrub saat scroll (desktop) atau autoplay loop (mobile). -->
-<div class="hero-backdrop" aria-hidden="true">
-  <video class="hero-video" id="heroVideo" muted playsinline preload="auto" poster="assets/hero-poster.jpg"></video>
-  <div class="hero-fallback"></div>
-</div>
-
-<header class="site-header">
+<header class="site-header portfolio-header">
   <div class="site-header-inner">
     <a class="brand" href="/home">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -68,21 +64,30 @@
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
       <a href="/home#s6ahns">Tentang</a>
-      <a href="/home#cckxsk">Layanan</a>
-      <a href="/pricing">Harga</a>
       <a href="/home#utqvwf">Proyek</a>
-      <a href="/home#5nfyzw">Cara kerja</a>
-      <a href="/docs" aria-current="page">Panduan</a>
-      <a href="/changelog">Changelog</a>
+      <a href="/home#cckxsk">Layanan</a>
+      <a href="/home#5nfyzw">Proses</a>
       <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/pricing">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs" aria-current="page">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
     </nav>
     <!-- Grup akun — TERPISAH dari nav. -->
       <div class="nav-akun" id="navAkun">
-        <a class="nav-signin" href="/sign-in">Sign in</a>
+        <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
 
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
-      <span data-icon="menu" data-icon-size="20"></span>
+      <span class="menu-label">Menu</span>
     </button>
   </div>
   <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
@@ -91,753 +96,203 @@
 <!-- Tirai gelap saat menu mobile terbuka — memisahkan panel dari konten. -->
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-<main id="konten-utama" class="docs-page" tabindex="-1">
-
-  <div class="docs-head">
-    <p class="docs-eyebrow">
-      <span data-icon="book" data-icon-size="14"></span>
-      Dokumentasi
-    </p>
-    <h1>Panduan Penggunaan</h1>
-    <p>
-      Cara mengakses proyek, menggunakan token, dan memahami sistem keamanan.
-      Ditulis untuk pengguna dan tim teknis, bukan pemasaran.
-    </p>
-
-    <!-- ══ BREADCRUMB ═══════════════════════════════════════════════════════
-         Pola dari Claude Code Docs: menunjukkan posisi pembaca dalam
-         hierarki. Di halaman ini hierarkinya dangkal (Panduan › bagian),
-         jadi breadcrumb-nya mengikuti bagian yang sedang dibaca —
-         diisi oleh JS saat bagian aktif berubah.
-
-         Kenapa perlu: halaman ini panjang (7 bagian). Tanpa penanda posisi,
-         pembaca yang menggulir cepat tidak tahu sedang di mana. -->
-    <nav class="docs-crumb" aria-label="Posisi halaman">
-      <a class="docs-crumb-akar" href="/docs">Panduan</a>
-      <span class="docs-crumb-pisah" aria-hidden="true">›</span>
-      <span class="docs-crumb-kini" id="docsCrumbKini">Memulai</span>
-    </nav>
-
-    <div class="docs-search-wrap">
-      <svg class="docs-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path d="M21 21l-4.3-4.3"></path>
-      </svg>
-      <input
-        type="search"
-        class="docs-search"
-        id="docSearch"
-        placeholder="Cari topik…"
-        aria-label="Cari dalam panduan"
-        autocomplete="off">
-      <span class="docs-search-hint" aria-hidden="true">Esc</span>
+<main id="konten-utama" class="paper guide" tabindex="-1">
+  <header class="paper-head">
+    <div class="paper-title">
+      <h1>Panduan <em>klien</em></h1>
+      <p>Mulai dari membuka studi kasus sampai memastikan pembayaran Anda sudah tercatat.</p>
+      <nav aria-label="Bacaan terkait">
+        <a href="/klien">Proyek Saya</a>
+        <a href="/changelog">Catatan rilis</a>
+      </nav>
     </div>
-  </div>
-
-  <div class="docs-layout">
-
-    <!-- ══ BILAH NAVIGASI STICKY (mobile) ════════════════════════════════════
-         Pola dari Claude Code Docs: bilah tipis yang MENEMPEL di atas saat
-         halaman digeser, berisi tombol buka daftar isi + tombol aksi.
-
-         ── KENAPA STICKY, BUKAN DI ALUR HALAMAN ─────────────────────────────
-         Versi sebelumnya menaruh tombol "Daftar isi" di atas konten. Begitu
-         pembaca menggeser 800px ke bawah, tombolnya hilang — untuk pindah
-         bagian ia harus menggeser balik ke atas dulu. Diukur di Claude Code
-         Docs: tombol Navigation mereka tetap di y=64 saat scrollY=800.
-         Itu perilaku yang benar: navigasi harus selalu satu ketukan jauhnya.
-
-         Bilah ini HANYA terlihat di <900px. Di desktop, daftar isi sudah
-         berdiri sendiri di kolom kiri. -->
-    <div class="docs-bilah" id="docsBilah">
-      <button class="docs-bilah-nav" id="docsNavBuka" type="button"
-              aria-label="Buka daftar isi" aria-expanded="false" aria-controls="toc">
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"
-             stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-             aria-hidden="true">
-          <path d="M3 5h14M3 10h14M3 15h9"/>
-        </svg>
-        <span>Daftar isi</span>
-        <span class="docs-bilah-jumlah" id="docsNavJumlah"></span>
-      </button>
-
-      <!-- ── TOMBOL TITIK TIGA ────────────────────────────────────────────────
-           Pola dari Claude Code Docs ("More actions"). Isinya aksi halaman
-           yang jarang dipakai: salin tautan, cetak, lihat sumber. Ditaruh di
-           balik satu tombol supaya tidak memenuhi layar — tapi tetap ada saat
-           dibutuhkan. -->
-      <div class="docs-bilah-aksi">
-        <button class="docs-bilah-titiktiga" id="docsAksi" type="button"
-                aria-label="Aksi halaman" aria-expanded="false" aria-haspopup="true"
-                aria-controls="docsAksiMenu">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
-            <circle cx="4" cy="10" r="1.6"/>
-            <circle cx="10" cy="10" r="1.6"/>
-            <circle cx="16" cy="10" r="1.6"/>
-          </svg>
-        </button>
-
-        <div class="docs-aksi-menu" id="docsAksiMenu" role="menu" hidden>
-          <button class="docs-aksi-item" type="button" role="menuitem" id="docsSalinTautan">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none"
-                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                 stroke-linejoin="round" aria-hidden="true">
-              <path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/>
-              <path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/>
-            </svg>
-            Salin tautan halaman
-          </button>
-          <button class="docs-aksi-item" type="button" role="menuitem" id="docsCetak">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none"
-                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                 stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 8V3h8v5M6 14H4V8h12v6h-2M6 12h8v5H6z"/>
-            </svg>
-            Cetak panduan
-          </button>
-          <button class="docs-aksi-item" type="button" role="menuitem" id="docsKeAtas">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none"
-                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                 stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 16V4M5 9l5-5 5 5"/>
-            </svg>
-            Kembali ke atas
-          </button>
-        </div>
+    <search class="guide-search" hidden>
+      <label for="cari">Cari dalam panduan</label>
+      <div>
+        <input id="cari" type="search" placeholder="Sandi, token, invoice" autocomplete="off" enterkeyhint="search">
+        <button type="button" hidden>Hapus</button>
       </div>
-    </div>
+      <p role="status"></p>
+    </search>
+  </header>
 
-    <!-- Lapisan gelap di belakang panel. Menutup panel saat ditekan —
-         perilaku standar drawer; pengguna tidak perlu mencari tombol X. -->
-    <div class="docs-nav-scrim" id="docsNavScrim" aria-hidden="true"></div>
-
-    <nav class="toc" id="toc" aria-label="Daftar isi" data-judul-panel="Daftar isi">
-      <!-- ══ KEPALA PANEL ═══════════════════════════════════════════════════
-           Pola dari Claude Code Docs: panel dibuka dengan kontrol, bukan
-           langsung daftar. Di Claude ada pemilih bahasa + pemilih section;
-           di sini pemilih bahasa (situs ini dwibahasa untuk istilah teknis)
-           dan tombol tutup yang jelas.
-
-           Konten daftar isi sendiri diisi JS dari heading halaman —
-           lihat docs.js. -->
-      <div class="toc-kepala">
-        <div class="toc-bahasa">
-          <label class="toc-bahasa-label" for="docsBahasa">Bahasa</label>
-          <div class="toc-bahasa-pilih">
-            <select class="toc-bahasa-select" id="docsBahasa"
-                    aria-label="Pilih bahasa antarmuka">
-              <option value="id" selected>Indonesia</option>
-              <option value="en">English</option>
-            </select>
-            <svg class="toc-bahasa-panah" viewBox="0 0 12 12" width="12" height="12"
-                 fill="none" stroke="currentColor" stroke-width="1.6"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 4.5L6 7.5L9 4.5"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- Daftar bagian diisi JS di sini. -->
+  <div class="guide-layout">
+    <nav class="guide-index" aria-label="Daftar isi">
+      <a href="#mulai">Akun</a>
+      <a href="#menggunakan-token">Akses proyek</a>
+      <a href="#paket">Paket dan pembayaran</a>
+      <a href="#keamanan">Keamanan</a>
+      <a href="#masalah">Kendala umum</a>
+      <a href="#tim-teknis">Integrasi</a>
+      <a href="#kontak">Bantuan</a>
+      <button type="button" hidden>Cetak panduan</button>
     </nav>
-
-    <div class="doc-content" id="docContent">
-
-      <!-- ── 1. MULAI ─────────────────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="mulai"><span class="sec-num">01</span> Memulai</h2>
-
-        <p>
-          Ada dua cara masuk ke area klien: <strong>akun email</strong> (cara utama
-          sekarang) dan <strong>token akses</strong> (untuk integrasi otomatis).
-          Bagian ini menjelaskan keduanya.
-        </p>
-
-        <!-- ── CARA LOGIN DENGAN EMAIL ─────────────────────────────────────────
-             Ditulis di sini karena form sign-in sengaja TIDAK memakai placeholder.
-             Placeholder di kolom email/sandi adalah pola yang ditinggalkan
-             perusahaan besar: ia hilang begitu pengguna mulai mengetik, dan
-             pengguna yang lupa langkahnya tidak punya rujukan yang bisa dibaca
-             ulang. Panduan yang menetap di halaman ini lebih berguna. -->
-        <h3 id="cara-login">Cara masuk dengan email</h3>
-
-        <div class="steps">
-          <div class="step">
-            <div class="step-body">
-              <strong>Buka halaman Sign in</strong>
-              <p>
-                Klik <a href="/sign-in">Sign in</a> di navigasi, atau buka
-                <code>portfolio-victer.pages.dev/sign-in</code> langsung.
-              </p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Masukkan email dan sandi</strong>
-              <p>
-                Email yang Anda daftarkan, dan sandi yang Anda buat saat mendaftar.
-                Kolomnya sengaja tanpa contoh teks, ketik langsung.
-              </p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Verifikasi dua langkah (kalau aktif)</strong>
-              <p>
-                Kalau akun Anda memakai 2FA, muncul layar berisi 6 kotak angka.
-                Buka aplikasi authenticator (Google Authenticator, Authy, 1Password),
-                lalu masukkan 6 digit yang tampil.
-              </p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Selesai</strong>
-              <p>
-                Anda masuk ke area klien. Sesi bertahan 24 jam sejak login terakhir,
-                jadi Anda tidak perlu memasukkan sandi berulang kali di hari yang sama.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <h3 id="lupa-sandi">Lupa sandi?</h3>
-        <p>
-          Klik tautan <strong>Lupa sandi?</strong> di sebelah label Sandi pada
-          halaman Sign in. Masukkan email Anda, lalu saya kirimkan tautan untuk
-          membuat sandi baru.
-        </p>
-        <p>
-          Demi keamanan, halaman itu <em>selalu</em> menampilkan pesan berhasil ,
-          apa pun status emailnya. Ini disengaja: kalau sistem mengatakan "email
-          tidak ditemukan", siapa pun bisa memakai halaman itu untuk memeriksa
-          email mana yang terdaftar di sini.
-        </p>
-
-        <h3 id="belum-punya-akun">Belum punya akun?</h3>
-        <p>
-          Buka <a href="/sign-up">Sign up</a> dan isi nama, email, serta sandi.
-          Sandi minimal 12 karakter, syarat ini ada karena sandi pendek bisa
-          ditebak mesin dalam hitungan menit, bukan tahun.
-        </p>
-        <p>
-          Ikuti langkah konfirmasi yang ditampilkan saat mendaftar. Sesudah akun
-          siap, buka <a href="/klien">Proyek Saya</a> untuk melihat hak akses dan jatah akun Anda.
-        </p>
-
-        <h3 id="metode-lain">Metode masuk lain</h3>
-        <p>
-          Metode masuk yang tersedia ditampilkan di halaman Sign in sesuai konfigurasi layanan.
-          Pilih tombol yang aktif. Metode yang belum tersedia tidak perlu dipakai untuk membuat akun email.
-        </p>
-        <p>
-          Tombol yang terlihat redup memang belum bisa diklik. Itu disengaja:
-          tombol yang mengarah ke halaman kosong lebih membingungkan daripada
-          tombol yang jujur mengatakan belum siap.
-        </p>
-
-        <div class="note">
-          <span data-icon="info" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Kenapa kolomnya tanpa contoh teks?</strong> Placeholder seperti
-          "nama@perusahaan.com" hilang begitu Anda mulai mengetik, dan pengguna
-          yang ragu tidak bisa membacanya lagi. Label tetap ada di atas kolom,
-          dan panduan ini menjelaskan langkahnya secara menetap.
-          </div>
-        </div>
-
-        <!-- ── TOKEN AKSES ─────────────────────────────────────────────────────
-             Masih didukung untuk integrasi otomatis, tapi bukan lagi cara utama
-             pengguna masuk. -->
-        <h3 id="apa-itu-token">Token akses (untuk integrasi)</h3>
-        <p>
-          Token adalah kode unik berformat <code>VP-XXXX-XXXX-XXXX-XXXX</code> yang
-          berfungsi seperti kunci. Setiap token terikat pada proyek tertentu,
-          punya masa berlaku, dan bisa dicabut kapan saja.
-        </p>
-        <p>
-          <strong>Token membuka konten sesuai hak paket</strong>, bukan otomatis seluruh kode.
-          Metrik, pratinjau repositori, akses baca kode, dan hak pakai ulang berbeda per paket.
-          Repositori privat serta detail internal tetap mengikuti persetujuan akses.
-        </p>
-        <p>
-          Ini disengaja: kode yang terbuka untuk umum berarti klien tidak punya
-          keunggulan kompetitif atas pekerjaan yang dibayarnya. Akses lewat token
-          memberi Anda kode yang bisa diperiksa, tanpa membuatnya jadi milik publik.
-        </p>
-
-        <div class="note">
-          <span data-icon="info" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Token bersifat pribadi.</strong> Jangan bagikan ke pihak lain ,
-          sistem mendeteksi penggunaan dari banyak perangkat/IP dan akan mencabut
-          token secara otomatis.
-          </div>
-        </div>
-
-        <h3 id="cara-dapat">Cara mendapatkan token</h3>
-        <div class="steps">
-          <div class="step">
-            <div class="step-body">
-              <strong>Periksa hak paket</strong>
-              <p>Masuk ke <a href="/klien">Proyek Saya</a>. Lihat jatah dan proyek yang tersedia untuk akun Anda; akun Free tidak mendapat token berbayar.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Buat token bila termasuk</strong>
-              <p>Pelanggan yang berhak dapat memilih Buat token di Proyek Saya. Periksa proyek, masa berlaku, dan kuota sebelum menerbitkan.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Butuh akses khusus?</strong>
-              <p>Untuk enterprise atau peninjauan manual, <a href="mailto:vivastic.id@gmail.com?subject=Permintaan%20akses%20VIVASTIC">kirim permintaan lewat email</a>. Hak serta masa akses disepakati sebelum token diterbitkan.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── 2. MENGGUNAKAN TOKEN ─────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="menggunakan-token"><span class="sec-num">02</span> Menggunakan Token</h2>
-
-        <h3 id="langkah-akses">Langkah mengakses proyek</h3>
-        <div class="steps">
-          <div class="step">
-            <div class="step-body">
-              <strong>Buka proyek yang tersedia</strong>
-              <p>Pilih proyek dari <a href="/klien">Proyek Saya</a> sesuai hak akun Anda, atau gunakan tautan yang diberikan saat akses disetujui.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Lakukan verifikasi keamanan</strong>
-              <p>
-                Halaman akan menampilkan "Melakukan verifikasi keamanan…" selama
-                beberapa detik. Ini memastikan Anda bukan bot, tidak perlu tindakan apa pun.
-              </p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Masukkan token</strong>
-              <p>Tempelkan token yang Anda terima, lalu tekan <strong>Buka</strong>.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Akses terbuka</strong>
-              <p>
-                Konten terkunci terbuka. Sesi berlaku 24 jam, Anda tidak perlu
-                memasukkan token lagi selama sesi aktif.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <h3 id="sesi">Berapa lama akses berlaku?</h3>
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr><th>Aspek</th><th>Keterangan</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Durasi sesi</td><td>24 jam sejak token dimasukkan</td></tr>
-              <tr><td>Masa berlaku token</td><td>Sesuai kesepakatan (biasanya 30–90 hari)</td></tr>
-              <tr><td>Jumlah perangkat</td><td>Maksimal 3 perangkat bersamaan</td></tr>
-              <tr><td>Jumlah IP</td><td>Maksimal 3 alamat IP per 24 jam</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="note warn">
-          <span data-icon="alert" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Kalau token berhenti bekerja</strong>, kemungkinan: (a) masa
-          berlaku habis, (b) token dipakai dari terlalu banyak perangkat,
-          (c) token dicabut. Hubungi saya untuk token baru.
-          </div>
-        </div>
-      </section>
-
-      <!-- ── 3. KEAMANAN ──────────────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="keamanan"><span class="sec-num">03</span> Sistem Keamanan</h2>
-
-        <p>
-          Konten terkunci tidak pernah ada di berkas statis. Ia hanya dikirim
-          setelah token diverifikasi di server, jadi tidak bisa ditemukan lewat
-          "view source" atau pencarian Google.
-        </p>
-
-        <h3 id="lapisan">Lapisan perlindungan</h3>
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr><th>Lapisan</th><th>Fungsi</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Verifikasi manusia</td>
-                <td>Cloudflare Turnstile menyaring bot sebelum token diperiksa</td>
-              </tr>
-              <tr>
-                <td>Token ter-hash</td>
-                <td>Nilai token disimpan sebagai hash, bocornya database tidak membocorkan token</td>
-              </tr>
-              <tr>
-                <td>Batas perangkat</td>
-                <td>Maksimal 3 perangkat; lebih dari itu token dicabut otomatis</td>
-              </tr>
-              <tr>
-                <td>Deteksi sharing</td>
-                <td>Pemakaian dari banyak IP dalam waktu singkat memicu pencabutan</td>
-              </tr>
-              <tr>
-                <td>Watermark dinamis</td>
-                <td>Konten menampilkan nama penerima & tier, jejak bila disebarkan</td>
-              </tr>
-              <tr>
-                <td>Jejak audit</td>
-                <td>Setiap akses dicatat: waktu, IP, perangkat</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="auto-revoke">Kapan token dicabut otomatis?</h3>
-        <p>Sistem mencabut token tanpa campur tangan manual kalau terdeteksi:</p>
-        <ul>
-          <li>Dipakai dari <strong>lebih dari 3 alamat IP</strong> dalam 24 jam</li>
-          <li><strong>Lebih dari 30 permintaan per menit</strong> (indikasi scraping)</li>
-          <li><strong>12 percobaan gagal beruntun</strong> (indikasi brute force)</li>
-        </ul>
-
-        <div class="note">
-          <span data-icon="info" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Ini melindungi Anda juga.</strong> Kalau token bocor tanpa
-          sepengetahuan Anda, pencabutan otomatis membatasi kerugian, dan Anda
-          akan diberi tahu.
-          </div>
-        </div>
-
-        <h3 id="privasi">Penyimpanan di browser Anda</h3>
-        <p>
-          Situs ini menyimpan dua hal di browser Anda, dan keduanya bisa Anda
-          atur sendiri lewat tombol <strong>Preferensi cookie</strong> di pojok
-          kiri bawah halaman.
-        </p>
-
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr><th>Nama</th><th>Jenis</th><th>Fungsi</th><th>Bisa dimatikan?</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>portfolio.token</code></td>
-                <td>Esensial</td>
-                <td>Menyimpan token akses selama sesi agar Anda tidak perlu memasukkannya berulang kali</td>
-                <td>Tidak, situs tidak berfungsi tanpanya</td>
-              </tr>
-              <tr>
-                <td><code>ab_visitor</code></td>
-                <td>Analitik</td>
-                <td>ID acak anonim untuk menjaga konsistensi varian uji A/B</td>
-                <td>Ya</td>
-              </tr>
-              <tr>
-                <td>Metrik performa</td>
-                <td>Analitik</td>
-                <td>Lima angka kecepatan halaman (LCP, INP, CLS, TTFB, FCP), tanpa identitas</td>
-                <td>Ya</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="note">
-          <span data-icon="shield" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Tidak ada cookie iklan, tidak ada pelacakan lintas situs.</strong>
-          Karena itu kategori pemasaran memang tidak ada di panel preferensi ,
-          mencantumkan kategori yang tidak dipakai hanya akan menyesatkan.
-          </div>
-        </div>
-      </section>
-
-      <!-- ── 4. MASALAH UMUM ──────────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="masalah"><span class="sec-num">04</span> Masalah Umum</h2>
-
-        <h3 id="verifikasi-lama">Verifikasi keamanan lama / tidak selesai</h3>
-        <p>
-          Biasanya jaringan. Coba: (1) muat ulang halaman, (2) matikan VPN/proxy,
-          (3) coba jaringan lain, (4) nonaktifkan pemblokir iklan untuk halaman ini.
-        </p>
-
-        <h3 id="token-ditolak">Token ditolak padahal baru diterima</h3>
-        <p>Kemungkinan penyebab, dari yang paling sering:</p>
-        <ul>
-          <li>Ada spasi di awal/akhir saat menempel, coba tempel ulang dengan hati-hati</li>
-          <li>Token sudah dicabut (cek email notifikasi dari saya)</li>
-          <li>Sudah dipakai di 3 perangkat lain</li>
-          <li>Masa berlaku habis</li>
-        </ul>
-
-        <h3 id="konten-tidak-lengkap">Konten tidak tampil lengkap</h3>
-        <p>
-          Muat ulang halaman (Ctrl+Shift+R atau Cmd+Shift+R untuk refresh penuh).
-          Kalau masih bermasalah, sebutkan proyek mana dan apa yang tidak muncul.
-        </p>
-
-        <h3 id="ganti-perangkat">Ingin pindah perangkat</h3>
-        <p>
-          Keluar dulu dari perangkat lama (tombol "Keluar" di halaman proyek),
-          baru masuk dari perangkat baru. Ini menjaga jumlah perangkat tetap
-          dalam batas.
-        </p>
-      </section>
-
-      <!-- ── 5. UNTUK TIM TEKNIS ──────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="tim-teknis"><span class="sec-num">05</span> Untuk Tim Teknis</h2>
-
-        <p>
-          Kalau Anda mengintegrasikan layanan ini ke sistem lain, ada API
-          tersedia. Semua endpoint memerlukan HTTPS.
-        </p>
-
-        <h3 id="validasi-token">Validasi token lewat API</h3>
-        <div class="code-block">
-          <button class="copy-btn" type="button">Salin</button>
-<code>curl -X POST https://&lt;alamat-backend&gt;/api/token/validate \
-  -H "Content-Type: application/json" \
-  -d '{"project": "mina", "token": "VP-XXXX-XXXX-XXXX-XXXX"}'</code>
-        </div>
-
-        <p>Respons sukses:</p>
-        <div class="code-block">
-          <button class="copy-btn" type="button">Salin</button>
-<code>{
-  "ok": true,
-  "project": "mina",
-  "tier": "standard",
-  "expires_at": 1790000000000
-}</code>
-        </div>
-
-        <h3 id="cek-kesehatan">Cek kesehatan layanan</h3>
-        <div class="code-block">
-          <button class="copy-btn" type="button">Salin</button>
-<code># Liveness, proses hidup?
-curl https://&lt;alamat-backend&gt;/api/health
-
-# Readiness, siap melayani? (memeriksa database & disk)
-curl https://&lt;alamat-backend&gt;/api/ready</code>
-        </div>
-
-        <div class="note">
-          <span data-icon="info" data-icon-size="17"></span>
-          <div class="note-body">
-          <strong>Pakai <code>/api/ready</code> untuk monitoring.</strong>
-          Proses bisa "hidup" tapi tidak bisa melayani (mis. database terkunci) ,
-          readiness menangkap itu, liveness tidak.
-          </div>
-        </div>
-
-        <h3 id="batas-laju">Batas laju</h3>
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr><th>Endpoint</th><th>Batas</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>/api/token/validate</code></td><td>20 / menit per IP</td></tr>
-              <tr><td><code>/api/token/session</code></td><td>10 / menit per IP</td></tr>
-              <tr><td><code>/api/contact/sales</code></td><td>5 / menit per IP</td></tr>
-              <tr><td><code>/api/verify-turnstile</code></td><td>30 / menit per IP</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>
-          Melebihi batas menghasilkan <code>429</code> dengan
-          <code>{"ok": false, "error": "batas_laju"}</code>.
-        </p>
-
-        <h3 id="dokumentasi-lengkap">Dokumentasi API lengkap</h3>
-        <p>
-          Referensi lengkap semua endpoint tersedia di repositori:
-          <a href="https://github.com/VicterHong/VicterHong.github.io/blob/main/docs/API-REFERENCE.md" target="_blank" rel="noopener">docs/API-REFERENCE.md</a>
-        </p>
-      </section>
-
-      <!-- ── 6. PERBANDINGAN PAKET ──────────────────────────────────────────
-           ── KENAPA DI SINI, BUKAN DI HALAMAN HARGA ──────────────────────────
-           Halaman Harga menjawab "berapa harganya dan apa isinya" — informasi.
-           Halaman Panduan menjawab "apa bedanya" — perbandingan rinci.
-
-           Dua pertanyaan berbeda. Kalau tabel panjang ini ditaruh di halaman
-           Harga, pengunjung harus menggulir melewatinya dulu sebelum sampai
-           ke angka yang sebenarnya ingin dilihat.
-
-           Datanya tetap SATU sumber: /api/pricing. Kalau harga berubah di
-           backend, tabel di sini ikut berubah — tanpa ada angka yang perlu
-           disunting dua kali. -->
-      <section class="doc-section">
-        <h2 id="paket"><span class="sec-num">06</span> Perbandingan Paket</h2>
-
-        <p>
-          Empat paket untuk kebutuhan yang berbeda. Tabel di bawah menunjukkan
-          apa yang Anda dapatkan di masing-masing paket, berdampingan.
-        </p>
-
-        <p>
-          Harga dan ringkasan paket ada di
-          <a href="/pricing">halaman harga</a>.
-        </p>
-
-        <div id="wadahTabel" aria-busy="true"></div>
-
-        <h3 id="beda-paket">Apa bedanya tiap paket?</h3>
-        <p>
-          Perbedaan utama antar paket terletak pada <strong>hak pakai</strong>:
-        </p>
-        <ul>
-          <li>
-            <strong>Free</strong>, dokumentasi publik tanpa batas waktu dan
-            lima proyek terbuka penuh, termasuk data metriknya. Tiga proyek
-            pertama langsung tersedia begitu Anda masuk, dua sisanya terbuka
-            setelah memberi star. Belum ada token akses.
-          </li>
-          <li>
-            <strong>Standar</strong>, melihat pratinjau isi repo (struktur &amp;
-            daftar berkas), dokumentasi publik, dan hasil uji seluruh proyek.
-            Belum bisa membaca kode sumbernya.
-          </li>
-          <li>
-            <strong>Profesional</strong>, membaca <em>seluruh kode sumber</em>
-            dan berdiskusi teknis langsung. Boleh dipelajari, belum boleh
-            dipakai ulang di produk Anda.
-          </li>
-          <li>
-            <strong>Enterprise</strong>, hak memakai ulang kodenya di proyek
-            Anda sendiri, tanpa batas jumlah proyek, plus jaminan layanan dan
-            pendampingan langsung.
-          </li>
-        </ul>
-
-        <h3 id="pilih-paket">Bagaimana memilih paket yang tepat?</h3>
-        <div class="steps">
-          <div class="step">
-            <div class="step-body">
-              <strong>Belum yakin sama sekali?</strong>
-              <p>Mulai dari Free: lima proyek terbuka penuh, tanpa kartu kredit.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Ingin menilai kualitasnya dulu?</strong>
-              <p>Mulai dari Standar, pratinjau repo dan hasil uji bisa dilihat langsung.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Ingin belajar dari implementasi nyata?</strong>
-              <p>Profesional memberi akses baca penuh dan ruang diskusi teknis.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Akan membangun produk di atasnya?</strong>
-              <p>Enterprise, hak pakai ulang, tanpa batas proyek, dengan pendampingan.</p>
-            </div>
-          </div>
-        </div>
-
-        <p>
-          Masih ragu? <a href="/home#89fk39">Bicara dulu</a>, ceritakan kebutuhan
-          Anda, saya bantu pilihkan. Tidak ada kewajiban setelahnya.
-        </p>
-      </section>
-
-      <!-- ── 7. KONTAK ────────────────────────────────────────────────────── -->
-      <section class="doc-section">
-        <h2 id="kontak"><span class="sec-num">07</span> Butuh Bantuan?</h2>
-
-        <p>
-          Kalau panduan ini tidak menjawab pertanyaan Anda, hubungi saya langsung.
-          Sertakan: proyek mana, apa yang Anda coba lakukan, dan pesan error kalau ada.
-        </p>
-
-        <div class="steps">
-          <div class="step">
-            <div class="step-body">
-              <strong>Masalah teknis atau akses</strong>
-              <p>Email ke <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a>. Jangan sertakan sandi, token aktif, atau kode verifikasi.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-body">
-              <strong>Kerja sama proyek</strong>
-              <p>Sertakan konteks: kebutuhan, skala, dan tenggat waktu.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="code-block">
-          <button class="copy-btn" type="button">Salin</button>
-<code>Halaman kontak: https://portfolio-victer.pages.dev/home#89fk39
-GitHub:         https://github.com/VicterHong</code>
-        </div>
-      </section>
-
-      <div class="doc-empty hidden" id="docEmpty">
-        Tidak ada bagian yang cocok dengan pencarian Anda.
+    <div class="guide-copy">
+      <div class="guide-empty" hidden>
+        <h2>Tidak ada hasil</h2>
+        <p>Coba satu kata, misalnya <button type="button">token</button> atau <button type="button">pesanan</button>. Anda juga bisa <a href="#kontak">menulis ke Kael</a>.</p>
       </div>
+      <section>
+        <h2 id="mulai">Akun</h2>
+        <div>
+          <h3 id="cara-login">Masuk dengan email</h3>
+          <p>Buka <a href="/sign-in">Masuk</a>, isi email dan sandi, lalu lanjutkan. Jika Anda mengaktifkan verifikasi dua langkah, masukkan kode dari aplikasi autentikator. Di <a href="/klien">Proyek Saya</a>, pilih sampul atau daftar untuk menelusuri koleksi.</p>
+        </div>
+        <div>
+          <h3 id="metode-lain">Google, Microsoft, GitHub, LinkedIn dan SSO</h3>
+          <p>Pilih layanan yang Anda gunakan saat mendaftar dan selesaikan konfirmasi di sana. Untuk akun kantor, pilih SSO jika organisasi Anda sudah terhubung. Jika halaman masih menunggu, periksa jendela masuk yang baru terbuka.</p>
+        </div>
+        <div>
+          <h3 id="belum-punya-akun">Membuat akun</h3>
+          <p>Gunakan <a href="/sign-up">Daftar</a> dengan email yang bisa Anda buka. Ikuti petunjuk verifikasi yang muncul. Anda juga bisa membaca <a href="/home#utqvwf">ringkasan proyek</a> tanpa masuk.</p>
+        </div>
+        <div>
+          <h3 id="lupa-sandi">Mengatur ulang sandi</h3>
+          <p>Masukkan alamat akun di <a href="/lupa-sandi">Lupa sandi</a>. Buka tautan pemulihan terbaru di email Anda dan buat sandi baru sepanjang 12 sampai 200 karakter. Jika Anda biasa masuk lewat penyedia lain, pulihkan akun di layanan tersebut.</p>
+        </div>
+      </section>
 
+      <section>
+        <h2 id="menggunakan-token">Akses proyek</h2>
+        <div>
+          <h3 id="apa-itu-token">Kapan saya perlu token?</h3>
+          <p>Token membuka materi privat untuk proyek tertentu. Untuk membaca ringkasan atau mencoba <a href="/home#aura">demo AURA X1</a>, Anda tidak memerlukan token. Demo itu juga bisa dipakai untuk menyusun brief website produk Anda.</p>
+        </div>
+        <div>
+          <h3 id="cara-dapat">Meminta akses</h3>
+          <p>Buka <a href="/s/e7kz4swubfvg/#locked">MINA</a> atau <a href="/s/zsvjp554dkt4/#locked">Spareparts Inventory</a>. Pilih <strong>Minta akses</strong>, lengkapi data dan kirim permintaan. Jika disetujui, token akan dikirim ke email yang Anda cantumkan.</p>
+          <p>Untuk WhatsApp Family Assistant, <a href="/home#briefForm">ceritakan kebutuhan integrasi Anda</a> langsung kepada Kael. Sertakan alur yang ingin Anda jalankan dan siapa yang akan menggunakannya.</p>
+        </div>
+        <div>
+          <h3 id="langkah-akses">Membuka materi privat</h3>
+          <p>Ikuti tautan proyek dalam email persetujuan. Tempel token di bagian terkunci, lalu selesaikan verifikasi yang diminta. Materi yang tersedia akan terbuka sesuai hak paket dan izin pada token Anda.</p>
+        </div>
+        <div>
+          <h3 id="sesi">Masa akses</h3>
+          <p>Jika sesi browser sudah berakhir, masukkan kembali token yang masih berlaku. Jika masa izin pada email persetujuan sudah lewat, minta akses baru dari halaman proyek yang sama.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="paket">Paket dan pembayaran</h2>
+        <div>
+          <h3 id="beda-paket">Apa yang bisa saya buka?</h3>
+          <dl>
+            <dt>Sleeve Plan</dt>
+            <dd>Baca metrik tiga proyek secara gratis. Bintang GitHub yang terverifikasi memberi dua slot tambahan. Membaca ulang proyek yang sama tidak menghabiskan slot.</dd>
+            <dt>Tracklist Plan</dt>
+            <dd>Periksa metrik semua proyek dan daftar berkas di repositori. Tersedia satu token per bulan.</dd>
+            <dt>Master Plan</dt>
+            <dd>Baca isi kode untuk meninjau implementasi. Paket ini mencakup lima token per bulan. Hak baca tidak mencakup izin pakai ulang.</dd>
+            <dt>Studio Plan</dt>
+            <dd>Bahas lisensi penggunaan kode, integrasi dan <a href="/pricing#studio-demo">demo website untuk merek Anda</a>. Ruang lingkup dan <a href="/pricing#dukungan">SLA tertulis</a> disepakati bersama.</dd>
+          </dl>
+        </div>
+        <div>
+          <h3 id="pilih-paket">Akses atau pembuatan website?</h3>
+          <p>Jika Anda ingin menilai hasil kerja atau memeriksa kode, <a href="/pricing#paket">bandingkan paket akses</a>. Jika Anda ingin Kael membuat website baru, <a href="/home#briefForm">kirim brief proyek</a> untuk mendapatkan penawaran terpisah.</p>
+        </div>
+        <div>
+          <h3 id="pembayaran">Memeriksa pesanan Midtrans</h3>
+          <p>Setelah membayar dalam rupiah, buka <a href="/pesanan">Cek pesanan</a> dan masukkan nomor dari tanda terima jika belum terisi. Jika status masih menunggu, periksa lagi sebelum membuat pesanan baru. Setelah terkonfirmasi, buka <a href="/klien">Proyek Saya</a> untuk melihat paket dan kuota.</p>
+          <p>Jika saldo sudah terpotong tetapi akses belum berubah, <a href="#kontak">kirim nomor pesanan</a> beserta waktu transaksi. Untuk pembatalan, lihat <a href="/syarat#berhenti">ketentuan langganan</a>.</p>
+        </div>
+        <div>
+          <h3 id="invoice">Meminta invoice internasional</h3>
+          <p>Isi <a href="/pricing#international" lang="en">International invoices</a>, lalu kirim draf dari aplikasi email Anda. Stripe Link dan Bitcoin adalah preferensi yang bisa Anda ajukan. Tunggu konfirmasi metode, mata uang, biaya dan total sebelum membayar. Mengirim email belum memindahkan dana.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="keamanan">Keamanan</h2>
+        <div>
+          <h3 id="lapisan">Menjaga akses akun</h3>
+          <p>Di <a href="/keamanan">Keamanan akun</a>, periksa sesi aktif, tambahkan passkey jika perangkat mendukungnya atau aktifkan verifikasi dua langkah. Simpan kode pemulihan di tempat pribadi yang tetap bisa Anda buka jika ponsel hilang.</p>
+        </div>
+        <div>
+          <h3 id="status-akun">Arti status akun</h3>
+          <dl>
+            <dt>Dibatasi</dt>
+            <dd>Anda masih bisa masuk dan membaca kembali metrik yang pernah dibuka. Penggunaan kuota baru dan penerbitan token dibatasi.</dd>
+            <dt>Ditangguhkan</dt>
+            <dd>Akses masuk dihentikan sementara. Periksa waktu berakhirnya penangguhan pada pemberitahuan akun.</dd>
+            <dt>Diblokir</dt>
+            <dd>Akses dihentikan secara permanen. Mengatur ulang sandi tidak membuka blokir.</dd>
+          </dl>
+          <p>Setelah identitas Anda terverifikasi, lihat alasan dan referensi pada pemberitahuan. Jika tersedia, gunakan petunjuk peninjauan di sana.</p>
+        </div>
+        <div>
+          <h3 id="auto-revoke">Jika token tersebar</h3>
+          <p>Hentikan pemakaian dan <a href="#kontak">minta pencabutan</a> dengan menyebutkan nama proyek serta email penerima. Jangan sertakan token dalam laporan. Keluar dari browser saja tidak membatalkan token.</p>
+        </div>
+        <div>
+          <h3 id="privasi">Yang tersimpan di browser</h3>
+          <p>Cookie sesi menjaga Anda tetap masuk. Jika Anda mengizinkan browser mengingat pilihan masuk, email dan metode terakhir bisa muncul lagi. Keluar setelah memakai perangkat bersama. Baca <a href="/privasi">kebijakan privasi</a> untuk mengatur pilihan cookie.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="masalah">Kendala umum</h2>
+        <div>
+          <h3 id="verifikasi-lama">Verifikasi tidak selesai</h3>
+          <p>Pastikan koneksi stabil dan JavaScript diizinkan untuk halaman ini. Jika pemblokir konten menghentikan pemeriksaan keamanan, izinkan pemeriksaan pada situs ini lalu muat ulang.</p>
+        </div>
+        <div>
+          <h3 id="token-ditolak">Token ditolak</h3>
+          <p>Cocokkan nama proyek dengan email persetujuan, periksa tanggal kedaluwarsa dan salin seluruh token tanpa spasi di ujungnya. Jika masih ditolak, catat pesan yang muncul.</p>
+        </div>
+        <div>
+          <h3 id="konten-tidak-lengkap">Bisa melihat nama berkas, tetapi isinya kosong</h3>
+          <p>Cek <a href="#beda-paket">hak baca paket</a> dan izin untuk proyek tersebut. Jika keduanya sudah sesuai, masuk kembali dan buka berkas yang sama. Sertakan nama berkas saat menghubungi Kael.</p>
+        </div>
+        <div>
+          <h3 id="ganti-perangkat">Pindah perangkat</h3>
+          <p>Gunakan metode masuk yang sama di perangkat baru. Periksa sesi di <a href="/keamanan">Keamanan akun</a> dan akhiri sesi lama jika perangkat itu tidak Anda gunakan lagi.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="tim-teknis">Integrasi</h2>
+        <div>
+          <h3 id="validasi-token">Memeriksa token lewat API</h3>
+          <p>Kirim <code>POST /api/token/validate</code> ke <code>https://portfolio-victer.pages.dev</code> dengan JSON berisi <code>project</code> dan <code>token</code>. Respons yang valid memuat proyek, tingkat akses dan izin. Validasi ini tidak membuat sesi browser.</p>
+          <p>Untuk sesi browser, gunakan <code>POST /api/token/session</code> dengan verifikasi yang diminta. Jika respons berisi <code>perlu_2fa</code>, lanjutkan lewat <code>POST /api/token/2fa</code>.</p>
+        </div>
+        <div>
+          <h3 id="cek-kesehatan">Memeriksa layanan</h3>
+          <p>Gunakan <code>GET /api/health</code> untuk memeriksa apakah proses merespons. Gunakan <code>GET /api/ready</code> untuk memastikan layanan siap menerima permintaan.</p>
+        </div>
+        <div>
+          <h3 id="batas-laju">Batas permintaan</h3>
+          <p>Dalam satu menit, batas validasi token adalah 20 permintaan, pemeriksaan proses 120 dan pemeriksaan kesiapan 30. Jika menerima status 429, ikuti waktu tunggu pada <code>Retry-After</code> sebelum mencoba lagi.</p>
+        </div>
+        <div>
+          <h3 id="dokumentasi-lengkap">Contoh integrasi</h3>
+          <p><a href="#kontak">Minta contoh permintaan dan respons</a> dengan menyebutkan bahasa pemrograman, nama proyek dan data yang ingin Anda baca. Gunakan nilai contoh untuk semua kredensial.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="kontak">Bantuan</h2>
+        <div>
+          <h3 id="hubungi-kael">Tulis ke Kael</h3>
+          <p>Kirim email ke <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a>. Sebutkan proyek, langkah terakhir yang Anda lakukan dan pesan yang muncul. Samarkan informasi pribadi pada tangkapan layar. Jangan kirim sandi, kode pemulihan atau token.</p>
+        </div>
+      </section>
+      <a class="paper-top" href="#konten-utama">Kembali ke atas</a>
     </div>
   </div>
 </main>
 
-<footer class="site-footer">
-  <p>
-    &copy; <span id="year"></span> VIVASTIC. Seluruh hak cipta dilindungi.
-    <span class="mono" style="opacity:.5">&middot;</span>
-    <a href="/privasi">Privasi</a>
-    <span class="mono" style="opacity:.5">&middot;</span>
-    <a href="/syarat">Syarat</a>
-  </p>
-</footer>
+<footer class="site-footer" id="siteFooter"></footer>
 
-<script>
-  document.getElementById('year').textContent = String(new Date().getFullYear());
-</script>
+<script src="/assets/js/nav-akun.js" defer></script>
 <script type="module" src="assets/js/docs-page.js"></script>
 <script type="module" src="assets/js/docs.js"></script>
-<!-- Tabel perbandingan paket — data dari /api/pricing -->
-<script type="module" src="assets/js/tabel-banding.js"></script>
-
-<!-- Gerbang verifikasi (mode dinamis — cf-gate.js membangun overlay sendiri).
-     cf-gate-i18n.js HARUS lebih dulu: cf-gate.js membacanya saat dijalankan. -->
-<link rel="stylesheet" href="assets/css/logo.css">
-<link rel="stylesheet" href="assets/css/cf-gate.css">
-<link rel="stylesheet" href="assets/css/skip-link.css">
-<script>
-  window.CF_GATE_CONFIG = {
-    siteKey: '0x4AAAAAAFMyWUdxNriDmfym',
-    verifyEndpoint: 'https://portfolio-victer.victerphanjaya.workers.dev/api/verify-turnstile'
-  };
-</script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="assets/js/cf-gate-i18n.js"></script>
-<script src="assets/js/cf-gate.js"></script>
-<script src="/assets/js/nav-akun.js" defer></script>
-
-<!-- Logo interaktif — kurung bergerak saat hover, berputar saat klik. -->
 <script type="module" src="assets/js/logo-mount.js"></script>
-<script src="/assets/js/footer.js" defer></script>
+<script src="assets/js/footer.js" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+<script src="assets/js/cf-gate-i18n.js" defer></script>
+<script src="assets/js/cf-gate.js" defer></script>
 </body>
 </html>

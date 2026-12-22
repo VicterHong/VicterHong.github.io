@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditAssets, BUDGETS } from '../backend/src/performance.mjs';
+import { nilaiRahasia } from '../backend/src/publish.mjs';
 import { auditPrivateArtifacts } from './private-artifacts.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -70,8 +71,16 @@ const { perPage, heaviestPage, bytes, files } = auditAssets(AUDIT);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 const heaviest = heaviestPage ?? { page: '—', css: 0, js: 0, html: 0 };
 
-check('total-bytes', bytes.total <= BUDGETS.totalBytes,
-  `${kb(bytes.total)} (anggaran ${kb(BUDGETS.totalBytes)})`);
+check('total-bytes', bytes.critical <= BUDGETS.totalBytes,
+  `${kb(bytes.critical)} kritis (anggaran ${kb(BUDGETS.totalBytes)}), ${kb(bytes.total)} termasuk 3D`);
+check('studio-bytes', bytes.studio > 0 && bytes.studio <= BUDGETS.maxStudioBytes,
+  `${kb(bytes.studio)} dimuat dinamis (anggaran ${kb(BUDGETS.maxStudioBytes)})`);
+check('studio-gzip', bytes.studioGzip <= BUDGETS.maxStudioGzipBytes,
+  `${kb(bytes.studioGzip)} gzip (anggaran ${kb(BUDGETS.maxStudioGzipBytes)})`);
+for (const asset of ['assets/img/aura-x1.webp', 'studio/assets/jakarta.woff2', 'studio/assets/plex.woff2']) {
+  const present = existsSync(resolve(AUDIT, asset));
+  check('studio:' + asset, present, present ? 'ada' : 'HILANG');
+}
 check('js-bytes', heaviest.js <= BUDGETS.maxJsBytes,
   `${kb(heaviest.js)} di ${heaviest.page} (anggaran ${kb(BUDGETS.maxJsBytes)})`);
 check('css-bytes', heaviest.css <= BUDGETS.maxCssBytes,
@@ -94,16 +103,8 @@ check('html-bytes', heaviest.html <= BUDGETS.maxHtmlBytes,
 //      memang publik dan wajib ada di HTML (widget tidak render tanpa itu).
 console.log('\n── Pemindaian rahasia ──');
 
-// Lapis 1: baca nilai rahasia dari berkas env service (kalau ada).
-const literalSecrets = [];
-try {
-  const envPath = process.env.TOKEN_SERVICE_ENV || `${process.env.HOME}/.portfolio-token/service.env`;
-  const envText = readFileSync(envPath, 'utf8');
-  for (const line of envText.split('\n')) {
-    const m = line.match(/^(TURNSTILE_SECRET|ADMIN_KEY|TOKEN_SECRET|OPENAI_API_KEY)=(.+)$/);
-    if (m && m[2].trim().length >= 16) literalSecrets.push(m[2].trim().replace(/^["']|["']$/g, ''));
-  }
-} catch { /* berkas env tidak ada — lapis 1 dilewati */ }
+// Lapis 1: nilai rahasia nyata dari service.env (kalau ada).
+const literalSecrets = nilaiRahasia();
 
 // Lapis 2: pola tidak ambigu.
 const SECRET_PATTERNS = [

@@ -52,26 +52,14 @@ test('header keamanan wajib terdaftar', () => {
   }
 });
 
-test('CSP memuat semua sumber daya yang dipakai situs', () => {
-  const isi = bacaHeaders();
-  const baris = isi.split('\n').find((b) => b.trim().startsWith('Content-Security-Policy:'));
-  assert.ok(baris, 'baris Content-Security-Policy tidak ditemukan');
-
-  // Sumber yang terbukti dipakai halaman. Kalau salah satu hilang dari CSP,
-  // font atau skrip akan diblokir tanpa pesan error yang jelas di produksi.
-  const sumberWajib = [
-    ['challenges.cloudflare.com', 'Turnstile — widget verifikasi'],
-    ['api.fontshare.com', 'font (CSS Fontshare)'],
-    ['cdn.fontshare.com', 'font (berkas .woff2 Fontshare)'],
-    ['fonts.gstatic.com', 'font (berkas Google Fonts)'],
-    ['cdn.jsdelivr.net', 'pustaka pihak ketiga'],
-    ['api.iconify.design', 'ikon'],
-    ['api.github.com', 'badge status CI'],
-  ];
-
-  for (const [domain, alasan] of sumberWajib) {
-    assert.ok(baris.includes(domain), `CSP tidak memuat ${domain} (${alasan})`);
-  }
+test('CSP hanya membuka sumber yang benar-benar dipakai', () => {
+  const baris = bacaHeaders().split('\n').find((b) => b.trim().startsWith('Content-Security-Policy:'));
+  const luar = [...new Set(baris.match(/https:\/\/[^\s;]+/g))];
+  // Font, skrip dan gambar disajikan sendiri. Sumber baru harus ditambahkan
+  // dengan sengaja di scripts/build-headers.mjs dan di sini.
+  assert.deepEqual(luar, ['https://challenges.cloudflare.com']);
+  assert.doesNotMatch(baris, /script-src[^;]*'unsafe-inline'/);
+  assert.match(baris, /img-src 'self' data: blob:/, 'pratinjau foto profil memakai alamat blob:');
 });
 
 test('CSP memblokir plugin dan melarang framing lintas situs', () => {
@@ -117,6 +105,7 @@ test('_headers ikut tersalin ke dist/ saat build', () => {
 
   assert.ok(existsSync(dist), '_headers harus tersalin ke dist/ supaya ikut ter-deploy');
   const isi = readFileSync(dist, 'utf8');
+  assert.equal(isi, bacaHeaders(), 'CSP dist/ harus memakai hash dan origin dari build yang sama');
   assert.ok(
     isi.includes('Content-Security-Policy'),
     '_headers di dist/ harus memuat CSP'

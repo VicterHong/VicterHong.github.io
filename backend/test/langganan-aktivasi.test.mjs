@@ -66,8 +66,9 @@ test('bulanan = 35 hari (30 + 5 tenggang), tahunan = 370 hari', () => {
   const hari = Math.round((h.langganan.selesai_at - h.langganan.mulai_at) / HARI);
   assert.equal(hari, 35, 'bulanan harus 35 hari');
 
+  buatPengguna('lain@contoh.id');
   const h2 = aktifkanLangganan({
-    paymentId: 'p-t', email: 'pembeli@contoh.id', paket: 'profesional', periode: 'tahunan',
+    paymentId: 'p-t', email: 'lain@contoh.id', paket: 'profesional', periode: 'tahunan',
   });
   const hari2 = Math.round((h2.langganan.selesai_at - h2.langganan.mulai_at) / HARI);
   assert.equal(hari2, 370, 'tahunan harus 370 hari');

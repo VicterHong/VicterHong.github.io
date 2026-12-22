@@ -5,130 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Halaman tidak ditemukan | VIVASTIC</title>
 <meta name="robots" content="noindex, follow">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f3f0e9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Satoshi (Fontshare) = body. Playfair Display = heading serif. JetBrains Mono = kode/angka. -->
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/main.css">
-<link rel="stylesheet" href="/assets/css/premium.css">
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/publication.css">
 <style>
-  /* Halaman 404: sederhana, jelas, tetap dalam bahasa visual situs.
-     Satu tugas — mengantar pengunjung kembali ke halaman yang ada. */
-  .err {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2rem 1.5rem;
-    gap: 0.5rem;
-  }
-  .err-code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--fs-5);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    color: var(--accent);
-    margin: 0;
-    line-height: 1;
-  }
-  .err h1 {
-    font-size: var(--fs-4);
-    letter-spacing: -0.03em;
-    margin: 0.6rem 0 0;
-    text-wrap: balance;
-  }
-  .err p {
-    color: var(--text-dim);
-    max-width: 46ch;
-    margin: 0.6rem 0 1.6rem;
-    text-wrap: pretty;
-  }
-  .err-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-
-  /* ── IDENTITAS DI HALAMAN 404 ────────────────────────────────────────────
-     Halaman ini sebelumnya hanya menampilkan "404" besar tanpa satu pun
-     penanda pemilik situs. Pengunjung yang mendarat di sini karena tautan
-     rusak adalah orang yang PALING perlu diyakinkan bahwa ia masih di situs
-     yang benar — bukan di halaman error acak.
-
-     Merek ditempatkan di atas, kecil, sebagai jangkar identitas. Ia tidak
-     boleh bersaing dengan angka 404 yang justru informasi utamanya. */
-  .err-merek {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: 1.75rem;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .err-merek-mark {
-    width: 26px;
-    height: 26px;
-    border-radius: var(--radius-ctl);
-    background: var(--accent);
-    flex-shrink: 0;
+  /* Satu tugas: mengantar pengunjung kembali ke halaman yang ada. */
+  .paper.err {
+    min-height: 100svh;
     display: grid;
-    place-items: center;
+    grid-template: auto 1fr / minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0 5vw;
+    padding-block: 18px clamp(32px, 5vw, 72px);
   }
-  .err-merek-teks {
-    font-size: var(--fs-3);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-  }
-  .err-merek:hover .err-merek-mark { filter: brightness(1.08); }
-  .err-merek:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 4px;
+  .err-merek { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .err-merek-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #14161a; }
+  .err-merek-teks { font: 700 1.2rem/1 var(--sans); letter-spacing: -.04em; }
+  .err-art { justify-self: center; width: min(82%, 440px); height: auto; transform: rotate(4deg); box-shadow: 0 2px 3px #25150b38, 1px 16px 24px -10px #25150b5c; }
+  @media (max-width: 760px) {
+    .paper.err { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: start; }
+    .err-art { order: 1; width: min(58%, 260px); margin: 26px 0 6px 6%; justify-self: start; }
+    .err .paper-title { order: 2; }
   }
 </style>
 </head>
-<body>
+<body class="public-page publication">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
-<main id="konten-utama" class="err" tabindex="-1">
-  <a class="err-merek" href="/home" aria-label="VIVASTIC — beranda">
+<main id="konten-utama" class="paper err" tabindex="-1">
+  <a class="err-merek" href="/home" aria-label="Beranda VIVASTIC">
     <span class="err-merek-mark" aria-hidden="true">
-      <svg viewBox="0 0 128 128" width="16" height="16" focusable="false" aria-hidden="true">
-        <path d="M64 92 30 40h18l16 27 16-27h18L64 92Z" fill="#0a0a0b"/>
+      <svg viewBox="0 0 128 128" width="17" height="17" focusable="false" aria-hidden="true">
+        <path d="M64 92 30 40h18l16 27 16-27h18L64 92Z" fill="#f3b63f"/>
       </svg>
     </span>
     <span class="err-merek-teks">VIVASTIC</span>
   </a>
-
-  <p class="err-code">404</p>
-  <h1>Halaman ini tidak ada</h1>
-  <p>
-    Mungkin tautannya salah ketik, atau halamannya sudah dipindahkan.
-    Yang pasti: bukan Anda yang salah.
-  </p>
-  <div class="err-links">
-    <a class="btn btn-primary" href="/">Kembali ke beranda</a>
-    <a class="btn btn-ghost" href="/home#utqvwf">Lihat proyek</a>
+  <div class="paper-title">
+    <h1>Halaman ini <em>tidak ada</em></h1>
+    <p>Alamatnya mungkin sudah berubah atau tidak lengkap. Anda bisa kembali ke beranda atau mencari jawabannya di panduan.</p>
+    <nav aria-label="Pilihan halaman">
+      <a href="/home">Beranda</a>
+      <a href="/home#utqvwf">Proyek</a>
+      <a href="/docs">Panduan</a>
+    </nav>
   </div>
+  <img class="err-art" src="/assets/img/sleeve-mina.webp" alt="" width="800" height="800">
 </main>
 
 <!-- Gerbang verifikasi (mode dinamis — cf-gate.js membangun overlay sendiri).
      cf-gate-i18n.js HARUS lebih dulu: cf-gate.js membacanya saat dijalankan. -->
-<link rel="stylesheet" href="assets/css/cf-gate.css">
-<link rel="stylesheet" href="assets/css/skip-link.css">
+<link rel="stylesheet" href="/assets/css/cf-gate.css">
+<link rel="stylesheet" href="/assets/css/skip-link.css">
 <script>
   window.CF_GATE_CONFIG = {
     siteKey: '0x4AAAAAAFMyWUdxNriDmfym',
-    verifyEndpoint: 'https://portfolio-victer.victerphanjaya.workers.dev/api/verify-turnstile'
+    verifyEndpoint: '/api/verify-turnstile'
   };
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="assets/js/cf-gate-i18n.js"></script>
-<script src="assets/js/cf-gate.js"></script>
+<script src="/assets/js/cf-gate-i18n.js"></script>
+<script src="/assets/js/cf-gate.js"></script>
 </body>
 </html>

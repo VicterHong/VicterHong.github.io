@@ -20,6 +20,12 @@ import { listLeads, recentEvents, updateLeadStatus } from './audit.mjs';
 import { getFunnel, uniqueVisitors } from './analytics.mjs';
 import { sendNotification } from './notify.mjs';
 import { slaReport, slaSummary } from './sla.mjs';
+import { cariPengguna } from './users.mjs';
+import {
+  STATUS_PEMBATASAN, cabutPembatasan, keteranganStatus, ringkasanPembatasan,
+  segarkanStatusAkun, terapkanPembatasan,
+} from './akun-status.mjs';
+import { recordEvent } from './audit.mjs';
 import { writeFileSync } from 'node:fs';
 
 /** Urai argumen sederhana: --key value atau --flag. */
@@ -69,6 +75,13 @@ Perintah:
   sla       [--days <n>]     Laporan SLA (uptime, latency, error rate)
   export    --format json|csv [--project <slug>] [--token <id>] [--limit <n>] [--out <file>]
   notify-test  Kirim notifikasi tes ke webhook (cek konfigurasi)
+  akun      --aksi lihat     --email <email>
+  akun      --aksi batasi    --email <email> --alasan <teks> [--hari <n>]
+  akun      --aksi tangguhkan --email <email> --alasan <teks> --hari <n>
+  akun      --aksi blokir    --email <email> --alasan <teks>
+  akun      --aksi pulihkan  --email <email>
+            (tangguhkan dan blokir langsung memutus semua sesi akun itu;
+             batasi tetap mengizinkan masuk untuk menyelesaikan masalahnya)
 
 Contoh:
   node src/admin-cli.mjs issue --project mina --to "PT Contoh" --days 30
@@ -545,6 +558,76 @@ async function main() {
       console.log('    • Token kurang izin Email Sending');
       console.log('');
       return 1;
+    }
+
+    case 'akun': {
+      const aksi = String(args.aksi ?? '').toLowerCase();
+      const email = String(args.email ?? '').trim();
+      if (!email) { console.error('--email wajib diisi'); return 1; }
+
+      const pengguna = segarkanStatusAkun(cariPengguna(email));
+      if (!pengguna) { console.error(`Akun ${email} tidak ditemukan.`); return 1; }
+
+      const cetak = (akun) => {
+        const r = ringkasanPembatasan(akun);
+        console.log('');
+        console.log('  Akun     :', akun.email);
+        console.log('  Status   :', akun.status);
+        if (r) {
+          console.log('  Rujukan  :', r.rujukan || '—');
+          console.log('  Alasan   :', r.alasan || '—');
+          console.log('  Berakhir :', r.berakhir_pada ? fmt(r.berakhir_pada) : 'sampai dicabut');
+          console.log('  Bisa masuk:', r.bisa_masuk ? 'ya' : 'tidak');
+        }
+        console.log('');
+      };
+
+      if (aksi === 'lihat' || !aksi) { cetak(pengguna); return 0; }
+
+      if (aksi === 'pulihkan') {
+        const { diubah } = cabutPembatasan(pengguna.id);
+        if (!diubah) { console.error(`Akun ${email} tidak sedang dibatasi (status: ${pengguna.status}).`); return 1; }
+        recordEvent({ action: 'akun_pembatasan_dicabut', outcome: 'ok', detail: pengguna.status });
+        cetak(cariPengguna(email));
+        return 0;
+      }
+
+      const STATUS = { batasi: 'dibatasi', tangguhkan: 'ditangguhkan', blokir: 'diblokir' };
+      const status = STATUS[aksi];
+      if (!status || !STATUS_PEMBATASAN.includes(status)) {
+        console.error(`--aksi tidak dikenal: ${aksi}. Pilih lihat, batasi, tangguhkan, blokir, atau pulihkan.`);
+        return 1;
+      }
+      const alasan = String(args.alasan ?? '').trim();
+      if (!alasan) {
+        // Pemilik akun membaca alasan ini di layar status. Pembatasan tanpa
+        // alasan memaksa orang menebak, dan tebakannya berakhir di antrean
+        // dukungan.
+        console.error('--alasan wajib diisi: kalimat ini ditampilkan ke pemilik akun.');
+        return 1;
+      }
+      const hari = args.hari ? Number(args.hari) : 0;
+      if (status === 'ditangguhkan' && !(hari > 0)) {
+        console.error('--hari wajib untuk penangguhan. Untuk penghentian permanen pakai --aksi blokir.');
+        return 1;
+      }
+      const sampai = hari > 0 ? Date.now() + hari * 24 * 60 * 60 * 1000 : null;
+
+      const hasil = terapkanPembatasan({ userId: pengguna.id, status, alasan, sampai });
+      if (!hasil.diubah) {
+        console.error(`Status akun ${email} tidak bisa diubah (status sekarang: ${pengguna.status}).`);
+        return 1;
+      }
+      recordEvent({
+        action: 'akun_dibatasi', outcome: status,
+        detail: `${hasil.rujukan}${hari > 0 ? ` ${hari}h` : ''}`.slice(0, 120),
+      });
+      cetak(cariPengguna(email));
+      if (!keteranganStatus(status).bisaMasuk) {
+        console.log(`  Sesi diputus: ${hasil.sesi_diputus}`);
+        console.log('');
+      }
+      return 0;
     }
 
     default:

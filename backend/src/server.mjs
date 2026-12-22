@@ -25,6 +25,8 @@ import { jalankanPutaran } from './sentinel/pengirim.mjs';
 // tinjauan. Logikanya di modul terpisah supaya bisa diuji tanpa server HTTP.
 import { bersihkanAkunKedaluwarsa } from './purge-akun.mjs';
 import { sweepRateLimit } from './rate-limit.mjs';
+import { cocokkanPesanan } from './checkout.mjs';
+import { kirimPengingatLangganan } from './pengingat-langganan.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -488,6 +490,27 @@ function scheduleSentinel() {
   }, config.sentinelIntervalMs).unref();
 }
 
+/**
+ * Pembayaran: cocokkan pesanan yang menunggu dengan Midtrans tiap 10 menit,
+ * lalu kirim pengingat untuk langganan yang hampir berakhir. Dijadwalkan ulang
+ * setelah selesai, jadi dua putaran tidak pernah berjalan bersamaan.
+ */
+function jadwalkanPembayaran(jeda) {
+  setTimeout(async () => {
+    try {
+      const r = await cocokkanPesanan();
+      if (r.dibayar || r.kedaluwarsa || r.gagal) {
+        console.log(`[pesanan] ${r.diperiksa} diperiksa, ${r.dibayar} dibayar, ${r.kedaluwarsa} kedaluwarsa, ${r.gagal} gagal`);
+      }
+      const terkirim = await kirimPengingatLangganan();
+      if (terkirim) console.log(`[langganan] ${terkirim} pengingat terkirim`);
+    } catch (err) {
+      console.error('[pesanan] putaran gagal:', err?.message ?? err);
+    }
+    jadwalkanPembayaran(600_000);
+  }, jeda).unref();
+}
+
 // ── HANYA JALAN KALAU ADA YANG PERLU DIKIRIM ────────────────────────────────
 // Worker tanpa tujuan tidak ada gunanya: ia hanya membuka database setiap
 // 15 detik untuk menemukan antrean kosong. Kalau SENTINEL_TUJUAN_URL belum
@@ -542,6 +565,7 @@ function startListener(host, label) {
 if (dijalankanLangsung) {
   startListener('127.0.0.1', 'IPv4');
   startListener('::1', 'IPv6');
+  jadwalkanPembayaran(30_000);
 
   console.log(`[startup] database: ${config.dbPath}`);
   console.log(`[startup] origin diizinkan: ${config.allowedOrigins.join(', ') || '(tidak ada)'}`);

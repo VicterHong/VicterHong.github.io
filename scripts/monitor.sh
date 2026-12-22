@@ -85,9 +85,12 @@ fi
 
 # ── 5. Swap ─────────────────────────────────────────────────────────────────
 # Tanda paling jelas bahwa RAM sudah tidak cukup.
+# Nilai dibulatkan per 500 MB supaya angka yang bergerak sedikit (3903 → 3801)
+# tidak dianggap "masalah baru" dan memicu pesan berulang.
 SWAP=$(free -m | awk '/Swap:/ {print $3}')
 if [ -n "$SWAP" ] && [ "$SWAP" -ge "$SWAP_WARN_MB" ] 2>/dev/null; then
-  catat "🧠 Swap ${SWAP} MB terpakai (ambang ${SWAP_WARN_MB} MB)"
+  SWAP_BUCKET=$(( SWAP / 500 * 500 ))
+  catat "🧠 Swap ≥ ${SWAP_BUCKET} MB terpakai (ambang ${SWAP_WARN_MB} MB)"
 fi
 
 # ── 6. Load average ─────────────────────────────────────────────────────────
@@ -98,14 +101,23 @@ if [ -n "$LOAD" ] && [ "$LOAD" -ge "$LOAD_WARN" ] 2>/dev/null; then
 fi
 
 # ── Kirim notifikasi ────────────────────────────────────────────────────────
-# Hanya kalau ada MASALAH BARU. Bandingkan dengan yang sudah dilaporkan.
+# Anti-spam dua lapis:
+#   1) bandingkan JENIS masalah (angka dibuang), bukan teks mentah — swap yang
+#      naik-turun 100 MB tidak lagi dianggap masalah baru;
+#   2) kalau jenisnya sama, kirim ulang paling cepat setiap 6 jam.
+COOLDOWN_FILE="$STATE_DIR/last_alert.epoch"
+COOLDOWN_SECONDS=21600
 SEKARANG=$(printf '%s\n' "${MASALAH[@]:-}" | sort)
+KUNCI=$(printf '%s\n' "${MASALAH[@]:-}" | sed -E 's/[0-9]+//g' | sort)
+SEKARANG_TS=$(date +%s)
 
 if [ ${#MASALAH[@]} -gt 0 ]; then
   SEBELUMNYA=$(cat "$STATE_FILE" 2>/dev/null || echo "")
+  TERAKHIR=$(cat "$COOLDOWN_FILE" 2>/dev/null || echo 0)
+  case "$TERAKHIR" in ''|*[!0-9]*) TERAKHIR=0 ;; esac
+  JEDA=$(( SEKARANG_TS - TERAKHIR ))
 
-  # Kirim hanya kalau daftarnya BERBEDA dari yang terakhir dilaporkan.
-  if [ "$SEKARANG" != "$SEBELUMNYA" ]; then
+  if [ "$KUNCI" != "$SEBELUMNYA" ] || [ "$JEDA" -ge "$COOLDOWN_SECONDS" ]; then
     if [ -n "$TOKEN" ] && [ -n "$CHAT" ]; then
       PESAN="⚠️ <b>Pemantauan portfolio-victer</b>
 $(TZ='Asia/Jakarta' date '+%Y-%m-%d %H:%M WIB')
@@ -118,7 +130,8 @@ $(printf '%s\n' "${MASALAH[@]}")"
         -d "parse_mode=HTML" \
         --data-urlencode "text=${PESAN}" 2>/dev/null
     fi
-    printf '%s\n' "$SEKARANG" > "$STATE_FILE"
+    printf '%s\n' "$KUNCI" > "$STATE_FILE"
+    printf '%s' "$SEKARANG_TS" > "$COOLDOWN_FILE"
   fi
 else
   # Semua sehat. Kalau sebelumnya ada masalah, kirim kabar pulih.
@@ -133,7 +146,7 @@ else
 $(TZ='Asia/Jakarta' date '+%Y-%m-%d %H:%M WIB')
 Website, API, layanan, disk, swap, load — semua sehat." 2>/dev/null
     fi
-    rm -f "$STATE_FILE"
+    rm -f "$STATE_FILE" "$COOLDOWN_FILE"
   fi
 fi
 
