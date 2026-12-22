@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panduan klien | VIVASTIC</title>
-<meta name="description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
+<meta name="description" content="Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.">
 <meta name="author" content="VIVASTIC">
 <meta name="theme-color" content="#f3f0e9">
 <meta name="robots" content="index, follow">
@@ -16,7 +16,7 @@
 <link rel="manifest" href="/assets/site.webmanifest">
 
 <meta property="og:title" content="Panduan klien, VIVASTIC">
-<meta property="og:description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
+<meta property="og:description" content="Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
 <meta property="og:image:width" content="1200">
@@ -27,14 +27,14 @@
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Panduan klien, VIVASTIC">
-<meta name="twitter:description" content="Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.">
+<meta name="twitter:description" content="Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Panduan klien VIVASTIC",
-  "description": "Cara masuk, meminta token, memilih paket dan memeriksa pembayaran di VIVASTIC.",
+  "description": "Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.",
   "inLanguage": "id-ID",
   "author": { "@type": "Person", "name": "VIVASTIC" },
   "publisher": { "@type": "Person", "name": "VIVASTIC" }
@@ -51,6 +51,7 @@
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <script type="module" src="/assets/js/navigation.js"></script>
 <link rel="stylesheet" href="assets/css/publication.css">
+<link rel="stylesheet" href="assets/css/panel.css">
 <link rel="stylesheet" href="assets/css/docs.css">
 </head>
 <body class="public-page publication">
@@ -97,192 +98,469 @@
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
 <main id="konten-utama" class="paper guide" tabindex="-1">
-  <header class="paper-head">
-    <div class="paper-title">
+  <header class="guide-head">
+    <div class="guide-title">
       <h1>Panduan <em>klien</em></h1>
-      <p>Mulai dari membuka studi kasus sampai memastikan pembayaran Anda sudah tercatat.</p>
+      <p>Dari membuat akun sampai memeriksa pembayaran dan menghubungkan API.</p>
+      <search class="guide-search">
+        <label for="cari">Cari dalam panduan</label>
+        <div>
+          <input id="cari" type="search" placeholder="Sandi, token, invoice" autocomplete="off" enterkeyhint="search">
+          <button type="button" hidden>Hapus</button>
+        </div>
+        <p role="status"></p>
+      </search>
       <nav aria-label="Bacaan terkait">
         <a href="/klien">Proyek Saya</a>
         <a href="/changelog">Catatan rilis</a>
       </nav>
     </div>
-    <search class="guide-search" hidden>
-      <label for="cari">Cari dalam panduan</label>
-      <div>
-        <input id="cari" type="search" placeholder="Sandi, token, invoice" autocomplete="off" enterkeyhint="search">
-        <button type="button" hidden>Hapus</button>
+    <div class="dek" aria-hidden="true">
+      <div class="dek-piringan">
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100"/><text x="100" y="66">Panduan</text><text class="kecil" x="100" y="150">Vivastic</text><circle class="lubang" cx="100" cy="100" r="5"/></svg>
       </div>
-      <p role="status"></p>
-    </search>
+      <img class="dek-lengan" src="/assets/img/lengan.webp" alt="" width="1200" height="360">
+    </div>
   </header>
 
   <div class="guide-layout">
-    <nav class="guide-index" aria-label="Daftar isi">
-      <a href="#mulai">Akun</a>
-      <a href="#menggunakan-token">Akses proyek</a>
-      <a href="#paket">Paket dan pembayaran</a>
-      <a href="#keamanan">Keamanan</a>
-      <a href="#masalah">Kendala umum</a>
-      <a href="#tim-teknis">Integrasi</a>
-      <a href="#kontak">Bantuan</a>
-      <button type="button" hidden>Cetak panduan</button>
-    </nav>
+    <div class="guide-rak">
+      <nav class="guide-index" aria-label="Daftar isi">
+        <ul>
+        <li><a href="#mulai">Akun</a>
+          <ul><li><a href="#belum-punya-akun">Membuat akun</a></li><li><a href="#cara-login">Masuk dengan email</a></li><li><a href="#metode-lain">Google, Microsoft, GitHub, LinkedIn dan SSO</a></li><li><a href="#passkey">Masuk dengan passkey</a></li><li><a href="#lupa-sandi">Mengatur ulang sandi</a></li><li><a href="#profil">Mengubah profil</a></li><li><a href="#preferensi-email">Memilih email yang diterima</a></li><li><a href="#hapus-akun">Menghapus akun</a></li></ul></li>
+        <li><a href="#menggunakan-token">Akses proyek</a>
+          <ul><li><a href="#tanpa-akun">Yang bisa dibaca tanpa akun</a></li><li><a href="#apa-itu-token">Kapan saya perlu token?</a></li><li><a href="#cara-dapat">Meminta akses</a></li><li><a href="#langkah-akses">Membuka materi privat</a></li><li><a href="#sesi">Masa akses dan batas pemakaian</a></li></ul></li>
+        <li><a href="#paket">Paket dan pembayaran</a>
+          <ul><li><a href="#beda-paket">Apa yang bisa saya buka?</a></li><li><a href="#tabel-paket">Perbandingan paket</a></li><li><a href="#pilih-paket">Akses atau pembuatan website?</a></li><li><a href="#pembayaran">Membeli paket dan memeriksa pesanan</a></li><li><a href="#status-pesanan">Arti status pesanan</a></li><li><a href="#perpanjangan">Memperpanjang akses</a></li><li><a href="#ganti-paket">Naik atau turun paket</a></li><li><a href="#pengembalian-dana">Meminta pengembalian dana</a></li><li><a href="#invoice">Meminta invoice internasional</a></li></ul></li>
+        <li><a href="#keamanan">Keamanan</a>
+          <ul><li><a href="#verifikasi-dua-langkah">Mengaktifkan verifikasi dua langkah</a></li><li><a href="#kode-pemulihan">Menyimpan kode pemulihan</a></li><li><a href="#sesi-aktif">Memeriksa perangkat yang masuk</a></li><li><a href="#lapisan">Cara akses Anda dijaga</a></li><li><a href="#status-akun">Arti status akun</a></li><li><a href="#auto-revoke">Kapan token dicabut otomatis</a></li><li><a href="#privasi">Yang tersimpan di browser</a></li></ul></li>
+        <li><a href="#masalah">Kendala umum</a>
+          <ul><li><a href="#verifikasi-lama">Verifikasi tidak selesai</a></li><li><a href="#token-ditolak">Token ditolak</a></li><li><a href="#konten-tidak-lengkap">Bisa melihat nama berkas, tetapi isinya kosong</a></li><li><a href="#email-tidak-masuk">Email tidak masuk</a></li><li><a href="#akun-terkunci">Akun terkunci sementara</a></li><li><a href="#ganti-perangkat">Pindah perangkat</a></li></ul></li>
+        <li><a href="#tim-teknis">Integrasi</a>
+          <ul><li><a href="#validasi-token">Memeriksa token lewat API</a></li><li><a href="#kode-proyek">Nama proyek yang dipakai API</a></li><li><a href="#baca-materi">Membaca materi privat</a></li><li><a href="#kode-kesalahan">Kode kesalahan</a></li><li><a href="#batas-laju">Batas permintaan</a></li><li><a href="#cek-kesehatan">Memeriksa layanan</a></li><li><a href="#dokumentasi-lengkap">Contoh untuk bahasa lain</a></li></ul></li>
+        <li><a href="#kontak">Bantuan</a>
+          <ul><li><a href="#hubungi-kael">Tulis ke Kael</a></li><li><a href="#pengaduan">Mengajukan pengaduan</a></li></ul></li>
+        </ul>
+      </nav>
+    </div>
     <div class="guide-copy">
       <div class="guide-empty" hidden>
         <h2>Tidak ada hasil</h2>
         <p>Coba satu kata, misalnya <button type="button">token</button> atau <button type="button">pesanan</button>. Anda juga bisa <a href="#kontak">menulis ke Kael</a>.</p>
       </div>
-      <section>
-        <h2 id="mulai">Akun</h2>
-        <div>
-          <h3 id="cara-login">Masuk dengan email</h3>
-          <p>Buka <a href="/sign-in">Masuk</a>, isi email dan sandi, lalu lanjutkan. Jika Anda mengaktifkan verifikasi dua langkah, masukkan kode dari aplikasi autentikator. Di <a href="/klien">Proyek Saya</a>, pilih sampul atau daftar untuk menelusuri koleksi.</p>
-        </div>
-        <div>
-          <h3 id="metode-lain">Google, Microsoft, GitHub, LinkedIn dan SSO</h3>
-          <p>Pilih layanan yang Anda gunakan saat mendaftar dan selesaikan konfirmasi di sana. Untuk akun kantor, pilih SSO jika organisasi Anda sudah terhubung. Jika halaman masih menunggu, periksa jendela masuk yang baru terbuka.</p>
-        </div>
-        <div>
-          <h3 id="belum-punya-akun">Membuat akun</h3>
-          <p>Gunakan <a href="/sign-up">Daftar</a> dengan email yang bisa Anda buka. Ikuti petunjuk verifikasi yang muncul. Anda juga bisa membaca <a href="/home#utqvwf">ringkasan proyek</a> tanpa masuk.</p>
-        </div>
-        <div>
-          <h3 id="lupa-sandi">Mengatur ulang sandi</h3>
-          <p>Masukkan alamat akun di <a href="/lupa-sandi">Lupa sandi</a>. Buka tautan pemulihan terbaru di email Anda dan buat sandi baru sepanjang 12 sampai 200 karakter. Jika Anda biasa masuk lewat penyedia lain, pulihkan akun di layanan tersebut.</p>
-        </div>
-      </section>
+<section>
+<h2 id="mulai">Akun</h2>
+<p class="pembuka">Studi kasus bisa dibaca tanpa akun. Akun diperlukan untuk membuka metrik, membeli paket dan menyimpan hak akses Anda.</p>
+<div>
+<h3 id="belum-punya-akun">Membuat akun</h3>
+<ol class="langkah">
+<li><strong>Buka halaman <a href="/sign-up">Daftar</a>.</strong> Isi nama, email yang bisa Anda buka dan sandi. Anda juga bisa memilih Google, Microsoft, GitHub, LinkedIn atau SSO perusahaan.</li>
+<li><strong>Buat sandi 12 sampai 200 karakter.</strong> Hindari sandi umum, deretan angka saja atau satu karakter yang diulang. Ketik sekali lagi di kolom konfirmasi.</li>
+<li><strong>Masuk dengan akun baru.</strong> Akun langsung aktif. Buka <a href="/klien">Proyek Saya</a> untuk melihat proyek dan kuota Anda.</li>
+</ol>
+</div>
+<div>
+<h3 id="cara-login">Masuk dengan email</h3>
+<ol class="langkah">
+<li><strong>Buka halaman <a href="/sign-in">Masuk</a>.</strong> Isi email dan sandi, lalu lanjutkan.</li>
+<li><strong>Masukkan kode enam digit jika diminta.</strong> Kode ini muncul kalau verifikasi dua langkah aktif di akun Anda.</li>
+<li><strong>Pilih proyek yang ingin dibaca.</strong> Di Proyek Saya, tampilannya bisa berupa daftar atau sampul.</li>
+</ol>
+<p>Sesi berlaku 24 jam. Setelah itu Anda diminta masuk lagi.</p>
+</div>
+<div>
+<h3 id="metode-lain">Google, Microsoft, GitHub, LinkedIn dan SSO</h3>
+<p>Pilih layanan yang Anda gunakan saat mendaftar dan selesaikan konfirmasi di sana. Kalau halaman masih menunggu, periksa jendela masuk yang baru terbuka.</p>
+<p>Untuk akun kantor, pilih SSO jika organisasi Anda sudah terhubung. Hak akses mengikuti email yang dikirim penyedia identitas organisasi Anda.</p>
+<p>Masuk lewat halaman Masuk tidak membuat akun baru. Kalau akunnya belum ada, Anda diarahkan ke halaman Daftar.</p>
+</div>
+<div>
+<h3 id="passkey">Masuk dengan passkey</h3>
+<p>Passkey memakai sidik jari, wajah atau PIN perangkat, jadi Anda tidak perlu mengetik sandi. Tambahkan dari <a href="/keamanan">Keamanan akun</a> di perangkat yang ingin dipakai, lalu beri konfirmasi saat browser memintanya.</p>
+<p>Tambahkan passkey di lebih dari satu perangkat atau simpan cara masuk lain, supaya Anda tetap bisa masuk kalau satu perangkat hilang.</p>
+</div>
+<div>
+<h3 id="lupa-sandi">Mengatur ulang sandi</h3>
+<ol class="langkah">
+<li><strong>Buka <a href="/lupa-sandi">Lupa sandi</a> dan isi email akun Anda.</strong> Halaman ini selalu menampilkan pesan yang sama, supaya orang lain tidak bisa memeriksa email siapa yang terdaftar.</li>
+<li><strong>Buka tautan di email terbaru.</strong> Tautan berlaku satu jam dan hanya bisa dipakai sekali. Permintaan baru membatalkan tautan sebelumnya.</li>
+<li><strong>Buat sandi baru.</strong> Jika verifikasi dua langkah aktif, kodenya tetap diminta.</li>
+</ol>
+<p>Jika Anda biasa masuk lewat Google, Microsoft, GitHub atau LinkedIn, pulihkan akun di layanan tersebut.</p>
+</div>
+<div>
+<h3 id="profil">Mengubah profil</h3>
+<p>Di <a href="/keamanan">Pengaturan akun</a>, ubah nama, organisasi dan foto. Foto menerima JPG, PNG, WebP atau AVIF sampai 4 MB dengan sisi terpendek minimal 200 piksel. Email tidak bisa diubah sendiri karena dipakai untuk masuk. <a href="#kontak">Hubungi Kael</a> kalau perlu menggantinya.</p>
+</div>
+<div>
+<h3 id="preferensi-email">Memilih email yang diterima</h3>
+<p>Di <a href="/keamanan#panelNotif">Preferensi email</a>, nyalakan atau matikan kabar produk dan promosi. Perubahannya langsung tersimpan. Email pembayaran tetap dikirim karena berisi konfirmasi dan pengingat masa akses.</p>
+</div>
+<div>
+<h3 id="hapus-akun">Menghapus akun</h3>
+<ol class="langkah">
+<li><strong>Buka <a href="/keamanan">Pengaturan akun</a> dan pilih Hapus akun.</strong> Masukkan kode verifikasi dua langkah jika fitur itu aktif.</li>
+<li><strong>Ketik kode enam digit dari email.</strong> Kodenya berlaku 15 menit.</li>
+<li><strong>Tunggu masa pemulihan 30 hari.</strong> Selama itu akun tidak bisa dipakai, tetapi bisa dipulihkan dari halaman Masuk. Setelahnya data pribadi dihapus dan tidak bisa dikembalikan.</li>
+</ol>
+<p>Catatan pembayaran tetap disimpan sesuai <a href="/privasi#penyimpanan">kewajiban pembukuan</a>.</p>
+</div>
+</section>
 
-      <section>
-        <h2 id="menggunakan-token">Akses proyek</h2>
-        <div>
-          <h3 id="apa-itu-token">Kapan saya perlu token?</h3>
-          <p>Token membuka materi privat untuk proyek tertentu. Untuk membaca ringkasan atau mencoba <a href="/home#aura">demo AURA X1</a>, Anda tidak memerlukan token. Demo itu juga bisa dipakai untuk menyusun brief website produk Anda.</p>
-        </div>
-        <div>
-          <h3 id="cara-dapat">Meminta akses</h3>
-          <p>Buka <a href="/s/e7kz4swubfvg/#locked">MINA</a> atau <a href="/s/zsvjp554dkt4/#locked">Spareparts Inventory</a>. Pilih <strong>Minta akses</strong>, lengkapi data dan kirim permintaan. Jika disetujui, token akan dikirim ke email yang Anda cantumkan.</p>
-          <p>Untuk WhatsApp Family Assistant, <a href="/home#briefForm">ceritakan kebutuhan integrasi Anda</a> langsung kepada Kael. Sertakan alur yang ingin Anda jalankan dan siapa yang akan menggunakannya.</p>
-        </div>
-        <div>
-          <h3 id="langkah-akses">Membuka materi privat</h3>
-          <p>Ikuti tautan proyek dalam email persetujuan. Tempel token di bagian terkunci, lalu selesaikan verifikasi yang diminta. Materi yang tersedia akan terbuka sesuai hak paket dan izin pada token Anda.</p>
-        </div>
-        <div>
-          <h3 id="sesi">Masa akses</h3>
-          <p>Jika sesi browser sudah berakhir, masukkan kembali token yang masih berlaku. Jika masa izin pada email persetujuan sudah lewat, minta akses baru dari halaman proyek yang sama.</p>
-        </div>
-      </section>
+<section>
+<h2 id="menggunakan-token">Akses proyek</h2>
+<p class="pembuka">Ringkasan proyek terbuka untuk semua orang. Kode, catatan arsitektur dan rincian internal dibuka dengan paket atau token.</p>
+<div>
+<h3 id="tanpa-akun">Yang bisa dibaca tanpa akun</h3>
+<p>Buka <a href="/home#utqvwf">studi kasus</a>, <a href="/arsip">arsip latihan</a> dan <a href="/home#aura">demo AURA X1</a> kapan saja. Demo itu juga bisa dipakai untuk menyusun brief website produk Anda.</p>
+</div>
+<div>
+<h3 id="apa-itu-token">Kapan saya perlu token?</h3>
+<p>Token membuka materi privat untuk proyek yang disebutkan di dalamnya, <strong>sesuai hak paket</strong> dan izin yang disetujui. Bentuknya seperti ini:</p>
+<div class="kode" data-kode><pre tabindex="0"><code>VP-XXXX-XXXX-XXXX-XXXX</code></pre></div>
+<p>Untuk membaca ringkasan, metrik atau mencoba demo, Anda tidak memerlukan token.</p>
+</div>
+<div>
+<h3 id="cara-dapat">Meminta akses</h3>
+<ol class="langkah">
+<li><strong>Buka halaman proyeknya.</strong> Formulir tersedia di <a href="/s/e7kz4swubfvg/#locked">MINA</a> dan <a href="/s/zsvjp554dkt4/#locked">Spareparts Inventory</a>.</li>
+<li><strong>Pilih Minta akses dan lengkapi isian.</strong> Tulis bagian yang ingin Anda periksa dan untuk apa hasilnya dipakai.</li>
+<li><strong>Periksa email Anda.</strong> Jika disetujui, token dikirim ke alamat yang Anda cantumkan bersama masa berlakunya.</li>
+</ol>
+<p>Untuk WhatsApp Family Assistant, <a href="/home#briefForm">ceritakan kebutuhan integrasi Anda</a> langsung kepada Kael.</p>
+</div>
+<div>
+<h3 id="langkah-akses">Membuka materi privat</h3>
+<ol class="langkah">
+<li><strong>Ikuti tautan proyek di email persetujuan.</strong> Halamannya langsung menuju bagian terkunci.</li>
+<li><strong>Tempel token, lalu selesaikan pemeriksaan keamanan.</strong> Biasanya cukup menunggu beberapa detik.</li>
+<li><strong>Masukkan kode verifikasi dua langkah jika diminta.</strong> Ini terjadi kalau token diterbitkan untuk akun yang mengaktifkan fitur itu.</li>
+</ol>
+<p>Membuka proyek dengan token tidak mengeluarkan Anda dari akun yang sedang masuk di browser yang sama.</p>
+</div>
+<div>
+<h3 id="sesi">Masa akses dan batas pemakaian</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Batas pemakaian token"><table>
+<thead><tr><th scope="col">Yang dihitung</th><th scope="col">Batas</th><th scope="col">Kalau terlewati</th></tr></thead>
+<tbody>
+<tr><td>Sesi setelah token diterima</td><td>24 jam</td><td>Masukkan lagi token yang masih berlaku</td></tr>
+<tr><td>Perangkat bersamaan</td><td>3 perangkat</td><td>Sesi paling lama berakhir</td></tr>
+<tr><td>Jaringan berbeda</td><td>3 alamat IP dalam 24 jam</td><td>Token dicabut otomatis</td></tr>
+<tr><td>Permintaan data</td><td>30 per menit</td><td>Token dicabut otomatis</td></tr>
+<tr><td>Masa berlaku token</td><td>Tertulis di email persetujuan</td><td>Minta akses baru dari halaman proyek</td></tr>
+</tbody></table></div>
+<p>Berpindah antara Wi-Fi dan data seluler bisa terhitung sebagai jaringan berbeda. Pakai jaringan yang sama saat membaca kode.</p>
+</div>
+</section>
 
-      <section>
-        <h2 id="paket">Paket dan pembayaran</h2>
-        <div>
-          <h3 id="beda-paket">Apa yang bisa saya buka?</h3>
-          <dl>
-            <dt>Sleeve Plan</dt>
-            <dd>Baca metrik tiga proyek secara gratis. Bintang GitHub yang terverifikasi memberi dua slot tambahan. Membaca ulang proyek yang sama tidak menghabiskan slot.</dd>
-            <dt>Tracklist Plan</dt>
-            <dd>Periksa metrik semua proyek dan daftar berkas di repositori. Tersedia satu token per bulan.</dd>
-            <dt>Master Plan</dt>
-            <dd>Baca isi kode untuk meninjau implementasi. Paket ini mencakup lima token per bulan. Hak baca tidak mencakup izin pakai ulang.</dd>
-            <dt>Studio Plan</dt>
-            <dd>Bahas lisensi penggunaan kode, integrasi dan <a href="/pricing#studio-demo">demo website untuk merek Anda</a>. Ruang lingkup dan <a href="/pricing#dukungan">SLA tertulis</a> disepakati bersama.</dd>
-          </dl>
-        </div>
-        <div>
-          <h3 id="pilih-paket">Akses atau pembuatan website?</h3>
-          <p>Jika Anda ingin menilai hasil kerja atau memeriksa kode, <a href="/pricing#paket">bandingkan paket akses</a>. Jika Anda ingin Kael membuat website baru, <a href="/home#briefForm">kirim brief proyek</a> untuk mendapatkan penawaran terpisah.</p>
-        </div>
-        <div>
-          <h3 id="pembayaran">Memeriksa pesanan Midtrans</h3>
-          <p>Setelah membayar dalam rupiah, buka <a href="/pesanan">Cek pesanan</a> dan masukkan nomor dari tanda terima jika belum terisi. Jika status masih menunggu, periksa lagi sebelum membuat pesanan baru. Setelah terkonfirmasi, buka <a href="/klien">Proyek Saya</a> untuk melihat paket dan kuota.</p>
-          <p>Jika saldo sudah terpotong tetapi akses belum berubah, <a href="#kontak">kirim nomor pesanan</a> beserta waktu transaksi. Untuk pembatalan, lihat <a href="/syarat#berhenti">ketentuan langganan</a>.</p>
-        </div>
-        <div>
-          <h3 id="invoice">Meminta invoice internasional</h3>
-          <p>Isi <a href="/pricing#international" lang="en">International invoices</a>, lalu kirim draf dari aplikasi email Anda. Stripe Link dan Bitcoin adalah preferensi yang bisa Anda ajukan. Tunggu konfirmasi metode, mata uang, biaya dan total sebelum membayar. Mengirim email belum memindahkan dana.</p>
-        </div>
-      </section>
+<section>
+<h2 id="paket">Paket dan pembayaran</h2>
+<p class="pembuka">Paket akses untuk membaca hasil kerja dan kode yang sudah ada. Pembuatan website atau sistem baru memakai penawaran terpisah.</p>
+<div>
+<h3 id="beda-paket">Apa yang bisa saya buka?</h3>
+<dl>
+<dt>Sleeve Plan</dt>
+<dd>Baca metrik tiga proyek secara gratis. Bintang GitHub yang terverifikasi memberi dua slot tambahan. Membaca ulang proyek yang sama tidak menghabiskan slot.</dd>
+<dt>Tracklist Plan</dt>
+<dd>Periksa metrik semua proyek dan daftar berkas di repositori. Tersedia satu token per bulan.</dd>
+<dt>Master Plan</dt>
+<dd>Baca isi kode untuk meninjau implementasi. Paket ini mencakup lima token per bulan. Hak baca tidak mencakup izin pakai ulang.</dd>
+<dt>Studio Plan</dt>
+<dd>Bahas lisensi penggunaan kode, integrasi dan <a href="/pricing#studio-demo">demo website untuk merek Anda</a>. Ruang lingkup dan <a href="/pricing#dukungan">SLA tertulis</a> disepakati bersama.</dd>
+</dl>
+</div>
+<div>
+<h3 id="tabel-paket">Perbandingan paket</h3>
+<div class="tabel" id="tabelPaket" tabindex="0" role="region" aria-label="Perbandingan paket" aria-busy="true"><table>
+<thead><tr><th scope="col">Hak akses</th><th scope="col">Sleeve</th><th scope="col">Tracklist</th><th scope="col">Master</th><th scope="col">Studio</th></tr></thead>
+<tbody class="tunggu" aria-hidden="true"><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr><tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr></tbody></table></div>
+<p class="tabel-catatan" role="status">Harga dan rincian terbaru ada di <a href="/pricing">halaman harga</a>.</p>
+</div>
+<div>
+<h3 id="pilih-paket">Akses atau pembuatan website?</h3>
+<p>Jika Anda ingin menilai hasil kerja atau memeriksa kode, <a href="/pricing#paket">bandingkan paket akses</a>. Jika Anda ingin Kael membuat website baru, <a href="/home#briefForm">kirim brief proyek</a> untuk mendapatkan penawaran terpisah.</p>
+</div>
+<div>
+<h3 id="pembayaran">Membeli paket dan memeriksa pesanan</h3>
+<ol class="langkah">
+<li><strong>Masuk, lalu pilih paket di <a href="/pricing#paket">halaman harga</a>.</strong> Pembelian terhubung ke akun yang sedang masuk. Jika verifikasi dua langkah aktif, kodenya diminta sebelum membayar.</li>
+<li><strong>Selesaikan pembayaran di Midtrans.</strong> Metode yang tersedia dan totalnya muncul di sana. Pesanan berlaku 24 jam.</li>
+<li><strong>Periksa status di <a href="/pesanan">Cek pesanan</a>.</strong> Setelah pembayaran diterima, paket aktif sendiri dan muncul di Proyek Saya.</li>
+</ol>
+</div>
+<div>
+<h3 id="status-pesanan">Arti status pesanan</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Status pesanan"><table>
+<thead><tr><th scope="col">Status</th><th scope="col">Yang terjadi</th><th scope="col">Yang perlu dilakukan</th></tr></thead>
+<tbody>
+<tr><td>Menunggu konfirmasi</td><td>Midtrans belum mengirim hasil akhir</td><td>Tunggu dan periksa lagi. Jangan membayar dua kali</td></tr>
+<tr><td>Pembayaran diterima</td><td>Paket aktif di akun pemesan</td><td>Buka Proyek Saya</td></tr>
+<tr><td>Pembayaran gagal</td><td>Transaksi ditolak atau dibatalkan</td><td>Buat pesanan baru. Hubungi Kael jika saldo terpotong</td></tr>
+<tr><td>Pesanan kedaluwarsa</td><td>Lewat 24 jam tanpa pembayaran</td><td>Buat pesanan baru</td></tr>
+<tr><td>Dana dikembalikan</td><td>Akses dari pembayaran itu berakhir</td><td>Tunggu dana sesuai metode pembayaran</td></tr>
+</tbody></table></div>
+<p>Jika saldo sudah terpotong tetapi akses belum berubah, <a href="#kontak">kirim nomor pesanan</a> beserta waktu transaksi.</p>
+</div>
+<div>
+<h3 id="perpanjangan">Memperpanjang akses</h3>
+<p>Tidak ada penagihan otomatis. Anda menerima satu pengingat lewat email tujuh hari sebelum akses berakhir. Tombol perpanjang di halaman harga terbuka mulai 14 hari sebelumnya, dan masa barunya disambung dari tanggal berakhir yang lama.</p>
+<p>Jika tidak diperpanjang, akses berhenti saat masanya habis.</p>
+</div>
+<div>
+<h3 id="ganti-paket">Naik atau turun paket</h3>
+<p>Paket yang lebih tinggi berlaku setelah pembayaran diterima. Sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harga normal keduanya.</p>
+<p>Paket yang lebih rendah bisa dibeli setelah paket yang berjalan berakhir. Rinciannya ada di <a href="/syarat#langganan">ketentuan langganan</a>.</p>
+</div>
+<div>
+<h3 id="pengembalian-dana">Meminta pengembalian dana</h3>
+<p>Pembelian pertama bisa dikembalikan penuh dalam tujuh hari sejak tanggal pembayaran, tanpa perlu menjelaskan alasan. Kirim email dari alamat akun Anda dan sebutkan nomor pesanannya.</p>
+<p>Dana kembali ke metode yang sama dalam 7 sampai 14 hari kerja, tergantung penyedia pembayaran. Akses dan token dari pembayaran itu berakhir saat dana dikembalikan. Baca <a href="/syarat#pengembalian">ketentuan pengembalian</a>.</p>
+</div>
+<div>
+<h3 id="invoice">Meminta invoice internasional</h3>
+<p>Isi <a href="/pricing#international" lang="en">International invoices</a>, lalu kirim draf dari aplikasi email Anda. Stripe Link dan Bitcoin adalah preferensi yang bisa Anda ajukan. Tunggu konfirmasi metode, mata uang, biaya dan total sebelum membayar. Mengirim email belum memindahkan dana.</p>
+</div>
+</section>
 
-      <section>
-        <h2 id="keamanan">Keamanan</h2>
-        <div>
-          <h3 id="lapisan">Menjaga akses akun</h3>
-          <p>Di <a href="/keamanan">Keamanan akun</a>, periksa sesi aktif, tambahkan passkey jika perangkat mendukungnya atau aktifkan verifikasi dua langkah. Simpan kode pemulihan di tempat pribadi yang tetap bisa Anda buka jika ponsel hilang.</p>
-        </div>
-        <div>
-          <h3 id="status-akun">Arti status akun</h3>
-          <dl>
-            <dt>Dibatasi</dt>
-            <dd>Anda masih bisa masuk dan membaca kembali metrik yang pernah dibuka. Penggunaan kuota baru dan penerbitan token dibatasi.</dd>
-            <dt>Ditangguhkan</dt>
-            <dd>Akses masuk dihentikan sementara. Periksa waktu berakhirnya penangguhan pada pemberitahuan akun.</dd>
-            <dt>Diblokir</dt>
-            <dd>Akses dihentikan secara permanen. Mengatur ulang sandi tidak membuka blokir.</dd>
-          </dl>
-          <p>Setelah identitas Anda terverifikasi, lihat alasan dan referensi pada pemberitahuan. Jika tersedia, gunakan petunjuk peninjauan di sana.</p>
-        </div>
-        <div>
-          <h3 id="auto-revoke">Jika token tersebar</h3>
-          <p>Hentikan pemakaian dan <a href="#kontak">minta pencabutan</a> dengan menyebutkan nama proyek serta email penerima. Jangan sertakan token dalam laporan. Keluar dari browser saja tidak membatalkan token.</p>
-        </div>
-        <div>
-          <h3 id="privasi">Yang tersimpan di browser</h3>
-          <p>Cookie sesi menjaga Anda tetap masuk. Jika Anda mengizinkan browser mengingat pilihan masuk, email dan metode terakhir bisa muncul lagi. Keluar setelah memakai perangkat bersama. Baca <a href="/privasi">kebijakan privasi</a> untuk mengatur pilihan cookie.</p>
-        </div>
-      </section>
+<section>
+<h2 id="keamanan">Keamanan</h2>
+<p class="pembuka">Semua pengaturan di bagian ini ada di <a href="/keamanan">Keamanan akun</a>.</p>
+<div>
+<h3 id="verifikasi-dua-langkah">Mengaktifkan verifikasi dua langkah</h3>
+<ol class="langkah">
+<li><strong>Buka Keamanan akun, lalu pilih Aktifkan di Verifikasi 2 langkah.</strong></li>
+<li><strong>Pindai kode QR dengan aplikasi autentikator.</strong> Google Authenticator, Authy dan 1Password bisa dipakai. Kalau tidak bisa memindai, salin kode manualnya.</li>
+<li><strong>Ketik enam digit yang muncul, lalu simpan kode pemulihan.</strong></li>
+</ol>
+</div>
+<div>
+<h3 id="kode-pemulihan">Menyimpan kode pemulihan</h3>
+<p>Anda mendapat delapan kode. Setiap kode hanya bisa dipakai sekali, dan ini jalan masuk Anda kalau ponsel hilang. Simpan di tempat pribadi yang tetap bisa dibuka tanpa ponsel itu.</p>
+<p>Jika kodenya hilang atau hampir habis, buat set baru dari Keamanan akun. Set lama langsung tidak berlaku.</p>
+</div>
+<div>
+<h3 id="sesi-aktif">Memeriksa perangkat yang masuk</h3>
+<p>Buka tab Sesi aktif untuk melihat jenis perangkat, perkiraan lokasi dan waktu terakhir aktif. Cabut satu perangkat atau semua perangkat lain sekaligus. Alamat IP ditampilkan sebagian.</p>
+<p>Jika ada perangkat yang tidak Anda kenali, cabut sesinya, ganti sandi, lalu aktifkan verifikasi dua langkah.</p>
+</div>
+<div>
+<h3 id="lapisan">Cara akses Anda dijaga</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Perlindungan akses"><table>
+<thead><tr><th scope="col">Perlindungan</th><th scope="col">Gunanya</th></tr></thead>
+<tbody>
+<tr><td>Pemeriksaan bot</td><td>Cloudflare Turnstile menyaring permintaan otomatis sebelum token diperiksa</td></tr>
+<tr><td>Penyimpanan token dan sandi</td><td>Yang disimpan hanya sidik jari kriptografisnya, bukan nilai aslinya</td></tr>
+<tr><td>Kunci sementara</td><td>Sepuluh kali salah sandi mengunci akun selama 15 menit</td></tr>
+<tr><td>Nama penerima di materi privat</td><td>Setiap salinan membawa jejak siapa yang membukanya</td></tr>
+<tr><td>Catatan akses</td><td>Waktu, alamat IP dan perangkat dicatat setiap materi privat dibuka</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 id="status-akun">Arti status akun</h3>
+<dl>
+<dt>Dibatasi</dt>
+<dd>Anda masih bisa masuk dan membaca kembali metrik yang pernah dibuka. Penggunaan kuota baru dan penerbitan token dibatasi.</dd>
+<dt>Ditangguhkan</dt>
+<dd>Akses masuk dihentikan sementara. Periksa waktu berakhirnya penangguhan pada pemberitahuan akun.</dd>
+<dt>Diblokir</dt>
+<dd>Akses dihentikan secara permanen. Mengatur ulang sandi tidak membuka blokir.</dd>
+</dl>
+<p>Setelah identitas Anda terverifikasi, lihat alasan dan referensi pada pemberitahuan. Jika tersedia, gunakan petunjuk peninjauan di sana.</p>
+</div>
+<div>
+<h3 id="auto-revoke">Kapan token dicabut otomatis</h3>
+<p>Token dicabut kalau dipakai dari lebih dari tiga alamat IP dalam 24 jam, mengirim lebih dari 30 permintaan per menit, gagal 12 kali berturut-turut, atau dibuka dari terlalu banyak jenis browser dalam sehari.</p>
+<p>Jika token Anda tersebar, hentikan pemakaian dan <a href="#kontak">minta pencabutan</a> dengan menyebutkan nama proyek serta email penerima. Jangan sertakan token dalam laporan. Keluar dari browser saja tidak membatalkan token.</p>
+</div>
+<div>
+<h3 id="privasi">Yang tersimpan di browser</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Data di browser"><table>
+<thead><tr><th scope="col">Nama</th><th scope="col">Gunanya</th><th scope="col">Bertahan</th></tr></thead>
+<tbody>
+<tr><td><code>portfolio_session</code></td><td>Menjaga Anda tetap masuk ke akun</td><td>24 jam</td></tr>
+<tr><td><code>portfolio_proyek</code></td><td>Menjaga akses proyek setelah token diterima</td><td>24 jam</td></tr>
+<tr><td><code>__Host-portfolio_gate</code></td><td>Menandai pemeriksaan keamanan sudah lulus</td><td>30 menit</td></tr>
+<tr><td><code>portfolio.consent</code></td><td>Mengingat pilihan cookie Anda</td><td>Sampai diubah</td></tr>
+<tr><td><code>ab_visitor</code></td><td>Pengenal acak untuk uji tampilan, hanya dengan izin analitik</td><td>Sampai izin ditarik</td></tr>
+</tbody></table></div>
+<p>Tidak ada cookie iklan. Ubah pilihan lewat tombol Cookie di bagian bawah halaman, atau baca <a href="/privasi">kebijakan privasi</a>. Keluar dari akun setelah memakai perangkat bersama.</p>
+</div>
+</section>
 
-      <section>
-        <h2 id="masalah">Kendala umum</h2>
-        <div>
-          <h3 id="verifikasi-lama">Verifikasi tidak selesai</h3>
-          <p>Pastikan koneksi stabil dan JavaScript diizinkan untuk halaman ini. Jika pemblokir konten menghentikan pemeriksaan keamanan, izinkan pemeriksaan pada situs ini lalu muat ulang.</p>
-        </div>
-        <div>
-          <h3 id="token-ditolak">Token ditolak</h3>
-          <p>Cocokkan nama proyek dengan email persetujuan, periksa tanggal kedaluwarsa dan salin seluruh token tanpa spasi di ujungnya. Jika masih ditolak, catat pesan yang muncul.</p>
-        </div>
-        <div>
-          <h3 id="konten-tidak-lengkap">Bisa melihat nama berkas, tetapi isinya kosong</h3>
-          <p>Cek <a href="#beda-paket">hak baca paket</a> dan izin untuk proyek tersebut. Jika keduanya sudah sesuai, masuk kembali dan buka berkas yang sama. Sertakan nama berkas saat menghubungi Kael.</p>
-        </div>
-        <div>
-          <h3 id="ganti-perangkat">Pindah perangkat</h3>
-          <p>Gunakan metode masuk yang sama di perangkat baru. Periksa sesi di <a href="/keamanan">Keamanan akun</a> dan akhiri sesi lama jika perangkat itu tidak Anda gunakan lagi.</p>
-        </div>
-      </section>
+<section>
+<h2 id="masalah">Kendala umum</h2>
+<p class="pembuka">Mulai dari gejala yang Anda lihat. Kalau belum selesai, kirim langkah terakhir dan pesan yang muncul ke Kael.</p>
+<div>
+<h3 id="verifikasi-lama">Verifikasi tidak selesai</h3>
+<p>Pastikan koneksi stabil dan JavaScript diizinkan untuk halaman ini. Jika pemblokir konten menghentikan pemeriksaan keamanan, izinkan pemeriksaan pada situs ini lalu muat ulang. Mematikan VPN atau berpindah jaringan juga sering membantu.</p>
+</div>
+<div>
+<h3 id="token-ditolak">Token ditolak</h3>
+<ul>
+<li>Salin seluruh token dari email, tanpa spasi di awal atau akhir.</li>
+<li>Cocokkan nama proyek di email dengan halaman yang Anda buka.</li>
+<li>Periksa tanggal kedaluwarsanya.</li>
+<li>Lihat apakah token pernah <a href="#auto-revoke">dicabut otomatis</a>.</li>
+</ul>
+<p>Jika masih ditolak, catat pesan yang muncul sebelum <a href="#kontak">menulis ke Kael</a>.</p>
+</div>
+<div>
+<h3 id="konten-tidak-lengkap">Bisa melihat nama berkas, tetapi isinya kosong</h3>
+<p>Cek <a href="#beda-paket">hak baca paket</a> dan izin untuk proyek tersebut. Tracklist Plan hanya membuka daftar berkas. Jika haknya sudah sesuai, masuk kembali dan buka berkas yang sama. Sertakan nama berkas saat menghubungi Kael.</p>
+</div>
+<div>
+<h3 id="email-tidak-masuk">Email tidak masuk</h3>
+<p>Periksa folder Spam dan Promosi, lalu cari pengirim VIVASTIC. Pastikan alamat yang Anda isi benar. Email kantor kadang menahan pesan otomatis, jadi minta tim TI Anda memeriksanya kalau setelah 10 menit belum ada.</p>
+</div>
+<div>
+<h3 id="akun-terkunci">Akun terkunci sementara</h3>
+<p>Dari satu jaringan, Anda bisa mencoba masuk lima kali dalam 15 menit. Sepuluh kali salah sandi mengunci akun selama 15 menit, dan lima kali salah kode verifikasi menjeda pemeriksaannya selama 15 menit. Tunggu waktunya habis, atau <a href="#lupa-sandi">atur ulang sandi</a> lewat email.</p>
+</div>
+<div>
+<h3 id="ganti-perangkat">Pindah perangkat</h3>
+<p>Gunakan metode masuk yang sama di perangkat baru. Periksa sesi di <a href="/keamanan">Keamanan akun</a> dan akhiri sesi lama jika perangkat itu tidak Anda gunakan lagi. Pindahkan aplikasi autentikator sebelum menghapus ponsel lama, atau siapkan kode pemulihan.</p>
+</div>
+</section>
 
-      <section>
-        <h2 id="tim-teknis">Integrasi</h2>
-        <div>
-          <h3 id="validasi-token">Memeriksa token lewat API</h3>
-          <p>Kirim <code>POST /api/token/validate</code> ke <code>https://portfolio-victer.pages.dev</code> dengan JSON berisi <code>project</code> dan <code>token</code>. Respons yang valid memuat proyek, tingkat akses dan izin. Validasi ini tidak membuat sesi browser.</p>
-          <p>Untuk sesi browser, gunakan <code>POST /api/token/session</code> dengan verifikasi yang diminta. Jika respons berisi <code>perlu_2fa</code>, lanjutkan lewat <code>POST /api/token/2fa</code>.</p>
-        </div>
-        <div>
-          <h3 id="cek-kesehatan">Memeriksa layanan</h3>
-          <p>Gunakan <code>GET /api/health</code> untuk memeriksa apakah proses merespons. Gunakan <code>GET /api/ready</code> untuk memastikan layanan siap menerima permintaan.</p>
-        </div>
-        <div>
-          <h3 id="batas-laju">Batas permintaan</h3>
-          <p>Dalam satu menit, batas validasi token adalah 20 permintaan, pemeriksaan proses 120 dan pemeriksaan kesiapan 30. Jika menerima status 429, ikuti waktu tunggu pada <code>Retry-After</code> sebelum mencoba lagi.</p>
-        </div>
-        <div>
-          <h3 id="dokumentasi-lengkap">Contoh integrasi</h3>
-          <p><a href="#kontak">Minta contoh permintaan dan respons</a> dengan menyebutkan bahasa pemrograman, nama proyek dan data yang ingin Anda baca. Gunakan nilai contoh untuk semua kredensial.</p>
-        </div>
-      </section>
+<section>
+<h2 id="tim-teknis">Integrasi</h2>
+<p class="pembuka">Untuk tim yang memeriksa token dari sistemnya sendiri. Semua alamat memakai HTTPS dan membalas JSON.</p>
+<div>
+<h3 id="validasi-token">Memeriksa token lewat API</h3>
+<p>Kirim <code>POST /api/token/validate</code> dengan <code>project</code> dan <code>token</code>. Panggil dari server Anda supaya token tidak terlihat di browser pengunjung. Pemeriksaan ini tidak membuat sesi.</p>
+<div class="kode" data-kode>
+<pre tabindex="0" data-bahasa="curl"><code>curl -X POST https://portfolio-victer.pages.dev/api/token/validate \
+  -H "Content-Type: application/json" \
+  -d '{"project":"mina","token":"VP-XXXX-XXXX-XXXX-XXXX"}'</code></pre>
+<pre tabindex="0" data-bahasa="JavaScript"><code>const res = await fetch(
+  'https://portfolio-victer.pages.dev/api/token/validate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project: 'mina',
+      token: process.env.VIVASTIC_TOKEN,
+    }),
+  },
+);
+const hasil = await res.json();
+if (!hasil.ok) throw new Error(hasil.error);</code></pre>
+<pre tabindex="0" data-bahasa="Python"><code>import os
+import requests
 
-      <section>
-        <h2 id="kontak">Bantuan</h2>
-        <div>
-          <h3 id="hubungi-kael">Tulis ke Kael</h3>
-          <p>Kirim email ke <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a>. Sebutkan proyek, langkah terakhir yang Anda lakukan dan pesan yang muncul. Samarkan informasi pribadi pada tangkapan layar. Jangan kirim sandi, kode pemulihan atau token.</p>
-        </div>
-      </section>
-      <a class="paper-top" href="#konten-utama">Kembali ke atas</a>
+res = requests.post(
+    "https://portfolio-victer.pages.dev/api/token/validate",
+    json={
+        "project": "mina",
+        "token": os.environ["VIVASTIC_TOKEN"],
+    },
+    timeout=15,
+)
+hasil = res.json()
+if not hasil["ok"]:
+    raise RuntimeError(hasil["error"])</code></pre>
+</div>
+<p>Respons untuk token yang berlaku:</p>
+<div class="kode" data-kode><pre tabindex="0"><code>{
+  "ok": true,
+  "project": "mina",
+  "tier": "professional",
+  "scopes": ["mina"],
+  "label": "Tinjauan arsitektur",
+  "issued_to": "nama@perusahaan.com",
+  "company": "Nama perusahaan",
+  "expires_at": 1798650000000
+}</code></pre></div>
+<p><code>expires_at</code> memakai milidetik sejak 1 Januari 1970 UTC.</p>
+</div>
+<div>
+<h3 id="kode-proyek">Nama proyek yang dipakai API</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Nama proyek di API"><table>
+<thead><tr><th scope="col">Proyek</th><th scope="col">Nilai <code>project</code></th></tr></thead>
+<tbody>
+<tr><td>MINA</td><td><code>mina</code></td></tr>
+<tr><td>Spareparts Inventory</td><td><code>spareparts</code></td></tr>
+<tr><td>WhatsApp Family Assistant</td><td><code>whatsapp-bot</code></td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 id="baca-materi">Membaca materi privat</h3>
+<p>Kirim token di header <code>X-Project-Token</code>. Balasannya berisi materi sesuai izin token.</p>
+<div class="kode" data-kode><pre tabindex="0"><code>curl https://portfolio-victer.pages.dev/api/project/mina/locked \
+  -H "X-Project-Token: VP-XXXX-XXXX-XXXX-XXXX"</code></pre></div>
+<p>Untuk sesi browser, gunakan <code>POST /api/token/session</code> dengan verifikasi yang diminta. Jika respons berisi <code>perlu_2fa</code>, lanjutkan lewat <code>POST /api/token/2fa</code>.</p>
+</div>
+<div>
+<h3 id="kode-kesalahan">Kode kesalahan</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Kode kesalahan API"><table>
+<thead><tr><th scope="col">Status</th><th scope="col"><code>error</code></th><th scope="col">Artinya</th></tr></thead>
+<tbody>
+<tr><td>400</td><td><code>proyek_tidak_valid</code></td><td>Nilai <code>project</code> kosong atau salah format</td></tr>
+<tr><td>401</td><td><code>token_required</code></td><td>Token belum disertakan</td></tr>
+<tr><td>403</td><td><code>token_invalid</code></td><td>Token tidak dikenali</td></tr>
+<tr><td>403</td><td><code>token_scope_tidak_cocok</code></td><td>Token berlaku untuk proyek lain</td></tr>
+<tr><td>403</td><td><code>expired</code></td><td>Masa berlaku token habis</td></tr>
+<tr><td>403</td><td><code>revoked</code></td><td>Token sudah dicabut</td></tr>
+<tr><td>429</td><td><code>terlalu_banyak_permintaan</code></td><td>Batas permintaan terlewati</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 id="batas-laju">Batas permintaan</h3>
+<div class="tabel" tabindex="0" role="region" aria-label="Batas permintaan API"><table>
+<thead><tr><th scope="col">Alamat</th><th scope="col">Batas per menit</th></tr></thead>
+<tbody>
+<tr><td><code>/api/token/validate</code></td><td>20</td></tr>
+<tr><td><code>/api/token/session</code></td><td>10</td></tr>
+<tr><td><code>/api/token/2fa</code></td><td>10</td></tr>
+<tr><td><code>/api/ready</code></td><td>30</td></tr>
+<tr><td><code>/api/health</code></td><td>120</td></tr>
+<tr><td>Alamat lain di <code>/api/</code></td><td>120</td></tr>
+</tbody></table></div>
+<p>Batas dihitung per jaringan. Jika menerima status 429, tunggu sesuai jumlah detik di header <code>Retry-After</code> sebelum mencoba lagi.</p>
+</div>
+<div>
+<h3 id="cek-kesehatan">Memeriksa layanan</h3>
+<p>Gunakan <code>GET /api/ready</code> untuk pemantauan. Balasannya 200 kalau layanan siap menerima permintaan, dan 503 kalau penyimpanannya bermasalah. <code>GET /api/health</code> hanya memberi tahu bahwa prosesnya masih merespons.</p>
+</div>
+<div>
+<h3 id="dokumentasi-lengkap">Contoh untuk bahasa lain</h3>
+<p><a href="#kontak">Minta contoh permintaan dan respons</a> dengan menyebutkan bahasa pemrograman, nama proyek dan data yang ingin Anda baca. Gunakan nilai contoh untuk semua kredensial.</p>
+</div>
+</section>
+
+<section>
+<h2 id="kontak">Bantuan</h2>
+<div>
+<h3 id="hubungi-kael">Tulis ke Kael</h3>
+<p>Kirim email ke <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a>. Sebutkan proyek, langkah terakhir yang Anda lakukan dan pesan yang muncul. Samarkan informasi pribadi pada tangkapan layar. Jangan kirim sandi, kode pemulihan atau token.</p>
+<p>Balasan pertama diperkirakan paling lama 1×24 jam pada hari kerja.</p>
+</div>
+<div>
+<h3 id="pengaduan">Mengajukan pengaduan</h3>
+<p>Jika hasilnya belum sesuai, balas rangkaian email yang sama dan minta peninjauan. Langkah lengkapnya ada di <a href="/syarat#kontak">prosedur pengaduan</a>.</p>
+</div>
+</section>
     </div>
   </div>
 </main>
+
+<button class="fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Buka daftar isi" hidden>
+  <span class="fab-piringan" aria-hidden="true"></span>
+  <span class="fab-label">Daftar isi</span>
+</button>
+<dialog class="panel" aria-labelledby="judulPanel">
+  <div class="panel-kepala">
+    <h2 id="judulPanel">Daftar isi</h2>
+    <button type="button" data-tutup>Tutup</button>
+  </div>
+  <div class="panel-isi"></div>
+  <div class="panel-aksi">
+    <button type="button" data-aksi="salin">Salin tautan</button>
+    <button type="button" data-aksi="cetak">Cetak</button>
+    <button type="button" data-aksi="atas">Ke atas</button>
+  </div>
+</dialog>
 
 <footer class="site-footer" id="siteFooter"></footer>
 

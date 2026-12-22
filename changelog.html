@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catatan rilis | VIVASTIC</title>
-<meta name="description" content="Kabar proyek, akses akun, pembayaran dan panduan terbaru dari VIVASTIC.">
+<meta name="description" content="Kalender rilis VIVASTIC: fitur baru, perbaikan, performa dan keamanan untuk proyek, akun dan pembayaran, lengkap per tanggal.">
 <meta name="author" content="VIVASTIC">
 <meta name="theme-color" content="#f3f0e9">
 <meta name="robots" content="index, follow">
@@ -35,7 +35,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Catatan rilis VIVASTIC",
-  "description": "Catatan rilis: fitur baru, perbaikan, dan performa layanan.",
+  "description": "Fitur baru, perbaikan, performa dan keamanan layanan, dikelompokkan per tanggal.",
   "inLanguage": "id-ID",
   "author": { "@type": "Person", "name": "VIVASTIC" },
   "publisher": { "@type": "Person", "name": "VIVASTIC" }
@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <script type="module" src="/assets/js/navigation.js"></script>
 <link rel="stylesheet" href="assets/css/publication.css">
+<link rel="stylesheet" href="assets/css/panel.css">
 <link rel="stylesheet" href="assets/css/changelog.css">
 </head>
 <body class="public-page publication">
@@ -93,229 +94,362 @@
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
 <main id="konten-utama" class="paper journal" tabindex="-1">
-  <header class="paper-head">
-    <div class="paper-title">
-      <h1>Catatan <em>rilis</em></h1>
-      <p>Perubahan di Vivastic, dari cara membuka proyek sampai memeriksa tagihan.</p>
-      <nav aria-label="Bacaan terkait">
-        <a href="/docs">Panduan</a>
-        <a href="/feed.xml" type="application/rss+xml">Ikuti lewat RSS</a>
-      </nav>
-    </div>
-    <a class="print-stack" href="#arsip-rilis" aria-label="Baca catatan rilis terbaru">
-      <img src="/assets/img/sleeve-whatsapp-bot.webp" alt="" width="800" height="800">
-      <img src="/assets/img/sleeve-spareparts.webp" alt="" width="800" height="800">
-      <img src="/assets/img/journal.webp" alt="" width="800" height="800" fetchpriority="high">
-    </a>
+  <header class="journal-head">
+    <h1>Catatan <em>rilis</em></h1>
+    <p>Apa yang baru, apa yang diperbaiki, dan tanggal perubahannya mulai berlaku.</p>
+    <nav aria-label="Bacaan terkait">
+      <a href="/docs">Buka panduan</a>
+      <a href="/feed.xml" type="application/rss+xml">Ikuti lewat RSS</a>
+    </nav>
   </header>
-  <div id="arsip-rilis" tabindex="-1">
-    <div class="journal-tools" hidden>
-      <div role="group" aria-label="Pilih topik">
-        <button type="button" data-filter="" aria-pressed="true">Semua</button>
-        <button type="button" data-filter="proyek" aria-pressed="false">Proyek</button>
-        <button type="button" data-filter="akun" aria-pressed="false">Akun</button>
-        <button type="button" data-filter="pembayaran" aria-pressed="false">Pembayaran</button>
-        <button type="button" data-filter="panduan" aria-pressed="false">Panduan</button>
+
+  <aside class="dinding" aria-label="Kalender rilis">
+    <div class="dinding-isi" id="kalender">
+      <div class="kalender">
+        <svg class="kalender-tali" viewBox="0 0 200 40" aria-hidden="true"><path d="M20 39 100 5l80 34"/><circle cx="100" cy="6" r="5"/></svg>
+        <div class="kalender-jilid" aria-hidden="true"></div>
+        <div class="kalender-lembar">
+  <!-- kalender:start -->
+  <div class="lembar" data-bulan="2026-12" style="--latar:#4663b4;--tulis:#f8f1e2"><div class="lembar-gambar"><img src="/assets/img/bulan-12.webp" alt="" width="960" height="680" decoding="async"><p><span>Desember</span> <span>2026</span></p></div><table aria-label="Desember 2026"><thead><tr><th scope="col" class="merah" abbr="Minggu">Min</th><th scope="col" abbr="Senin">Sen</th><th scope="col" abbr="Selasa">Sel</th><th scope="col" abbr="Rabu">Rab</th><th scope="col" abbr="Kamis">Kam</th><th scope="col" abbr="Jumat">Jum</th><th scope="col" abbr="Sabtu">Sab</th></tr></thead><tbody><tr><td class="luar" aria-hidden="true"><b>29</b></td><td class="luar" aria-hidden="true"><b>30</b></td><td data-tgl="2026-12-01"><span><b>1</b> <small>Pahing</small></span></td><td data-tgl="2026-12-02"><span><b>2</b> <small>Pon</small></span></td><td data-tgl="2026-12-03"><span><b>3</b> <small>Wage</small></span></td><td data-tgl="2026-12-04"><span><b>4</b> <small>Kliwon</small></span></td><td data-tgl="2026-12-05"><span><b>5</b> <small>Legi</small></span></td></tr><tr><td data-tgl="2026-12-06" class="merah"><span><b>6</b> <small>Pahing</small></span></td><td data-tgl="2026-12-07"><span><b>7</b> <small>Pon</small></span></td><td data-tgl="2026-12-08"><span><b>8</b> <small>Wage</small></span></td><td data-tgl="2026-12-09"><span><b>9</b> <small>Kliwon</small></span></td><td data-tgl="2026-12-10"><span><b>10</b> <small>Legi</small></span></td><td data-tgl="2026-12-11"><span><b>11</b> <small>Pahing</small></span></td><td data-tgl="2026-12-12"><span><b>12</b> <small>Pon</small></span></td></tr><tr><td data-tgl="2026-12-13" class="merah"><span><b>13</b> <small>Wage</small></span></td><td data-tgl="2026-12-14"><span><b>14</b> <small>Kliwon</small></span></td><td data-tgl="2026-12-15"><span><b>15</b> <small>Legi</small></span></td><td data-tgl="2026-12-16"><span><b>16</b> <small>Pahing</small></span></td><td data-tgl="2026-12-17"><span><b>17</b> <small>Pon</small></span></td><td data-tgl="2026-12-18"><span><b>18</b> <small>Wage</small></span></td><td data-tgl="2026-12-19"><span><b>19</b> <small>Kliwon</small></span></td></tr><tr><td data-tgl="2026-12-20" class="merah ada"><a href="#tgl-2026-12-20" aria-label="20 Legi, Minggu, Desember 2026. Dari meja kerja ke studi kasus" data-judul="Dari meja kerja ke studi kasus"><b>20</b> <small>Legi</small><svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M41 8C27 1 9 8 6 25 3 43 17 55 32 54 48 53 57 40 54 26 51 12 35 4 20 9"/></svg></a></td><td data-tgl="2026-12-21" class="ada"><a href="#tgl-2026-12-21" aria-label="21 Pahing, Senin, Desember 2026. Kembali ke proyek Anda" data-judul="Kembali ke proyek Anda"><b>21</b> <small>Pahing</small><svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M41 8C27 1 9 8 6 25 3 43 17 55 32 54 48 53 57 40 54 26 51 12 35 4 20 9"/></svg></a></td><td data-tgl="2026-12-22" class="ada"><a href="#tgl-2026-12-22" aria-label="22 Pon, Selasa, Desember 2026. Setiap proyek punya halaman sendiri" data-judul="Setiap proyek punya halaman sendiri"><b>22</b> <small>Pon</small><svg viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M41 8C27 1 9 8 6 25 3 43 17 55 32 54 48 53 57 40 54 26 51 12 35 4 20 9"/></svg></a></td><td data-tgl="2026-12-23"><span><b>23</b> <small>Wage</small></span></td><td data-tgl="2026-12-24"><span><b>24</b> <small>Kliwon</small></span></td><td data-tgl="2026-12-25" class="merah" title="Hari Raya Natal"><span><b>25</b> <small>Legi</small></span></td><td data-tgl="2026-12-26"><span><b>26</b> <small>Pahing</small></span></td></tr><tr><td data-tgl="2026-12-27" class="merah"><span><b>27</b> <small>Pon</small></span></td><td data-tgl="2026-12-28"><span><b>28</b> <small>Wage</small></span></td><td data-tgl="2026-12-29"><span><b>29</b> <small>Kliwon</small></span></td><td data-tgl="2026-12-30"><span><b>30</b> <small>Legi</small></span></td><td data-tgl="2026-12-31"><span><b>31</b> <small>Pahing</small></span></td><td class="luar" aria-hidden="true"><b>1</b></td><td class="luar" aria-hidden="true"><b>2</b></td></tr><tr><td class="luar" aria-hidden="true"><b>3</b></td><td class="luar" aria-hidden="true"><b>4</b></td><td class="luar" aria-hidden="true"><b>5</b></td><td class="luar" aria-hidden="true"><b>6</b></td><td class="luar" aria-hidden="true"><b>7</b></td><td class="luar" aria-hidden="true"><b>8</b></td><td class="luar" aria-hidden="true"><b>9</b></td></tr></tbody></table></div>
+  <!-- kalender:end -->
+        </div>
       </div>
-      <label><span class="sr-only">Pilih tanggal rilis</span><select></select></label>
-      <span role="status" class="sr-only"></span>
+      <div class="kalender-kaki">
+        <p class="kalender-judul"></p>
+        <div class="kalender-geser" hidden>
+          <button type="button" data-geser="-1"></button>
+          <button type="button" data-geser="1"></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="journal-isi" id="arsip-rilis" tabindex="-1">
+    <div class="journal-tools">
+      <div class="journal-jenis" role="group" aria-label="Jenis perubahan">
+        <button type="button" data-jenis="" aria-pressed="true">Semua</button>
+        <button type="button" data-jenis="baru" aria-pressed="false">Baru</button>
+        <button type="button" data-jenis="perbaikan" aria-pressed="false">Perbaikan</button>
+        <button type="button" data-jenis="performa" aria-pressed="false">Performa</button>
+        <button type="button" data-jenis="keamanan" aria-pressed="false">Keamanan</button>
+      </div>
+      <div class="journal-cari">
+        <label><span class="sr-only">Topik</span><select>
+          <option value="">Semua topik</option>
+          <option value="proyek">Proyek</option>
+          <option value="akun">Akun</option>
+          <option value="pembayaran">Pembayaran</option>
+          <option value="panduan">Panduan</option>
+        </select></label>
+        <label><span class="sr-only">Cari di catatan rilis</span><input type="search" placeholder="Cari catatan" autocomplete="off" enterkeyhint="search"></label>
+      </div>
+    </div>
+    <p class="journal-jumlah" role="status"></p>
+    <div class="journal-kosong" hidden>
+      <h2>Belum ada catatan yang cocok</h2>
+      <p>Coba kata lain, atau <button type="button">tampilkan semua catatan</button>.</p>
     </div>
     <div id="clDaftar">
   <!-- rilis:start -->
-  <article class="entry" id="tgl-2026-12-22" tabindex="-1" aria-labelledby="judul-2026-12-22">
-    <a class="entry-date" href="#tgl-2026-12-22"><time datetime="2026-12-22">22 Desember 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-12-22">Setiap proyek punya halaman sendiri</h2>
-      <p class="entry-intro">MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.</p>
-      <details open>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Sampul di bagian Tentang berganti sendiri. Ketuk salah satunya untuk membuka proyeknya. <a href="/home#showcase">Lihat sampul</a></p>
-<p>Halaman MINA menjelaskan masalah yang diselesaikan, cara perintah diperiksa dan isi yang terbuka dengan token. <a href="/s/e7kz4swubfvg/">Baca MINA</a></p>
-<p>Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya. <a href="/s/zsvjp554dkt4/">Baca Spareparts</a></p></div></div>
-<div class="entry-note" data-topic="akun" data-title="Email dan akses proyek"><h3>Akun</h3><div><p>Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang bisa dibaca nyaman di ponsel. <a href="/keamanan">Pengaturan akun</a></p>
-<p>Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Tombolnya bisa langsung diketuk dan versi teksnya memuat data yang sama. <a href="/keamanan">Pengaturan akun</a></p>
-<p>Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk. Token milik akun dengan verifikasi dua langkah meminta kodenya di halaman proyek. <a href="/docs#menggunakan-token">Panduan token</a></p></div></div>
-<div class="entry-note" data-topic="pembayaran" data-title="Perpanjangan dan status pesanan"><h3>Pembayaran</h3><div><p>Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Pengingat dikirim lewat email. Tidak ada penagihan otomatis. <a href="/pricing">Lihat paket</a></p>
-<p>Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa. <a href="/pesanan">Cek pesanan</a></p>
-<p>Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya. <a href="/syarat#langganan">Ketentuan langganan</a></p>
-<p>Halaman Akses 3D membandingkan dua pilihan masa akses. Pembayarannya belum dibuka, dan Anda bisa menyalin rincian harganya. <a href="/akses/">Lihat harga akses</a></p></div></div>
-<div class="entry-note" data-topic="panduan" data-title="Dokumen legal dan arsip"><h3>Panduan</h3><div><p>Kebijakan Privasi sekarang menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil. <a href="/privasi#data">Kebijakan Privasi</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-12-22" data-jumlah="19" tabindex="-1" aria-labelledby="judul-2026-12-22">
+    <p class="entry-date"><a href="#tgl-2026-12-22">Selasa Pon, <time datetime="2026-12-22">22 Desember 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-12-22">Setiap proyek punya halaman sendiri</h2>
+    <p class="entry-intro">MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Sampul di bagian Tentang berganti sendiri. Ketuk salah satunya untuk membuka proyeknya. <a href="/home#showcase">Lihat sampul</a></li>
+<li data-topik="proyek">Halaman MINA menjelaskan masalah yang diselesaikan, cara perintah diperiksa dan isi yang terbuka dengan token. <a href="/s/e7kz4swubfvg/">Baca MINA</a></li>
+<li data-topik="proyek">Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya. <a href="/s/zsvjp554dkt4/">Baca Spareparts</a></li>
+<li data-topik="akun">Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang nyaman dibaca di ponsel. <a href="/keamanan">Pengaturan akun</a></li>
+<li data-topik="akun">Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Versi teksnya memuat data yang sama.</li>
+<li data-topik="pembayaran">Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Tidak ada penagihan otomatis. <a href="/pricing">Lihat paket</a></li>
+<li data-topik="pembayaran">Pengingat dikirim lewat email tujuh hari sebelum akses berbayar berakhir. <a href="/docs#perpanjangan">Cara memperpanjang</a></li>
+<li data-topik="pembayaran">Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya. <a href="/syarat#langganan">Ketentuan langganan</a></li>
+<li data-topik="pembayaran">Halaman Akses 3D membandingkan dua pilihan masa akses. Pembayarannya belum dibuka, dan Anda bisa menyalin rincian harganya. <a href="/akses/">Lihat harga akses</a></li>
+<li data-topik="panduan">Panduan memuat lebih banyak jawaban, lengkap dengan langkah, tabel batas dan contoh permintaan API. <a href="/docs">Buka panduan</a></li>
+<li data-topik="panduan">Catatan rilis punya kalender. Tanggal yang berisi rilis bertanda merah dan bisa dibuka langsung.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk di browser yang sama. <a href="/docs#menggunakan-token">Panduan token</a></li>
+<li data-topik="akun">Token milik akun dengan verifikasi dua langkah meminta kodenya langsung di halaman proyek.</li>
+<li data-topik="akun">Tombol di email kini berupa tautan yang bisa langsung diketuk.</li>
+<li data-topik="pembayaran">Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa. <a href="/pesanan">Cek pesanan</a></li>
+<li data-topik="pembayaran">Paket yang lebih rendah tidak bisa dibeli selama paket yang lebih tinggi masih berjalan, supaya Anda tidak kehilangan masa akses.</li>
+<li data-topik="panduan">Kebijakan Privasi menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil. <a href="/privasi#data">Kebijakan Privasi</a></li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="pembayaran">Halaman status pesanan tidak lagi menampilkan alamat email pembeli.</li>
+<li data-topik="akun">Akses dari pembayaran yang dikembalikan berakhir bersama token yang dibuat dari kuotanya. <a href="/syarat#pengembalian">Pengembalian dana</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-12-21" tabindex="-1" aria-labelledby="judul-2026-12-21">
-    <a class="entry-date" href="#tgl-2026-12-21"><time datetime="2026-12-21">21 Desember 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-12-21">Kembali ke proyek Anda</h2>
-      <p class="entry-intro">Di Proyek Saya, pilih tampilan daftar atau sampul. Metrik yang pernah Anda buka bisa dibaca lagi tanpa mengurangi sisa kuota.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek" data-title="Daftar dan sampul proyek"><h3>Proyek</h3><div><p>Beralih ke daftar untuk membandingkan proyek berdasarkan nama, lalu kembali ke sampul saat Anda ingin menelusuri koleksi secara visual. <a href="/klien">Buka Proyek Saya</a></p></div></div>
-<div class="entry-note" data-topic="akun" data-title="Pilihan masuk dan status akses"><h3>Akun</h3><div><p>Saat Anda memilih Google, Microsoft, GitHub, LinkedIn atau SSO, piringan bergerak sampai proses masuk berlanjut. Ketukan kedua tidak memulai permintaan baru. <a href="/docs#metode-lain">Cara masuk</a></p>
-<p>Setelah identitas terverifikasi, akun yang dibatasi, ditangguhkan atau diblokir mendapat penjelasan tentang akses yang masih tersedia. Petunjuk peninjauan muncul jika berlaku. <a href="/docs#status-akun">Status akun</a></p></div></div>
-<div class="entry-note" data-topic="pembayaran" data-title="Status pesanan setelah pembayaran"><h3>Pembayaran</h3><div><p>Halaman pesanan menampilkan status pembayaran terakhir. Setelah pembayaran dikonfirmasi, Anda bisa langsung membuka proyek. <a href="/docs#pembayaran">Periksa pesanan</a></p></div></div>
-<div class="entry-note" data-topic="panduan" data-title="Pencarian dan tautan ke jawaban"><h3>Panduan</h3><div><p>Cari topik dengan kata yang biasa Anda pakai, seperti sandi, token atau invoice. Setiap bagian punya tautan yang bisa dibagikan. <a href="/docs">Buka panduan</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-12-21" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-12-21">
+    <p class="entry-date"><a href="#tgl-2026-12-21">Senin Pahing, <time datetime="2026-12-21">21 Desember 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-12-21">Kembali ke proyek Anda</h2>
+    <p class="entry-intro">Di Proyek Saya, pilih tampilan daftar atau sampul. Metrik yang pernah Anda buka bisa dibaca lagi tanpa mengurangi sisa kuota.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Beralih ke daftar untuk membandingkan proyek berdasarkan nama, lalu kembali ke sampul saat Anda ingin menelusuri koleksi secara visual. <a href="/klien">Buka Proyek Saya</a></li>
+<li data-topik="akun">Saat Anda memilih Google, Microsoft, GitHub, LinkedIn atau SSO, piringan bergerak sampai proses masuk berlanjut. <a href="/docs#metode-lain">Cara masuk</a></li>
+<li data-topik="akun">Akun yang dibatasi, ditangguhkan atau diblokir mendapat penjelasan tentang akses yang masih tersedia. Petunjuk peninjauan muncul jika berlaku. <a href="/docs#status-akun">Status akun</a></li>
+<li data-topik="pembayaran">Halaman pesanan menampilkan status pembayaran terakhir. Setelah pembayaran dikonfirmasi, Anda bisa langsung membuka proyek. <a href="/docs#pembayaran">Periksa pesanan</a></li>
+<li data-topik="panduan">Cari topik dengan kata yang biasa Anda pakai, seperti sandi, token atau invoice. Setiap bagian punya tautan yang bisa dibagikan. <a href="/docs">Buka panduan</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Ketukan kedua pada tombol masuk tidak memulai permintaan baru.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-12-20" tabindex="-1" aria-labelledby="judul-2026-12-20">
-    <a class="entry-date" href="#tgl-2026-12-20"><time datetime="2026-12-20">20 Desember 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-12-20">Dari meja kerja ke studi kasus</h2>
-      <p class="entry-intro">Pilih sampul di meja kerja Kael untuk melihat proyek di layar komputer. Pilihan terakhir Anda ikut muncul di bagian penutup.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Coba ganti warna headphone AURA X1 dan lihat detailnya dari dekat. Jika ingin membuat presentasi serupa, Anda bisa menyusun brief dari dalam demo. <a href="/home#aura">Coba AURA</a></p>
-<p>MINA dan Spareparts Inventory punya jalur permintaan token masing-masing. Untuk WhatsApp Family Assistant, Anda bisa membahas kebutuhan integrasi langsung dengan Kael. <a href="/home#utqvwf">Lihat proyek</a></p></div></div>
-<div class="entry-note" data-topic="pembayaran" data-title="Paket akses dan invoice internasional"><h3>Pembayaran</h3><div><p>Vivastic Sessions merinci hak baca, kuota dan lisensi tiap paket. Studio Plan menyertakan demo website dengan identitas merek Anda. <a href="/pricing#paket">Bandingkan paket</a></p>
-<p>Klien internasional bisa menyiapkan permintaan invoice lewat email. Pilihan metode dicantumkan untuk dikonfirmasi sebelum pembayaran. <a href="/pricing#international">Minta invoice</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-12-20" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-12-20">
+    <p class="entry-date"><a href="#tgl-2026-12-20">Minggu Legi, <time datetime="2026-12-20">20 Desember 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-12-20">Dari meja kerja ke studi kasus</h2>
+    <p class="entry-intro">Pilih sampul di meja kerja Kael untuk melihat proyek di layar komputer. Pilihan terakhir Anda ikut muncul di bagian penutup.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Coba ganti warna headphone AURA X1 dan lihat detailnya dari dekat. Anda bisa menyusun brief dari dalam demo. <a href="/home#aura">Coba AURA</a></li>
+<li data-topik="proyek">MINA dan Spareparts Inventory punya jalur permintaan token masing-masing. <a href="/home#utqvwf">Lihat proyek</a></li>
+<li data-topik="proyek">Untuk WhatsApp Family Assistant, Anda bisa membahas kebutuhan integrasi langsung dengan Kael. <a href="/home#briefForm">Kirim brief</a></li>
+<li data-topik="pembayaran">Vivastic Sessions merinci hak baca, kuota dan lisensi tiap paket. <a href="/pricing#paket">Bandingkan paket</a></li>
+<li data-topik="pembayaran">Studio Plan menyertakan demo website dengan identitas merek Anda. <a href="/pricing#studio-demo">Coba demo</a></li>
+<li data-topik="pembayaran">Klien internasional bisa menyiapkan permintaan invoice lewat email. Pilihan metode dicantumkan untuk dikonfirmasi sebelum pembayaran. <a href="/pricing#international">Minta invoice</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-11-04" tabindex="-1" aria-labelledby="judul-2026-11-04">
-    <a class="entry-date" href="#tgl-2026-11-04"><time datetime="2026-11-04">4 November 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-11-04">Pengaturan verifikasi dua langkah</h2>
-      <p class="entry-intro">Anda bisa memeriksa dan menonaktifkan verifikasi dua langkah dari pengaturan keamanan akun.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="akun"><h3>Akun</h3><div><p>Sebelum mengganti ponsel, pastikan Anda masih punya akses ke aplikasi autentikator atau kode pemulihan. <a href="/docs#ganti-perangkat">Pindah perangkat</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-11-04" data-jumlah="5" tabindex="-1" aria-labelledby="judul-2026-11-04">
+    <p class="entry-date"><a href="#tgl-2026-11-04">Rabu Kliwon, <time datetime="2026-11-04">4 November 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-11-04">Pengaturan verifikasi dua langkah</h2>
+    <p class="entry-intro">Anda bisa memeriksa dan menonaktifkan verifikasi dua langkah dari pengaturan keamanan akun.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Lihat kapan verifikasi dua langkah diaktifkan dan berapa kode pemulihan yang tersisa. <a href="/keamanan">Keamanan akun</a></li>
+<li data-topik="akun">Buat satu set kode pemulihan baru kalau yang lama hilang atau hampir habis. Set lama langsung tidak berlaku. <a href="/docs#kode-pemulihan">Kode pemulihan</a></li>
+<li data-topik="akun">Sebelum mengganti ponsel, pastikan Anda masih punya akses ke aplikasi autentikator atau kode pemulihan. <a href="/docs#ganti-perangkat">Pindah perangkat</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Jumlah uji otomatis di beranda tidak lagi tampil nol untuk akun gratis.</li>
+<li data-topik="proyek">Kartu visi dan misi rapi di semua lebar layar. <a href="/home#prinsip-kerja">Visi dan misi</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-28" tabindex="-1" aria-labelledby="judul-2026-10-28">
-    <a class="entry-date" href="#tgl-2026-10-28"><time datetime="2026-10-28">28 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-28">Sebelum memulai kerja sama</h2>
-      <p class="entry-intro">Studi kasus kini dilengkapi penjelasan tentang proses kerja serta cara menghubungi penanggung jawab proyek.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Baca tahapan pengerjaan untuk menyiapkan tujuan, contoh alur dan batas pekerjaan yang ingin dibahas. <a href="/home#5nfyzw">Lihat proses</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-28" data-jumlah="3" tabindex="-1" aria-labelledby="judul-2026-10-28">
+    <p class="entry-date"><a href="#tgl-2026-10-28">Rabu Pon, <time datetime="2026-10-28">28 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-28">Sebelum memulai kerja sama</h2>
+    <p class="entry-intro">Studi kasus kini dilengkapi penjelasan tentang proses kerja serta cara menghubungi penanggung jawab proyek.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Baca tahapan pengerjaan untuk menyiapkan tujuan, contoh alur dan batas pekerjaan yang ingin dibahas. <a href="/home#5nfyzw">Lihat proses</a></li>
+<li data-topik="proyek">Kontak bisnis dan jalur pengaduan tercantum lengkap. <a href="/home#89fk39">Kontak</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="panduan">Kalimat di panduan, privasi dan harga ditulis ulang supaya lebih singkat dan langsung ke jawaban.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-19" tabindex="-1" aria-labelledby="judul-2026-10-19">
-    <a class="entry-date" href="#tgl-2026-10-19"><time datetime="2026-10-19">19 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-19">Permintaan akses dari halaman proyek</h2>
-      <p class="entry-intro">Formulir permintaan akses diperbaiki agar Anda bisa menghubungi pengelola dari studi kasus yang sedang dibaca.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Jika permintaan disetujui, periksa email yang Anda gunakan saat mengisi formulir. <a href="/docs#cara-dapat">Cara meminta token</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-23" data-jumlah="1" tabindex="-1" aria-labelledby="judul-2026-10-23">
+    <p class="entry-date"><a href="#tgl-2026-10-23">Jumat Pon, <time datetime="2026-10-23">23 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-23">Skrip luar tidak bisa menumpang</h2>
+    <p class="entry-intro">Browser hanya menjalankan skrip yang memang bagian dari situs ini.</p>
+    <div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Skrip sisipan harus cocok dengan sidik jari yang terdaftar. Yang tidak terdaftar ditolak oleh browser.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-18" tabindex="-1" aria-labelledby="judul-2026-10-18">
-    <a class="entry-date" href="#tgl-2026-10-18"><time datetime="2026-10-18">18 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-18">Konfirmasi sandi saat mendaftar</h2>
-      <p class="entry-intro">Saat membuat akun, Anda diminta mengetik sandi dua kali. Jika isinya berbeda, Anda bisa memperbaikinya sebelum mengirim formulir.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="akun"><h3>Akun</h3><div><p>Langkah berikutnya ditampilkan setelah pendaftaran selesai. <a href="/sign-up">Buat akun</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-21" data-jumlah="1" tabindex="-1" aria-labelledby="judul-2026-10-21">
+    <p class="entry-date"><a href="#tgl-2026-10-21">Rabu Legi, <time datetime="2026-10-21">21 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-21">Halaman Akses 3D</h2>
+    <p class="entry-intro">Akses ke portofolio 3D punya halaman harga sendiri, terpisah dari paket kode.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="pembayaran">Bandingkan pilihan masa akses dan salin rincian harganya untuk dibahas dengan tim Anda. <a href="/akses/">Buka Akses 3D</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-14" tabindex="-1" aria-labelledby="judul-2026-10-14">
-    <a class="entry-date" href="#tgl-2026-10-14"><time datetime="2026-10-14">14 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-14">Membaca hasil uji proyek</h2>
-      <p class="entry-intro">Studi kasus mulai memuat hasil pengujian dan penjelasan arsitektur supaya tim Anda bisa menilai cara kerja sistem.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Untuk bagian yang memerlukan izin, periksa proyek dan hak akses yang tercantum di akun Anda. <a href="/klien">Proyek Saya</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-19" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-19">
+    <p class="entry-date"><a href="#tgl-2026-10-19">Senin Wage, <time datetime="2026-10-19">19 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-19">Permintaan akses dari halaman proyek</h2>
+    <p class="entry-intro">Formulir permintaan akses diperbaiki agar Anda bisa menghubungi pengelola dari studi kasus yang sedang dibaca.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Jika permintaan disetujui, periksa email yang Anda gunakan saat mengisi formulir. <a href="/docs#cara-dapat">Cara meminta token</a></li>
+<li data-topik="akun">Logo VIVASTIC tampil di email, footer dan halaman proyek, jadi Anda bisa mengenali pesan yang asli.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Halaman proyek memakai identitas dan navigasi yang sama dengan beranda.</li>
+<li data-topik="akun">Pemeriksaan keamanan muncul kembali di semua halaman yang memerlukannya. <a href="/docs#verifikasi-lama">Verifikasi tidak selesai</a></li>
+<li data-topik="akun">Kotak pemeriksaan keamanan tidak lagi terpotong di ponsel berlayar sempit.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="proyek">Halaman proyek yang memuat rincian internal ditarik dari akses publik.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-13" tabindex="-1" aria-labelledby="judul-2026-10-13">
-    <a class="entry-date" href="#tgl-2026-10-13"><time datetime="2026-10-13">13 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-13">Ikuti kabar rilis lewat RSS</h2>
-      <p class="entry-intro">Anda bisa membaca pembaruan di aplikasi pembaca berita. Setiap entri membuka catatan untuk tanggal yang sama di situs.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="panduan"><h3>Panduan</h3><div><p>Salin alamat umpan ke aplikasi pembaca RSS Anda. <a href="/feed.xml">Alamat RSS</a></p></div></div>
-<div class="entry-note" data-topic="akun" data-title="Verifikasi saat memulihkan sandi"><h3>Akun</h3><div><p>Jika verifikasi dua langkah aktif, proses pemulihan sandi juga memerlukan verifikasi. <a href="/docs#lupa-sandi">Pulihkan akses</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-18" data-jumlah="9" tabindex="-1" aria-labelledby="judul-2026-10-18">
+    <p class="entry-date"><a href="#tgl-2026-10-18">Minggu Pon, <time datetime="2026-10-18">18 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-18">Konfirmasi sandi saat mendaftar</h2>
+    <p class="entry-intro">Saat membuat akun, Anda diminta mengetik sandi dua kali. Jika isinya berbeda, Anda bisa memperbaikinya sebelum mengirim formulir.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Setelah pendaftaran selesai, Anda langsung diarahkan ke halaman masuk. <a href="/sign-up">Buat akun</a></li>
+<li data-topik="proyek">Metrik, demo dan sorotan proyek terbuka setelah Anda masuk. <a href="/klien">Proyek Saya</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Masuk lewat Google, Microsoft atau GitHub tidak lagi membuat akun baru tanpa sepengetahuan Anda. <a href="/docs#metode-lain">Pilihan masuk</a></li>
+<li data-topik="panduan">Seluruh halaman bisa dijelajahi dengan keyboard. Tautan lompat ke isi muncul saat Anda menekan Tab.</li></ul></div>
+<div class="entry-group" data-jenis="performa"><h3>Performa</h3><ul><li data-topik="pembayaran">Halaman harga tidak lagi bergeser saat daftar paket selesai dimuat. <a href="/pricing">Lihat harga</a></li>
+<li data-topik="proyek">Teks pembuka beranda tampil lebih dulu, sebelum adegan 3D dimuat.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Akun yang dinonaktifkan ditolak di semua cara masuk, termasuk akun sosial dan passkey.</li>
+<li data-topik="proyek">Bukti dan angka uji proyek privat disimpan terpisah dari halaman publik.</li>
+<li data-topik="akun">Daftar token akses dihapus dari halaman pengguna. <a href="/docs#auto-revoke">Jika token tersebar</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-12" tabindex="-1" aria-labelledby="judul-2026-10-12">
-    <a class="entry-date" href="#tgl-2026-10-12"><time datetime="2026-10-12">12 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-12">Tautan untuk mengganti sandi</h2>
-      <p class="entry-intro">Pemulihan akun kini punya halaman sendiri. Anda bisa meminta tautan baru tanpa mengulang proses pendaftaran.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="akun"><h3>Akun</h3><div><p>Gunakan alamat email yang terhubung dengan akun Anda. <a href="/lupa-sandi">Minta tautan</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-17" data-jumlah="2" tabindex="-1" aria-labelledby="judul-2026-10-17">
+    <p class="entry-date"><a href="#tgl-2026-10-17">Sabtu Pahing, <time datetime="2026-10-17">17 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-17">Teknologi yang dipakai, dalam bentuk 3D</h2>
+    <p class="entry-intro">Beranda menampilkan jaringan tiga dimensi yang menggambarkan teknologi di balik proyek VIVASTIC.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Daftar teknologi ditampilkan bersama proyek yang memakainya. <a href="/home#utqvwf">Lihat proyek</a></li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Permintaan ke basis data dan kunci layanan mendapat pemeriksaan tambahan.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-11" tabindex="-1" aria-labelledby="judul-2026-10-11">
-    <a class="entry-date" href="#tgl-2026-10-11"><time datetime="2026-10-11">11 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-11">Daftar isi panduan di ponsel</h2>
-      <p class="entry-intro">Saat membaca di layar kecil, Anda bisa berpindah topik lewat daftar isi tanpa menggulir kembali ke awal halaman.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="panduan"><h3>Panduan</h3><div><p>Pilih judul bagian untuk membuka petunjuk yang Anda perlukan. <a href="/docs">Cari topik</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-16" data-jumlah="1" tabindex="-1" aria-labelledby="judul-2026-10-16">
+    <p class="entry-date"><a href="#tgl-2026-10-16">Jumat Legi, <time datetime="2026-10-16">16 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-16">Layanan akun pulih</h2>
+    <p class="entry-intro">Masuk, pesanan dan token kembali normal setelah gangguan pada alamat layanan.</p>
+    <div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Situs menemukan sendiri alamat layanan yang aktif, jadi perpindahan server tidak lagi memutus proses masuk.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-08" tabindex="-1" aria-labelledby="judul-2026-10-08">
-    <a class="entry-date" href="#tgl-2026-10-08"><time datetime="2026-10-08">8 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-08">Masuk dengan akun perusahaan</h2>
-      <p class="entry-intro">Organisasi yang sudah terhubung bisa menggunakan layanan masuk tunggal untuk mengakses akun.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="akun"><h3>Akun</h3><div><p>Pilih SSO dan lanjutkan verifikasi melalui penyedia identitas organisasi Anda. <a href="/docs#metode-lain">Pilihan masuk</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-14" data-jumlah="9" tabindex="-1" aria-labelledby="judul-2026-10-14">
+    <p class="entry-date"><a href="#tgl-2026-10-14">Rabu Wage, <time datetime="2026-10-14">14 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-14">Paket akses dan halaman Proyek Saya</h2>
+    <p class="entry-intro">Akses kode dibagi menjadi beberapa paket. Setelah masuk, Anda bisa melihat proyek yang terbuka dan kuota yang tersisa di satu halaman.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Studi kasus mulai memuat hasil pengujian dan diagram arsitektur supaya tim Anda bisa menilai cara kerja sistem. <a href="/home#utqvwf">Lihat proyek</a></li>
+<li data-topik="proyek">Daftar proyek milik akun Anda bisa dibuka dari satu halaman. <a href="/klien">Proyek Saya</a></li>
+<li data-topik="pembayaran">Paket gratis aktif begitu Anda masuk, tanpa kartu kredit. <a href="/docs#beda-paket">Isi tiap paket</a></li>
+<li data-topik="pembayaran">Langganan aktif otomatis setelah Midtrans mengonfirmasi pembayaran. <a href="/docs#pembayaran">Setelah membayar</a></li>
+<li data-topik="pembayaran">Kalkulator di halaman harga membantu menghitung jam kerja yang bisa dihemat dengan otomasi. <a href="/pricing">Hitung penghematan</a></li>
+<li data-topik="proyek">Arsip latihan mengumpulkan eksperimen lama yang tidak masuk studi kasus utama. <a href="/arsip">Buka arsip</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="panduan">Tabel perbandingan paket sempat bergeser satu kolom. Isinya sudah sesuai dengan paket masing-masing. <a href="/docs#tabel-paket">Bandingkan paket</a></li>
+<li data-topik="pembayaran">Tombol paket gratis tidak lagi membuka jendela pembayaran.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Situs mengirim header keamanan yang memaksa HTTPS dan menolak halaman ini dibingkai situs lain.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-07" tabindex="-1" aria-labelledby="judul-2026-10-07">
-    <a class="entry-date" href="#tgl-2026-10-07"><time datetime="2026-10-07">7 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-07">Kode pemulihan untuk akun</h2>
-      <p class="entry-intro">Saat mengaktifkan verifikasi dua langkah, Anda mendapat kode pemulihan untuk berjaga-jaga jika ponsel tidak bisa digunakan.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="akun"><h3>Akun</h3><div><p>Simpan kode di tempat aman yang tetap bisa Anda buka saat ponsel hilang. <a href="/docs#keamanan">Keamanan akun</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-13" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-13">
+    <p class="entry-date"><a href="#tgl-2026-10-13">Selasa Pon, <time datetime="2026-10-13">13 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-13">Ikuti kabar rilis lewat RSS</h2>
+    <p class="entry-intro">Anda bisa membaca pembaruan di aplikasi pembaca berita. Setiap entri membuka catatan untuk tanggal yang sama di situs.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="panduan">Salin alamat umpan ke aplikasi pembaca RSS Anda. <a href="/feed.xml">Alamat RSS</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="pembayaran">Tombol di halaman harga langsung memulai pembayaran Midtrans. <a href="/pricing">Lihat harga</a></li>
+<li data-topik="panduan">Tombol penyaring dan salin cukup besar untuk diketuk dengan jari.</li>
+<li data-topik="panduan">Kontras teks di sepuluh halaman diukur ulang dan diperbaiki.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="pembayaran">Pembelian harus dilakukan dari akun Anda. Jika verifikasi dua langkah aktif, kodenya diminta sebelum membayar. <a href="/docs#pembayaran">Cara membeli</a></li>
+<li data-topik="akun">Pemulihan sandi dan penghapusan akun juga meminta kode verifikasi dua langkah kalau fitur itu aktif. <a href="/docs#lupa-sandi">Pulihkan akses</a></li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-04" tabindex="-1" aria-labelledby="judul-2026-10-04">
-    <a class="entry-date" href="#tgl-2026-10-04"><time datetime="2026-10-04">4 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-04">Pilihan cookie</h2>
-      <p class="entry-intro">Anda bisa memilih apakah situs boleh mencatat penggunaan fitur dan kinerja halaman.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="panduan"><h3>Panduan</h3><div><p>Periksa data yang diperlukan untuk menjaga sesi masuk dan pilihan yang bisa Anda ubah. <a href="/privasi">Privasi</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-12" data-jumlah="7" tabindex="-1" aria-labelledby="judul-2026-10-12">
+    <p class="entry-date"><a href="#tgl-2026-10-12">Senin Pahing, <time datetime="2026-10-12">12 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-12">Tautan untuk mengganti sandi</h2>
+    <p class="entry-intro">Pemulihan akun kini punya halaman sendiri. Anda bisa meminta tautan baru tanpa mengulang proses pendaftaran.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Gunakan alamat email yang terhubung dengan akun Anda untuk meminta tautan pemulihan. <a href="/lupa-sandi">Minta tautan</a></li>
+<li data-topik="akun">Email verifikasi, pembayaran dan pengingat dikirim dari satu alamat pengirim resmi.</li>
+<li data-topik="panduan">Catatan rilis pertama terbit. Setiap tanggal punya tautan sendiri.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Tautan dari email pemulihan membuka halaman ganti sandi yang benar.</li>
+<li data-topik="akun">Riwayat aktivitas hanya menampilkan kejadian di akun Anda. <a href="/keamanan">Riwayat aktivitas</a></li>
+<li data-topik="panduan">Daftar isi di ponsel bisa diketuk lagi, dan baris teks tidak terlalu panjang di layar lebar.</li>
+<li data-topik="pembayaran">Pilihan bulanan dan tahunan muat di ponsel berlayar 320 piksel.</li></ul></div>
   </article>
-  <article class="entry" id="tgl-2026-10-01" tabindex="-1" aria-labelledby="judul-2026-10-01">
-    <a class="entry-date" href="#tgl-2026-10-01"><time datetime="2026-10-01">1 Oktober 2026</time></a>
-    <div class="entry-body">
-      <h2 id="judul-2026-10-01">Pratinjau proyek privat</h2>
-      <p class="entry-intro">Bagian publik sebuah proyek dapat dibaca sebelum Anda meminta izin untuk membuka materi privat.</p>
-      <details>
-        <summary><span>Baca catatan</span><span>Tutup catatan</span></summary>
-        <div class="entry-notes"><div class="entry-note" data-topic="proyek"><h3>Proyek</h3><div><p>Gunakan token pada halaman proyek yang disebutkan dalam persetujuan akses. <a href="/docs#menggunakan-token">Menggunakan token</a></p></div></div></div>
-      </details>
-    </div>
+  <article class="entry" id="tgl-2026-10-11" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-11">
+    <p class="entry-date"><a href="#tgl-2026-10-11">Minggu Legi, <time datetime="2026-10-11">11 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-11">Daftar isi panduan di ponsel</h2>
+    <p class="entry-intro">Saat membaca di layar kecil, Anda bisa berpindah topik lewat daftar isi tanpa menggulir kembali ke awal halaman.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="panduan">Pilih judul bagian untuk membuka petunjuk yang Anda perlukan. <a href="/docs">Cari topik</a></li>
+<li data-topik="akun">Hapus akun dengan kode yang dikirim ke email Anda. Selama 30 hari akun masih bisa dipulihkan. <a href="/docs#hapus-akun">Menghapus akun</a></li>
+<li data-topik="akun">Pilih email mana yang ingin diterima. Email pembayaran tetap dikirim. <a href="/keamanan#panelNotif">Preferensi email</a></li>
+<li data-topik="akun">Kode verifikasi diketik di enam kotak terpisah dan bisa ditempel sekaligus.</li>
+<li data-topik="proyek">Angka uji dan pemakaian memori proyek diperbarui otomatis dari repositorinya.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Bagian beranda yang tidak muncul setelah pemeriksaan keamanan sudah tampil kembali.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-10" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-10">
+    <p class="entry-date"><a href="#tgl-2026-10-10">Sabtu Kliwon, <time datetime="2026-10-10">10 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-10">Lihat perangkat yang sedang masuk</h2>
+    <p class="entry-intro">Pengaturan akun menampilkan setiap perangkat yang memakai akun Anda, lengkap dengan perkiraan lokasi dan waktu terakhir aktif.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Cabut satu perangkat, atau semua perangkat lain sekaligus. <a href="/docs#sesi-aktif">Memeriksa perangkat</a></li>
+<li data-topik="akun">Ganti foto profil dengan berkas JPG, PNG, WebP atau AVIF sampai 4 MB. <a href="/docs#profil">Mengubah profil</a></li>
+<li data-topik="akun">Riwayat pembelian dan aktivitas akun bisa dibaca dari pengaturan akun. <a href="/keamanan">Pengaturan akun</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Jenis perangkat dikenali dari browser, jadi tablet dan ponsel tidak lagi tertukar.</li></ul></div>
+<div class="entry-group" data-jenis="performa"><h3>Performa</h3><ul><li data-topik="panduan">Berkas skrip yang diunduh browser berkurang lebih dari separuh, jadi halaman lebih cepat siap di koneksi lambat.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Alamat IP di daftar perangkat ditampilkan sebagian.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-09" data-jumlah="5" tabindex="-1" aria-labelledby="judul-2026-10-09">
+    <p class="entry-date"><a href="#tgl-2026-10-09">Jumat Wage, <time datetime="2026-10-09">9 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-09">Profil akun</h2>
+    <p class="entry-intro">Ubah nama dan organisasi langsung dari pengaturan akun.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Profil menampilkan waktu masuk terakhir dan cara masuk yang terhubung. <a href="/keamanan">Buka profil</a></li>
+<li data-topik="akun">Masuk dan daftar dengan LinkedIn. <a href="/docs#metode-lain">Pilihan masuk</a></li>
+<li data-topik="akun">Halaman masuk memberi tahu kalau emailnya belum terdaftar, dan halaman daftar menawarkan jalan masuk kalau emailnya sudah punya akun.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Pengunjung yang sudah masuk tidak diminta pemeriksaan keamanan berulang.</li>
+<li data-topik="akun">Halaman masuk tidak lagi miring atau melebar di ponsel.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-08" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-08">
+    <p class="entry-date"><a href="#tgl-2026-10-08">Kamis Pon, <time datetime="2026-10-08">8 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-08">Masuk dengan akun perusahaan</h2>
+    <p class="entry-intro">Organisasi yang sudah terhubung bisa menggunakan layanan masuk tunggal untuk mengakses akun.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Pilih SSO dan lanjutkan verifikasi melalui penyedia identitas organisasi Anda. <a href="/docs#metode-lain">Pilihan masuk</a></li>
+<li data-topik="akun">Masuk dengan Google, Microsoft, GitHub atau passkey di perangkat Anda. <a href="/docs#passkey">Menambah passkey</a></li>
+<li data-topik="pembayaran">Halaman harga terbit dengan pilihan bulanan dan tahunan. <a href="/pricing">Lihat harga</a></li>
+<li data-topik="pembayaran">Pembayaran rupiah diproses oleh Midtrans. <a href="/docs#pembayaran">Metode pembayaran</a></li>
+<li data-topik="panduan">Kebijakan Privasi serta Syarat dan Ketentuan tersedia untuk dibaca. <a href="/syarat">Syarat dan Ketentuan</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Masuk lewat GitHub dan Microsoft berhasil untuk akun kerja maupun pribadi.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-07" data-jumlah="3" tabindex="-1" aria-labelledby="judul-2026-10-07">
+    <p class="entry-date"><a href="#tgl-2026-10-07">Rabu Pahing, <time datetime="2026-10-07">7 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-07">Kode pemulihan untuk akun</h2>
+    <p class="entry-intro">Saat mengaktifkan verifikasi dua langkah, Anda mendapat kode pemulihan untuk berjaga-jaga jika ponsel tidak bisa digunakan.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="akun">Simpan kode di tempat aman yang tetap bisa Anda buka saat ponsel hilang. <a href="/docs#kode-pemulihan">Kode pemulihan</a></li>
+<li data-topik="akun">Verifikasi dua langkah bekerja dengan aplikasi autentikator yang Anda pakai sehari-hari. <a href="/docs#verifikasi-dua-langkah">Mengaktifkan</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Gerakan di halaman masuk berjalan dengan kecepatan yang sama di semua layar.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-06" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-06">
+    <p class="entry-date"><a href="#tgl-2026-10-06">Selasa Legi, <time datetime="2026-10-06">6 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-06">Galeri proyek yang bisa digeser</h2>
+    <p class="entry-intro">Geser galeri di beranda dengan jari atau tetikus untuk berpindah proyek.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Galeri memakai gambar proyek asli dan bergerak sendiri saat tidak disentuh. <a href="/home#showcase">Lihat galeri</a></li>
+<li data-topik="proyek">Token membuka kode sumber di repositori privat, sesuai hak paketnya. <a href="/docs#apa-itu-token">Apa isi token</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="akun">Pemeriksaan keamanan punya tombol coba lagi kalau koneksi terputus. <a href="/docs#verifikasi-lama">Verifikasi tidak selesai</a></li></ul></div>
+<div class="entry-group" data-jenis="performa"><h3>Performa</h3><ul><li data-topik="panduan">Ukuran berkas gaya berkurang setengah.</li>
+<li data-topik="proyek">Galeri bergerak mulus tanpa bayangan yang berkedip di ponsel.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Tanda lulus pemeriksaan disimpan di cookie yang tidak bisa dibaca skrip.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-05" data-jumlah="7" tabindex="-1" aria-labelledby="judul-2026-10-05">
+    <p class="entry-date"><a href="#tgl-2026-10-05">Senin Kliwon, <time datetime="2026-10-05">5 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-05">Perlindungan token diperketat</h2>
+    <p class="entry-intro">Hasil audit keamanan pertama diterapkan ke layanan token.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Bagian layanan dan prinsip kerja ditulis ulang supaya lebih jelas apa yang Anda terima. <a href="/home#cckxsk">Layanan</a></li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="panduan">Semua tombol berukuran minimal 44 piksel, jadi mudah diketuk di ponsel.</li>
+<li data-topik="panduan">Animasi berhenti kalau perangkat Anda meminta gerak minimum.</li></ul></div>
+<div class="entry-group" data-jenis="performa"><h3>Performa</h3><ul><li data-topik="akun">Layanan token tetap menjawab saat banyak permintaan datang bersamaan.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="akun">Percobaan menebak token dibatasi per jaringan. <a href="/docs#batas-laju">Batas permintaan</a></li>
+<li data-topik="akun">Pesan kesalahan tidak lagi memuat rincian sistem.</li>
+<li data-topik="akun">Cadangan data dienkripsi sebelum disimpan di lokasi terpisah.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-04" data-jumlah="5" tabindex="-1" aria-labelledby="judul-2026-10-04">
+    <p class="entry-date"><a href="#tgl-2026-10-04">Minggu Wage, <time datetime="2026-10-04">4 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-04">Pilihan cookie</h2>
+    <p class="entry-intro">Anda bisa memilih apakah situs boleh mencatat penggunaan fitur dan kinerja halaman.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="panduan">Tolak atau izinkan analitik, lalu ubah pilihan itu kapan saja dari bagian bawah halaman. <a href="/docs#privasi">Cookie dan data browser</a></li>
+<li data-topik="panduan">Panduan pertama terbit untuk pengguna dan tim teknis. <a href="/docs">Buka panduan</a></li>
+<li data-topik="proyek">Video latar beranda berputar tanpa jeda yang terlihat.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="panduan">Menu di ponsel bisa diketuk, dan logo tampil sama di semua halaman.</li></ul></div>
+<div class="entry-group" data-jenis="performa"><h3>Performa</h3><ul><li data-topik="panduan">Halaman mulai tampil tanpa menunggu video selesai diperiksa.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-03" data-jumlah="6" tabindex="-1" aria-labelledby="judul-2026-10-03">
+    <p class="entry-date"><a href="#tgl-2026-10-03">Sabtu Pon, <time datetime="2026-10-03">3 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-03">Alamat proyek yang lebih aman</h2>
+    <p class="entry-intro">Setiap halaman proyek memakai alamat acak dan pemeriksaan keamanan sebelum token diterima.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Formulir minta akses memeriksa isian dan memberi tahu kolom mana yang perlu diperbaiki. <a href="/docs#cara-dapat">Meminta akses</a></li>
+<li data-topik="proyek">Beranda disusun ulang sebagai portofolio dengan studi kasus dan logo teknologi resmi. <a href="/home#utqvwf">Lihat proyek</a></li>
+<li data-topik="panduan">Situs dipantau otomatis, dan salinan data dibuat setiap hari.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Pemeriksaan keamanan muncul sendiri begitu formulir dibuka.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="proyek">Cloudflare Turnstile menyaring bot tanpa teka-teki gambar.</li>
+<li data-topik="proyek">Formulir menolak kiriman spam otomatis.</li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-02" data-jumlah="5" tabindex="-1" aria-labelledby="judul-2026-10-02">
+    <p class="entry-date"><a href="#tgl-2026-10-02">Jumat Pahing, <time datetime="2026-10-02">2 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-02">Token dengan sesi 24 jam</h2>
+    <p class="entry-intro">Setelah token diterima, Anda tidak perlu memasukkannya lagi selama sesi masih berjalan.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Token memakai format VP yang mudah dikenali dan disalin. <a href="/docs#langkah-akses">Memakai token</a></li>
+<li data-topik="proyek">Isi yang terbuka menampilkan nama penerima, supaya jejaknya jelas kalau tersebar.</li>
+<li data-topik="proyek">Setiap proyek punya video penjelasan singkat.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Judul dan video latar tampil benar di ponsel.</li></ul></div>
+<div class="entry-group" data-jenis="keamanan"><h3>Keamanan</h3><ul><li data-topik="proyek">Token yang dipakai di terlalu banyak perangkat dicabut otomatis. <a href="/docs#auto-revoke">Pencabutan otomatis</a></li></ul></div>
+  </article>
+  <article class="entry" id="tgl-2026-10-01" data-jumlah="3" tabindex="-1" aria-labelledby="judul-2026-10-01">
+    <p class="entry-date"><a href="#tgl-2026-10-01">Kamis Legi, <time datetime="2026-10-01">1 Oktober 2026</time></a> <span></span></p>
+    <h2 id="judul-2026-10-01">Pratinjau proyek privat</h2>
+    <p class="entry-intro">Bagian publik sebuah proyek dapat dibaca sebelum Anda meminta izin untuk membuka materi privat.</p>
+    <div class="entry-group" data-jenis="baru"><h3>Baru</h3><ul><li data-topik="proyek">Gunakan token pada halaman proyek yang disebutkan dalam persetujuan akses. <a href="/docs#menggunakan-token">Menggunakan token</a></li>
+<li data-topik="proyek">Portofolio pertama terbit dengan data langsung dari repositori proyek.</li></ul></div>
+<div class="entry-group" data-jenis="perbaikan"><h3>Perbaikan</h3><ul><li data-topik="proyek">Pratinjau bagian terkunci tidak lagi memuat istilah internal.</li></ul></div>
   </article>
   <!-- rilis:end -->
     </div>
-    <a class="paper-top" href="#konten-utama">Kembali ke atas</a>
   </div>
 </main>
+
+<button class="fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Buka kalender dan semua tanggal" hidden>
+  <span class="fab-daun" aria-hidden="true"></span>
+  <span class="fab-label">Semua tanggal</span>
+</button>
+<dialog class="panel" aria-labelledby="judulPanel">
+  <div class="panel-kepala">
+    <h2 id="judulPanel">Semua tanggal</h2>
+    <button type="button" data-tutup>Tutup</button>
+  </div>
+  <div class="panel-isi">
+    <nav class="panel-tanggal" aria-label="Semua tanggal rilis">
+  <!-- tanggal:start -->
+  <div><p>Desember 2026</p><ul><li><a href="#tgl-2026-12-22"><b>22</b> <span>Setiap proyek punya halaman sendiri</span></a></li><li><a href="#tgl-2026-12-21"><b>21</b> <span>Kembali ke proyek Anda</span></a></li><li><a href="#tgl-2026-12-20"><b>20</b> <span>Dari meja kerja ke studi kasus</span></a></li></ul></div>
+<div><p>November 2026</p><ul><li><a href="#tgl-2026-11-04"><b>4</b> <span>Pengaturan verifikasi dua langkah</span></a></li></ul></div>
+<div><p>Oktober 2026</p><ul><li><a href="#tgl-2026-10-28"><b>28</b> <span>Sebelum memulai kerja sama</span></a></li><li><a href="#tgl-2026-10-23"><b>23</b> <span>Skrip luar tidak bisa menumpang</span></a></li><li><a href="#tgl-2026-10-21"><b>21</b> <span>Halaman Akses 3D</span></a></li><li><a href="#tgl-2026-10-19"><b>19</b> <span>Permintaan akses dari halaman proyek</span></a></li><li><a href="#tgl-2026-10-18"><b>18</b> <span>Konfirmasi sandi saat mendaftar</span></a></li><li><a href="#tgl-2026-10-17"><b>17</b> <span>Teknologi yang dipakai, dalam bentuk 3D</span></a></li><li><a href="#tgl-2026-10-16"><b>16</b> <span>Layanan akun pulih</span></a></li><li><a href="#tgl-2026-10-14"><b>14</b> <span>Paket akses dan halaman Proyek Saya</span></a></li><li><a href="#tgl-2026-10-13"><b>13</b> <span>Ikuti kabar rilis lewat RSS</span></a></li><li><a href="#tgl-2026-10-12"><b>12</b> <span>Tautan untuk mengganti sandi</span></a></li><li><a href="#tgl-2026-10-11"><b>11</b> <span>Daftar isi panduan di ponsel</span></a></li><li><a href="#tgl-2026-10-10"><b>10</b> <span>Lihat perangkat yang sedang masuk</span></a></li><li><a href="#tgl-2026-10-09"><b>9</b> <span>Profil akun</span></a></li><li><a href="#tgl-2026-10-08"><b>8</b> <span>Masuk dengan akun perusahaan</span></a></li><li><a href="#tgl-2026-10-07"><b>7</b> <span>Kode pemulihan untuk akun</span></a></li><li><a href="#tgl-2026-10-06"><b>6</b> <span>Galeri proyek yang bisa digeser</span></a></li><li><a href="#tgl-2026-10-05"><b>5</b> <span>Perlindungan token diperketat</span></a></li><li><a href="#tgl-2026-10-04"><b>4</b> <span>Pilihan cookie</span></a></li><li><a href="#tgl-2026-10-03"><b>3</b> <span>Alamat proyek yang lebih aman</span></a></li><li><a href="#tgl-2026-10-02"><b>2</b> <span>Token dengan sesi 24 jam</span></a></li><li><a href="#tgl-2026-10-01"><b>1</b> <span>Pratinjau proyek privat</span></a></li></ul></div>
+  <!-- tanggal:end -->
+    </nav>
+  </div>
+  <div class="panel-aksi">
+    <button type="button" data-aksi="salin">Salin tautan</button>
+    <button type="button" data-aksi="cetak">Cetak</button>
+    <button type="button" data-aksi="atas">Ke atas</button>
+  </div>
+</dialog>
 
 <footer class="site-footer" id="siteFooter"></footer>
 
 <script src="/assets/js/nav-akun.js" defer></script>
 <script type="module" src="assets/js/docs-page.js"></script>
-<script src="/assets/js/changelog.js" defer></script>
+<script type="module" src="assets/js/changelog.js"></script>
 <script type="module" src="assets/js/logo-mount.js"></script>
 <script src="assets/js/footer.js" defer></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>

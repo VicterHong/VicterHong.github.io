@@ -2,156 +2,53 @@
   {
     "tanggal": "2026-12-22",
     "judul": "Setiap proyek punya halaman sendiri",
-    "judulTopik": {
-      "Akun": "Email dan akses proyek",
-      "Pembayaran": "Perpanjangan dan status pesanan",
-      "Panduan": "Dokumen legal dan arsip"
-    },
     "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
     "catatan": [
-      [
-        "Proyek",
-        "Sampul di bagian Tentang berganti sendiri. Ketuk salah satunya untuk membuka proyeknya.",
-        "Lihat sampul",
-        "/home#showcase"
-      ],
-      [
-        "Proyek",
-        "Halaman MINA menjelaskan masalah yang diselesaikan, cara perintah diperiksa dan isi yang terbuka dengan token.",
-        "Baca MINA",
-        "/s/e7kz4swubfvg/"
-      ],
-      [
-        "Proyek",
-        "Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya.",
-        "Baca Spareparts",
-        "/s/zsvjp554dkt4/"
-      ],
-      [
-        "Akun",
-        "Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang bisa dibaca nyaman di ponsel.",
-        "Pengaturan akun",
-        "/keamanan"
-      ],
-      [
-        "Akun",
-        "Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Tombolnya bisa langsung diketuk dan versi teksnya memuat data yang sama.",
-        "Pengaturan akun",
-        "/keamanan"
-      ],
-      [
-        "Akun",
-        "Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk. Token milik akun dengan verifikasi dua langkah meminta kodenya di halaman proyek.",
-        "Panduan token",
-        "/docs#menggunakan-token"
-      ],
-      [
-        "Pembayaran",
-        "Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Pengingat dikirim lewat email. Tidak ada penagihan otomatis.",
-        "Lihat paket",
-        "/pricing"
-      ],
-      [
-        "Pembayaran",
-        "Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa.",
-        "Cek pesanan",
-        "/pesanan"
-      ],
-      [
-        "Pembayaran",
-        "Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya.",
-        "Ketentuan langganan",
-        "/syarat#langganan"
-      ],
-      [
-        "Pembayaran",
-        "Halaman Akses 3D membandingkan dua pilihan masa akses. Pembayarannya belum dibuka, dan Anda bisa menyalin rincian harganya.",
-        "Lihat harga akses",
-        "/akses/"
-      ],
-      [
-        "Panduan",
-        "Kebijakan Privasi sekarang menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil.",
-        "Kebijakan Privasi",
-        "/privasi#data"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Sampul di bagian Tentang berganti sendiri. Ketuk salah satunya untuk membuka proyeknya.","aksi":"Lihat sampul","href":"/home#showcase"},
+      {"jenis":"baru","topik":"Proyek","teks":"Halaman MINA menjelaskan masalah yang diselesaikan, cara perintah diperiksa dan isi yang terbuka dengan token.","aksi":"Baca MINA","href":"/s/e7kz4swubfvg/"},
+      {"jenis":"baru","topik":"Proyek","teks":"Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya.","aksi":"Baca Spareparts","href":"/s/zsvjp554dkt4/"},
+      {"jenis":"baru","topik":"Akun","teks":"Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang nyaman dibaca di ponsel.","aksi":"Pengaturan akun","href":"/keamanan"},
+      {"jenis":"baru","topik":"Akun","teks":"Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Versi teksnya memuat data yang sama."},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Tidak ada penagihan otomatis.","aksi":"Lihat paket","href":"/pricing"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Pengingat dikirim lewat email tujuh hari sebelum akses berbayar berakhir.","aksi":"Cara memperpanjang","href":"/docs#perpanjangan"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya.","aksi":"Ketentuan langganan","href":"/syarat#langganan"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Halaman Akses 3D membandingkan dua pilihan masa akses. Pembayarannya belum dibuka, dan Anda bisa menyalin rincian harganya.","aksi":"Lihat harga akses","href":"/akses/"},
+      {"jenis":"baru","topik":"Panduan","teks":"Panduan memuat lebih banyak jawaban, lengkap dengan langkah, tabel batas dan contoh permintaan API.","aksi":"Buka panduan","href":"/docs"},
+      {"jenis":"baru","topik":"Panduan","teks":"Catatan rilis punya kalender. Tanggal yang berisi rilis bertanda merah dan bisa dibuka langsung."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk di browser yang sama.","aksi":"Panduan token","href":"/docs#menggunakan-token"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Token milik akun dengan verifikasi dua langkah meminta kodenya langsung di halaman proyek."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Tombol di email kini berupa tautan yang bisa langsung diketuk."},
+      {"jenis":"perbaikan","topik":"Pembayaran","teks":"Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa.","aksi":"Cek pesanan","href":"/pesanan"},
+      {"jenis":"perbaikan","topik":"Pembayaran","teks":"Paket yang lebih rendah tidak bisa dibeli selama paket yang lebih tinggi masih berjalan, supaya Anda tidak kehilangan masa akses."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Kebijakan Privasi menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil.","aksi":"Kebijakan Privasi","href":"/privasi#data"},
+      {"jenis":"keamanan","topik":"Pembayaran","teks":"Halaman status pesanan tidak lagi menampilkan alamat email pembeli."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Akses dari pembayaran yang dikembalikan berakhir bersama token yang dibuat dari kuotanya.","aksi":"Pengembalian dana","href":"/syarat#pengembalian"}
     ]
   },
   {
     "tanggal": "2026-12-21",
     "judul": "Kembali ke proyek Anda",
-    "judulTopik": {
-      "Proyek": "Daftar dan sampul proyek",
-      "Akun": "Pilihan masuk dan status akses",
-      "Pembayaran": "Status pesanan setelah pembayaran",
-      "Panduan": "Pencarian dan tautan ke jawaban"
-    },
     "ringkasan": "Di Proyek Saya, pilih tampilan daftar atau sampul. Metrik yang pernah Anda buka bisa dibaca lagi tanpa mengurangi sisa kuota.",
     "catatan": [
-      [
-        "Proyek",
-        "Beralih ke daftar untuk membandingkan proyek berdasarkan nama, lalu kembali ke sampul saat Anda ingin menelusuri koleksi secara visual.",
-        "Buka Proyek Saya",
-        "/klien"
-      ],
-      [
-        "Akun",
-        "Saat Anda memilih Google, Microsoft, GitHub, LinkedIn atau SSO, piringan bergerak sampai proses masuk berlanjut. Ketukan kedua tidak memulai permintaan baru.",
-        "Cara masuk",
-        "/docs#metode-lain"
-      ],
-      [
-        "Akun",
-        "Setelah identitas terverifikasi, akun yang dibatasi, ditangguhkan atau diblokir mendapat penjelasan tentang akses yang masih tersedia. Petunjuk peninjauan muncul jika berlaku.",
-        "Status akun",
-        "/docs#status-akun"
-      ],
-      [
-        "Pembayaran",
-        "Halaman pesanan menampilkan status pembayaran terakhir. Setelah pembayaran dikonfirmasi, Anda bisa langsung membuka proyek.",
-        "Periksa pesanan",
-        "/docs#pembayaran"
-      ],
-      [
-        "Panduan",
-        "Cari topik dengan kata yang biasa Anda pakai, seperti sandi, token atau invoice. Setiap bagian punya tautan yang bisa dibagikan.",
-        "Buka panduan",
-        "/docs"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Beralih ke daftar untuk membandingkan proyek berdasarkan nama, lalu kembali ke sampul saat Anda ingin menelusuri koleksi secara visual.","aksi":"Buka Proyek Saya","href":"/klien"},
+      {"jenis":"baru","topik":"Akun","teks":"Saat Anda memilih Google, Microsoft, GitHub, LinkedIn atau SSO, piringan bergerak sampai proses masuk berlanjut.","aksi":"Cara masuk","href":"/docs#metode-lain"},
+      {"jenis":"baru","topik":"Akun","teks":"Akun yang dibatasi, ditangguhkan atau diblokir mendapat penjelasan tentang akses yang masih tersedia. Petunjuk peninjauan muncul jika berlaku.","aksi":"Status akun","href":"/docs#status-akun"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Halaman pesanan menampilkan status pembayaran terakhir. Setelah pembayaran dikonfirmasi, Anda bisa langsung membuka proyek.","aksi":"Periksa pesanan","href":"/docs#pembayaran"},
+      {"jenis":"baru","topik":"Panduan","teks":"Cari topik dengan kata yang biasa Anda pakai, seperti sandi, token atau invoice. Setiap bagian punya tautan yang bisa dibagikan.","aksi":"Buka panduan","href":"/docs"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Ketukan kedua pada tombol masuk tidak memulai permintaan baru."}
     ]
   },
   {
     "tanggal": "2026-12-20",
     "judul": "Dari meja kerja ke studi kasus",
-    "judulTopik": {
-      "Pembayaran": "Paket akses dan invoice internasional"
-    },
     "ringkasan": "Pilih sampul di meja kerja Kael untuk melihat proyek di layar komputer. Pilihan terakhir Anda ikut muncul di bagian penutup.",
     "catatan": [
-      [
-        "Proyek",
-        "Coba ganti warna headphone AURA X1 dan lihat detailnya dari dekat. Jika ingin membuat presentasi serupa, Anda bisa menyusun brief dari dalam demo.",
-        "Coba AURA",
-        "/home#aura"
-      ],
-      [
-        "Proyek",
-        "MINA dan Spareparts Inventory punya jalur permintaan token masing-masing. Untuk WhatsApp Family Assistant, Anda bisa membahas kebutuhan integrasi langsung dengan Kael.",
-        "Lihat proyek",
-        "/home#utqvwf"
-      ],
-      [
-        "Pembayaran",
-        "Vivastic Sessions merinci hak baca, kuota dan lisensi tiap paket. Studio Plan menyertakan demo website dengan identitas merek Anda.",
-        "Bandingkan paket",
-        "/pricing#paket"
-      ],
-      [
-        "Pembayaran",
-        "Klien internasional bisa menyiapkan permintaan invoice lewat email. Pilihan metode dicantumkan untuk dikonfirmasi sebelum pembayaran.",
-        "Minta invoice",
-        "/pricing#international"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Coba ganti warna headphone AURA X1 dan lihat detailnya dari dekat. Anda bisa menyusun brief dari dalam demo.","aksi":"Coba AURA","href":"/home#aura"},
+      {"jenis":"baru","topik":"Proyek","teks":"MINA dan Spareparts Inventory punya jalur permintaan token masing-masing.","aksi":"Lihat proyek","href":"/home#utqvwf"},
+      {"jenis":"baru","topik":"Proyek","teks":"Untuk WhatsApp Family Assistant, Anda bisa membahas kebutuhan integrasi langsung dengan Kael.","aksi":"Kirim brief","href":"/home#briefForm"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Vivastic Sessions merinci hak baca, kuota dan lisensi tiap paket.","aksi":"Bandingkan paket","href":"/pricing#paket"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Studio Plan menyertakan demo website dengan identitas merek Anda.","aksi":"Coba demo","href":"/pricing#studio-demo"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Klien internasional bisa menyiapkan permintaan invoice lewat email. Pilihan metode dicantumkan untuk dikonfirmasi sebelum pembayaran.","aksi":"Minta invoice","href":"/pricing#international"}
     ]
   },
   {
@@ -159,12 +56,11 @@
     "judul": "Pengaturan verifikasi dua langkah",
     "ringkasan": "Anda bisa memeriksa dan menonaktifkan verifikasi dua langkah dari pengaturan keamanan akun.",
     "catatan": [
-      [
-        "Akun",
-        "Sebelum mengganti ponsel, pastikan Anda masih punya akses ke aplikasi autentikator atau kode pemulihan.",
-        "Pindah perangkat",
-        "/docs#ganti-perangkat"
-      ]
+      {"jenis":"baru","topik":"Akun","teks":"Lihat kapan verifikasi dua langkah diaktifkan dan berapa kode pemulihan yang tersisa.","aksi":"Keamanan akun","href":"/keamanan"},
+      {"jenis":"baru","topik":"Akun","teks":"Buat satu set kode pemulihan baru kalau yang lama hilang atau hampir habis. Set lama langsung tidak berlaku.","aksi":"Kode pemulihan","href":"/docs#kode-pemulihan"},
+      {"jenis":"baru","topik":"Akun","teks":"Sebelum mengganti ponsel, pastikan Anda masih punya akses ke aplikasi autentikator atau kode pemulihan.","aksi":"Pindah perangkat","href":"/docs#ganti-perangkat"},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Jumlah uji otomatis di beranda tidak lagi tampil nol untuk akun gratis."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Kartu visi dan misi rapi di semua lebar layar.","aksi":"Visi dan misi","href":"/home#prinsip-kerja"}
     ]
   },
   {
@@ -172,12 +68,25 @@
     "judul": "Sebelum memulai kerja sama",
     "ringkasan": "Studi kasus kini dilengkapi penjelasan tentang proses kerja serta cara menghubungi penanggung jawab proyek.",
     "catatan": [
-      [
-        "Proyek",
-        "Baca tahapan pengerjaan untuk menyiapkan tujuan, contoh alur dan batas pekerjaan yang ingin dibahas.",
-        "Lihat proses",
-        "/home#5nfyzw"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Baca tahapan pengerjaan untuk menyiapkan tujuan, contoh alur dan batas pekerjaan yang ingin dibahas.","aksi":"Lihat proses","href":"/home#5nfyzw"},
+      {"jenis":"baru","topik":"Proyek","teks":"Kontak bisnis dan jalur pengaduan tercantum lengkap.","aksi":"Kontak","href":"/home#89fk39"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Kalimat di panduan, privasi dan harga ditulis ulang supaya lebih singkat dan langsung ke jawaban."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-23",
+    "judul": "Skrip luar tidak bisa menumpang",
+    "ringkasan": "Browser hanya menjalankan skrip yang memang bagian dari situs ini.",
+    "catatan": [
+      {"jenis":"keamanan","topik":"Akun","teks":"Skrip sisipan harus cocok dengan sidik jari yang terdaftar. Yang tidak terdaftar ditolak oleh browser."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-21",
+    "judul": "Halaman Akses 3D",
+    "ringkasan": "Akses ke portofolio 3D punya halaman harga sendiri, terpisah dari paket kode.",
+    "catatan": [
+      {"jenis":"baru","topik":"Pembayaran","teks":"Bandingkan pilihan masa akses dan salin rincian harganya untuk dibahas dengan tim Anda.","aksi":"Buka Akses 3D","href":"/akses/"}
     ]
   },
   {
@@ -185,12 +94,12 @@
     "judul": "Permintaan akses dari halaman proyek",
     "ringkasan": "Formulir permintaan akses diperbaiki agar Anda bisa menghubungi pengelola dari studi kasus yang sedang dibaca.",
     "catatan": [
-      [
-        "Proyek",
-        "Jika permintaan disetujui, periksa email yang Anda gunakan saat mengisi formulir.",
-        "Cara meminta token",
-        "/docs#cara-dapat"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Jika permintaan disetujui, periksa email yang Anda gunakan saat mengisi formulir.","aksi":"Cara meminta token","href":"/docs#cara-dapat"},
+      {"jenis":"baru","topik":"Akun","teks":"Logo VIVASTIC tampil di email, footer dan halaman proyek, jadi Anda bisa mengenali pesan yang asli."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Halaman proyek memakai identitas dan navigasi yang sama dengan beranda."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Pemeriksaan keamanan muncul kembali di semua halaman yang memerlukannya.","aksi":"Verifikasi tidak selesai","href":"/docs#verifikasi-lama"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Kotak pemeriksaan keamanan tidak lagi terpotong di ponsel berlayar sempit."},
+      {"jenis":"keamanan","topik":"Proyek","teks":"Halaman proyek yang memuat rincian internal ditarik dari akses publik."}
     ]
   },
   {
@@ -198,47 +107,61 @@
     "judul": "Konfirmasi sandi saat mendaftar",
     "ringkasan": "Saat membuat akun, Anda diminta mengetik sandi dua kali. Jika isinya berbeda, Anda bisa memperbaikinya sebelum mengirim formulir.",
     "catatan": [
-      [
-        "Akun",
-        "Langkah berikutnya ditampilkan setelah pendaftaran selesai.",
-        "Buat akun",
-        "/sign-up"
-      ]
+      {"jenis":"baru","topik":"Akun","teks":"Setelah pendaftaran selesai, Anda langsung diarahkan ke halaman masuk.","aksi":"Buat akun","href":"/sign-up"},
+      {"jenis":"baru","topik":"Proyek","teks":"Metrik, demo dan sorotan proyek terbuka setelah Anda masuk.","aksi":"Proyek Saya","href":"/klien"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk lewat Google, Microsoft atau GitHub tidak lagi membuat akun baru tanpa sepengetahuan Anda.","aksi":"Pilihan masuk","href":"/docs#metode-lain"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Seluruh halaman bisa dijelajahi dengan keyboard. Tautan lompat ke isi muncul saat Anda menekan Tab."},
+      {"jenis":"performa","topik":"Pembayaran","teks":"Halaman harga tidak lagi bergeser saat daftar paket selesai dimuat.","aksi":"Lihat harga","href":"/pricing"},
+      {"jenis":"performa","topik":"Proyek","teks":"Teks pembuka beranda tampil lebih dulu, sebelum adegan 3D dimuat."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Akun yang dinonaktifkan ditolak di semua cara masuk, termasuk akun sosial dan passkey."},
+      {"jenis":"keamanan","topik":"Proyek","teks":"Bukti dan angka uji proyek privat disimpan terpisah dari halaman publik."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Daftar token akses dihapus dari halaman pengguna.","aksi":"Jika token tersebar","href":"/docs#auto-revoke"}
+    ]
+  },
+  {
+    "tanggal": "2026-10-17",
+    "judul": "Teknologi yang dipakai, dalam bentuk 3D",
+    "ringkasan": "Beranda menampilkan jaringan tiga dimensi yang menggambarkan teknologi di balik proyek VIVASTIC.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Daftar teknologi ditampilkan bersama proyek yang memakainya.","aksi":"Lihat proyek","href":"/home#utqvwf"},
+      {"jenis":"keamanan","topik":"Akun","teks":"Permintaan ke basis data dan kunci layanan mendapat pemeriksaan tambahan."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-16",
+    "judul": "Layanan akun pulih",
+    "ringkasan": "Masuk, pesanan dan token kembali normal setelah gangguan pada alamat layanan.",
+    "catatan": [
+      {"jenis":"perbaikan","topik":"Akun","teks":"Situs menemukan sendiri alamat layanan yang aktif, jadi perpindahan server tidak lagi memutus proses masuk."}
     ]
   },
   {
     "tanggal": "2026-10-14",
-    "judul": "Membaca hasil uji proyek",
-    "ringkasan": "Studi kasus mulai memuat hasil pengujian dan penjelasan arsitektur supaya tim Anda bisa menilai cara kerja sistem.",
+    "judul": "Paket akses dan halaman Proyek Saya",
+    "ringkasan": "Akses kode dibagi menjadi beberapa paket. Setelah masuk, Anda bisa melihat proyek yang terbuka dan kuota yang tersisa di satu halaman.",
     "catatan": [
-      [
-        "Proyek",
-        "Untuk bagian yang memerlukan izin, periksa proyek dan hak akses yang tercantum di akun Anda.",
-        "Proyek Saya",
-        "/klien"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Studi kasus mulai memuat hasil pengujian dan diagram arsitektur supaya tim Anda bisa menilai cara kerja sistem.","aksi":"Lihat proyek","href":"/home#utqvwf"},
+      {"jenis":"baru","topik":"Proyek","teks":"Daftar proyek milik akun Anda bisa dibuka dari satu halaman.","aksi":"Proyek Saya","href":"/klien"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Paket gratis aktif begitu Anda masuk, tanpa kartu kredit.","aksi":"Isi tiap paket","href":"/docs#beda-paket"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Langganan aktif otomatis setelah Midtrans mengonfirmasi pembayaran.","aksi":"Setelah membayar","href":"/docs#pembayaran"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Kalkulator di halaman harga membantu menghitung jam kerja yang bisa dihemat dengan otomasi.","aksi":"Hitung penghematan","href":"/pricing"},
+      {"jenis":"baru","topik":"Proyek","teks":"Arsip latihan mengumpulkan eksperimen lama yang tidak masuk studi kasus utama.","aksi":"Buka arsip","href":"/arsip"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Tabel perbandingan paket sempat bergeser satu kolom. Isinya sudah sesuai dengan paket masing-masing.","aksi":"Bandingkan paket","href":"/docs#tabel-paket"},
+      {"jenis":"perbaikan","topik":"Pembayaran","teks":"Tombol paket gratis tidak lagi membuka jendela pembayaran."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Situs mengirim header keamanan yang memaksa HTTPS dan menolak halaman ini dibingkai situs lain."}
     ]
   },
   {
     "tanggal": "2026-10-13",
     "judul": "Ikuti kabar rilis lewat RSS",
-    "judulTopik": {
-      "Akun": "Verifikasi saat memulihkan sandi"
-    },
     "ringkasan": "Anda bisa membaca pembaruan di aplikasi pembaca berita. Setiap entri membuka catatan untuk tanggal yang sama di situs.",
     "catatan": [
-      [
-        "Panduan",
-        "Salin alamat umpan ke aplikasi pembaca RSS Anda.",
-        "Alamat RSS",
-        "/feed.xml"
-      ],
-      [
-        "Akun",
-        "Jika verifikasi dua langkah aktif, proses pemulihan sandi juga memerlukan verifikasi.",
-        "Pulihkan akses",
-        "/docs#lupa-sandi"
-      ]
+      {"jenis":"baru","topik":"Panduan","teks":"Salin alamat umpan ke aplikasi pembaca RSS Anda.","aksi":"Alamat RSS","href":"/feed.xml"},
+      {"jenis":"perbaikan","topik":"Pembayaran","teks":"Tombol di halaman harga langsung memulai pembayaran Midtrans.","aksi":"Lihat harga","href":"/pricing"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Tombol penyaring dan salin cukup besar untuk diketuk dengan jari."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Kontras teks di sepuluh halaman diukur ulang dan diperbaiki."},
+      {"jenis":"keamanan","topik":"Pembayaran","teks":"Pembelian harus dilakukan dari akun Anda. Jika verifikasi dua langkah aktif, kodenya diminta sebelum membayar.","aksi":"Cara membeli","href":"/docs#pembayaran"},
+      {"jenis":"keamanan","topik":"Akun","teks":"Pemulihan sandi dan penghapusan akun juga meminta kode verifikasi dua langkah kalau fitur itu aktif.","aksi":"Pulihkan akses","href":"/docs#lupa-sandi"}
     ]
   },
   {
@@ -246,12 +169,13 @@
     "judul": "Tautan untuk mengganti sandi",
     "ringkasan": "Pemulihan akun kini punya halaman sendiri. Anda bisa meminta tautan baru tanpa mengulang proses pendaftaran.",
     "catatan": [
-      [
-        "Akun",
-        "Gunakan alamat email yang terhubung dengan akun Anda.",
-        "Minta tautan",
-        "/lupa-sandi"
-      ]
+      {"jenis":"baru","topik":"Akun","teks":"Gunakan alamat email yang terhubung dengan akun Anda untuk meminta tautan pemulihan.","aksi":"Minta tautan","href":"/lupa-sandi"},
+      {"jenis":"baru","topik":"Akun","teks":"Email verifikasi, pembayaran dan pengingat dikirim dari satu alamat pengirim resmi."},
+      {"jenis":"baru","topik":"Panduan","teks":"Catatan rilis pertama terbit. Setiap tanggal punya tautan sendiri."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Tautan dari email pemulihan membuka halaman ganti sandi yang benar."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Riwayat aktivitas hanya menampilkan kejadian di akun Anda.","aksi":"Riwayat aktivitas","href":"/keamanan"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Daftar isi di ponsel bisa diketuk lagi, dan baris teks tidak terlalu panjang di layar lebar."},
+      {"jenis":"perbaikan","topik":"Pembayaran","teks":"Pilihan bulanan dan tahunan muat di ponsel berlayar 320 piksel."}
     ]
   },
   {
@@ -259,12 +183,37 @@
     "judul": "Daftar isi panduan di ponsel",
     "ringkasan": "Saat membaca di layar kecil, Anda bisa berpindah topik lewat daftar isi tanpa menggulir kembali ke awal halaman.",
     "catatan": [
-      [
-        "Panduan",
-        "Pilih judul bagian untuk membuka petunjuk yang Anda perlukan.",
-        "Cari topik",
-        "/docs"
-      ]
+      {"jenis":"baru","topik":"Panduan","teks":"Pilih judul bagian untuk membuka petunjuk yang Anda perlukan.","aksi":"Cari topik","href":"/docs"},
+      {"jenis":"baru","topik":"Akun","teks":"Hapus akun dengan kode yang dikirim ke email Anda. Selama 30 hari akun masih bisa dipulihkan.","aksi":"Menghapus akun","href":"/docs#hapus-akun"},
+      {"jenis":"baru","topik":"Akun","teks":"Pilih email mana yang ingin diterima. Email pembayaran tetap dikirim.","aksi":"Preferensi email","href":"/keamanan#panelNotif"},
+      {"jenis":"baru","topik":"Akun","teks":"Kode verifikasi diketik di enam kotak terpisah dan bisa ditempel sekaligus."},
+      {"jenis":"baru","topik":"Proyek","teks":"Angka uji dan pemakaian memori proyek diperbarui otomatis dari repositorinya."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Bagian beranda yang tidak muncul setelah pemeriksaan keamanan sudah tampil kembali."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-10",
+    "judul": "Lihat perangkat yang sedang masuk",
+    "ringkasan": "Pengaturan akun menampilkan setiap perangkat yang memakai akun Anda, lengkap dengan perkiraan lokasi dan waktu terakhir aktif.",
+    "catatan": [
+      {"jenis":"baru","topik":"Akun","teks":"Cabut satu perangkat, atau semua perangkat lain sekaligus.","aksi":"Memeriksa perangkat","href":"/docs#sesi-aktif"},
+      {"jenis":"baru","topik":"Akun","teks":"Ganti foto profil dengan berkas JPG, PNG, WebP atau AVIF sampai 4 MB.","aksi":"Mengubah profil","href":"/docs#profil"},
+      {"jenis":"baru","topik":"Akun","teks":"Riwayat pembelian dan aktivitas akun bisa dibaca dari pengaturan akun.","aksi":"Pengaturan akun","href":"/keamanan"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Jenis perangkat dikenali dari browser, jadi tablet dan ponsel tidak lagi tertukar."},
+      {"jenis":"performa","topik":"Panduan","teks":"Berkas skrip yang diunduh browser berkurang lebih dari separuh, jadi halaman lebih cepat siap di koneksi lambat."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Alamat IP di daftar perangkat ditampilkan sebagian."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-09",
+    "judul": "Profil akun",
+    "ringkasan": "Ubah nama dan organisasi langsung dari pengaturan akun.",
+    "catatan": [
+      {"jenis":"baru","topik":"Akun","teks":"Profil menampilkan waktu masuk terakhir dan cara masuk yang terhubung.","aksi":"Buka profil","href":"/keamanan"},
+      {"jenis":"baru","topik":"Akun","teks":"Masuk dan daftar dengan LinkedIn.","aksi":"Pilihan masuk","href":"/docs#metode-lain"},
+      {"jenis":"baru","topik":"Akun","teks":"Halaman masuk memberi tahu kalau emailnya belum terdaftar, dan halaman daftar menawarkan jalan masuk kalau emailnya sudah punya akun."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Pengunjung yang sudah masuk tidak diminta pemeriksaan keamanan berulang."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Halaman masuk tidak lagi miring atau melebar di ponsel."}
     ]
   },
   {
@@ -272,12 +221,12 @@
     "judul": "Masuk dengan akun perusahaan",
     "ringkasan": "Organisasi yang sudah terhubung bisa menggunakan layanan masuk tunggal untuk mengakses akun.",
     "catatan": [
-      [
-        "Akun",
-        "Pilih SSO dan lanjutkan verifikasi melalui penyedia identitas organisasi Anda.",
-        "Pilihan masuk",
-        "/docs#metode-lain"
-      ]
+      {"jenis":"baru","topik":"Akun","teks":"Pilih SSO dan lanjutkan verifikasi melalui penyedia identitas organisasi Anda.","aksi":"Pilihan masuk","href":"/docs#metode-lain"},
+      {"jenis":"baru","topik":"Akun","teks":"Masuk dengan Google, Microsoft, GitHub atau passkey di perangkat Anda.","aksi":"Menambah passkey","href":"/docs#passkey"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Halaman harga terbit dengan pilihan bulanan dan tahunan.","aksi":"Lihat harga","href":"/pricing"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Pembayaran rupiah diproses oleh Midtrans.","aksi":"Metode pembayaran","href":"/docs#pembayaran"},
+      {"jenis":"baru","topik":"Panduan","teks":"Kebijakan Privasi serta Syarat dan Ketentuan tersedia untuk dibaca.","aksi":"Syarat dan Ketentuan","href":"/syarat"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk lewat GitHub dan Microsoft berhasil untuk akun kerja maupun pribadi."}
     ]
   },
   {
@@ -285,12 +234,36 @@
     "judul": "Kode pemulihan untuk akun",
     "ringkasan": "Saat mengaktifkan verifikasi dua langkah, Anda mendapat kode pemulihan untuk berjaga-jaga jika ponsel tidak bisa digunakan.",
     "catatan": [
-      [
-        "Akun",
-        "Simpan kode di tempat aman yang tetap bisa Anda buka saat ponsel hilang.",
-        "Keamanan akun",
-        "/docs#keamanan"
-      ]
+      {"jenis":"baru","topik":"Akun","teks":"Simpan kode di tempat aman yang tetap bisa Anda buka saat ponsel hilang.","aksi":"Kode pemulihan","href":"/docs#kode-pemulihan"},
+      {"jenis":"baru","topik":"Akun","teks":"Verifikasi dua langkah bekerja dengan aplikasi autentikator yang Anda pakai sehari-hari.","aksi":"Mengaktifkan","href":"/docs#verifikasi-dua-langkah"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Gerakan di halaman masuk berjalan dengan kecepatan yang sama di semua layar."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-06",
+    "judul": "Galeri proyek yang bisa digeser",
+    "ringkasan": "Geser galeri di beranda dengan jari atau tetikus untuk berpindah proyek.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Galeri memakai gambar proyek asli dan bergerak sendiri saat tidak disentuh.","aksi":"Lihat galeri","href":"/home#showcase"},
+      {"jenis":"baru","topik":"Proyek","teks":"Token membuka kode sumber di repositori privat, sesuai hak paketnya.","aksi":"Apa isi token","href":"/docs#apa-itu-token"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Pemeriksaan keamanan punya tombol coba lagi kalau koneksi terputus.","aksi":"Verifikasi tidak selesai","href":"/docs#verifikasi-lama"},
+      {"jenis":"performa","topik":"Panduan","teks":"Ukuran berkas gaya berkurang setengah."},
+      {"jenis":"performa","topik":"Proyek","teks":"Galeri bergerak mulus tanpa bayangan yang berkedip di ponsel."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Tanda lulus pemeriksaan disimpan di cookie yang tidak bisa dibaca skrip."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-05",
+    "judul": "Perlindungan token diperketat",
+    "ringkasan": "Hasil audit keamanan pertama diterapkan ke layanan token.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Bagian layanan dan prinsip kerja ditulis ulang supaya lebih jelas apa yang Anda terima.","aksi":"Layanan","href":"/home#cckxsk"},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Semua tombol berukuran minimal 44 piksel, jadi mudah diketuk di ponsel."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Animasi berhenti kalau perangkat Anda meminta gerak minimum."},
+      {"jenis":"performa","topik":"Akun","teks":"Layanan token tetap menjawab saat banyak permintaan datang bersamaan."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Percobaan menebak token dibatasi per jaringan.","aksi":"Batas permintaan","href":"/docs#batas-laju"},
+      {"jenis":"keamanan","topik":"Akun","teks":"Pesan kesalahan tidak lagi memuat rincian sistem."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Cadangan data dienkripsi sebelum disimpan di lokasi terpisah."}
     ]
   },
   {
@@ -298,12 +271,36 @@
     "judul": "Pilihan cookie",
     "ringkasan": "Anda bisa memilih apakah situs boleh mencatat penggunaan fitur dan kinerja halaman.",
     "catatan": [
-      [
-        "Panduan",
-        "Periksa data yang diperlukan untuk menjaga sesi masuk dan pilihan yang bisa Anda ubah.",
-        "Privasi",
-        "/privasi"
-      ]
+      {"jenis":"baru","topik":"Panduan","teks":"Tolak atau izinkan analitik, lalu ubah pilihan itu kapan saja dari bagian bawah halaman.","aksi":"Cookie dan data browser","href":"/docs#privasi"},
+      {"jenis":"baru","topik":"Panduan","teks":"Panduan pertama terbit untuk pengguna dan tim teknis.","aksi":"Buka panduan","href":"/docs"},
+      {"jenis":"baru","topik":"Proyek","teks":"Video latar beranda berputar tanpa jeda yang terlihat."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Menu di ponsel bisa diketuk, dan logo tampil sama di semua halaman."},
+      {"jenis":"performa","topik":"Panduan","teks":"Halaman mulai tampil tanpa menunggu video selesai diperiksa."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-03",
+    "judul": "Alamat proyek yang lebih aman",
+    "ringkasan": "Setiap halaman proyek memakai alamat acak dan pemeriksaan keamanan sebelum token diterima.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Formulir minta akses memeriksa isian dan memberi tahu kolom mana yang perlu diperbaiki.","aksi":"Meminta akses","href":"/docs#cara-dapat"},
+      {"jenis":"baru","topik":"Proyek","teks":"Beranda disusun ulang sebagai portofolio dengan studi kasus dan logo teknologi resmi.","aksi":"Lihat proyek","href":"/home#utqvwf"},
+      {"jenis":"baru","topik":"Panduan","teks":"Situs dipantau otomatis, dan salinan data dibuat setiap hari."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Pemeriksaan keamanan muncul sendiri begitu formulir dibuka."},
+      {"jenis":"keamanan","topik":"Proyek","teks":"Cloudflare Turnstile menyaring bot tanpa teka-teki gambar."},
+      {"jenis":"keamanan","topik":"Proyek","teks":"Formulir menolak kiriman spam otomatis."}
+    ]
+  },
+  {
+    "tanggal": "2026-10-02",
+    "judul": "Token dengan sesi 24 jam",
+    "ringkasan": "Setelah token diterima, Anda tidak perlu memasukkannya lagi selama sesi masih berjalan.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Token memakai format VP yang mudah dikenali dan disalin.","aksi":"Memakai token","href":"/docs#langkah-akses"},
+      {"jenis":"baru","topik":"Proyek","teks":"Isi yang terbuka menampilkan nama penerima, supaya jejaknya jelas kalau tersebar."},
+      {"jenis":"baru","topik":"Proyek","teks":"Setiap proyek punya video penjelasan singkat."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Judul dan video latar tampil benar di ponsel."},
+      {"jenis":"keamanan","topik":"Proyek","teks":"Token yang dipakai di terlalu banyak perangkat dicabut otomatis.","aksi":"Pencabutan otomatis","href":"/docs#auto-revoke"}
     ]
   },
   {
@@ -311,12 +308,9 @@
     "judul": "Pratinjau proyek privat",
     "ringkasan": "Bagian publik sebuah proyek dapat dibaca sebelum Anda meminta izin untuk membuka materi privat.",
     "catatan": [
-      [
-        "Proyek",
-        "Gunakan token pada halaman proyek yang disebutkan dalam persetujuan akses.",
-        "Menggunakan token",
-        "/docs#menggunakan-token"
-      ]
+      {"jenis":"baru","topik":"Proyek","teks":"Gunakan token pada halaman proyek yang disebutkan dalam persetujuan akses.","aksi":"Menggunakan token","href":"/docs#menggunakan-token"},
+      {"jenis":"baru","topik":"Proyek","teks":"Portofolio pertama terbit dengan data langsung dari repositori proyek."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Pratinjau bagian terkunci tidak lagi memuat istilah internal."}
     ]
   }
 ]
