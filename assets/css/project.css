@@ -1,660 +1,273 @@
-/* ── HALAMAN PROYEK ────────────────────────────────────────────────────────────
-   Gaya untuk halaman detail proyek: bagian publik, bagian terkunci dengan blur,
-   gerbang token, dan form permintaan akses.
-   ───────────────────────────────────────────────────────────────────────────── */
-
-.page-project main {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 2rem 1.5rem 5rem;
-}
-
-.back-link {
-  display: inline-block;
-  margin-bottom: 2rem;
-  color: var(--text-dim);
-  font-size: var(--fs-2);
-  transition: color 0.2s var(--ease);
-}
-
-.back-link:hover { color: var(--accent); }
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ── KEPALA PROYEK ─────────────────────────────────────────────────────────── */
-
-.project-hero { margin-bottom: 3.5rem; }
-
-.project-kicker {
-  margin: 0 0 0.75rem;
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.project-title {
-  margin: 0;
-  font-size: var(--fs-5);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.project-subtitle {
-  margin: 0.5rem 0 1.25rem;
-  font-size: var(--fs-4);
-  color: var(--text-dim);
-}
-
-.project-lede {
-  max-width: 62ch;
-  margin: 0 0 1.75rem;
-  font-size: var(--fs-3);
-  color: var(--text-dim);
-}
-
-.project-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2.25rem;
-  margin: 0 0 1.5rem;
-}
-
-.project-facts dd {
-  margin: 0;
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.project-facts dt {
-  font-size: var(--fs-2);
-  color: var(--text-faint);
-}
-
-.project-hero .stack { margin-bottom: 1.5rem; }
-
-/* ── BAGIAN PUBLIK ─────────────────────────────────────────────────────────── */
-
-.public-section { margin-bottom: 2.5rem; }
-
-.public-section h2 {
-  margin: 0 0 0.9rem;
-  font-size: var(--fs-4);
-  letter-spacing: -0.01em;
-}
-
-.public-section p {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--text-dim);
-}
-
-.public-list {
-  max-width: 68ch;
-  margin: 0;
-  padding-left: 1.1rem;
-  color: var(--text-dim);
-}
-
-.public-list li { margin-bottom: 0.6rem; }
-
-.public-list .mono {
-  font-size: var(--fs-2);
-  color: var(--text);
-}
-
-/* ── BAGIAN TERKUNCI ───────────────────────────────────────────────────────── */
-
-.locked-section {
-  margin: 3.5rem 0;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.locked-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.locked-head h2 {
-  margin: 0;
-  font-size: var(--fs-4);
-}
-
-.locked-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.7rem;
-  font-size: var(--fs-1);
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-}
-
-.locked-dot {
-  width: 6px; height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
-}
-
-.locked-note {
-  max-width: 68ch;
-  margin: 0 0 1.75rem;
-  color: var(--text-dim);
-}
-
-/* Pratinjau kabur: menunjukkan ADA sesuatu, tanpa membocorkan isinya. */
-.locked-body {
+/* Studi kasus berkode. Kertas dan tinta dari publication.css, sampul dari beranda. */
+.case .paper-head { overflow: clip; }
+.case-record {
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--bg-card);
+  justify-self: center;
+  width: min(66%, 370px);
+  aspect-ratio: 1;
+  margin-inline-end: 16%;
 }
-
-.locked-preview {
-  padding: 1.75rem;
-  filter: blur(7px);
-  opacity: 0.45;
-  user-select: none;
-  pointer-events: none;
+.case-record img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.case-sleeve {
+  transform: rotate(-3deg);
+  box-shadow: 0 2px 3px #25150b38, 1px 14px 20px -8px #25150b5c;
 }
+.case-disc { border-radius: 50%; transform: translateX(34%) rotate(24deg) scale(.97); }
 
-.locked-preview h3 {
-  margin: 0 0 0.35rem;
-  font-size: var(--fs-3);
+.case-row {
+  display: grid;
+  grid-template-columns: var(--indent) minmax(0, 1fr);
+  align-items: start;
+  padding-block: clamp(40px, 5vw, 92px);
 }
-
-.locked-preview p {
-  margin: 0 0 1.35rem;
-  color: var(--text-dim);
+.case-row > :first-child { padding-inline-end: clamp(20px, 3vw, 56px); }
+.case-row h2 + p { margin-top: 16px; max-width: 38ch; text-wrap: pretty; }
+.case-problem {
+  max-width: 27em;
+  font: 400 clamp(1.55rem, 2.35vw, 2.6rem)/1.24 var(--display);
+  letter-spacing: -.018em;
+  text-wrap: pretty;
 }
+.case-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 72px);
+  margin-top: clamp(30px, 3.6vw, 60px);
+}
+.case-specs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+.case .case-specs dt { font: 400 1rem/1.5 var(--sans); letter-spacing: 0; color: var(--faint); }
+.case-specs dd { font-weight: 550; }
 
-.locked-veil {
+.case-works {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: start;
+  padding-block: clamp(40px, 5vw, 92px);
+  border-block: 1px solid var(--ink);
+}
+.case-works h2 { max-width: 12em; }
+.case-layers { margin-top: clamp(20px, 2.4vw, 40px); }
+.case-layers > div { padding-block: clamp(20px, 2.3vw, 36px); border-top: 1px solid var(--rule); }
+.case-layers h3 { font-size: clamp(1.2rem, 1.5vw, 1.5rem); }
+.case-layers p { margin-top: 8px; max-width: 48ch; text-wrap: pretty; }
+.case-limit { padding-top: 20px; border-top: 1px solid var(--rule); color: var(--faint); max-width: 54ch; text-wrap: pretty; }
+.case-device { position: relative; margin: 0; width: 100%; aspect-ratio: 1.08; }
+.case-device img {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10,10,11,0.35) 0%, rgba(10,10,11,0.92) 78%, var(--bg) 100%);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translateY(var(--lift, 0%));
 }
+/* Tiga lapis perangkat dibuka sesuai penjelasan yang sedang dibaca. */
+.case-device img:nth-child(1) { --lift: 11%; }
+.case-device img:nth-child(3) { --lift: -11%; }
+.case-device[data-active='0'] img:nth-child(1) { --lift: 22%; }
+.case-device[data-active='1'] img:nth-child(1) { --lift: 19%; }
+.case-device[data-active='1'] img:nth-child(3) { --lift: -19%; }
+.case-device[data-active='2'] img:nth-child(3) { --lift: -22%; }
 
-/* ── GERBANG TOKEN ─────────────────────────────────────────────────────────── */
-
-.locked-gate { margin-top: -3.5rem; position: relative; z-index: 2; }
-
+/* Akses bertoken */
+.case-access {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 40%);
+  gap: clamp(32px, 6vw, 112px);
+  align-items: start;
+  padding-block: clamp(40px, 5vw, 92px);
+}
+.case-inside p { margin-top: 14px; max-width: 46ch; }
+.case-inside ul { margin: clamp(20px, 2.4vw, 38px) 0 0; padding: 0; list-style: none; }
+.case-inside li { padding-block: 12px; border-top: 1px solid var(--rule); font-weight: 500; }
 .gate-card {
-  max-width: 30rem;
-  margin: 0 auto;
-  padding: 1.75rem;
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+  padding: clamp(24px, 2.8vw, 46px);
+  background: url('../img/session-paper.webp'), #fffdf6;
+  border-top: 2px solid var(--ink);
+  box-shadow: 0 1px 1px #1d1c1326, 0 18px 28px -22px #24210d4f;
 }
-
-.gate-title {
-  margin: 0 0 0.5rem;
-  font-size: var(--fs-3);
-}
-
-.gate-note {
-  margin: 0 0 1.25rem;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-}
-
-.gate-form {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-/* Tombol Buka sebelum verifikasi keamanan berhasil.
-   Tetap bertuliskan "Buka" — bukan label status — tapi diredupkan dan
-   kursor not-allowed supaya jelas belum bisa ditekan. Pola ini sama
-   dengan form pembayaran/pendaftaran besar: tombol tidak berubah teks,
-   hanya keadaannya. */
-.gate-form .btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.gate-form .btn:disabled:hover {
-  transform: none;
-  background: var(--accent);
-}
-
-.gate-input {
-  flex: 1 1 14rem;
+.gate-card h3 { font: 400 clamp(1.9rem, 2.5vw, 2.7rem)/1.08 var(--display); letter-spacing: -.028em; }
+.gate-card h3 + p { margin-top: 10px; color: var(--faint); }
+.gate-form { margin-top: 22px; }
+.gate-form label, .field label { display: block; font-weight: 550; }
+.gate-hint { margin-top: 8px; color: var(--faint); font-size: .9375rem; }
+.case :is(.gate-form input, .field :is(input, select, textarea)) {
+  display: block;
+  width: 100%;
   min-width: 0;
-  padding: 0.7rem 0.85rem;
-  font-size: var(--fs-2);
-  color: var(--text);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-ctl);
-  transition: border-color 0.2s var(--ease);
+  min-height: 48px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 1.0625rem/1.5 var(--sans);
+  caret-color: var(--red);
 }
-
-.gate-input:focus {
+.case :is(.gate-form input, .field :is(input, select, textarea)):focus-visible {
   outline: none;
-  border-color: var(--accent-line);
+  border-color: var(--red);
+  box-shadow: 0 1px var(--red);
 }
-
-.gate-status {
-  min-height: 1.25rem;
-  margin: 0.85rem 0 0;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-}
-
-.gate-status.is-error { color: #ff8b6b; }
-.gate-status.is-ok { color: #7ed3a5; }
-
-.gate-actions { margin-top: 1rem; }
-
-.link-btn {
-  padding: 0;
-  font: inherit;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.link-btn:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent-line);
-}
-
-/* ── KONTEN TERBUKA ────────────────────────────────────────────────────────── */
-
-.locked-content {
-  padding: 2rem;
-  background: var(--bg-card);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
-}
-
-.locked-content-head { margin-bottom: 1.5rem; }
-
-.locked-content-head h2 {
-  margin: 0 0 0.4rem;
-  font-size: var(--fs-4);
-}
-
-.locked-issued {
-  margin: 0;
-  font-size: var(--fs-2);
-  color: var(--accent);
-}
-
-.locked-content-note {
-  margin: 0 0 1.75rem;
-  padding: 0.85rem 1rem;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-  background: var(--bg-soft);
-  border-left: 2px solid var(--accent-line);
-  border-radius: var(--radius-ctl);
-}
-
-.locked-content-section { margin-bottom: 1.75rem; }
-
-.locked-content-section h3 {
-  margin: 0 0 0.5rem;
-  font-size: var(--fs-3);
-}
-
-.locked-content-section p {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--text-dim);
-}
-
-.locked-content-foot {
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line-soft);
-}
-
-/* Tier badge */
-.tier-badge {
+.case ::placeholder { color: var(--faint); opacity: 1; font-weight: 400; }
+.case button.ink-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
-  font-size: var(--fs-1);
-  font-weight: 600;
-  border-radius: 999px;
-  margin-left: 0.75rem;
-  vertical-align: middle;
+  justify-content: center;
+  min-height: 50px;
+  padding: 13px 28px;
+  border-radius: 3px;
+  background: url('../img/session-paper.webp'), var(--ink);
+  color: #f7f5ee;
+  box-shadow: inset 0 1px 0 #ffffff21, 0 2px 1px #0b0b041c, 0 6px 12px -8px #0b0b045c;
 }
-
-.tier-standard {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
+.case button.ink-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--red);
+  clip-path: circle(0% at var(--wave-x, 50%) var(--wave-y, 95%));
 }
+.case button.ink-fill:not(:disabled):is(:hover, :focus-visible, :active, .is-down) { color: #fffaf3; background-size: auto; }
+.case button.ink-fill:not(:disabled):is(:hover, :focus-visible, :active, .is-down)::before { clip-path: circle(145% at var(--wave-x, 50%) var(--wave-y, 95%)); }
+.case button.ink-fill:disabled { background: #dcdacf; color: #4a4a42; box-shadow: none; cursor: not-allowed; }
+.gate-form .ink-fill { width: 100%; margin-top: 18px; }
+.gate-status { margin-top: 14px; }
+.gate-status:empty { display: none; }
+:is(#requestAccessBtn, #changeToken) { margin-top: 8px; }
+.case :is(.is-error, .field-error) { color: #932c0f; }
+.case .is-ok { color: #1e543f; }
 
-.tier-enterprise {
-  color: #7ed3a5;
-  background: rgba(126, 211, 165, 0.12);
-  border: 1px solid rgba(126, 211, 165, 0.35);
+/* Isi yang dikirim server setelah token lolos */
+.locked-content { padding-block: clamp(40px, 5vw, 92px); }
+.locked-content:focus { outline: none; }
+.locked-content-head { padding-bottom: clamp(20px, 2.4vw, 40px); border-bottom: 1px solid var(--ink); }
+.locked-issued { margin-top: 12px; color: var(--faint); }
+.locked-content-note { margin-top: 18px; max-width: 62ch; }
+.locked-content-section, .locked-repo {
+  display: grid;
+  grid-template-columns: var(--indent) minmax(0, 1fr);
+  gap: 8px 0;
+  padding-block: clamp(22px, 2.6vw, 44px);
+  border-bottom: 1px solid var(--rule);
 }
-
-/* Dynamic watermark */
+.locked-content-section h3, .locked-repo h3 { padding-inline-end: 28px; }
+.locked-content-section p, .locked-repo p { max-width: 64ch; text-wrap: pretty; }
+.locked-repo > :not(h3) { grid-column: 2; }
+.locked-repo a { justify-self: start; color: var(--red); font-weight: 550; text-decoration: underline; text-underline-offset: .22em; }
+.locked-content-foot { margin-top: 20px; }
 .dynamic-watermark {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  z-index: 9999;
-  padding: 0.5rem 1rem;
-  font-size: var(--fs-1);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.4);
-  border-radius: var(--radius-ctl);
+  right: 14px;
+  bottom: 12px;
+  z-index: 40;
+  padding: 4px 8px;
+  background: #f3f0e9d9;
+  color: var(--faint);
+  font-size: .8125rem;
   pointer-events: none;
   user-select: none;
-  backdrop-filter: blur(4px);
 }
 
-/* ── FORM PERMINTAAN AKSES ─────────────────────────────────────────────────── */
-
-.request-section {
-  margin-top: 3rem;
-  padding: 2rem;
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  /* ── JUDUL TERTUTUP HEADER STICKY ────────────────────────────────────────
-   * `.site-header` memakai `position: sticky; top: 0` setinggi ~72px. Saat
-   * pengunjung menekan "Belum punya token? Minta akses", skrip menggulir ke
-   * section ini — dan tanpa `scroll-margin-top`, judul "Minta akses detail"
-   * mendarat TEPAT di bawah header, separuh tertutup.
-   *
-   * Nilainya 6rem (96px): tinggi header ~72px + 24px napas, supaya judul
-   * terlihat utuh dan tidak menempel di tepi header.
-   * ──────────────────────────────────────────────────────────────────────── */
-  scroll-margin-top: 6rem;
-}
-
-/* Saat section ini dibuka lewat tombol, browser memberi fokus ke elemen di
-   dalamnya. Tanpa ini, fokus bisa mendarat di luar pandangan. */
-.request-section:target {
-  scroll-margin-top: 6rem;
-}
-
-.request-section h2 {
-  margin: 0 0 0.6rem;
-  font-size: var(--fs-4);
-}
-
-.request-note {
-  max-width: 68ch;
-  margin: 0 0 1.75rem;
-  color: var(--text-dim);
-}
-
+/* Permintaan akses */
+.request-section { border-top: 1px solid var(--ink); }
 .request-form {
   display: grid;
-  gap: 1.1rem;
-  max-width: 34rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px clamp(24px, 4vw, 64px);
+  max-width: 860px;
 }
-
-.field { display: grid; gap: 0.4rem; }
-
-.field label {
-  font-size: var(--fs-2);
-  font-weight: 500;
-  color: var(--text-dim);
-}
-
-/* Tanda wajib: bintang merah — konvensi form korporat. */
-.field-req {
-  color: #ff6b5c;
-  font-weight: 600;
-}
-
-/* Pesan error per field — hanya muncul saat ada isi. */
-.field-error {
-  margin: 0;
-  font-size: var(--fs-1);
-  color: #ff8b6b;
-}
-
-.field-error:empty { display: none; }
-
-/* Field yang gagal validasi ditandai garis merah. */
-.field.is-invalid input,
-.field.is-invalid select,
-.field.is-invalid textarea {
-  border-color: #ff6b5c;
-}
-
-.field-note {
-  margin: 0.75rem 0 0;
-  font-size: var(--fs-1);
-  color: var(--text-dim);
-}
-
-.field input,
-.field select,
-.field textarea {
-  padding: 0.7rem 0.85rem;
-  font: inherit;
-  font-size: var(--fs-3);
-  color: var(--text);
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-ctl);
-  resize: vertical;
-  transition: border-color 0.2s var(--ease);
-}
-
-/* Select: panah bawaan diganti panah sendiri supaya tampil konsisten
-   lintas peramban (bawaan Chrome/Firefox/Safari berbeda-beda). */
+.field-wide { grid-column: 1 / -1; }
+.field label span { color: var(--faint); font-weight: 400; }
+.case .field textarea { min-height: 112px; resize: vertical; }
 .field select {
   appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.4rem;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%238b8b94' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  cursor: pointer;
+  padding-inline-end: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23211f1a' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 4px center / 12px 8px no-repeat;
 }
-
-/* Opsi placeholder (belum dipilih) diredupkan supaya jelas bukan pilihan sah. */
-.field select:invalid,
-.field select option[value=""][disabled] {
-  color: var(--text-dim);
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--accent-line);
-}
-
-.field input::placeholder,
-.field textarea::placeholder {
-  color: var(--text-dim);
-  opacity: 0.7;
-}
-
-.request-actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.request-status {
-  min-height: 1.25rem;
-  margin: 0;
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-}
-
-.request-status.is-error { color: #ff8b6b; }
-.request-status.is-ok { color: #7ed3a5; }
-
-/* ── LAYAR KECIL ───────────────────────────────────────────────────────────── */
-
-@media (max-width: 640px) {
-  .page-project main { padding: 1.5rem 1.15rem 4rem; }
-
-  .project-facts { gap: 1.5rem; }
-
-  .locked-gate { margin-top: -2rem; }
-
-  .gate-card { padding: 1.35rem; }
-
-  .locked-content { padding: 1.35rem; }
-
-  .request-section { padding: 1.35rem; }
-}
-
-/* ── Honeypot anti-bot ─────────────────────────────────────────────────────────
-   Field yang hanya diisi bot. Disembunyikan dengan cara yang tidak bisa
-   dideteksi bot sederhana: bukan `display: none` (banyak bot memeriksa itu),
-   tapi diposisikan di luar layar dengan ukuran nol.
-
-   Catatan: jangan pakai `visibility: hidden` atau `display: none` — bot yang
-   lebih pintar melewati field seperti itu. Posisi di luar viewport lebih
-   meyakinkan. */
+.case .field select { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23211f1a' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-position: right 4px center; background-size: 12px 8px; background-repeat: no-repeat; }
+.field option { background: #f3f0e9; color: var(--ink); }
+.field-error { margin-top: 6px; font-size: .9375rem; }
+.field-error:empty { display: none; }
+.case .field.is-invalid :is(input, select, textarea) { border-color: #932c0f; box-shadow: 0 1px #932c0f; }
+.request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.request-status:empty { display: none; }
 .field-hp {
   position: absolute !important;
   left: -9999px !important;
-  top: auto !important;
   width: 1px !important;
   height: 1px !important;
   overflow: hidden !important;
   opacity: 0 !important;
-  pointer-events: none !important;
 }
 
-/* ── Slot Cloudflare Turnstile ─────────────────────────────────────────────────
-   Wadah widget CAPTCHA. Tersembunyi selama Turnstile nonaktif (atribut hidden
-   di HTML), jadi tidak ada ruang kosong di form. */
-.turnstile-slot {
-  margin: 0.25rem 0 0.75rem;
-  min-height: 65px;   /* tinggi widget Turnstile standar */
-}
-
-.turnstile-slot[hidden] { display: none; }
-
-/* ══ SLOT WIDGET TURNSTILE ═══════════════════════════════════════════════════
- *
- * ── MASALAH YANG DIPERBAIKI: WIDGET TERPOTONG DI LAYAR SEMPIT ───────────────
- * Turnstile merender widget dengan lebar TETAP 300px. Itu bukan preferensi
- * yang bisa ditawar lewat opsi `size`:
- *
- *     size: 'normal'    → 300×65  (tetap)
- *     size: 'compact'   → 150×140 (tetap, vertikal)
- *     size: 'flexible'  → tetap 300px di dalam wadah sempit
- *
- * Di layar 360px, kartu gerbang menyisakan 278px untuk slot (323px kartu
- * dikurangi padding 2×21,6px). Widget 300px lalu meluber 22px ke kanan dan
- * terpotong: logo Cloudflare terbaca "CLOUDFLA", tautan "Privasi" jadi
- * "Privi", "Bantuan" jadi "Bant".
- *
- * Di layar 320px kekurangannya 62px — jauh lebih parah.
- *
- * ── KENAPA `overflow: hidden` BUKAN SOLUSI ──────────────────────────────────
- * Memotong sisi kanan membuat widget tampak rusak, bukan rapi. Yang benar
- * adalah memberi widget ruang yang cukup: kurangi padding kartu di layar
- * sempit supaya 300px muat.
- *
- * ── KENAPA TIDAK MEMAKAI `size: 'compact'` ──────────────────────────────────
- * Compact mengubah tata letak jadi vertikal 150×140 — checkbox di atas teks.
- * Itu membuat kartu gerbang melompat tinggi dan tampilannya berbeda dari
- * halaman auth. Menjaga bentuk yang sama di semua halaman lebih penting.
- *
- * ── TINGGI MINIMUM ──────────────────────────────────────────────────────────
- * 65px = tinggi widget Turnstile standar. Ditetapkan dari awal supaya kartu
- * tidak "melompat" saat widget selesai dimuat (menghindari layout shift).
- * ────────────────────────────────────────────────────────────────────────── */
+/* Widget Turnstile selalu selebar 300px. Slot diberi tinggi sejak awal supaya
+   kartu tidak melompat, dan ruang di layar sempit datang dari padding kartu. */
+.gate-turnstile { margin-top: 18px; }
 .turnstile-slot:not([hidden]),
 .gate-turnstile:not([hidden]) {
   display: grid;
   place-items: center;
   min-height: 65px;
   max-width: 100%;
-  /* Ruang sudah dijamin lewat padding kartu (lihat media query di bawah).
-     `hidden` di sini hanya jaring pengaman: kalau ada keadaan tak terduga
-     yang membuat widget lebih lebar dari slot, lebih baik terpotong sedikit
-     daripada merusak lebar halaman. Padding-lah yang mencegah pemotongan,
-     bukan overflow. */
   overflow: hidden;
-  color-scheme: dark;
+  color-scheme: light;
 }
+.turnstile-slot:not([hidden]) { place-items: center start; }
+:is(.turnstile-slot, .gate-turnstile) :is(iframe, div) { display: block; max-width: none; border: 0; }
 
-.turnstile-slot iframe,
-.gate-turnstile iframe,
-.turnstile-slot > div,
-.gate-turnstile > div {
-  max-width: none;
-  border: 0;
-  border-radius: 8px;
-  display: block;
+@media (prefers-reduced-motion: no-preference) {
+  .case-sleeve, .case-disc { transition: transform .8s var(--ease-studio); }
+  .case-disc { animation: case-disc .95s .12s var(--ease-studio) backwards; }
+  .case-sleeve { animation: case-sleeve .7s var(--ease-studio) backwards; }
+  .case-device img { transition: transform .9s var(--ease-studio); }
+  .case button.ink-fill::before { transition: clip-path .58s var(--ease-studio); }
+  .locked-content:not([hidden]) .locked-content-section { animation: case-type .5s var(--ease-studio) backwards; }
+  @media (hover: hover) {
+    .case .paper-head:hover .case-disc { transform: translateX(44%) rotate(118deg) scale(.97); }
+    .case .paper-head:hover .case-sleeve { transform: translateX(-2%) rotate(-5deg); }
+  }
 }
+@keyframes case-disc { from { transform: translateX(0) rotate(-120deg) scale(.97); } }
+@keyframes case-sleeve { from { transform: perspective(900px) rotateY(-34deg) rotate(-11deg); } }
+@keyframes case-type { from { opacity: .2; transform: translateY(-8px); } }
 
-/* ── LAYAR SEMPIT: BERI RUANG 300px UNTUK WIDGET ─────────────────────────────
- * Turnstile SELALU 300px. Padding kartu harus cukup kecil agar 300px muat
- * di dalamnya:
- *
- *     layar 390px → kartu 353px, padding 21,6px → slot 308px  ✓ muat
- *     layar 360px → kartu 323px, padding 21,6px → slot 278px  ✗ kurang 22px
- *     layar 320px → kartu 283px, padding 21,6px → slot 238px  ✗ kurang 62px
- *
- * Perlu padding ≤30px di 360px (sudah terpenuhi) dan ≤10px di 320px.
- * Padding dipangkas bertahap, bukan sekaligus: kartu tetap punya napas di
- * layar normal, dan hanya menipis saat memang sempit.
- * ────────────────────────────────────────────────────────────────────────── */
+@media screen and (min-width: 901px) and (min-height: 620px) {
+  .case-device { position: sticky; top: 100px; max-height: calc(100dvh - 140px); }
+}
+@media (max-width: 1000px) {
+  .case-row, .locked-content-section, .locked-repo { grid-template-columns: minmax(0, 1fr); }
+  .case-row > :first-child { padding: 0 0 22px; }
+  .locked-repo > :not(h3) { grid-column: 1; }
+}
+@media (max-width: 900px) {
+  .case-works { grid-template-columns: minmax(0, 1fr); }
+  .case-device { width: min(100%, 520px); justify-self: center; }
+  .case-access { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .case .paper-head { padding-bottom: 46px; }
+  .case-record { width: min(54%, 240px); margin-block: 6px 0; }
+  .case :is(h2) { font-size: clamp(2.2rem, 9.4vw, 3.2rem); }
+  .case-specs, .request-form { grid-template-columns: minmax(0, 1fr); }
+  .case-specs > div:last-child { border-bottom: 1px solid var(--rule); }
+}
 @media (max-width: 380px) {
-  .gate-card {
-    padding-left: 0.5rem;    /* 8px → slot 307px di 360px, 300px muat */
-    padding-right: 0.5rem;
-  }
-  /* Kartu "Minta akses detail" memakai widget Turnstile yang SAMA. Padding
-     yang sama besar menyisakan 286px di layar 360px — widget 300px terpotong
-     14px. Perlakuan harus sama, bukan hanya di kartu gerbang token. */
-  .request-section {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
+  .gate-card { padding-inline: 10px; margin-inline: -4px; }
 }
-
 @media (max-width: 340px) {
-  .gate-card,
-  .request-section {
-    padding-left: 0.35rem;
-    padding-right: 0.35rem;
-  }
-  /* Di bawah 340px, 300px tidak muat. Widget diskalakan 0,84 → 252px dan
-     slot dibuat mengikuti lebar isinya (`width: max-content`, bukan grid),
-     supaya tidak ada pemotongan dari `place-items: center` + `overflow: hidden`.
-     Slot lalu dipusatkan dengan `margin-inline: auto`. */
   .turnstile-slot:not([hidden]),
   .gate-turnstile:not([hidden]) {
     display: block;
@@ -662,118 +275,12 @@
     max-width: none;
     margin-inline: auto;
     overflow: visible;
-    transform: scale(0.84);
-    transform-origin: center center;
+    transform: scale(.84);
+    transform-origin: center;
   }
 }
-
-/* Gerbang token: widget verifikasi di bawah form token. Tombol Buka tetap
-   terkunci sampai widget ini lolos — mencegah percobaan token otomatis. */
-.gate-turnstile {
-  margin: 0.85rem 0 0;
-  min-height: 65px;
+@media print {
+  .case-access, .case-record, .request-section { display: none; }
+  .case-works, .case-row { display: block; border: 0; padding-block: 12pt; }
+  .case-device { width: 40%; }
 }
-
-.gate-turnstile[hidden] { display: none; }
-
-/* ── Gerak diminimalkan (audit desain Batch 2) ───────────────────────────────
-   Halaman proyek punya transisi hover pada tautan, tombol, dan tier badge.
-   Transisi ini halus dan tidak memicu masalah vestibular, tapi pengguna yang
-   meminta gerak diminimalkan tetap harus mendapat halaman yang tenang.
-
-   Yang dipertahankan: PERUBAHAN WARNA tetap ada (hover tetap terlihat) —
-   hanya peralihannya yang dibuat instan. Menghilangkan perubahan warna
-   akan membuat hover tidak terlihat sama sekali, dan itu merusak
-   kegunaan, bukan mengurangi gerak. */
-@media (prefers-reduced-motion: reduce) {
-  .project-page a,
-  .project-page button,
-  .gate-turnstile,
-  .tier-badge,
-  [class*="project-"] {
-    transition-duration: 0.01ms !important;
-  }
-  /* Transform yang dipakai untuk hover-lift dimatikan total — ini gerak
-     yang sebenarnya, bukan sekadar perubahan warna. */
-  .project-page a:hover,
-  .project-page button:hover {
-    transform: none !important;
-  }
-}
-
-/* ── KEPUTUSAN DESAIN (halaman studi kasus tanpa bagian terkunci) ────────────
-   Dipakai halaman WhatsApp bot — proyek yang seluruh isinya publik, jadi tidak
-   ada gerbang token. Struktur ini memberi ruang untuk penjelasan "kenapa",
-   bukan hanya daftar fitur. */
-.decision-list {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 1.5rem;
-}
-
-.decision {
-  border-top: 1px dashed var(--line);
-  padding-top: 1.25rem;
-}
-
-.decision h3 {
-  margin: 0 0 0.5rem;
-  font-size: var(--fs-3);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.decision p {
-  margin: 0;
-  max-width: 68ch;
-  font-size: var(--fs-3);
-  line-height: 1.65;
-  color: var(--text-dim);
-}
-
-/* ── AJAKAN DI AKHIR STUDI KASUS ───────────────────────────────────────────── */
-.project-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px dashed var(--line);
-}
-
-/* ── AKSES REPO (hanya untuk pemegang token) ─────────────────────────────────
-   Muncul di bagian terkunci setelah token lolos. Server mengirim `repo` di
-   dalam payload konten, jadi tautannya tidak pernah ada di HTML sebelum
-   verifikasi. Ini yang membuat token punya nilai nyata. */
-.locked-repo {
-  margin-top: 2.5rem;
-  padding: 1.5rem;
-  border: 1px dashed var(--accent-line);
-  border-radius: var(--radius-ctl);
-  background: var(--accent-soft);
-}
-
-.locked-repo h3 {
-  margin: 0 0 0.6rem;
-  font-size: var(--fs-3);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.locked-repo-note {
-  margin: 0 0 1.25rem;
-  max-width: 62ch;
-  font-size: var(--fs-2);
-  line-height: 1.6;
-  color: var(--text-dim);
-}
-
-.locked-repo-body {
-  margin: 0 0 1rem;
-  max-width: 62ch;
-  font-size: var(--fs-2);
-  line-height: 1.65;
-  color: var(--text-dim);
-}
-
-.locked-repo .btn { margin-bottom: 0.25rem; }

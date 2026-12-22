@@ -12,6 +12,7 @@
 
 import { statSync, readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { getDb } from './db.mjs';
 
 /**
@@ -91,6 +92,8 @@ export const BUDGETS = {
   totalBytes: 2048 * 1024,       // 2048 KB total aset kritis (html+css+js, tanpa video)
   maxRequests: 40,               // jumlah berkas kritis
   maxJsBytes: 250 * 1024,        // JS adalah yang paling mahal
+  maxStudioBytes: 1344 * 1024,
+  maxStudioGzipBytes: 384 * 1024,
   maxCssBytes: 120 * 1024,
   // HTML: 90 KB — halaman panduan (/docs) berisi banyak teks, itu tujuannya.
   // Yang dijaga ketat adalah total & JS (dokumentasi tidak menambah JS).
@@ -191,6 +194,7 @@ export function auditAssets(rootDir) {
 
   const sizeByPath = new Map(files.map((f) => [f.path, f.bytes]));
   const perPage = [];
+  const direct = new Set();
 
   for (const page of PAGES) {
     let html = '';
@@ -199,7 +203,7 @@ export function auditAssets(rootDir) {
     // Kumpulkan rujukan berkas lokal: <link href> dan <script src>.
     // Yang absolut (CDN) dilewati — tidak dihitung sebagai aset situs.
     const refs = new Set();
-    for (const m of html.matchAll(/(?:href|src)="([^"]+\.(?:css|js|mjs))"/g)) {
+    for (const m of html.matchAll(/(?:href|src)=["']([^"'?#]+\.(?:css|js|mjs))(?:[?#][^"']*)?["']/g)) {
       const url = m[1];
       if (/^https?:/.test(url)) continue;
       // Normalisasi: buang awalan "/" dan "./" supaya cocok dengan path repo.
@@ -208,6 +212,7 @@ export function auditAssets(rootDir) {
 
     let pageCss = 0, pageJs = 0, pageHtml = sizeByPath.get(page) ?? 0;
     for (const ref of refs) {
+      direct.add(ref);
       const size = sizeByPath.get(ref) ?? 0;
       if (ref.endsWith('.css')) pageCss += size;
       else pageJs += size;
@@ -229,9 +234,16 @@ export function auditAssets(rootDir) {
     null,
   );
 
+  const entry = 'studio/assets/start.js';
+  const start = direct.has(entry) && sizeByPath.has(entry) ? readFileSync(join(rootDir, entry), 'utf8') : '';
+  const chunk = start.match(/\bimport\(\s*["'`]\.\/(Experience-[\w-]+\.js)["'`]\s*\)/)?.[1];
+  const path = 'studio/assets/' + chunk;
+  const studio = chunk && !direct.has(path) ? sizeByPath.get(path) ?? 0 : 0;
+  const studioGzip = studio ? gzipSync(readFileSync(join(rootDir, path))).length : 0;
+  const critical = totalBytes - studio;
   const violations = [];
-  if (totalBytes > BUDGETS.totalBytes) {
-    violations.push({ rule: 'totalBytes', actual: totalBytes, budget: BUDGETS.totalBytes });
+  for (const [rule, actual] of [['totalBytes', critical], ['maxStudioBytes', studio], ['maxStudioGzipBytes', studioGzip]]) {
+    if (actual > BUDGETS[rule]) violations.push({ rule, actual, budget: BUDGETS[rule] });
   }
   if (heaviestPage) {
     if (heaviestPage.css > BUDGETS.maxCssBytes) {
@@ -280,7 +292,7 @@ export function auditAssets(rootDir) {
     counts: { files: files.length },
     // bytes.* = total repo (berguna untuk memantau pertumbuhan repo),
     // perPage.* = yang benar-benar dimuat pengunjung (dipakai anggaran).
-    bytes: { total: totalBytes, js: jsBytes, css: cssBytes, html: htmlBytes },
+    bytes: { total: totalBytes, critical, studio, studioGzip, js: jsBytes, css: cssBytes, html: htmlBytes },
     // Daftar berkas yang IKUT dihitung — dipakai pemindaian rahasia di
     // preflight. Dikembalikan supaya pemanggil tidak perlu menelusuri
     // direktori sendiri dengan aturan yang bisa berbeda.

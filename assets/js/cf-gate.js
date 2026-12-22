@@ -1,29 +1,3 @@
-/**
- * Cloudflare Managed Challenge — replikasi alur & tampilan.
- *
- * KUNCI TAMPILAN (seperti ko-fi.com):
- *   Widget dirender dengan appearance: 'always' — lihat catatan di widgetOptions()
- *   tentang kenapa 'interaction-only' DIGANTI (gate bisa menggantung).
- *   dipakai interstitial Cloudflare asli. Selama verifikasi berjalan, widget
- *   TIDAK terlihat; yang tampak hanya spinner berputar. Widget baru muncul
- *   kalau Cloudflare memang meminta interaksi (kasus langka).
- *
- * Dua mode:
- *   1. Statis  — HTML gate sudah ada di halaman (#cf-gate). Dipakai index.html.
- *   2. Dinamis — script membangun overlay gate sendiri. Dipakai halaman lain.
- *
- * Alur persis interstitial Cloudflare (locale id, tema gelap):
- *   "Melakukan verifikasi keamanan" (spinner berputar)
- *   → "Verifikasi berhasil. Menunggu response dari <host>." (titik berjalan)
- *   → konten halaman / redirect.
- *
- * Verifikasi token dilakukan SERVER-SIDE lewat /api/verify-turnstile;
- * callback klien saja tidak cukup — hasil server yang menentukan.
- *
- * Clearance disimpan per HOST (seperti cookie cf_clearance Cloudflare):
- * sekali lolos, halaman lain di host yang sama tidak ditanya lagi selama
- * 30 menit.
- */
 (function () {
   'use strict';
 
@@ -141,19 +115,24 @@
   var I18N = window.CF_GATE_I18N || null;
   var LANG = I18N ? I18N.detect() : 'en';
   var T = I18N ? I18N.for(LANG) : {
-    title: 'Verifying you are human',
-    lead: 'This website uses a security service to protect against malicious bots.',
-    success: 'Verification successful. Waiting for response from',
+    title: 'Checking your access',
+    lead: 'We check your connection to prevent automated access. If prompted, follow the instructions below.',
+    success: 'Access verified. Opening',
     noscript: 'Enable JavaScript and cookies to continue',
     retry: 'Verification could not load.',
     retryLink: 'Reload page',
     // Teks persis Cloudflare untuk verifikasi yang memakan waktu lama.
     lama: 'Verification is taking longer than expected.',
     lamaSaran: 'Check your Internet connection and refresh the page if the issue persists.',
-    rayId: 'Ray ID',
-    footer: 'Performance and Security by',
     privacy: 'Privacy',
-    ariaBusy: 'Verification in progress'
+    ariaBusy: 'Verification in progress',
+    proses: 'Checking this connection',
+    rincianApaLabel: 'What is checked',
+    rincianApa: 'Browser signals from Cloudflare Turnstile. No password, no form content.',
+    rincianLamaLabel: 'How long',
+    rincianLama: 'Access stays open for 30 minutes on this browser.',
+    rincianSimpanLabel: 'What is stored',
+    rincianSimpan: 'One signed cookie. It cannot be read by scripts on this page.'
   };
 
   /**
@@ -180,14 +159,21 @@
       ['[data-cf-t="lead"]', T.lead],
       ['[data-cf-t="success"]', T.success],
       ['[data-cf-t="noscript"]', T.noscript],
-      ['[data-cf-t="rayId"]', T.rayId],
       ['[data-cf-t="privacy"]', T.privacy],
-      ['[data-cf-t="footer"]', T.footer],
       // Peringatan "verifikasi lama" — teks persis Cloudflare, diterjemahkan
       // ke 37 bahasa. Dua baris terpisah supaya baris pertama bisa dibaca
       // sebagai pernyataan dan baris kedua sebagai saran tindakan.
       ['[data-cf-t="lama"]', T.lama],
-      ['[data-cf-t="lamaSaran"]', T.lamaSaran]
+      ['[data-cf-t="lamaSaran"]', T.lamaSaran],
+      // Rincian verifikasi: apa yang diperiksa, berapa lama, apa yang
+      // disimpan. Kalimat jujur menggantikan kesan "halaman pihak ketiga".
+      ['[data-cf-t="proses"]', T.proses],
+      ['[data-cf-t="rincianApaLabel"]', T.rincianApaLabel],
+      ['[data-cf-t="rincianApa"]', T.rincianApa],
+      ['[data-cf-t="rincianLamaLabel"]', T.rincianLamaLabel],
+      ['[data-cf-t="rincianLama"]', T.rincianLama],
+      ['[data-cf-t="rincianSimpanLabel"]', T.rincianSimpanLabel],
+      ['[data-cf-t="rincianSimpan"]', T.rincianSimpan]
     ];
     for (var i = 0; i < map.length; i++) {
       var nodes = root.querySelectorAll(map[i][0]);
@@ -199,16 +185,13 @@
     var gate = (root.id === 'cf-gate') ? root : root.querySelector('#cf-gate');
     if (gate) gate.setAttribute('lang', LANG);
 
-    if (isGatePage) document.documentElement.setAttribute('lang', LANG);
+    if (isGatePage) {
+      document.documentElement.setAttribute('lang', LANG);
+      document.title = T.title + ' | VIVASTIC';
+    }
   }
 
   function cfg() { return window.CF_GATE_CONFIG || {}; }
-
-  function rayId() {
-    var chars = '0123456789abcdef', out = '';
-    for (var i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * 16)];
-    return out;
-  }
 
   /**
    * Apakah pengunjung sudah punya clearance sah?
@@ -339,25 +322,7 @@
     document.dispatchEvent(new CustomEvent('cf-gate:lulus'));
   }
 
-  /** Isi placeholder di dalam gate: nama host + Ray ID. */
-  function fillStatics(root) {
-    var hosts = root.querySelectorAll('[data-cf-host]');
-    for (var i = 0; i < hosts.length; i++) hosts[i].textContent = HOST;
-    var rays = root.querySelectorAll('[data-cf-ray]');
-    for (var j = 0; j < rays.length; j++) rays[j].textContent = rayId();
-  }
-
   /* ── Verifikasi server-side ───────────────────────────────────────────── */
-
-  /** Alamat endpoint dari berkas tunnel (diperbarui otomatis oleh VPS). */
-  function endpointFromFile() {
-    return fetch('/backend-url.json', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        return (d && d.api_base) ? d.api_base.replace(/\/$/, '') + '/api/verify-turnstile' : null;
-      })
-      .catch(function () { return null; });
-  }
 
   /**
    * Kirim token ke server untuk diverifikasi.
@@ -381,30 +346,17 @@
 
     return fetch(url, {
       method: 'POST',
+      mode: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: token }),
       signal: ctrl ? ctrl.signal : undefined
     })
-      .then(function (res) { return res.json().catch(function () { return {}; }); })
+      .then(function (res) { return res.ok ? res.json() : null; })
       .finally(function () { if (timer) clearTimeout(timer); });
   }
 
   function verifyToken(token, onOk, onRetry) {
-    var primary = cfg().verifyEndpoint;
-    var attempt = primary
-      ? postVerify(primary, token).catch(function () {
-          // Endpoint utama tidak terjangkau — coba alamat dari berkas tunnel.
-          return endpointFromFile().then(function (url) {
-            if (!url || url === primary) throw new Error('no fallback');
-            return postVerify(url, token);
-          });
-        })
-      : endpointFromFile().then(function (url) {
-          if (!url) throw new Error('no endpoint');
-          return postVerify(url, token);
-        });
-
-    attempt
+    postVerify(cfg().verifyEndpoint || '/api/verify-turnstile', token)
       .then(function (data) {
         if (data && data.success) onOk();
         else onRetry();
@@ -459,38 +411,11 @@
    */
   function widgetOptions(onToken, onRetry) {
     return {
-      sitekey: cfg().siteKey,
-      theme: 'dark',
-      // ── WIDGET TIDAK TAMPIL KECUALI DIPERLUKAN ────────────────────────────
-      // Permintaan pemilik: "hilangin yang logo turnstile kan, saya verifikasi
-      // berhasil saja udah itu".
-      //
-      // `interaction-only` = widget disembunyikan selama Cloudflare yakin
-      // pengunjung manusia (kasus normal, ~99%). Widget HANYA muncul kalau
-      // Cloudflare benar-benar butuh interaksi manusia.
-      //
-      // Hasilnya: pengunjung melihat spinner → "Verifikasi berhasil" → masuk.
-      // Tidak ada kotak centang, tidak ada logo Cloudflare di tengah halaman.
-      //
-      // ── KENAPA INI AMAN SEKARANG (DULU TIDAK) ────────────────────────────
-      // Versi pertama memakai mode ini dan BERMASALAH: kalau Cloudflare tidak
-      // pernah memanggil callback, gate menggantung SELAMANYA tanpa jalan
-      // keluar — tidak ada timeout, tidak ada tombol.
-      //
-      // Sekarang sudah ada DUA jaring pengaman:
-      //   1. pantauToken() — 20 detik, lalu tampilkan peringatan + tombol
-      //   2. postVerify() — timeout 12 detik dengan AbortController
-      //
-      // Jadi kalau widget perlu interaksi tapi tidak muncul, pengunjung
-      // mendapat peringatan jelas dan tombol muat ulang. Tidak terjebak.
+      sitekey: cfg().siteKey || '0x4AAAAAAFMyWUdxNriDmfym',
+      theme: 'light',
       appearance: 'interaction-only',
       language: 'auto',
-      // Ukuran normal 300×65 — dipakai HANYA kalau widget muncul karena
-      // Cloudflare minta interaksi. Ukuran tetap selalu bekerja, tidak
-      // bergantung lebar container.
-      size: 'normal',
-      // Coba ulang otomatis saat gagal jaringan — paling menolong di
-      // koneksi seluler yang tidak stabil.
+      size: document.documentElement.clientWidth < 350 ? 'compact' : 'normal',
       retry: 'auto',
       'refresh-expired': 'auto',
       callback: onToken,
@@ -514,6 +439,10 @@
       if (checking) checking.classList.add('cf-hidden');
       if (slot) slot.classList.add('cf-hidden');
       if (success) success.classList.remove('cf-hidden');
+      // Piringan berhenti dan masuk ke sampulnya: tanda selesai yang
+      // terlihat, bukan hanya teks yang berganti.
+      var gate = document.getElementById('cf-gate');
+      if (gate) gate.classList.add('is-lolos');
     }
 
     function go() {
@@ -580,56 +509,52 @@
     root.innerHTML = [
       '<div class="main-wrapper" role="main">',
       '  <div class="main-content">',
-      '    <div class="cf-brand">',
-      '      <img src="/favicon.svg" alt="" onerror="this.style.display=\'none\'">',
-      '      <h1 data-cf-host></h1>',
-      '    </div>',
-      '    <h2 class="cf-sub" data-cf-t="title"></h2>',
-      '    <p class="cf-lead" data-cf-t="lead"></p>',
-      '    <div class="cf-status" id="cf-checking" role="status" aria-live="polite">',
-      '      <div class="cf-ring" aria-hidden="true"><div></div><div></div><div></div><div></div></div>',
+      '    <div class="cf-copy">',
+      '      <div class="cf-brand">',
+      '        <img src="/assets/favicon-32.png" alt="" width="32" height="32">',
+      '        <h1>VIVASTIC</h1>',
+      '      </div>',
+      '      <h2 class="cf-sub" data-cf-t="title"></h2>',
+      '      <p class="cf-lead" data-cf-t="lead"></p>',
+      '      <div>',
+      '        <div class="cf-status" id="cf-checking" role="status" aria-live="polite">',
+      '          <p class="cf-proses"><span data-cf-t="proses"></span><span class="cf-dots"></span></p>',
+      '          <div class="cf-ring" aria-hidden="true"><div></div><div></div><div></div><div></div></div>',
       // ── PERINGATAN "LAMA" ───────────────────────────────────────────────
       // Teks ini PERSIS kalimat yang dipakai Cloudflare saat verifikasi
-      // memakan waktu lebih lama dari biasanya:
-      //
-      //   "Verification is taking longer than expected. Check your Internet
-      //    connection and refresh the page if the issue persists."
-      //
-      // Ditemukan dari laporan pengguna di komunitas Cloudflare yang
-      // menyalin pesan itu apa adanya. Diterjemahkan ke 37 bahasa di
-      // cf-gate-i18n.js dengan kunci `lama` + `lamaSaran`.
-      //
-      // Disembunyikan (cf-hidden) sejak awal — muncul hanya setelah timeout.
-      // Menampilkannya sebelum waktunya akan membuat pengunjung panik
-      // padahal verifikasinya berjalan normal.
-      '      <div class="cf-lama cf-hidden" id="cf-lama">',
-      '        <p data-cf-t="lama"></p>',
-      '        <p data-cf-t="lamaSaran"></p>',
+      // memakan waktu lebih lama dari biasanya, diterjemahkan ke 37 bahasa
+      // di cf-gate-i18n.js (kunci `lama` + `lamaSaran`). Disembunyikan sejak
+      // awal; muncul hanya setelah timeout.
+      '          <div class="cf-lama cf-hidden" id="cf-lama">',
+      '            <p data-cf-t="lama"></p>',
+      '            <p data-cf-t="lamaSaran"></p>',
+      '          </div>',
+      '        </div>',
+      '        <div class="cf-status cf-hidden" id="cf-success" role="status">',
+      '          <h2 class="cf-status-title"><span data-cf-t="success"></span> <span>VIVASTIC</span><span class="cf-dots"></span></h2>',
+      '        </div>',
+      '        <div id="cf-widget"></div>',
+      '        <noscript><p class="cf-noscript" data-cf-t="noscript"></p></noscript>',
       '      </div>',
+      '      <ul class="cf-rincian">',
+      '        <li><b data-cf-t="rincianApaLabel"></b><span data-cf-t="rincianApa"></span></li>',
+      '        <li><b data-cf-t="rincianLamaLabel"></b><span data-cf-t="rincianLama"></span></li>',
+      '        <li><b data-cf-t="rincianSimpanLabel"></b><span data-cf-t="rincianSimpan"></span></li>',
+      '      </ul>',
       '    </div>',
-      '    <div class="cf-status cf-hidden" id="cf-success">',
-      '      <h2 class="cf-status-title"><span data-cf-t="success"></span> <span data-cf-host></span><span class="cf-dots"></span></h2>',
+      '    <div class="cf-rekaman" aria-hidden="true">',
+      '      <div class="cf-rekaman-piringan"></div>',
+      '      <div class="cf-rekaman-sampul"></div>',
       '    </div>',
-      '    <div id="cf-widget"></div>',
-      '    <noscript><p class="cf-noscript" data-cf-t="noscript"></p></noscript>',
       '  </div>',
       '</div>',
-      '<div class="footer" role="contentinfo">',
-      '  <div class="footer-inner">',
-      '    <div class="footer-wrapper">',
-      '      <div class="ray-id"><span data-cf-t="rayId"></span>: <code data-cf-ray></code></div>',
-      '      <div class="footer-link-wrapper">',
-      '        <span class="footer-text"><span data-cf-t="footer"></span> <a rel="noopener noreferrer" href="https://www.cloudflare.com" target="_blank">Cloudflare</a></span>',
-      '        <span class="footer-divider"></span>',
-      '        <a target="_blank" rel="noopener noreferrer" href="https://www.cloudflare.com/privacypolicy/" class="footer-text" data-cf-t="privacy"></a>',
-      '      </div>',
-      '    </div>',
-      '  </div>',
+      '<div class="cf-footer" role="contentinfo">',
+      '  <a href="/privasi" target="_blank" rel="noopener noreferrer" data-cf-t="privacy">Privasi</a>',
+      '  <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" lang="en">Cloudflare Turnstile</a>',
       '</div>'
     ].join('\n');
 
     document.body.appendChild(root);
-    fillStatics(root);
     // Halaman konten: gate hanya lapisan sementara, `lang` dokumen tetap `id`.
     applyLanguage(root, false);
 
@@ -641,6 +566,10 @@
       if (checking) checking.classList.add('cf-hidden');
       if (slot) slot.classList.add('cf-hidden');
       if (success) success.classList.remove('cf-hidden');
+      // Piringan berhenti dan masuk ke sampulnya: tanda selesai yang
+      // terlihat, bukan hanya teks yang berganti.
+      var gate = document.getElementById('cf-gate');
+      if (gate) gate.classList.add('is-lolos');
     }
 
     function go() {
@@ -842,11 +771,12 @@
 
     // ── 3. TENGGANG HABIS → GERBANG ────────────────────────────────────────
     if (isStatic) {
-      fillStatics(root);
       var gate = staticGate(root);
+      if (navigator.connection?.saveData) root.classList.add('cf-still');
       waitTurnstile(gate.render, function () { showLoadHint(root); });
     } else {
       var dyn = dynamicGate();
+      if (navigator.connection?.saveData) document.getElementById('cf-gate').classList.add('cf-still');
       showGate();
       waitTurnstile(dyn.render, function () { showLoadHint(document); });
     }

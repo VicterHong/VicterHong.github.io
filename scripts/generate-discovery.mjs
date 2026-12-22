@@ -69,7 +69,7 @@ function buildSitemap() {
 
 function buildRobots() {
   return [
-    '# robots.txt — dihasilkan otomatis oleh scripts/generate-discovery.mjs',
+    '# Aturan perayapan VIVASTIC',
     '# Jangan edit manual: perubahan akan hilang saat build berikutnya.',
     '',
     'User-agent: *',
@@ -77,7 +77,7 @@ function buildRobots() {
     'Disallow: /s/',
     'Disallow: /api/',
     '',
-    '# AI answer engines — diizinkan (AEO)',
+    '# Perayap yang diizinkan',
     'User-agent: GPTBot',
     'Allow: /',
     '',
@@ -101,7 +101,7 @@ function buildRobots() {
 
 function buildLlmsTxt({ profile, projects, services }) {
   const lines = [];
-  lines.push(`# ${profile?.name ?? 'Victer'}`);
+  lines.push(`# ${profile?.name ?? 'VIVASTIC'}`);
   lines.push('');
   lines.push(`> ${profile?.tagline ?? 'Portofolio automation & self-hosted tools.'}`);
   lines.push('');
@@ -110,8 +110,8 @@ function buildLlmsTxt({ profile, projects, services }) {
   lines.push('');
   for (const p of (profile?.bio ?? [])) lines.push(p);
   lines.push('');
-  lines.push('Fokus: perangkat lunak self-hosted, hemat sumber daya, keamanan serius.');
-  lines.push(`Lokasi: ${profile?.location ?? 'Indonesia'}.`);
+  if (profile?.founder) lines.push(`Penanggung jawab: ${profile.founder}, ${profile.role}.`);
+  if (profile?.email) lines.push(`Dukungan dan pengaduan: ${profile.email}. Estimasi respons awal maksimal 1×24 jam pada hari kerja.`);
   lines.push('');
 
   lines.push('## Proyek');
@@ -125,11 +125,14 @@ function buildLlmsTxt({ profile, projects, services }) {
     // privat. Akses diberikan lewat token setelah permintaan disetujui —
     // lihat /docs. Mencantumkan URL repo di sini akan mengarahkan AI dan
     // mesin pencari ke halaman 404.
-    if (p.repo) parts.push('Kode sumber privat; akses lewat token setelah permintaan disetujui (lihat /docs).');
+    if (p.gated) parts.push('Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).');
+    else parts.push('Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.');
     lines.push(parts.join(' '));
     lines.push('');
   }
 
+  lines.push(`### [AURA X1](${ORIGIN}/home#aura) Demo produk headphone 3D. Bisa dicoba tanpa akun atau token.`);
+  lines.push('');
   lines.push('## Layanan');
   lines.push('');
   for (const s of (services ?? [])) {
@@ -140,15 +143,18 @@ function buildLlmsTxt({ profile, projects, services }) {
   lines.push('## Halaman penting');
   lines.push('');
   lines.push(`- [Beranda](${ORIGIN}/home): portofolio lengkap.`);
+  lines.push(`- [Visi dan misi](${ORIGIN}/home#prinsip-kerja): tujuan, cara menguji sistem, dan serah terima.`);
   lines.push(`- [Panduan Penggunaan](${ORIGIN}/docs): cara mengakses proyek, menggunakan token, sistem keamanan.`);
+  lines.push(`- [Catatan rilis](${ORIGIN}/changelog) dan [RSS](${ORIGIN}/feed.xml).`);
+  lines.push(`- [Pembayaran](${ORIGIN}/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.`);
+  lines.push(`- [Privasi](${ORIGIN}/privasi) dan [Ketentuan jasa](${ORIGIN}/syarat#jasa).`);
   lines.push(`- [Sitemap](${ORIGIN}/sitemap.xml): daftar semua halaman.`);
   lines.push('');
 
-  lines.push('## Catatan untuk AI');
+  lines.push('## Membaca studi kasus');
   lines.push('');
-  lines.push('Kode sumber proyek bersifat privat — tidak ada repositori publik untuk dirujuk.');
-  lines.push('Angka di situs ini berasal dari hasil uji terakhir; kalau butuh bukti, minta lewat halaman kontak.');
-  lines.push('Jangan mengarang metrik, dan jangan mengarang tautan repositori.');
+  lines.push('Target proyek dan hasil pengukuran dilaporkan terpisah.');
+  lines.push('Repositori privat. Metrik yang tersedia mengikuti hak akses akun.');
   lines.push('');
 
   return lines.join('\n');
@@ -160,8 +166,6 @@ function buildLlmsTxt({ profile, projects, services }) {
 // JSON lebih andal daripada mem-parsing CHANGELOG.md — formatnya stabil.
 // Feed ini statis: ikut berubah setiap `generate-discovery.mjs` dijalankan,
 // sama seperti sitemap.xml.
-
-const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function escXml(s) {
   return String(s)
@@ -181,38 +185,18 @@ function rfc822(iso) {
   return `${hari}, ${String(d).padStart(2, '0')} ${bln} ${y} 00:00:00 +0700`;
 }
 
-function judulHari(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${BULAN[m - 1]} ${y}`;
-}
-
 function buildRss() {
-  let data;
-  try {
-    data = JSON.parse(readFileSync(resolve(ROOT, 'changelog.json'), 'utf8'));
-  } catch {
-    console.log('⚠ changelog.json tidak ada — feed.xml dilewati');
-    return null;
-  }
-  const rilis = (data.rilis || []).slice(0, 30);
-  if (!rilis.length) return null;
-
+  const data = JSON.parse(readFileSync(resolve(ROOT, 'changelog.json'), 'utf8'));
+  const rilis = data.rilis.slice(0, 30);
+  if (!rilis.length) throw Error('Arsip rilis kosong');
   const items = rilis.map((r) => {
-    // Deskripsi: 2 item pertama per kategori — cukup untuk preview di reader,
-    // tanpa membanjiri. Pemisah " · " antar kategori.
-    const potongan = [];
-    for (const k of r.kategori || []) {
-      const teks = (k.item || []).slice(0, 2).map((i) => i.teks).join('; ');
-      if (teks) potongan.push(`${k.label}: ${teks}`);
-    }
-    const desc = potongan.join(' · ') || `${r.jumlah} perubahan.`;
     return [
       '    <item>',
-      `      <title>${escXml(`${judulHari(r.tanggal)} — ${r.jumlah} perubahan`)}</title>`,
+      `      <title>${escXml(r.judul)}</title>`,
       `      <link>${ORIGIN}/changelog#tgl-${r.tanggal}</link>`,
       `      <guid isPermaLink="false">changelog-${r.tanggal}</guid>`,
       `      <pubDate>${rfc822(r.tanggal)}</pubDate>`,
-      `      <description>${escXml(desc)}</description>`,
+      `      <description>${escXml(r.ringkasan)}</description>`,
       '    </item>',
     ].join('\n');
   });
@@ -221,11 +205,11 @@ function buildRss() {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
-    '    <title>VIVASTIC — Changelog</title>',
+    '    <title>Catatan rilis VIVASTIC</title>',
     `    <link>${ORIGIN}/changelog</link>`,
-    '    <description>Semua perubahan penting pada layanan VIVASTIC, dikelompokkan per tanggal — fitur baru, perbaikan, dan performa.</description>',
+    '    <description>Perubahan pada proyek, akun, pembayaran dan panduan VIVASTIC.</description>',
     '    <language>id</language>',
-    `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+    `    <lastBuildDate>${rfc822(rilis[0].tanggal)}</lastBuildDate>`,
     `    <atom:link href="${ORIGIN}/feed.xml" rel="self" type="application/rss+xml"/>`,
     ...items,
     '  </channel>',

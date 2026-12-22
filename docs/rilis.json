@@ -1,0 +1,322 @@
+[
+  {
+    "tanggal": "2026-12-22",
+    "judul": "Setiap proyek punya halaman sendiri",
+    "judulTopik": {
+      "Akun": "Email dan akses proyek",
+      "Pembayaran": "Perpanjangan dan status pesanan",
+      "Panduan": "Dokumen legal dan arsip"
+    },
+    "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
+    "catatan": [
+      [
+        "Proyek",
+        "Sampul di bagian Tentang berganti sendiri. Ketuk salah satunya untuk membuka proyeknya.",
+        "Lihat sampul",
+        "/home#showcase"
+      ],
+      [
+        "Proyek",
+        "Halaman MINA menjelaskan masalah yang diselesaikan, cara perintah diperiksa dan isi yang terbuka dengan token.",
+        "Baca MINA",
+        "/s/e7kz4swubfvg/"
+      ],
+      [
+        "Proyek",
+        "Di halaman Spareparts Inventory, telusuri bagaimana stok dicek dari ponsel sampai rekap paginya.",
+        "Baca Spareparts",
+        "/s/zsvjp554dkt4/"
+      ],
+      [
+        "Akun",
+        "Profil, cara masuk, sesi aktif dan riwayat pembelian tersusun dalam daftar yang bisa dibaca nyaman di ponsel.",
+        "Pengaturan akun",
+        "/keamanan"
+      ],
+      [
+        "Akun",
+        "Email akun, pembayaran dan keamanan memakai tampilan yang sama dengan situs. Tombolnya bisa langsung diketuk dan versi teksnya memuat data yang sama.",
+        "Pengaturan akun",
+        "/keamanan"
+      ],
+      [
+        "Akun",
+        "Membuka proyek dengan token tidak lagi memengaruhi akun yang sedang masuk. Token milik akun dengan verifikasi dua langkah meminta kodenya di halaman proyek.",
+        "Panduan token",
+        "/docs#menggunakan-token"
+      ],
+      [
+        "Pembayaran",
+        "Akses bisa diperpanjang mulai 14 hari sebelum berakhir, dan masanya disambung. Pengingat dikirim lewat email. Tidak ada penagihan otomatis.",
+        "Lihat paket",
+        "/pricing"
+      ],
+      [
+        "Pembayaran",
+        "Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa.",
+        "Cek pesanan",
+        "/pesanan"
+      ],
+      [
+        "Pembayaran",
+        "Saat naik paket, sisa masa paket lama diubah menjadi tambahan masa paket baru menurut perbandingan harganya.",
+        "Ketentuan langganan",
+        "/syarat#langganan"
+      ],
+      [
+        "Pembayaran",
+        "Halaman Akses 3D membandingkan dua pilihan masa akses. Pembayarannya belum dibuka, dan Anda bisa menyalin rincian harganya.",
+        "Lihat harga akses",
+        "/akses/"
+      ],
+      [
+        "Panduan",
+        "Kebijakan Privasi sekarang menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil.",
+        "Kebijakan Privasi",
+        "/privasi#data"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-12-21",
+    "judul": "Kembali ke proyek Anda",
+    "judulTopik": {
+      "Proyek": "Daftar dan sampul proyek",
+      "Akun": "Pilihan masuk dan status akses",
+      "Pembayaran": "Status pesanan setelah pembayaran",
+      "Panduan": "Pencarian dan tautan ke jawaban"
+    },
+    "ringkasan": "Di Proyek Saya, pilih tampilan daftar atau sampul. Metrik yang pernah Anda buka bisa dibaca lagi tanpa mengurangi sisa kuota.",
+    "catatan": [
+      [
+        "Proyek",
+        "Beralih ke daftar untuk membandingkan proyek berdasarkan nama, lalu kembali ke sampul saat Anda ingin menelusuri koleksi secara visual.",
+        "Buka Proyek Saya",
+        "/klien"
+      ],
+      [
+        "Akun",
+        "Saat Anda memilih Google, Microsoft, GitHub, LinkedIn atau SSO, piringan bergerak sampai proses masuk berlanjut. Ketukan kedua tidak memulai permintaan baru.",
+        "Cara masuk",
+        "/docs#metode-lain"
+      ],
+      [
+        "Akun",
+        "Setelah identitas terverifikasi, akun yang dibatasi, ditangguhkan atau diblokir mendapat penjelasan tentang akses yang masih tersedia. Petunjuk peninjauan muncul jika berlaku.",
+        "Status akun",
+        "/docs#status-akun"
+      ],
+      [
+        "Pembayaran",
+        "Halaman pesanan menampilkan status pembayaran terakhir. Setelah pembayaran dikonfirmasi, Anda bisa langsung membuka proyek.",
+        "Periksa pesanan",
+        "/docs#pembayaran"
+      ],
+      [
+        "Panduan",
+        "Cari topik dengan kata yang biasa Anda pakai, seperti sandi, token atau invoice. Setiap bagian punya tautan yang bisa dibagikan.",
+        "Buka panduan",
+        "/docs"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-12-20",
+    "judul": "Dari meja kerja ke studi kasus",
+    "judulTopik": {
+      "Pembayaran": "Paket akses dan invoice internasional"
+    },
+    "ringkasan": "Pilih sampul di meja kerja Kael untuk melihat proyek di layar komputer. Pilihan terakhir Anda ikut muncul di bagian penutup.",
+    "catatan": [
+      [
+        "Proyek",
+        "Coba ganti warna headphone AURA X1 dan lihat detailnya dari dekat. Jika ingin membuat presentasi serupa, Anda bisa menyusun brief dari dalam demo.",
+        "Coba AURA",
+        "/home#aura"
+      ],
+      [
+        "Proyek",
+        "MINA dan Spareparts Inventory punya jalur permintaan token masing-masing. Untuk WhatsApp Family Assistant, Anda bisa membahas kebutuhan integrasi langsung dengan Kael.",
+        "Lihat proyek",
+        "/home#utqvwf"
+      ],
+      [
+        "Pembayaran",
+        "Vivastic Sessions merinci hak baca, kuota dan lisensi tiap paket. Studio Plan menyertakan demo website dengan identitas merek Anda.",
+        "Bandingkan paket",
+        "/pricing#paket"
+      ],
+      [
+        "Pembayaran",
+        "Klien internasional bisa menyiapkan permintaan invoice lewat email. Pilihan metode dicantumkan untuk dikonfirmasi sebelum pembayaran.",
+        "Minta invoice",
+        "/pricing#international"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-11-04",
+    "judul": "Pengaturan verifikasi dua langkah",
+    "ringkasan": "Anda bisa memeriksa dan menonaktifkan verifikasi dua langkah dari pengaturan keamanan akun.",
+    "catatan": [
+      [
+        "Akun",
+        "Sebelum mengganti ponsel, pastikan Anda masih punya akses ke aplikasi autentikator atau kode pemulihan.",
+        "Pindah perangkat",
+        "/docs#ganti-perangkat"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-28",
+    "judul": "Sebelum memulai kerja sama",
+    "ringkasan": "Studi kasus kini dilengkapi penjelasan tentang proses kerja serta cara menghubungi penanggung jawab proyek.",
+    "catatan": [
+      [
+        "Proyek",
+        "Baca tahapan pengerjaan untuk menyiapkan tujuan, contoh alur dan batas pekerjaan yang ingin dibahas.",
+        "Lihat proses",
+        "/home#5nfyzw"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-19",
+    "judul": "Permintaan akses dari halaman proyek",
+    "ringkasan": "Formulir permintaan akses diperbaiki agar Anda bisa menghubungi pengelola dari studi kasus yang sedang dibaca.",
+    "catatan": [
+      [
+        "Proyek",
+        "Jika permintaan disetujui, periksa email yang Anda gunakan saat mengisi formulir.",
+        "Cara meminta token",
+        "/docs#cara-dapat"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-18",
+    "judul": "Konfirmasi sandi saat mendaftar",
+    "ringkasan": "Saat membuat akun, Anda diminta mengetik sandi dua kali. Jika isinya berbeda, Anda bisa memperbaikinya sebelum mengirim formulir.",
+    "catatan": [
+      [
+        "Akun",
+        "Langkah berikutnya ditampilkan setelah pendaftaran selesai.",
+        "Buat akun",
+        "/sign-up"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-14",
+    "judul": "Membaca hasil uji proyek",
+    "ringkasan": "Studi kasus mulai memuat hasil pengujian dan penjelasan arsitektur supaya tim Anda bisa menilai cara kerja sistem.",
+    "catatan": [
+      [
+        "Proyek",
+        "Untuk bagian yang memerlukan izin, periksa proyek dan hak akses yang tercantum di akun Anda.",
+        "Proyek Saya",
+        "/klien"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-13",
+    "judul": "Ikuti kabar rilis lewat RSS",
+    "judulTopik": {
+      "Akun": "Verifikasi saat memulihkan sandi"
+    },
+    "ringkasan": "Anda bisa membaca pembaruan di aplikasi pembaca berita. Setiap entri membuka catatan untuk tanggal yang sama di situs.",
+    "catatan": [
+      [
+        "Panduan",
+        "Salin alamat umpan ke aplikasi pembaca RSS Anda.",
+        "Alamat RSS",
+        "/feed.xml"
+      ],
+      [
+        "Akun",
+        "Jika verifikasi dua langkah aktif, proses pemulihan sandi juga memerlukan verifikasi.",
+        "Pulihkan akses",
+        "/docs#lupa-sandi"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-12",
+    "judul": "Tautan untuk mengganti sandi",
+    "ringkasan": "Pemulihan akun kini punya halaman sendiri. Anda bisa meminta tautan baru tanpa mengulang proses pendaftaran.",
+    "catatan": [
+      [
+        "Akun",
+        "Gunakan alamat email yang terhubung dengan akun Anda.",
+        "Minta tautan",
+        "/lupa-sandi"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-11",
+    "judul": "Daftar isi panduan di ponsel",
+    "ringkasan": "Saat membaca di layar kecil, Anda bisa berpindah topik lewat daftar isi tanpa menggulir kembali ke awal halaman.",
+    "catatan": [
+      [
+        "Panduan",
+        "Pilih judul bagian untuk membuka petunjuk yang Anda perlukan.",
+        "Cari topik",
+        "/docs"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-08",
+    "judul": "Masuk dengan akun perusahaan",
+    "ringkasan": "Organisasi yang sudah terhubung bisa menggunakan layanan masuk tunggal untuk mengakses akun.",
+    "catatan": [
+      [
+        "Akun",
+        "Pilih SSO dan lanjutkan verifikasi melalui penyedia identitas organisasi Anda.",
+        "Pilihan masuk",
+        "/docs#metode-lain"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-07",
+    "judul": "Kode pemulihan untuk akun",
+    "ringkasan": "Saat mengaktifkan verifikasi dua langkah, Anda mendapat kode pemulihan untuk berjaga-jaga jika ponsel tidak bisa digunakan.",
+    "catatan": [
+      [
+        "Akun",
+        "Simpan kode di tempat aman yang tetap bisa Anda buka saat ponsel hilang.",
+        "Keamanan akun",
+        "/docs#keamanan"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-04",
+    "judul": "Pilihan cookie",
+    "ringkasan": "Anda bisa memilih apakah situs boleh mencatat penggunaan fitur dan kinerja halaman.",
+    "catatan": [
+      [
+        "Panduan",
+        "Periksa data yang diperlukan untuk menjaga sesi masuk dan pilihan yang bisa Anda ubah.",
+        "Privasi",
+        "/privasi"
+      ]
+    ]
+  },
+  {
+    "tanggal": "2026-10-01",
+    "judul": "Pratinjau proyek privat",
+    "ringkasan": "Bagian publik sebuah proyek dapat dibaca sebelum Anda meminta izin untuk membuka materi privat.",
+    "catatan": [
+      [
+        "Proyek",
+        "Gunakan token pada halaman proyek yang disebutkan dalam persetujuan akses.",
+        "Menggunakan token",
+        "/docs#menggunakan-token"
+      ]
+    ]
+  }
+]

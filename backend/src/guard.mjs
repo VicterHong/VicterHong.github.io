@@ -118,6 +118,7 @@ export const REVOKE_MESSAGES = {
   laju_berlebihan: 'Token ini terdeteksi melakukan permintaan berlebihan sehingga dinonaktifkan otomatis. Hubungi sales untuk token baru.',
   percobaan_beruntun: 'Token ini dinonaktifkan karena terlalu banyak percobaan gagal. Hubungi sales untuk bantuan.',
   manual: 'Token ini telah dinonaktifkan oleh pemilik portofolio.',
+  dana_dikembalikan: 'Token ini dinonaktifkan karena dana pembeliannya sudah dikembalikan.',
   expired: 'Token ini sudah kedaluwarsa. Hubungi sales untuk perpanjangan.',
   revoked: 'Token ini sudah tidak berlaku. Hubungi sales untuk akses baru.',
 };

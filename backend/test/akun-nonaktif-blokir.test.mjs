@@ -36,6 +36,13 @@
  * membuat sesinya sendiri (bukan lewat satu chokepoint). Pemeriksaan sumber
  * dipilih supaya tes berjalan tanpa port, jaringan, atau TOTP sungguhan —
  * yang penting di sini adalah tidak ada jalur yang lupa memeriksa status.
+ *
+ * ── GERBANG STATUS SEKARANG SATU FUNGSI ─────────────────────────────────────
+ * Sejak ada status pembatasan ('dibatasi' boleh masuk, 'ditangguhkan' dan
+ * 'diblokir' tidak), perbandingan `status !== 'aktif'` tidak lagi benar di
+ * setiap jalur. Semua jalur kini bertanya ke `bolehMasuk()` dari
+ * akun-status.mjs. Tes ini memastikan pertanyaan itu diajukan SEBELUM sesi
+ * dibuat; perilaku tiap status diuji di akun-pembatasan.test.mjs.
  */
 
 import { test } from 'node:test';
@@ -58,7 +65,7 @@ function blok(sumber, awal, akhir) {
 
 test('/api/auth/2fa memeriksa status akun sebelum membuat sesi', () => {
   const isi = blok(routes, "pattern: '/api/auth/2fa'", "pattern: '/api/auth/lupa-sandi'");
-  const cekStatus = isi.indexOf("user.status !== 'aktif'");
+  const cekStatus = isi.indexOf('bolehMasuk(user)');
   const buatSesi = isi.indexOf('createSession({');
 
   assert.ok(cekStatus >= 0, '/api/auth/2fa harus memeriksa user.status');
@@ -68,7 +75,7 @@ test('/api/auth/2fa memeriksa status akun sebelum membuat sesi', () => {
 
 test('/api/token/2fa memeriksa status pemilik token sebelum membuat sesi', () => {
   const isi = blok(routes, "pattern: '/api/token/2fa'", '// ══ AUTH: MASUK');
-  const cekStatus = isi.indexOf("pemilikToken.status !== 'aktif'");
+  const cekStatus = isi.indexOf('bolehMasuk(pemilikToken)');
   const buatSesi = isi.indexOf('createSession({');
 
   assert.ok(cekStatus >= 0, '/api/token/2fa harus memeriksa status pemilik token');
@@ -96,7 +103,7 @@ test('buatSesiUntuk menolak akun non-aktif (chokepoint fail-closed)', () => {
   const isi = blok(authRoutes, 'function buatSesiUntuk(', '  // ── GEO DISIMPAN SAAT SESI DIBUAT');
   assert.match(
     isi,
-    /pengguna\?\.status !== 'aktif'[\s\S]{0,80}return null/,
+    /if \(!bolehMasuk\(pengguna\)\) \{\s*return null;/,
     'buatSesiUntuk harus mengembalikan null untuk akun non-aktif',
   );
 });
@@ -106,5 +113,10 @@ test('sesi yang sudah ada berhenti berlaku saat akun dinonaktifkan', () => {
   // diperiksa di sini juga — kalau tidak, sesi lama tetap hidup setelah
   // akun dinonaktifkan, dan pengguna tidak pernah terlempar keluar.
   const isi = blok(sessions, 'export function validateAccountSession', '/**\n * Hapus sesi');
-  assert.match(isi, /status\s*=\s*'aktif'/, 'validateAccountSession harus menyaring status aktif');
+  // Daftar status yang boleh memegang sesi harus eksplisit dan TIDAK memuat
+  // 'ditangguhkan', 'diblokir', atau 'menunggu_hapus'.
+  const daftar = isi.match(/status IN \(([^)]*)\)/);
+  assert.ok(daftar, 'validateAccountSession harus menyaring status aktif');
+  const izin = daftar[1].split(',').map((s) => s.trim().replace(/'/g, ''));
+  assert.deepEqual(izin.sort(), ['aktif', 'dibatasi']);
 });

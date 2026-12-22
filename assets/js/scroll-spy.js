@@ -166,7 +166,7 @@ export function initScrollSpy(doc = document) {
     threshold: 0,
   });
 
-  for (const s of sections) observer.observe(s);
+  for (const section of [...sections, ...doc.querySelectorAll('#aura, #studio')]) observer.observe(section);
 
   // Kalau halaman dibuka dengan hash (mis. /home#utqvwf), tandai langsung
   // tanpa menunggu scroll — pengunjung sudah "di" section itu.

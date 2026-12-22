@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const baca = p => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 test('aplikasi akses memakai satu root dan tidak meminta media yang belum tersedia', () => {
   assert.equal([...baca('akses/index.html').matchAll(/id="root"/g)].length, 1);
   const app = baca('akses/app/App.tsx');
-  assert.doesNotMatch(app, /ASET.*hero-main|const ASET/);
-  assert.match(app, /poster="\/assets\/hero-poster.jpg"/);
+  const sumber = app + baca('akses/index.html') + baca('akses/app/app.css');
+  const media = [...sumber.matchAll(/["'(](\/assets\/(?:img|fonts)\/[\w./-]+)/g)].map((m) => m[1]);
+  assert.ok(media.length > 0);
+  for (const path of media) assert.ok(existsSync(new URL('../..' + path, import.meta.url)), path);
   assert.doesNotMatch(app, /disabled>\s*Memuat\s*</);
   assert.match(app, /Belum dibuka/);
   assert.match(app, /RELEASE.closedCta/);

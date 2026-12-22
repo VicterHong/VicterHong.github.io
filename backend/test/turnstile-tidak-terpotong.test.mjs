@@ -78,9 +78,12 @@ test('tinggi minimum slot mencegah layout shift', () => {
   );
 });
 
-test('warna skema gelap dipertahankan agar widget tidak putih', () => {
-  assert.match(
-    css, /color-scheme:\s*dark/,
-    'color-scheme:dark diperlukan supaya Turnstile memakai palet gelapnya',
-  );
+test('skema warna slot sama dengan tema widget yang diminta', () => {
+  // Iframe Turnstile yang temanya berbeda dari color-scheme slot digambar di
+  // atas kotak buram. Halaman proyek berlatar kertas, jadi keduanya terang.
+  const skrip = readFileSync(`${ROOT}assets/js/project.js`, 'utf8');
+  const tema = new Set([...skrip.matchAll(/theme:\s*'(\w+)'/g)].map((m) => m[1]));
+  assert.equal(tema.size, 1, 'kedua widget harus memakai tema yang sama');
+  const [nama] = tema;
+  assert.match(css, new RegExp(`color-scheme:\\s*${nama}`));
 });

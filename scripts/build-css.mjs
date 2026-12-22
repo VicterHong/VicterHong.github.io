@@ -22,10 +22,11 @@
  *
  * Jalankan: node scripts/build-css.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, statSync, copyFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, statSync, copyFileSync } from 'node:fs';
 import { resolve, dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { transformSync } from 'esbuild';
 import { privateModule } from './private-modules.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -40,11 +41,18 @@ mkdirSync(join(DIST, 'assets', 'css'), { recursive: true });
 // Sumbernya .tsx, hasilnya akses/assets/app.js + app.css. Harus jalan lebih
 // dulu supaya berkas hasil build sudah ada saat penyalinan berlangsung.
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-akses.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-studio.mjs')], { stdio: 'inherit' });
+cpSync(join(ROOT, 'studio/assets'), join(DIST, 'studio/assets'), { recursive: true });
 
 // Folder projects/ ada hanya di server. CI tidak memilikinya dan wajib
 // mempertahankan katalog generated yang sudah di-commit, bukan mengosongkannya.
 if (existsSync(join(ROOT, 'projects'))) {
   execFileSync(process.execPath, [join(ROOT, 'scripts', 'publish-projects.mjs')], { stdio: 'inherit' });
+}
+
+// Generate release notes before copying public files, including on a shallow checkout.
+for (const generator of ['generate-changelog.mjs', 'generate-discovery.mjs']) {
+  execFileSync(process.execPath, [join(ROOT, 'scripts', generator)], { stdio: 'inherit' });
 }
 
 // ── 2. Minifikasi setiap CSS ─────────────────────────────────────────────────
@@ -59,14 +67,9 @@ for (const f of files) {
   const isi = readFileSync(src);
   totalAsli += isi.length;
 
-  // esbuild lewat stdin: '--loader=css' hanya berlaku untuk stdin,
-  // dan cara ini menghindari esbuild menulis berkas tambahan.
   let hasil;
   try {
-    hasil = execFileSync('npx', ['esbuild', '--minify', '--loader=css'], {
-      input: isi,
-      maxBuffer: 20 * 1024 * 1024,
-    });
+    hasil = Buffer.from(transformSync(isi, { minify: true, loader: 'css', sourcefile: src }).code);
   } catch (e) {
     // Gagal minifikasi → pakai berkas asli. Situs tetap jalan.
     console.error(`  ⚠ gagal minifikasi ${f}, memakai asli`);
@@ -89,36 +92,18 @@ const LEWATI_DIR = new Set(['node_modules', '.git', '.github', '.wrangler', 'dis
   'backend', 'workers', 'scripts', 'design', 'tests', 'docs', '.hermes']);
 
 // ── BERKAS YANG TIDAK BOLEH IKUT DEPLOY ─────────────────────────────────────
-//
-// ── preview-email.html ──────────────────────────────────────────────────────
-// Alat pengembang: isinya semua template email dengan data contoh. Kalau ikut
-// ter-deploy, siapa pun bisa membukanya di /preview-email.html — dan bentuk
-// email internal jadi publik.
-//
-// ── cloudflare.config.ts ────────────────────────────────────────────────────
-// Konfigurasi build/deploy. Isinya TIDAK memuat nilai rahasia (memakai
-// `process.env.SERVICE_SECRET`), tapi ia MEMBOCORKAN TOPOLOGI INFRASTRUKTUR:
-//
-//   - nama database D1 (`portfolio-db`)
-//   - nama KV namespace, R2 bucket, dataset analytics
-//   - nama worker, zona, dan daftar rahasia yang dipakai
-//
-// Untuk penyerang, daftar itu peta yang mempersempit tebakan: ia tahu persis
-// layanan mana yang harus diserang, tanpa perlu memindai.
-//
-// Tidak ada gunanya juga ikut ter-deploy — berkas ini dibaca ALAT BUILD,
-// bukan browser. Yang mengunduhnya di /cloudflare.config.ts tidak bisa
-// melakukan apa pun dengannya.
 const LEWATI_BERKAS = new Set([
-  'preview-email.html',
   'demo-how-it-works.html',
   'demo-animasi-blackray.html',
   'demo-anthropic.html',
-  'cloudflare.config.ts',
+  // Alamat tunnel hanya untuk Worker. Peramban tidak pernah membacanya.
+  'backend-url.json',
 ]);
 
 /** Direktori sumber yang tidak boleh disalin: isinya dibangun, bukan dikirim. */
-const LEWATI_SUMBER = new Set(['akses/app', 'projects']);
+const LEWATI_SUMBER = new Set([
+  'akses/app', 'studio', 'projects', 'domains', 'assets-original', 'design-system', 'email-src', 'functions',
+]);
 
 function salin(dir, rel = '') {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -143,6 +128,7 @@ function salin(dir, rel = '') {
     if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) continue;
     // Alat pengembang — jangan ikut deploy
     if (LEWATI_BERKAS.has(entry.name)) continue;
+    if (!rel && /\.(?:md|mjs|sh)$/i.test(entry.name)) continue;
     // Berkas yang tidak perlu ikut deploy
     if (/^(package|package-lock|yarn|tsconfig|wrangler|eslint|prettier|commitlint|greptile)/.test(entry.name)) continue;
     // ── BERKAS KONFIGURASI ALAT BUILD ─────────────────────────────────────
@@ -231,11 +217,7 @@ for (const src of jsFiles) {
 
   let hasil;
   try {
-    // `--loader=js` berlaku untuk stdin, sama seperti pola CSS di atas.
-    hasil = execFileSync('npx', ['esbuild', '--minify', '--loader=js'], {
-      input: isi,
-      maxBuffer: 20 * 1024 * 1024,
-    });
+    hasil = Buffer.from(transformSync(isi, { minify: true, loader: 'js', sourcefile: src }).code);
   } catch {
     // Gagal minifikasi → pakai berkas asli. Situs tetap jalan; yang hilang
     // hanya penghematan. Lebih baik daripada deploy gagal karena satu berkas.
@@ -581,13 +563,21 @@ for (const f of files) {
 for (const js of readdirSync(join(ROOT, 'assets', 'js'))) {
   manifest.berkas[`assets/js/${js}`] = statSync(join(ROOT, 'assets', 'js', js)).mtimeMs;
 }
+for (const file of readdirSync(join(ROOT, 'studio/app'))) {
+  manifest.berkas['studio/app/' + file] = statSync(join(ROOT, 'studio/app', file)).mtimeMs;
+}
+for (const file of [
+  'docs/rilis.json', 'scripts/generate-changelog.mjs', 'scripts/generate-discovery.mjs',
+  'scripts/build-studio.mjs', 'assets/img/aura-x1.webp', 'assets/img/contact-sheet.webp', 'package-lock.json',
+  ...['mina', 'spareparts', 'whatsapp-bot', 'aura'].map(slug => 'assets/img/sleeve-' + slug + '.webp'),
+  'assets/img/workstation.webp', 'assets/img/workstation-depth.png', 'assets/img/kael-studio.jpg',
+]) {
+  manifest.berkas[file] = statSync(join(ROOT, file)).mtimeMs;
+}
 writeFileSync(join(DIST, '.build-manifest.json'), JSON.stringify(manifest, null, 2));
 
-// ── CSP mengikuti backend-url.json ───────────────────────────────────────────
-// `connect-src` yang ditulis tangan akan basi setiap kali URL tunnel berubah,
-// dan gejalanya senyap: Turnstile tidak pernah dirender, konten terkunci tidak
-// bisa dibuka. Dibangun di sini supaya selalu sinkron dengan alamat yang
-// benar-benar dipakai halaman.
+// ── Header keamanan ──────────────────────────────────────────────────────────
+// Dijalankan terakhir: CSP memuat hash skrip inline dari dist/ yang sudah jadi.
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-headers.mjs')], { stdio: 'inherit' });
 
 console.log(`  ✅ build selesai → dist/`);

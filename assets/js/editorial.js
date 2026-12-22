@@ -29,7 +29,7 @@ const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)
 
 // ── 1. PENANDA SECTION (bukan nomor urut) ─────────────────────────────────────
 // Nomor 01/02/03 DIHAPUS: section halaman ini tidak berurutan, jadi angka
-// menyampaikan informasi yang salah (tell AI — lihat commit message).
+// menyampaikan informasi yang salah.
 // Penggantinya garis aksen saja, yang menyampaikan hal benar tanpa mengklaim urutan.
 export function initSectionNumbers() {
   const sections = [...document.querySelectorAll('main > section')]

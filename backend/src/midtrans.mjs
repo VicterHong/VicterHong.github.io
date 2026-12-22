@@ -346,14 +346,21 @@ export function statusInternalMidtrans(transactionStatus, fraudStatus = null) {
 
     case 'deny':
     case 'cancel':
+    case 'failure':
       return 'gagal';
 
     case 'expire':
       return 'kedaluwarsa';
 
     case 'refund':
-    case 'partial_refund':
+    case 'chargeback':
       return 'dikembalikan';
+
+    // Sebagian dana kembali tidak menghapus pembeliannya. Aksesnya tetap,
+    // dan pemilik yang memutuskan lewat admin-cli kalau memang harus berhenti.
+    case 'partial_refund':
+    case 'partial_chargeback':
+      return 'dikembalikan_sebagian';
 
     default:
       return 'pending';
@@ -397,12 +404,12 @@ export function pesanGalatMidtrans(err) {
   if (gabung.includes('timeout') || err?.kode === 'midtrans_timeout') {
     return {
       pesan: 'Layanan pembayaran tidak menjawab.',
-      saran: 'Periksa koneksi Anda lalu coba lagi. Pembayaran tidak akan dobel — sistem kami mencegahnya.',
+      saran: 'Periksa koneksi Anda lalu coba lagi. Pesanan yang sama tidak akan ditagih dua kali.',
     };
   }
 
   return {
     pesan: 'Pembayaran tidak bisa diproses.',
-    saran: 'Coba lagi sebentar lagi. Kalau tetap gagal, hubungi saya lewat halaman kontak — saya bantu prosesnya.',
+    saran: 'Coba lagi sebentar lagi. Kalau tetap gagal, hubungi saya lewat halaman kontak.',
   };
 }

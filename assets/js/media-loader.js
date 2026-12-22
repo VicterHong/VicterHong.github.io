@@ -29,43 +29,6 @@
  */
 
 /**
- * Alamat API.
- *
- * ── KENAPA ABSOLUT, BUKAN RELATIF ───────────────────────────────────────────
- * Situs disajikan dari Cloudflare Pages, sementara /api hanya ada di Worker.
- * Pages Function (functions/[[path]].js) mem-proxy /api/* dan /media/* ke
- * Worker, jadi permintaan RELATIF sebenarnya sudah bekerja.
- *
- * Tetap dipakai absolut sebagai lapis pertama karena: saat halaman dibuka dari
- * preview deployment atau file lokal (uji), proxy itu belum tentu ada. Kalau
- * relatif gagal, absolut dicoba — dua jalur, satu hasil.
- *
- * `window.__API_BASE__` diperiksa lebih dulu supaya preview bisa menunjuk
- * backend berbeda tanpa mengubah berkas ini.
- */
-const API_ABSOLUT = (typeof window !== 'undefined' && window.__API_BASE__)
-  ? String(window.__API_BASE__).replace(/\/$/, '')
-  : 'https://portfolio-victer.victerphanjaya.workers.dev';
-
-/**
- * Pemilih acak deterministik — xorshift32.
- *
- * Kenapa bukan Math.random(): kita butuh urutan yang SAMA setiap kali dipanggil
- * dengan seed yang sama, supaya gambar tidak berganti di tengah sesi.
- * Math.random() tidak bisa di-seed, jadi tidak bisa dijamin stabil.
- */
-function buatAcak(seed) {
-  let x = seed | 0;
-  if (x === 0) x = 0x9e3779b9;   // seed 0 akan macet; ganti dengan konstanta
-  return () => {
-    x ^= x << 13; x |= 0;
-    x ^= x >>> 17;
-    x ^= x << 5; x |= 0;
-    return (x >>> 0) / 4294967296;
-  };
-}
-
-/**
  * Ambil manifest dari backend.
  *
  * Timeout 4 detik: lebih baik lanjut dengan holding state daripada membuat
@@ -77,26 +40,13 @@ export async function ambilManifest({ timeoutMs = 4000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    // Coba jalur relatif dulu (proxy Pages Function). Kalau gagal — mis. saat
-    // halaman dibuka dari file:// atau preview tanpa proxy — coba absolut.
-    const jalur = ['/api/media/manifest', `${API_ABSOLUT}/api/media/manifest`];
-    for (const url of jalur) {
-      try {
-        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-        if (!res.ok) continue;
-        const data = await res.json();
-        // `aktif: false` berarti penyimpanan belum dikonfigurasi — itu bukan
-        // kegagalan jaringan, tapi juga tidak ada gambar. Perlakukan sama:
-        // kembalikan null supaya pemanggil memakai holding state.
-        if (!data || !data.ok || !data.aktif) return null;
-        if (!Array.isArray(data.images) || data.images.length === 0) return null;
-        return data;
-      } catch {
-        // Coba jalur berikutnya. AbortError juga tertangkap di sini —
-        // kalau timeout, kedua jalur gagal dan kita kembalikan null.
-        if (ctrl.signal.aborted) break;
-      }
-    }
+    const base = String(globalThis.window?.__API_BASE__ ?? '').replace(/\/$/, '');
+    const response = await fetch(base + '/api/media/manifest', { signal: ctrl.signal, cache: 'no-store' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data?.ok || !data.aktif || !Array.isArray(data.images) || !data.images.length) return null;
+    return data;
+  } catch {
     return null;
   } finally {
     clearTimeout(timer);
@@ -106,15 +56,6 @@ export async function ambilManifest({ timeoutMs = 4000 } = {}) {
 /**
  * Susun peta gambar untuk sekumpulan proyek.
  *
- * Aturan pemilihan:
- *   1. Proyek punya gambar sendiri di manifest (slug/label cocok) → pakai itu
- *   2. Belum punya → pilih ACAK dari gambar yang ada di manifest
- *   3. Manifest kosong/tidak ada → TIDAK ADA entri (kartu jadi holding state)
- *
- * Poin 3 adalah perubahan perilaku: versi lama memakai gambar bawaan lokal.
- * Sekarang tidak ada cadangan — kartu yang belum punya gambar tampil sebagai
- * holding state yang disengaja.
- *
  * @param {Array<{name: string}>} proyek
  * @param {object|null} manifest  hasil ambilManifest(), boleh null
  * @returns {Map<string, {url: string, lqip: string|null}>}
@@ -123,9 +64,6 @@ export function susunGambar(proyek, manifest) {
   const peta = new Map();
   if (!manifest || !manifest.images?.length) return peta;
 
-  // Indeks berdasarkan slug yang dinormalkan, supaya "MINA Terminal" di
-  // manifest tetap cocok dengan "MINA" di data proyek — pencocokan longgar
-  // lebih berguna di sini daripada pencocokan persis.
   const normal = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   const perSlug = new Map();
   for (const img of manifest.images) {
@@ -135,29 +73,9 @@ export function susunGambar(proyek, manifest) {
     if (img.label) perSlug.set(normal(img.label), img);
   }
 
-  const acak = buatAcak(Date.now() & 0x7fffffff);
-  const kumpulan = manifest.images;
-
-  for (const p of proyek) {
-    const cocok = perSlug.get(normal(p.name));
-    if (cocok) {
-      peta.set(p.name, {
-        url: cocok.url, lqip: cocok.lqip ?? null,
-        lebar: cocok.lebar, tinggi: cocok.tinggi,
-        slug: cocok.slug,
-      });
-      continue;
-    }
-    // Belum punya gambar sendiri → ambil acak dari kumpulan.
-    const pilihan = kumpulan[Math.floor(acak() * kumpulan.length)];
-    if (pilihan) {
-      peta.set(p.name, {
-        url: pilihan.url, lqip: pilihan.lqip ?? null,
-        lebar: pilihan.lebar, tinggi: pilihan.tinggi,
-        slug: pilihan.slug,
-      });
-    }
-    // Kalau kumpulan kosong, tidak ada entri → kartu jadi holding state.
+  for (const project of proyek) {
+    const match = perSlug.get(normal(project.slug)) ?? perSlug.get(normal(project.name));
+    if (match?.url) peta.set(project.name, match);
   }
 
   return peta;

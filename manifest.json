@@ -1,7 +1,7 @@
 {
-  "name": "Victer — Automation & Self-hosted Tools",
-  "short_name": "Victer",
-  "description": "Alat otomasi dan sistem self-hosted yang berjalan di tempat Anda sendiri.",
+  "name": "VIVASTIC",
+  "short_name": "VIVASTIC",
+  "description": "Jasa otomasi bisnis, integrasi API dan website 3D untuk klien di seluruh Indonesia.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0b",

@@ -63,7 +63,7 @@ export function keadaanBadge(data) {
     return {
       jenis: 'dibatalkan',
       label: 'Pipeline dibatalkan',
-      keterangan: 'Run ini dihentikan sebelum selesai — bukan kegagalan tes.',
+      keterangan: 'Run ini dihentikan sebelum selesai, bukan karena tes gagal.',
     };
   }
 

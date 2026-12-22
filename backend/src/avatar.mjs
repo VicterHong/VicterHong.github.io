@@ -118,7 +118,7 @@ export async function prosesAvatar(buffer) {
     ({ default: sharp } = await import('sharp'));
   } catch {
     throw Object.assign(
-      new Error('sharp tidak tersedia di server ini — unggahan foto dinonaktifkan'),
+      new Error('unggahan foto sedang tidak tersedia'),
       { statusCode: 503 },
     );
   }
@@ -144,7 +144,7 @@ export async function prosesAvatar(buffer) {
   const pendek = Math.min(metaNormal.width ?? 0, metaNormal.height ?? 0);
   if (pendek < SISI_MIN) {
     throw Object.assign(
-      new Error(`foto terlalu kecil — sisi terpendek minimal ${SISI_MIN}px (foto Anda ${pendek}px)`),
+      new Error(`foto terlalu kecil: sisi terpendek minimal ${SISI_MIN}px (foto Anda ${pendek}px)`),
       { statusCode: 400 },
     );
   }
@@ -186,7 +186,7 @@ export function validasiAvatar(buffer, contentType) {
   const mime = String(contentType ?? '').split(';')[0].trim().toLowerCase();
   if (!MIME_DITERIMA.has(mime)) {
     throw Object.assign(
-      new Error('format tidak didukung — pakai JPG, PNG, WebP, atau AVIF'),
+      new Error('format tidak didukung. Pakai JPG, PNG, WebP, atau AVIF'),
       { statusCode: 415 },
     );
   }

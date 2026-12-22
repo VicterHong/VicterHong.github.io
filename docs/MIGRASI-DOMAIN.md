@@ -126,11 +126,9 @@ Backup otomatis dibuat di `/tmp/domain-migrasi-<tanggal>/`.
 ```bash
 cd ~/portfolio-victer
 
-# Situs statis
-wrangler pages deploy . --project-name=portfolio-victer
-
-# Worker (router edge)
-wrangler deploy workers/site.ts
+# Commit hasil migrasi, lalu:
+npm run deploy:worker
+npm run deploy:aman
 
 # Backend (konfigurasi baru dibaca saat start)
 sudo -n systemctl restart portfolio-token
@@ -199,7 +197,8 @@ Tanpa itu, Cloudflare tidak tahu harus melayani apa.
 ```bash
 cd ~/portfolio-victer
 ./scripts/migrate-domain.sh --revert
-wrangler pages deploy . --project-name=portfolio-victer
+# commit hasilnya, lalu:
+npm run deploy:aman
 sudo -n systemctl restart portfolio-token
 ```
 

@@ -6,7 +6,7 @@
 <title>Kebijakan Privasi | VIVASTIC</title>
 <meta name="description" content="Data apa yang dikumpulkan VIVASTIC, untuk apa, berapa lama disimpan, dan hak Anda atas data tersebut.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f3f0e9">
 <link rel="canonical" href="https://portfolio-victer.pages.dev/privasi">
 
 <!-- Ikon -->
@@ -19,30 +19,35 @@
 <meta property="og:title" content="Kebijakan Privasi, VIVASTIC">
 <meta property="og:description" content="Data apa yang dikumpulkan, untuk apa, dan hak Anda atas data tersebut.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/hero-poster.jpg">
-<meta property="og:image:alt" content="VIVASTIC: otomasi dan sistem self-hosted">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/privasi">
 <meta name="twitter:title" content="Kebijakan Privasi, VIVASTIC">
 <meta name="twitter:description" content="Data apa yang dikumpulkan, untuk apa, dan hak Anda atas data tersebut.">
 
 <!-- Font -->
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
-<link rel="stylesheet" href="assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/cookies.css">
 <link rel="stylesheet" href="assets/css/skip-link.css">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="assets/css/publication.css">
+<link rel="stylesheet" href="assets/css/legal.css">
+<script type="module" src="/assets/js/navigation.js"></script>
 </head>
-<body>
+<body class="public-page publication">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
-<header class="site-header">
+<header class="site-header portfolio-header">
   <div class="site-header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text">VIVASTIC</span>
     </a>
@@ -50,48 +55,58 @@
       <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
-      <a href="/pricing">Harga</a>
-      <a href="/docs">Panduan</a>
-      <a href="/changelog">Changelog</a>
+      <a href="/home#5nfyzw">Proses</a>
       <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/pricing">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi" aria-current="page">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
     </nav>
     <!-- Grup akun — TERPISAH dari nav. -->
       <div class="nav-akun" id="navAkun">
-        <a class="nav-signin" href="/sign-in">Sign in</a>
+        <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
 
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18"/>
-      </svg>
+      <span class="menu-label">Menu</span>
     </button>
   </div>
 </header>
 
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-<main id="konten-utama" class="legal-page" tabindex="-1">
-  <div class="legal-wrap">
-
-    <!-- ══ KEPALA ═══════════════════════════════════════════════════════════ -->
-    <div class="legal-head">
-      <h1 class="legal-title">Kebijakan Privasi</h1>
-      <p class="legal-sub">
-        Halaman ini menjelaskan data apa yang dikumpulkan VIVASTIC, untuk apa
-        data itu dipakai, berapa lama disimpan, dan apa hak Anda atasnya.
-      </p>
-      <div class="legal-meta">
-        <span>Berlaku sejak: 8 Oktober 2026</span>
-        <span>Versi: 1.0</span>
-        <span>Diperbarui: 8 Oktober 2026</span>
-      </div>
+<main id="konten-utama" class="paper legal privasi" tabindex="-1">
+  <header class="paper-head">
+    <div class="paper-title">
+      <h1>Kebijakan <em>Privasi</em></h1>
+      <p>Data apa yang dikumpulkan VIVASTIC, untuk apa dipakai, berapa lama disimpan, dan hak Anda atasnya.</p>
+      <nav aria-label="Dokumen terkait">
+        <a href="/syarat">Syarat dan Ketentuan</a>
+        <a href="/docs">Panduan</a>
+      </nav>
     </div>
+    <dl class="legal-meta">
+      <div><dt>Berlaku sejak</dt><dd>8 Oktober 2026</dd></div>
+      <div><dt>Versi</dt><dd>1.2</dd></div>
+      <div><dt>Diperbarui</dt><dd>22 Desember 2026</dd></div>
+    </dl>
+  </header>
 
-    <!-- ══ DAFTAR ISI ═══════════════════════════════════════════════════════ -->
-    <nav class="legal-toc" aria-labelledby="toc-judul">
-      <p class="legal-toc-judul" id="toc-judul">Isi halaman</p>
+  <div class="legal-layout">
+    <nav class="legal-toc" aria-label="Isi halaman">
+      <details>
+        <summary>Isi halaman</summary>
       <ul class="legal-toc-list">
         <li><a href="#ringkasan">Ringkasan singkat</a></li>
+        <li><a href="#brief">Brief &amp; email</a></li>
         <li><a href="#data">Data yang dikumpulkan</a></li>
         <li><a href="#tujuan">Untuk apa data dipakai</a></li>
         <li><a href="#dasar">Dasar hukum</a></li>
@@ -104,6 +119,7 @@
         <li><a href="#perubahan">Perubahan kebijakan</a></li>
         <li><a href="#kontak">Hubungi kami</a></li>
       </ul>
+      </details>
     </nav>
 
     <!-- ══ ISI ══════════════════════════════════════════════════════════════ -->
@@ -128,43 +144,39 @@
           Isinya TIDAK menyederhanakan yang penting — "kami tidak menjual data
           Anda" tetap disebut apa adanya, bukan dikaburkan.
         -->
-        <div class="legal-ringkas">
-          <div class="legal-ringkas-baris">
-            <span class="legal-ringkas-label">Siapa</span>
-            <span class="legal-ringkas-isi">VIVASTIC, pengelola situs ini, sebagai pengendali data.</span>
+        <dl class="legal-ringkas">
+          <div>
+            <dt>Siapa</dt>
+            <dd>VIVASTIC, pengendali data situs ini. Penanggung jawab: Kael Anderson, Founder Vivastic. Domisili usaha: Indonesia.</dd>
           </div>
-          <div class="legal-ringkas-baris">
-            <span class="legal-ringkas-label">Untuk apa</span>
-            <span class="legal-ringkas-isi">Menjalankan langganan, mengirim token akses, menagih, dan mencegah penyalahgunaan.</span>
+          <div>
+            <dt>Untuk apa</dt>
+            <dd>Menyiapkan penawaran, menjalankan layanan, memproses pembayaran, menangani pengaduan, dan menjaga keamanan akun.</dd>
           </div>
-          <div class="legal-ringkas-baris">
-            <span class="legal-ringkas-label">Data apa</span>
-            <span class="legal-ringkas-isi">Email, nama, catatan pembayaran, dan data teknis dasar (IP, peramban).</span>
+          <div>
+            <dt>Data apa</dt>
+            <dd>Email, nama, catatan pembayaran, dan data teknis dasar (IP, peramban).</dd>
           </div>
-          <div class="legal-ringkas-baris">
-            <span class="legal-ringkas-label">Menarik diri</span>
-            <span class="legal-ringkas-isi">
-              Hubungi kami lewat <a href="/home#89fk39">halaman kontak</a>. Data
-              dihapus dalam 14 hari kerja, kecuali catatan pembayaran yang
-              wajib disimpan menurut hukum pajak.
-            </span>
+          <div>
+            <dt>Menarik diri</dt>
+            <dd>
+              Anda dapat <a href="#cookie">mengubah pilihan analitik</a> atau <a href="#hak">mengajukan permintaan terkait data pribadi</a>.
+            </dd>
           </div>
-        </div>
+        </dl>
 
         <div class="legal-sorot">
           <p>
-            <strong>Kami tidak menjual data Anda.</strong> Tidak ke siapa pun,
-            tidak untuk apa pun. Kami juga <strong>tidak menerima atau menyimpan
-            nomor kartu atau rekening Anda</strong>, pembayaran diproses
-            sepenuhnya oleh Midtrans, di halaman mereka sendiri.
+            <strong>Kami tidak menjual data Anda.</strong> Analitik bersifat opsional. Menolak analitik tidak menghalangi akses ke layanan.
           </p>
         </div>
+      </section>
 
-        <p>
-          Tidak ada cookie iklan, tidak ada pelacak pihak ketiga, tidak ada
-          piksel pemasaran. Yang kami simpan hanya yang benar-benar dibutuhkan
-          untuk menjalankan layanan yang Anda bayar.
-        </p>
+      <section class="legal-bagian" id="brief">
+        <h2>Brief, invoice, dan email</h2>
+        <p>Formulir brief di <a href="/home#89fk39">beranda</a> hanya menyusun draf di peramban. Menekan “Siapkan email” tidak mengirim isi formulir ke server VIVASTIC. Saat Anda membuka draf, aplikasi email dapat menyimpannya sesuai pengaturan Anda. Kami baru menerima pesan setelah Anda mengirimnya.</p>
+        <p><a href="/pricing#international">Permintaan invoice internasional</a> disusun di peramban Anda. Draf memuat nama penagihan, negara atau wilayah, layanan, periode bila relevan, dan preferensi pembayaran. Anda dapat menyalinnya atau membukanya di aplikasi email. Kami menerima data itu hanya jika Anda mengirim email untuk meminta penawaran atau invoice.</p>
+        <p>Isi kebutuhan, tujuan, dan bila perlu nama atau tim Anda. Kami menggunakan alamat pengirim, isi pesan, dan lampiran untuk menilai kebutuhan, menyusun penawaran, atau menangani dukungan dan pengaduan. Jangan sertakan kata sandi, token, data kartu, atau data pribadi orang lain yang tidak diperlukan.</p>
       </section>
 
       <section class="legal-bagian" id="data">
@@ -172,10 +184,9 @@
 
         <h3>Saat Anda menghubungi kami</h3>
         <p>
-          Lewat form permintaan akses atau form kontak, kami menyimpan:
+          Jika Anda mengirim email atau mengajukan permintaan akses melalui formulir proyek, data yang kami terima bergantung pada isian Anda:
         </p>
-        <div class="legal-tabel-wrap">
-          <table class="legal-tabel">
+        <table class="legal-tabel">
             <thead>
               <tr>
                 <th scope="col">Data</th>
@@ -185,35 +196,36 @@
             <tbody>
               <tr>
                 <td>Nama</td>
-                <td>Mengetahui siapa yang menghubungi, supaya balasan tidak salah orang.</td>
+                <td data-kolom="Untuk apa">Mengetahui siapa yang menghubungi, supaya balasan tidak salah orang.</td>
               </tr>
               <tr>
                 <td>Email</td>
-                <td>Membalas pesan Anda, dan mengirim token akses kalau berlangganan.</td>
+                <td data-kolom="Untuk apa">Membalas pesan Anda, dan mengirim token akses kalau berlangganan.</td>
               </tr>
               <tr>
                 <td>Nama perusahaan</td>
-                <td>Konteks untuk menilai kebutuhan, tidak wajib diisi.</td>
+                <td data-kolom="Untuk apa">Konteks untuk menilai kebutuhan. Wajib di formulir permintaan akses.</td>
               </tr>
               <tr>
                 <td>Isi pesan</td>
-                <td>Memahami apa yang Anda butuhkan.</td>
+                <td data-kolom="Untuk apa">Memahami apa yang Anda butuhkan.</td>
               </tr>
               <tr>
                 <td>Perkiraan anggaran &amp; urgensi</td>
-                <td>Menentukan prioritas dan cara menjawab, tidak wajib diisi.</td>
+                <td data-kolom="Untuk apa">Menentukan prioritas dan cara menjawab. Wajib di formulir permintaan akses, dan Anda bisa memilih “Belum ditentukan” untuk anggaran.</td>
               </tr>
             </tbody>
           </table>
-        </div>
 
+        <h3>Saat Anda membuat akun</h3>
+        <p>Kami menggunakan nama, email, identitas penyedia masuk yang ditautkan, dan organisasi bila diisi. Informasi sesi, perangkat, aktivitas keamanan, dan status autentikasi dua faktor digunakan untuk melindungi akun dan membantu Anda meninjau akses.</p>
         <h3>Saat Anda berlangganan</h3>
         <p>
           Kami mencatat transaksi untuk keperluan tagihan dan dukungan:
         </p>
         <ul>
           <li><strong>Email dan nama</strong>, untuk mengirim token dan mengenali pembayaran.</li>
-          <li><strong>Paket dan periode</strong>, Standar atau Profesional, bulanan atau tahunan.</li>
+          <li><strong>Paket dan periode</strong>, Tracklist Plan atau Master Plan, bulanan atau tahunan.</li>
           <li><strong>Jumlah yang dibayar</strong>, untuk pencocokan dengan catatan Midtrans.</li>
           <li><strong>Status pembayaran</strong>, pending, berhasil, gagal, atau dikembalikan.</li>
           <li><strong>ID transaksi dari Midtrans</strong>, untuk menelusuri kalau ada sengketa.</li>
@@ -221,11 +233,7 @@
 
         <div class="legal-sorot">
           <p>
-            <strong>Kami tidak pernah menerima atau menyimpan nomor kartu,
-            CVC, atau nomor rekening Anda.</strong> Semua data pembayaran
-            diproses langsung oleh Midtrans di halaman mereka sendiri, kami
-            hanya menerima pemberitahuan "pembayaran berhasil" beserta ID
-            transaksinya.
+            Pembayaran diproses oleh Midtrans. Masukkan rincian pembayaran hanya pada antarmuka pembayaran resmi. Kami menggunakan informasi transaksi seperti jumlah, metode, status dan ID transaksi untuk verifikasi, pembukuan dan penanganan sengketa.
           </p>
         </div>
 
@@ -237,9 +245,10 @@
         <ul>
           <li><strong>Alamat IP</strong>, untuk membatasi percobaan berulang dan mendeteksi serangan.</li>
           <li><strong>Jenis peramban dan sistem operasi</strong>, untuk memastikan situs bekerja di perangkat Anda.</li>
-          <li><strong>Halaman yang dikunjungi</strong>, untuk mengetahui bagian mana yang berguna.</li>
-          <li><strong>Waktu kunjungan</strong>, untuk analisis tren, tanpa profil per orang.</li>
+          <li><strong>Waktu dan catatan akses</strong>, untuk memeriksa sesi serta akses ke konten yang dilindungi.</li>
         </ul>
+        <p>Dengan persetujuan analitik, situs juga dapat mengirim nama halaman, interaksi dengan fitur proyek, jenis koneksi, waktu muat, dan varian tampilan dengan pengenal acak. Pengenal ini dapat membedakan peramban, bukan jaminan anonimitas.</p>
+        <p>Anda dapat menolak atau menarik persetujuan melalui <a href="#cookie">pengaturan cookie</a>.</p>
       </section>
 
       <section class="legal-bagian" id="tujuan">
@@ -286,21 +295,20 @@
           </li>
         </ul>
         <p>
-          Sesuai UU Perlindungan Data Pribadi No. 27 Tahun 2022, Anda berhak
+          Sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak
           mengetahui, mengakses, memperbaiki, dan menghapus data pribadi Anda.
         </p>
       </section>
 
       <section class="legal-bagian" id="cookie">
-        <h2>Cookie</h2>
+        <h2>Cookie &amp; penyimpanan peramban</h2>
         <p>
-          Situs ini memakai cookie seminimal mungkin:
+          Penyimpanan esensial dipakai untuk keamanan, sesi, dan mengingat pilihan Anda. Penyimpanan untuk eksperimen tampilan memerlukan persetujuan analitik.
         </p>
-        <div class="legal-tabel-wrap">
-          <table class="legal-tabel">
+        <table class="legal-tabel">
             <thead>
               <tr>
-                <th scope="col">Cookie</th>
+                <th scope="col">Nama</th>
                 <th scope="col">Fungsi</th>
                 <th scope="col">Bertahan</th>
               </tr>
@@ -308,27 +316,46 @@
             <tbody>
               <tr>
                 <td><code>__Host-portfolio_gate</code></td>
-                <td>
+                <td data-kolom="Fungsi">
                   Menandai bahwa verifikasi keamanan sudah selesai, supaya Anda
                   tidak diminta berulang kali. Berisi kode acak, bukan identitas.
                 </td>
-                <td>15 menit</td>
+                <td data-kolom="Bertahan">30 menit</td>
               </tr>
               <tr>
                 <td><code>portfolio_session</code></td>
-                <td>
+                <td data-kolom="Fungsi">
                   Menjaga sesi login Anda. Hanya dibuat kalau Anda masuk.
                 </td>
-                <td>Sampai keluar</td>
+                <td data-kolom="Bertahan">Secara bawaan 24 jam, atau sampai sesi berakhir atau dicabut.</td>
+              </tr>
+              <tr>
+                <td><code>vx_akses</code></td>
+                <td data-kolom="Fungsi">Menandai hak akses yang diberikan.</td>
+                <td data-kolom="Bertahan">Mengikuti masa berlaku akses.</td>
+              </tr>
+              <tr>
+                <td><code>portfolio.token</code></td>
+                <td data-kolom="Fungsi">Token akses proyek di penyimpanan sesi jika disimpan.</td>
+                <td data-kolom="Bertahan">Sampai dihapus atau sesi tab berakhir.</td>
+              </tr>
+              <tr>
+                <td><code>portfolio.consent</code></td>
+                <td data-kolom="Fungsi">Menyimpan pilihan cookie di penyimpanan lokal.</td>
+                <td data-kolom="Bertahan">Sampai diubah atau dihapus. Versi baru meminta pilihan ulang.</td>
+              </tr>
+              <tr>
+                <td><code>ab_visitor</code></td>
+                <td data-kolom="Fungsi">Pengenal acak untuk eksperimen tampilan (opsional).</td>
+                <td data-kolom="Bertahan">Sampai analitik ditolak atau penyimpanan lokal dihapus.</td>
               </tr>
             </tbody>
           </table>
-        </div>
         <p>
-          <strong>Tidak ada cookie iklan, pelacak pihak ketiga, atau piksel
-          pemasaran.</strong> Anda bisa menghapus cookie kapan saja lewat
-          pengaturan peramban, situs tetap berfungsi, hanya verifikasi
-          keamanannya akan diminta ulang.
+          Menghapus data situs di peramban dapat mengakhiri sesi atau memicu verifikasi ulang. Menarik persetujuan menghentikan pengiriman analitik berikutnya, bukan menghapus data yang telah dikirim.
+        </p>
+        <p>
+          <button type="button" data-cookie-settings hidden>Atur preferensi cookie</button>
         </p>
       </section>
 
@@ -338,8 +365,7 @@
           Layanan ini memakai beberapa penyedia eksternal. Masing-masing hanya
           menerima data yang benar-benar diperlukan:
         </p>
-        <div class="legal-tabel-wrap">
-          <table class="legal-tabel">
+        <table class="legal-tabel">
             <thead>
               <tr>
                 <th scope="col">Penyedia</th>
@@ -350,30 +376,33 @@
             <tbody>
               <tr>
                 <td>Midtrans</td>
-                <td>Memproses pembayaran langganan</td>
-                <td>Email, nama, jumlah tagihan</td>
+                <td data-kolom="Perannya">Memproses pembayaran langganan</td>
+                <td data-kolom="Data yang diterima">Email, nama, jumlah tagihan</td>
               </tr>
               <tr>
                 <td>Cloudflare</td>
-                <td>Menyajikan situs, mencegah serangan</td>
-                <td>Alamat IP, data teknis peramban</td>
+                <td data-kolom="Perannya">Menyajikan situs, mencegah serangan</td>
+                <td data-kolom="Data yang diterima">Alamat IP, data teknis peramban</td>
               </tr>
               <tr>
                 <td>Cloudflare Turnstile</td>
-                <td>Membedakan pengunjung manusia dari bot</td>
-                <td>Data teknis peramban (tanpa cookie pelacak)</td>
+                <td data-kolom="Perannya">Membedakan pengunjung manusia dari bot</td>
+                <td data-kolom="Data yang diterima">Data teknis peramban (tanpa cookie pelacak)</td>
               </tr>
               <tr>
-                <td>Fontshare &amp; Google Fonts</td>
-                <td>Memuat huruf yang dipakai situs</td>
-                <td>Alamat IP (untuk mengirim berkas huruf)</td>
+                <td>Google (Gmail) dan penyedia email pengirim</td>
+                <td data-kolom="Perannya">Menerima dan menjawab email layanan</td>
+                <td data-kolom="Data yang diterima">Alamat email, isi pesan, dan lampiran yang dikirim</td>
+              </tr>
+              <tr>
+                <td>Google, Microsoft, GitHub, LinkedIn atau SSO perusahaan</td>
+                <td data-kolom="Perannya">Memverifikasi identitas jika Anda memilih cara masuk itu</td>
+                <td data-kolom="Data yang diterima">Permintaan masuk dan informasi akun sesuai izin yang diberikan</td>
               </tr>
             </tbody>
           </table>
-        </div>
         <p>
-          Kami tidak mengirim data Anda ke pihak lain di luar daftar ini.
-          Kalau nanti ada penambahan, halaman ini akan diperbarui lebih dulu.
+          Penyedia tersebut dapat memproses data di luar Indonesia sesuai layanan yang digunakan. Untuk menanyakan penerima data atau pengamanan yang berlaku, hubungi <a href="#kontak">penanggung jawab</a>.
         </p>
       </section>
 
@@ -384,19 +413,10 @@
             <strong>Data kontak</strong>, sampai Anda meminta dihapus, atau
             2 tahun setelah kontak terakhir.
           </li>
-          <li>
-            <strong>Catatan pembayaran</strong>, 10 tahun, sesuai kewajiban
-            pembukuan dan perpajakan di Indonesia. Ini tidak bisa dihapus lebih
-            cepat, bahkan atas permintaan.
-          </li>
-          <li>
-            <strong>Data teknis (IP, peramban)</strong>, 90 hari, lalu dihapus
-            otomatis.
-          </li>
-          <li>
-            <strong>Token akses</strong>, sampai masa berlangganan berakhir,
-            lalu dihapus 30 hari kemudian.
-          </li>
+          <li><strong>Catatan pembayaran</strong> disimpan sesuai kewajiban pembukuan dan perpajakan yang berlaku, termasuk jangka waktu 10 tahun untuk dokumen yang diwajibkan.</li>
+          <li><strong>Akun</strong> digunakan selama aktif. Penghapusan akun memiliki masa pemulihan 30 hari. Ini berbeda dari permintaan pelaksanaan hak atas data pribadi.</li>
+          <li><strong>Catatan teknis</strong> dibersihkan secara terjadwal. Ambang bawaan adalah 90 hari untuk metrik performa dan catatan perangkat, 180 hari untuk analitik dan eksperimen, serta 365 hari untuk catatan akses.</li>
+          <li><strong>Token akses</strong> tidak dapat digunakan setelah kedaluwarsa atau dicabut. Catatan yang masih diperlukan untuk keamanan, sengketa, atau kewajiban hukum ditangani terpisah.</li>
         </ul>
       </section>
 
@@ -410,9 +430,7 @@
           <li><strong>Catatan audit</strong>, setiap akses ke konten terkunci tercatat.</li>
         </ul>
         <p>
-          Kalau terjadi kebocoran data yang berisiko merugikan Anda, kami akan
-          memberi tahu lewat email dalam 3×24 jam, beserta apa yang bocor dan
-          apa yang perlu Anda lakukan.
+          Jika terjadi kegagalan pelindungan data pribadi, kami akan menyampaikan pemberitahuan tertulis sesuai ketentuan yang berlaku, termasuk batas 3×24 jam, data yang terdampak, waktu dan cara terjadinya insiden, serta upaya penanganan.
         </p>
       </section>
 
@@ -429,19 +447,8 @@
           <li><strong>Menarik persetujuan</strong> yang pernah Anda berikan, kapan saja.</li>
           <li><strong>Mengajukan keluhan</strong> ke kami langsung, atau ke lembaga pengawas perlindungan data.</li>
         </ul>
-        <p>
-          Untuk memakai hak-hak ini, hubungi kami lewat
-          <a href="/home#89fk39">halaman kontak</a>. Kami akan menjawab dalam
-          14 hari kerja.
-        </p>
-        <div class="legal-sorot">
-          <p>
-            <strong>Satu pengecualian yang perlu Anda tahu:</strong> catatan
-            pembayaran tidak bisa dihapus atas permintaan, karena hukum
-            perpajakan Indonesia mewajibkan kami menyimpannya. Yang bisa
-            dihapus adalah data lain, nama, email, isi pesan, dan data teknis.
-          </p>
-        </div>
+        <p>Kirim permintaan melalui <a href="#kontak">email resmi</a>. Kami memverifikasi identitas secara proporsional, lalu menindaklanjuti sesuai jenis permintaan dan tenggat hukum yang berlaku. Batas waktu layanan umum tidak menggantikan tenggat hak data pribadi.</p>
+        <p>Jika data tertentu masih wajib disimpan atau permintaan tidak dapat dipenuhi, kami menjelaskan alasan dan lingkupnya. Anda dapat meminta peninjauan dengan membalas email kami.</p>
       </section>
 
       <section class="legal-bagian" id="anak">
@@ -449,8 +456,8 @@
         <p>
           Layanan ini ditujukan untuk pengguna berusia 18 tahun ke atas.
           Kami tidak dengan sengaja mengumpulkan data anak di bawah umur.
-          Kalau Anda mengetahui ada data anak yang masuk, hubungi kami ,
-          akan kami hapus.
+          Kalau Anda mengetahui ada data anak yang masuk, hubungi kami
+          agar data itu bisa dihapus.
         </p>
       </section>
 
@@ -472,100 +479,25 @@
 
       <section class="legal-bagian" id="kontak">
         <h2>Hubungi kami</h2>
-        <p>
-          Pertanyaan tentang privasi, permintaan akses data, atau keluhan:
-        </p>
-        <ul>
-          <li><strong>Halaman kontak:</strong> <a href="/home#89fk39">portfolio-victer.pages.dev/home#89fk39</a></li>
-          <li><strong>Email:</strong> <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a></li>
-        </ul>
-        <p>
-          Kami menjawab dalam 14 hari kerja. Untuk permintaan penghapusan data,
-          mohon sebutkan email yang Anda pakai saat menghubungi kami, supaya
-          kami bisa menemukan data yang benar.
-        </p>
+        <p>Untuk pertanyaan, pengaduan, atau permintaan terkait data, hubungi Kael Anderson, Founder Vivastic, melalui <a href="mailto:vivastic.id@gmail.com?subject=Privasi%20VIVASTIC">vivastic.id@gmail.com</a>. Sebutkan jenis permintaan dan email terkait tanpa menyertakan sandi atau kode verifikasi.</p>
+        <p>Estimasi respons awal maksimal 1×24 jam pada hari kerja. Lihat juga <a href="/syarat#kontak">prosedur pengaduan layanan</a>.</p>
       </section>
 
     </div>
 
     <!-- ══ NAVIGASI BAWAH ═══════════════════════════════════════════════════ -->
-    <nav class="legal-nav" aria-label="Dokumen lain">
-      <a class="utama" href="/syarat">
-        Syarat &amp; Ketentuan
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-      </a>
-      <a href="/pricing">Lihat harga</a>
-      <a href="/home#89fk39">Hubungi kami</a>
-    </nav>
-
-  </div>
+    <a class="paper-top" href="#konten-utama">Kembali ke atas</a>
 </main>
 
 <footer class="site-footer">
   <p>
     &copy; <span id="year"></span> VIVASTIC. Seluruh hak cipta dilindungi.
-    <span class="mono" style="opacity:.6">·</span>
     <a href="/privasi">Privasi</a>
-    <span class="mono" style="opacity:.6">·</span>
     <a href="/syarat">Syarat</a>
   </p>
 </footer>
 
-<script>
-(function () {
-  'use strict';
-
-  var elTahun = document.getElementById('year');
-  if (elTahun) elTahun.textContent = String(new Date().getFullYear());
-
-  var tombolNav = document.getElementById('navToggle');
-  var nav = document.getElementById('siteNav');
-  var scrim = document.getElementById('navScrim');
-
-  if (tombolNav && nav) {
-    tombolNav.addEventListener('click', function () {
-      var terbuka = nav.classList.toggle('is-open');
-      tombolNav.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
-      if (scrim) scrim.classList.toggle('is-open', terbuka);
-    });
-
-    if (scrim) {
-      scrim.addEventListener('click', function () {
-        nav.classList.remove('is-open');
-        tombolNav.setAttribute('aria-expanded', 'false');
-        scrim.classList.remove('is-open');
-      });
-    }
-  }
-
-  // ── Tandai bagian yang sedang dibaca di daftar isi ───────────────────────
-  // ── KENAPA IntersectionObserver ─────────────────────────────────────────
-  // Menghitung posisi gulir di setiap event `scroll` membuat peramban kerja
-  // terus-menerus. IntersectionObserver hanya memberi tahu saat sebuah
-  // bagian MASUK atau KELUAR layar — jauh lebih hemat.
-  var daftar = document.querySelectorAll('.legal-toc-list a');
-  var bagian = document.querySelectorAll('.legal-bagian');
-
-  if (daftar.length && bagian.length && 'IntersectionObserver' in window) {
-    var pengamat = new IntersectionObserver(function (entri) {
-      for (var i = 0; i < entri.length; i++) {
-        if (!entri[i].isIntersecting) continue;
-
-        var id = entri[i].target.id;
-        for (var j = 0; j < daftar.length; j++) {
-          daftar[j].classList.toggle('aktif', daftar[j].getAttribute('href') === '#' + id);
-        }
-      }
-    }, {
-      // Bagian dianggap "sedang dibaca" saat ia berada di sepertiga atas layar
-      rootMargin: '-10% 0px -70% 0px',
-      threshold: 0,
-    });
-
-    for (var k = 0; k < bagian.length; k++) pengamat.observe(bagian[k]);
-  }
-})();
-</script>
+<script type="module" src="/assets/js/legal.js"></script>
 
 <!-- Logo interaktif — kurung bergerak saat hover, berputar saat klik.
      Dipasang di sini (bukan lewat app.js) supaya halaman ini tidak perlu
@@ -574,5 +506,6 @@
 
 <script src="/assets/js/nav-akun.js" defer></script>
 <script src="/assets/js/footer.js" defer></script>
+<script type="module" src="/assets/js/privacy-settings.js"></script>
 </body>
 </html>

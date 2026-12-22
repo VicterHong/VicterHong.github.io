@@ -68,18 +68,17 @@ export function createTiltPanel(groups, logos, createCard) {
 
 /** Pasang interaksi tilt pada panel. */
 function initTilt(stage, panel, glare) {
-  if (prefersReduced()) return;
-
-  const isTouch = window.matchMedia('(hover: none)').matches;
-  const MAX_DEG = 9;
+  if (!window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) return;
+  const MAX_DEG = 4;
   let raf = null;
 
   // Saat pointer bergerak di area stage
   stage.addEventListener('pointermove', (e) => {
-    if (raf) return;
+    if (raf || e.pointerType === 'touch' || prefersReduced()) return;
     raf = requestAnimationFrame(() => {
       raf = null;
-      const rect = panel.getBoundingClientRect();
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const px = (e.clientX - rect.left) / rect.width;   // 0..1
       const py = (e.clientY - rect.top) / rect.height;   // 0..1
 
@@ -93,20 +92,18 @@ function initTilt(stage, panel, glare) {
       // Glare mengikuti kursor
       glare.style.background =
         `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, ` +
-        'rgba(255, 157, 107, 0.14), transparent 55%)';
+        'var(--accent-soft), transparent 55%)';
       glare.style.opacity = '1';
     });
   });
 
-  stage.addEventListener('pointerleave', () => {
+  const reset = () => {
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     panel.style.transform = '';
     panel.classList.remove('is-active');
     glare.style.opacity = '0';
-  });
-
-  // Di perangkat sentuh: miringkan sedikit saat panel terlihat (efek statis 3D)
-  if (isTouch) {
-    panel.style.transform = 'perspective(1100px) rotateX(4deg) rotateY(-3deg)';
-  }
+  };
+  stage.addEventListener('pointerleave', reset);
+  stage.addEventListener('pointercancel', reset);
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', reset);
 }

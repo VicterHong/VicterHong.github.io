@@ -39,17 +39,12 @@ sudo systemctl restart portfolio-token
 
 ### 4. Update Frontend
 
-Edit `assets/js/project.js`:
-```javascript
-const TURNSTILE_SITE_KEY = '0x4AAAAAAAAAAAAAAA...';
-```
+Tidak ada yang perlu disunting. Halaman membaca site key dari `/api/config`.
 
 ### 5. Deploy
 
 ```bash
-CLOUDFLARE_API_TOKEN=cfut_... \
-CLOUDFLARE_ACCOUNT_ID=33dc8af... \
-wrangler pages deploy . --project-name=portfolio-victer --branch=main
+npm run deploy:aman
 ```
 
 ### 6. Verifikasi

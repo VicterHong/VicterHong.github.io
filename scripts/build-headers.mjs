@@ -1,30 +1,9 @@
 /**
- * Bangun `_headers` dengan CSP yang mengikuti `backend-url.json`.
+ * Bangun `_headers`: header keamanan, CSP dan cache.
  *
- * ── MASALAH YANG DITUTUP ────────────────────────────────────────────────────
- * `connect-src` di `_headers` memuat daftar tujuan yang ditulis tangan:
- * `api.github.com`, `challenges.cloudflare.com`, `api.iconify.design`, dan
- * `portfolio-victer.victerphanjaya.workers.dev`.
- *
- * Backend token TIDAK berjalan di `workers.dev` — ia berjalan di alamat tunnel
- * yang ditulis ke `backend-url.json` dan diperbarui otomatis setiap kali URL
- * tunnel berubah. Karena alamat itu tidak ada di `connect-src`, browser
- * MEMBLOKIR setiap panggilan API sebelum request keluar:
- *
- *     Refused to connect because it violates the document's Content Security Policy.
- *
- * Akibatnya `GET /api/config` gagal → `turnstile.enabled` dianggap `false` →
- * widget Turnstile TIDAK PERNAH dirender di halaman proyek, dan konten terkunci
- * tidak pernah bisa dibuka. Tidak ada error yang terlihat pengguna; widgetnya
- * hanya tidak muncul.
- *
- * ── KENAPA DI-GENERATE, BUKAN DITULIS TANGAN ────────────────────────────────
- * Alamat tunnel berubah. Daftar yang ditulis tangan akan basi lagi, dan
- * gejalanya sama-sama senyap. Dengan membaca `backend-url.json` saat build,
- * `connect-src` selalu memuat alamat yang benar-benar dipakai halaman.
- *
- * Origin diambil dari `api_base` (skema + host), bukan URL lengkap — CSP
- * mencocokkan origin, bukan path.
+ * Situs memuat semuanya dari alamatnya sendiri: font, skrip, gambar dan API.
+ * Satu-satunya pihak luar adalah Turnstile. Kalau halaman baru butuh sumber
+ * lain, tambahkan di sini dan di backend/test/header-keamanan.test.mjs.
  */
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
@@ -34,17 +13,6 @@ import { join } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIST = join(ROOT, 'dist');
-
-const SUMBER_TETAP = [
-  "'self'",
-  'https://api.github.com',
-  'https://challenges.cloudflare.com',
-  'https://api.iconify.design',
-  // Tunnel quick Cloudflare berputar (URL baru tiap restart). Origin aktif
-  // ditambahkan di bawah dari backend-url.json, tapi wildcard ini mencegah
-  // API mati total saat tunnel berganti sebelum build berikutnya.
-  'https://*.trycloudflare.com',
-];
 
 /**
  * Hash SHA-256 semua <script> inline di dist/, untuk CSP tanpa 'unsafe-inline'.
@@ -99,25 +67,21 @@ if (hashInline.length === 0) {
 }
 
 
-/** Origin dari backend-url.json, atau null kalau berkas tidak ada/rusak. */
-function originBackend() {
-  try {
-    const data = JSON.parse(readFileSync(`${ROOT}backend-url.json`, 'utf8'));
-    const base = typeof data?.api_base === 'string' ? data.api_base.trim() : '';
-    if (!base) return null;
-    return new URL(base).origin;
-  } catch {
-    return null;
-  }
-}
-
-const origin = originBackend();
-if (!origin) {
-  console.error('✖ backend-url.json tidak ada atau api_base kosong — CSP tidak bisa dibangun.');
-  process.exit(1);
-}
-
-const connectSrc = [...SUMBER_TETAP, origin].join(' ');
+const TURNSTILE = 'https://challenges.cloudflare.com';
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' ${hashInline.join(' ')} ${TURNSTILE}`,
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  `connect-src 'self' ${TURNSTILE}`,
+  `frame-src ${TURNSTILE}`,
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
 
 const headers = `# ── Header keamanan & cache — DIHASILKAN OTOMATIS ───────────────────────────
 #
@@ -125,20 +89,6 @@ const headers = `# ── Header keamanan & cache — DIHASILKAN OTOMATIS ──
 #   scripts/build-headers.mjs
 # Dijalankan oleh scripts/build-css.mjs setiap build.
 #
-# ── KENAPA connect-src MEMUAT ALAMAT TUNNEL ─────────────────────────────────
-# Backend token berjalan di alamat tunnel yang ditulis ke backend-url.json dan
-# berubah setiap kali tunnel di-restart. Kalau alamat itu tidak ada di
-# connect-src, browser memblokir SEMUA panggilan API sebelum request keluar:
-#
-#     Refused to connect because it violates the document's Content Security Policy.
-#
-# Gejalanya senyap: /api/config gagal → Turnstile dianggap nonaktif → widget
-# verifikasi tidak pernah dirender, dan konten terkunci tidak bisa dibuka.
-# Karena itu daftar ini dibangun dari backend-url.json saat build, bukan
-# ditulis tangan.
-#
-# Origin aktif saat build ini: ${origin}
-
 # ── CATATAN: CLOUDFLARE MENYUNTIK SKRIP DI HOST PROXIED ─────────────────────
 # victer.is-a.dev adalah CNAME proxied di zona is-a.dev. Zona itu menyuntikkan
 # <script> inline (beacon Web Analytics + challenge-platform) SETELAH HTML
@@ -161,7 +111,7 @@ const headers = `# ── Header keamanan & cache — DIHASILKAN OTOMATIS ──
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
   Cross-Origin-Opener-Policy: same-origin
   X-DNS-Prefetch-Control: on
-  Content-Security-Policy: default-src 'self'; script-src 'self' ${hashInline.join(' ')} https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' data: https://api.fontshare.com https://cdn.fontshare.com https://fonts.gstatic.com; img-src 'self' data: https:; connect-src ${connectSrc}; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: ${csp}
 
 # ── Aset statis: selalu divalidasi ulang, JANGAN di-cache lama ───────────────
 # Nama berkas TIDAK berisi hash isi (app.min.js, main.min.css) — nama yang sama
@@ -176,5 +126,6 @@ const headers = `# ── Header keamanan & cache — DIHASILKAN OTOMATIS ──
   Cache-Control: public, max-age=0, must-revalidate
 `;
 
-writeFileSync(`${ROOT}_headers`, headers);
-console.log(`  CSP connect-src → ${origin}`);
+writeFileSync(join(DIST, '_headers'), headers);
+writeFileSync(join(ROOT, '_headers'), headers);
+console.log(`  _headers dibangun, ${hashInline.length} skrip inline`);

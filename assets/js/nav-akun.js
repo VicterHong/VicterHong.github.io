@@ -119,7 +119,7 @@
     tombol.type = 'button';
     tombol.className = 'nav-akun-tombol';
     tombol.setAttribute('aria-expanded', 'false');
-    tombol.setAttribute('aria-haspopup', 'true');
+    tombol.setAttribute('aria-controls', 'navAkunMenu');
     tombol.setAttribute('aria-label', `Menu profil ${label}`);
 
     // Avatar + nama + panah. SVG panah ditulis inline supaya tidak perlu
@@ -133,10 +133,13 @@
     // `alt=""` karena avatar ini dekoratif: nama pengguna ada tepat di
     // sebelahnya, jadi membacakannya dua kali hanya menambah kebisingan.
     tombol.innerHTML = `
-      <span class="nav-akun-avatar" aria-hidden="true">${inisial || '·'}</span>
-      <span class="nav-akun-nama">${label}</span>
+      <span class="nav-akun-avatar" aria-hidden="true"></span>
+      <span class="nav-akun-nama"></span>
       <svg viewBox="0 0 256 256" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false" class="nav-akun-panah"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
     `;
+
+    tombol.querySelector('.nav-akun-avatar').textContent = inisial || '·';
+    tombol.querySelector('.nav-akun-nama').textContent = label;
 
     // Foto dipasang SETELAH tombol ada di DOM, supaya kegagalan memuatnya
     // bisa ditangani dengan melepas elemennya saja.
@@ -154,10 +157,16 @@
     const menu = document.createElement('div');
     menu.className = 'nav-akun-menu';
     menu.hidden = true;
-    menu.setAttribute('role', 'menu');
+    menu.id = 'navAkunMenu';
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'Akun saya');
 
     const kepala = document.createElement('div');
     kepala.className = 'nav-akun-kepala';
+    const namaAkun = document.createElement('strong');
+    namaAkun.className = 'nav-akun-identitas';
+    namaAkun.textContent = label;
+    kepala.appendChild(namaAkun);
     const kepalaEmail = document.createElement('div');
     kepalaEmail.className = 'nav-akun-email';
     kepalaEmail.textContent = email;
@@ -226,7 +235,6 @@
       const a = document.createElement('a');
       a.className = 'nav-akun-tautan';
       a.href = x.href;
-      a.setAttribute('role', 'menuitem');
       a.appendChild(buatItem(x));
       menu.appendChild(a);
     }
@@ -241,7 +249,6 @@
     const keluar = document.createElement('button');
     keluar.type = 'button';
     keluar.className = 'nav-akun-keluar';
-    keluar.setAttribute('role', 'menuitem');
     keluar.appendChild(buatItem({ teks: 'Keluar', ikon: 'keluar' }));
     keluar.addEventListener('click', async () => {
       keluar.disabled = true;
@@ -283,16 +290,28 @@
       tombol.setAttribute('aria-expanded', 'false');
     }
 
-    tombol.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const akanBuka = menu.hidden;
-      menu.hidden = !akanBuka;
-      tombol.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+    function bukaMenu() {
+      menu.hidden = false;
+      tombol.setAttribute('aria-expanded', 'true');
+    }
+
+    tombol.addEventListener('click', () => menu.hidden ? bukaMenu() : tutupMenu());
+    bungkus.addEventListener('keydown', (event) => {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      bukaMenu();
+      const pilihan = [...menu.querySelectorAll('a, button:not(:disabled)')];
+      const sekarang = pilihan.indexOf(document.activeElement);
+      const arah = event.key === 'ArrowDown' ? 1 : -1;
+      const mulai = sekarang < 0 && arah < 0 ? 0 : sekarang;
+      pilihan[(mulai + arah + pilihan.length) % pilihan.length].focus();
     });
 
-    // Klik di luar menutup menu. `stopPropagation` di tombol mencegah
-    // handler ini ikut terpicu saat tombolnya sendiri diklik.
-    document.addEventListener('click', tutupMenu);
+    function tutupDiLuar(event) {
+      if (!menu.hidden && !bungkus.contains(event.target)) tutupMenu();
+    }
+    document.addEventListener('click', tutupDiLuar);
+    document.addEventListener('focusin', tutupDiLuar);
 
     // Escape menutup menu — kebiasaan yang diharapkan pengguna keyboard.
     document.addEventListener('keydown', (e) => {

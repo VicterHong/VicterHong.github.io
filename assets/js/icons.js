@@ -3,7 +3,7 @@
  *
  * KENAPA BUKAN EMOJI:
  *   1. Emoji tampil berbeda di setiap OS/browser — hasil desain tidak konsisten
- *   2. Emoji ditandai sebagai "AI slop" oleh banyak reviewer & alat deteksi
+ *   2. SVG dapat memakai ukuran dan ketebalan garis yang sama
  *   3. Emoji tidak bisa diwarnai lewat CSS (harus font khusus)
  *   4. Emoji mengganggu screen reader (dibaca sebagai nama emoji)
  *   5. Ukuran & alignment emoji tidak bisa dikontrol presisi

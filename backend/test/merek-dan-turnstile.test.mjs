@@ -32,23 +32,12 @@ const pricingCss = baca('../../assets/css/pricing.css');
 
 // ══ 1. EMAIL ═════════════════════════════════════════════════════════════════
 
-test('kepala email: logo, wordmark, dan tagline', () => {
-  assert.match(mjml, /vivastic-mark-72\.png/, 'logo PNG harus dirujuk (SVG diblokir Gmail/Outlook)');
-  assert.match(mjml, /width="44"[^>]*height="44"/, 'logo kepala harus 44px');
-  assert.match(mjml, /VIVASTIC/, 'wordmark harus ada');
-  assert.match(mjml, /Automation &amp; self-hosted tools/, 'tagline harus ada');
-});
-
-test('kaki email: logo, navigasi, bantuan, dan copyright', () => {
-  // Logo footer lebih kecil dari kepala — ia tanda tangan, bukan pembuka.
-  assert.match(mjml, /width="28"[^>]*height="28"/, 'logo footer harus 28px');
-
-  for (const tautan of ['/docs', '/privasi', '/keamanan']) {
-    assert.ok(mjml.includes(tautan), `tautan footer ${tautan} harus ada`);
-  }
-  assert.match(mjml, /Butuh bantuan\?/, 'baris bantuan harus ada');
-  assert.match(mjml, /Seluruh hak cipta dilindungi/, 'copyright lengkap harus ada');
-  assert.match(mjml, /garisHalus/, 'garis pemisah footer harus ada');
+test('email memakai logo, kertas dan kanal bantuan yang sama dengan situs', () => {
+  assert.match(mjml, /\/assets\/img\/email-mark\.png/, 'logo harus PNG karena Gmail dan Outlook memblokir SVG');
+  assert.match(mjml, /VIVASTIC/);
+  assert.match(mjml, /Butuh bantuan\?/);
+  assert.doesNotMatch(mjml, /#f5c542|#0a0a0b|content="dark"/i, 'warna emas dan latar gelap milik desain lama');
+  assert.doesNotMatch(mjml, /https?:\/\/(?!\{)/, 'alamat situs harus datang dari SITE_URL');
 });
 
 test('email tidak menjanjikan alamat yang tidak menerima balasan', () => {

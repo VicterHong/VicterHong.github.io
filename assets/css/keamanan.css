@@ -1,23 +1,3 @@
-/* ══ Halaman Keamanan Akun — gaya ═════════════════════════════════════════════
- *
- * ── KENAPA BERKAS TERPISAH ───────────────────────────────────────────────────
- * auth.css sudah 1.000+ baris dan mengurus halaman masuk/daftar. Halaman ini
- * punya kebutuhan sendiri (daftar cara masuk, dialog, tombol bahaya) yang
- * tidak dipakai di halaman lain. Menaruhnya di auth.css membuat berkas itu
- * memuat aturan yang tidak pernah dipakai halaman masuk.
- *
- * ── YANG DIWARISI DARI auth.css ──────────────────────────────────────────────
- * Token warna (--emas, --permukaan, --teks), kartu (auth-card), tombol
- * (auth-btn), pesan (auth-msg), navigasi (auth-nav), dan latar. Berkas ini
- * HANYA menambah yang belum ada — tidak menimpa, tidak mengulang.
- *
- * ── PRINSIP ──────────────────────────────────────────────────────────────────
- *   1. Satu bahasa visual dengan halaman masuk. Kartu, radius, warna, dan
- *      jarak memakai nilai yang sama — bukan nilai baru yang "mirip".
- *   2. Hierarki lewat bobot dan warna, bukan ukuran besar-besaran.
- *   3. Aksi merusak (hapus) diberi warna bahaya, tapi tidak mencolok sampai
- *      pengguna benar-benar mengarahkan kursor ke sana.
- */
 
 /* ══ ATURAN WAJIB: `hidden` HARUS benar-benar menyembunyikan ══════════════════
  *
@@ -49,40 +29,116 @@
   display: none !important;
 }
 
-/* ── Kartu lebih lebar dari halaman masuk ─────────────────────────────────────
-   Halaman masuk butuh 400px (satu kolom input). Halaman ini menampilkan
-   daftar cara masuk dengan ikon + teks + tombol — 400px membuat teks
-   terpotong dan tombol berdesakan. 520px memberi ruang tanpa terasa kosong. */
-/* ── LEBAR: 400px → 720px ────────────────────────────────────────────────────
- * Aturan pertama saya hanya menulis `.auth-card-lebar { width: ... }`, tapi
- * kartu tetap 400px — karena yang membatasi adalah PEMBUNGKUSNYA:
- * `.auth-scene { max-width: var(--lebar-kartu) }`. Anak tidak bisa lebih lebar
- * dari induk, seberapa pun width-nya ditulis.
- *
- * Pelajaran: kalau elemen tidak mau melebar, periksa INDUKNYA dulu.
- *
- * 720px dihitung dari kebutuhan: sidebar 150 + garis 1 + panel 420 +
- * padding 64 + gap 24 = 659px, sisa ~60px. Tidak sampai baris teks
- * melewati 75 karakter — batas di mana mata kehilangan awal baris. */
-/* ── LEBAR 820px (dari 720) ──────────────────────────────────────────────────
- *
- * ── KENAPA DILEBARKAN ───────────────────────────────────────────────────────
- * Pada 720px, panel konten berhenti di ~60% lebar viewport desktop dan
- * menyisakan ruang kosong besar di kanan. Halaman terbaca "miring kiri" —
- * seluruh bobot visual menumpuk di satu sisi.
- *
- * 820px memberi ruang untuk tiga kartu ringkasan keamanan berjajar tanpa
- * terasa sesak, dan menyeimbangkan halaman pada viewport 1280-1440px.
- *
- * ── KENAPA TIDAK LEBIH LEBAR ────────────────────────────────────────────────
- * Di atas ~880px, baris data ("Nama lengkap" → nilainya) jadi terlalu
- * berjauhan: mata harus melompat jauh untuk menghubungkan label dengan
- * nilainya. Itu melelahkan untuk daftar yang isinya pendek-pendek.
- *
- * 820px adalah titik di mana baris masih terbaca sebagai satu unit, tapi
- * halaman sudah terasa penuh. */
-.auth-scene { max-width: min(820px, 100%); }
-.auth-card-lebar { width: 100%; }
+:root {
+  --emas: #e3bf85;
+  --emas-terang: #f2d8ac;
+  --emas-redup: rgb(255 219 114 / 9%);
+  --emas-garis: rgb(255 219 114 / 32%);
+  --teks-redup: #c3c3c9;
+  --teks-samar: #a1a1ab;
+  --garis: rgb(255 255 255 / 13%);
+  --garis-terang: rgb(255 255 255 / 28%);
+  --fs-1: .8125rem;
+  --fs-2: .9375rem;
+  --radius-ctl: 5px;
+  --radius-input: 6px;
+  --radius-kartu: 10px;
+  --kam-tepi: max(clamp(20px, 5vw, 80px), (100% - 1120px) / 2);
+  --kam-mono: ui-monospace, monospace;
+}
+
+.auth-body {
+  font-family: var(--sans);
+}
+
+.auth-nav-polos {
+  max-width: none;
+  min-height: 64px;
+  padding: 10px var(--kam-tepi);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--garis);
+}
+
+.auth-nav-brand { letter-spacing: .055em; }
+
+.auth-main {
+  display: block;
+  place-items: normal;
+  padding: 0 0 64px;
+}
+
+.auth-scene {
+  max-width: none;
+  padding-inline: var(--kam-tepi);
+}
+
+.kam-sampul {
+  --kam-tinggi: clamp(210px, 18vw, 270px);
+  position: relative;
+  width: 100%;
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  overflow: clip;
+  min-height: var(--kam-tinggi);
+  border-bottom: 1px solid var(--garis);
+  background: #f7f5ee;
+}
+
+.kam-lanskap {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: calc(50% + min(24vw, 320px));
+  width: calc(var(--kam-tinggi) * 1.48);
+  height: 100%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.kam-lanskap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f7f5ee url('../img/studio.webp') center 64% / 100% auto no-repeat;
+  background-blend-mode: multiply;
+  mask-image: linear-gradient(transparent 30%, black 52% 95%, transparent);
+}
+.kam-lanskap img {
+  position: absolute;
+  height: 84%;
+  width: auto;
+  top: -6%;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.kam-kepala {
+  padding: 24px var(--kam-tepi);
+}
+
+.kam-kategori {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0 0 15px;
+  font-size: .9375rem;
+  color: #504f47;
+}
+.kam-kategori svg { color: #82511e; }
+.kam-judul-halaman {
+  margin: 0;
+  font: 400 clamp(3rem, 5.3vw, 4.75rem)/1.03 var(--display);
+  letter-spacing: -.035em;
+  color: #21221e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kam-lanskap img { animation: kam-timbul 880ms var(--pegas) both; }
+  @keyframes kam-timbul {
+    from { opacity: 0; transform: translateY(8px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+}
 
 /* ── Status pemuatan ─────────────────────────────────────────────────────────*/
 .kam-memuat {
@@ -110,94 +166,99 @@
   .kam-spinner { animation: none; border-top-color: var(--emas); }
 }
 
-/* ── Blok ─────────────────────────────────────────────────────────────────────*/
-/* ── PEMISAH ANTAR-BAGIAN ────────────────────────────────────────────────────
- *
- * ── MASALAH YANG DIPERBAIKI ─────────────────────────────────────────────────
- * Sebelumnya bagian "Profil" dan "Cara masuk" hanya dipisahkan SPASI 26px —
- * sama dengan jarak antar-item di dalam satu bagian. Akibatnya mata tidak
- * menemukan batas: kedua bagian terbaca sebagai satu blok panjang, dan
- * pengguna harus membaca teks untuk tahu di mana bagian baru dimulai.
- *
- * ── KENAPA GARIS, BUKAN LATAR BERBEDA ───────────────────────────────────────
- * Memberi latar berbeda pada tiap bagian menambah lapisan visual yang tidak
- * perlu di halaman yang sudah gelap. Satu garis tipis sudah cukup memisahkan
- * tanpa menambah "kotak di dalam kotak" — pola yang membuat halaman terasa
- * seperti template.
- *
- * ── JARAK: 26px SEBELUM garis, 26px SESUDAHNYA ──────────────────────────────
- * Simetris, dan dua kali jarak antar-item (12px). Perbandingan itu yang
- * membuat batasnya terbaca sebagai pemisah BAGIAN, bukan pemisah item. */
-.kam-blok { margin-bottom: 26px; }
-.kam-blok:last-of-type { margin-bottom: 20px; }
-
-/* Garis pemisah hanya ANTAR bagian — bagian pertama tidak perlu garis di
-   atasnya, dan bagian terakhir tidak perlu di bawahnya. */
-.kam-blok + .kam-blok {
-  padding-top: 26px;
-  border-top: 1px solid var(--garis);
-}
-
 .kam-judul {
-  margin: 0 0 12px;
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--teks-samar);
-}
-
-.kam-judul-baris {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.kam-hitung {
-  font-size: var(--fs-1);
-  color: var(--teks-samar);
-  font-variant-numeric: tabular-nums;
+  margin: 0 0 14px;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.35;
 }
 
 .kam-keterangan {
-  margin: 0 0 14px;
+  margin: 0 0 22px;
   font-size: var(--fs-2);
   line-height: 1.55;
   color: var(--teks-redup);
-  /* Batas lebar baris. Di kartu sempit ini jarang tercapai, tapi kalau
-     halaman dibuka di layar lebar, baris 100+ karakter melelahkan dibaca —
-     mata kehilangan awal baris berikutnya. 62ch adalah rentang nyaman untuk
-     teks penjelasan. */
-  max-width: 62ch;
+  max-width: 68ch;
 }
 
-/* ── Daftar definisi akun ────────────────────────────────────────────────────*/
-.kam-daftar { margin: 0; display: grid; gap: 1px; }
+.kam-daftar { margin: 0; }
 
-.kam-baris {
+.kam-baris,
+.kam-petak {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 11px 0;
+  align-items: center;
+  min-height: 58px;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
   border-bottom: 1px solid var(--garis);
+  color: var(--teks-redup);
+  font: inherit;
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
 }
-
-.kam-baris:last-child { border-bottom: 0; }
 
 .kam-baris dt {
-  font-size: var(--fs-2);
-  color: var(--teks-samar);
+  display: flex;
+  align-items: center;
+  gap: 12px;
   flex-shrink: 0;
 }
 
-.kam-baris dd {
-  margin: 0;
-  font-size: var(--fs-2);
+.kam-ikon-baris {
+  flex: none;
+  color: var(--teks-samar);
+}
+
+.kam-baris dd,
+.kam-petak-nilai {
+  margin: 0 0 0 auto;
   color: var(--teks);
   text-align: right;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.kam-petak {
+  cursor: pointer;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  transition: color var(--durasi-cepat) var(--pegas);
+}
+
+.kam-petak-nilai { font-weight: 500; }
+.kam-petak-nilai.is-aktif { color: var(--emas); }
+.kam-petak-nilai.is-aktif::before {
+  content: '';
+  display: inline-block;
+  margin: 0 8px 2px 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kam-petak::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 6px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  color: var(--teks-samar);
+  transition: translate var(--durasi-cepat) var(--pegas), color var(--durasi-cepat);
+}
+
+.kam-petak:is(:hover, :focus-visible) { color: var(--emas-terang); }
+.kam-petak:is(:hover, :focus-visible) .kam-ikon-baris { color: inherit; }
+.kam-petak:is(:hover, :focus-visible)::after { color: inherit; translate: 3px 0; }
+
+.auth-body :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--emas);
+  outline-offset: 3px;
 }
 
 /* ── Senarai cara masuk ──────────────────────────────────────────────────────*/
@@ -305,75 +366,6 @@
 
 .kam-keterangan-rapat { margin-bottom: 0; }
 
-/* ══ RINGKASAN KEAMANAN (tab Profil) ═══════════════════════════════════════════
- *
- * ── KENAPA TIGA PETAK, BUKAN DAFTAR BARIS ───────────────────────────────────
- * Ketiganya adalah STATUS, dan status paling cepat dibaca kalau angkanya
- * sejajar — mata membandingkan tiga nilai dalam satu sapuan. Sebagai daftar
- * vertikal, "1 / Belum aktif / 3" terpisah sejauh tiga baris dan tidak bisa
- * dibandingkan sekaligus.
- *
- * ── KENAPA TOMBOL, BUKAN DIV ────────────────────────────────────────────────
- * Setiap petak BERPINDAH TAB saat diklik. Elemen yang bisa diklik harus bisa
- * dicapai keyboard dan dibacakan pembaca layar sebagai tombol — <div> dengan
- * onclick tidak melakukan keduanya.
- */
-.kam-ringkasan { margin-top: 26px; }
-
-.kam-ringkasan-petak {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.kam-petak {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 13px 14px;
-  border: 1px solid var(--garis);
-  border-radius: var(--radius-input);
-  background: rgba(255, 255, 255, 0.015);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--durasi-cepat) var(--pegas),
-              background var(--durasi-cepat) var(--pegas);
-}
-
-.kam-petak:hover {
-  border-color: var(--garis-terang);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.kam-petak:focus-visible {
-  outline: 2px solid var(--emas);
-  outline-offset: 2px;
-}
-
-/* Nilai adalah jawabannya — karena itu ia yang paling besar dan paling terang.
- * Label di bawahnya hanya menjelaskan angka mana ini. */
-.kam-petak-nilai {
-  font-size: var(--fs-4);
-  font-weight: 600;
-  color: var(--teks);
-  font-variant-numeric: tabular-nums;
-}
-
-.kam-petak-nilai.is-aktif { color: var(--emas); }
-
-.kam-petak-label {
-  font-size: var(--fs-1);
-  color: var(--teks-redup);
-}
-
-/* Di layar sempit, tiga kolom memaksa label membungkus dan angkanya
- * berdesakan. Satu kolom penuh membuat setiap petak tetap terbaca. */
-@media (max-width: 620px) {
-  .kam-ringkasan-petak { grid-template-columns: 1fr; }
-}
-
 .kam-aksi-massal {
   flex-shrink: 0;
   padding: 7px 12px;
@@ -401,7 +393,11 @@
   cursor: not-allowed;
 }
 
-.kam-item-isi { flex: 1; min-width: 0; }
+.kam-item-isi, .kam-item-teks {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
 
 .kam-item-judul {
   margin: 0;
@@ -430,9 +426,7 @@
   margin: 3px 0 0;
   font-size: var(--fs-1);
   color: var(--teks-redup);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* ── Lencana ─────────────────────────────────────────────────────────────────
@@ -517,7 +511,7 @@
 
 /* ── Tambah passkey ──────────────────────────────────────────────────────────*/
 .kam-tambah {
-  margin-top: 14px;
+  margin: 14px 0 24px;
   padding: 14px;
   border: 1px dashed var(--garis-terang);
   border-radius: var(--radius-input);
@@ -545,6 +539,11 @@
 /* ── Kosong ──────────────────────────────────────────────────────────────────*/
 .kam-kosong { padding: 8px 0 4px; }
 
+#kamBelumMasuk {
+  max-width: 420px;
+  margin: clamp(24px, 5vw, 64px) auto 0;
+}
+
 .kam-kosong-judul {
   margin: 0 0 6px;
   font-size: var(--fs-3);
@@ -559,24 +558,67 @@
   color: var(--teks-redup);
 }
 
-/* ── Kaki kartu ──────────────────────────────────────────────────────────────*/
-.kam-kaki {
-  /* Jarak lebih tegas sebelum garis pemisah: tanpa ini tombol keluar
-     terlihat seperti bagian dari blok di atasnya, bukan bagian terpisah. */
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--garis);
-  text-align: center;
-}
-
-.kam-keluar {
-  font-size: var(--fs-1);
-  color: var(--teks-samar);
+.kam-keluar,
+.kam-ubah,
+.kam-foto-pilih,
+.kam-foto-hapus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 18px;
+  min-height: 44px;
+  font: 500 .875rem/1.4 var(--sans);
+  color: var(--teks);
   text-decoration: none;
-  transition: color var(--durasi-cepat) var(--pegas);
+  border: 1px solid var(--garis-terang);
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s;
 }
 
-.kam-keluar:hover { color: var(--teks-redup); text-decoration: underline; }
+.kam-keluar { min-height: 38px; }
+.kam-keluar:hover,
+.kam-foto-pilih:hover {
+  border-color: var(--teks-samar);
+  background: rgb(255 255 255 / 6%);
+}
+
+.kam-ubah,
+.auth-submit,
+.kam-foto-pilih.is-ada-perubahan {
+  border: 1px solid var(--emas-terang);
+  background: linear-gradient(var(--emas-terang), var(--emas));
+  color: #161109;
+  box-shadow: 0 4px 16px -6px rgb(255 209 94 / 35%);
+}
+
+.kam-ubah:hover,
+.kam-foto-pilih.is-ada-perubahan:hover {
+  box-shadow: 0 5px 21px -5px rgb(255 209 94 / 48%);
+  background: var(--emas-terang);
+}
+
+.kam-foto-pilih:has(.kam-foto-input:focus-visible) {
+  outline: 2px solid var(--emas);
+  outline-offset: 3px;
+}
+
+.kam-foto-pilih:disabled,
+.kam-batal:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.kam-foto-hapus { border-color: transparent; color: var(--teks-redup); }
+.kam-foto-hapus:is(:hover, :focus-visible) {
+  color: var(--galat);
+  border-color: rgb(248 113 113 / 35%);
+  background: rgb(248 113 113 / 8%);
+}
+
+.kam-foto-hapus:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ── Dialog ──────────────────────────────────────────────────────────────────*/
 .kam-dialog {
@@ -588,6 +630,7 @@
   padding: 20px;
 }
 
+body:has(.kam-dialog:not([hidden])) { overflow: hidden; }
 
 .kam-dialog-latar {
   position: absolute;
@@ -599,6 +642,10 @@
 .kam-dialog-kotak {
   position: relative;
   width: min(400px, 100%);
+  min-width: 0;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 22px;
   border: 1px solid var(--garis-terang);
   border-radius: var(--radius-kartu);
@@ -632,6 +679,7 @@
 
 .kam-dialog-aksi {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
 }
@@ -669,75 +717,24 @@
 /* ── Responsif ───────────────────────────────────────────────────────────────
    Di layar sempit, baris item menumpuk: ikon + teks di atas, tombol di bawah.
    Tanpa ini, tombol "Hapus" berdesakan dengan teks dan teksnya terpotong. */
-@media (max-width: 420px) {
-  /* Grid dua kolom + dua baris: ikon dan isi di baris pertama, tombol
-     hapus di baris kedua yang membentang penuh lalu rata kanan.
-
-     Grid dipilih di sini (bukan flex-wrap) karena lebar kolom
-     DIDEFINISIKAN, bukan dihitung dari sisa ruang. Tidak ada pembulatan
-     yang bisa membuat item terakhir tumpah ke baris berikutnya. */
-  .kam-item {
+@media (max-width: 540px) {
+  .kam-item:has(.kam-hapus, > .kam-lencana) {
     display: grid;
-    grid-template-columns: 28px 1fr;
-    grid-template-areas:
-      "ikon isi"
-      "hapus hapus";
-    row-gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
+    row-gap: 8px;
   }
 
-  .kam-ikon { grid-area: ikon; }
-  .kam-item-isi { grid-area: isi; }
-
-  .kam-hapus {
-    grid-area: hapus;
-    justify-self: end;
-    /* Padding vertikal dikurangi karena barisnya sendiri sudah memberi
-       jarak — tanpa ini tombolnya terasa mengambang di ruang kosong. */
-    padding: 5px 10px;
+  .kam-item .kam-hapus,
+  .kam-item > .kam-lencana {
+    grid-column: 2;
+    justify-self: start;
   }
 
-  /* Ikon + teks TETAP sebaris — sama seperti kartu Sandi dan Passkey di
-     atasnya. Yang turun ke bawah adalah TOMBOL, karena tombol full-width
-     lebih mudah ditekan di layar sempit. */
-  .kam-tambah-isi { gap: 12px; }
+  .kam-item-teks { grid-column: 1 / -1; }
+  .kam-item-teks + .kam-lencana { grid-column: 1 / -1; }
+  .kam-hapus { min-height: 40px; }
 }
-
-/* ══ PROFIL: TOMBOL UBAH + FORM EDIT ══════════════════════════════════════════
- *
- * Mengikuti pola Stripe: informasi ditampilkan sebagai daftar, dan tombol
- * "Ubah" mengubahnya jadi form. Satu bagian, dua keadaan.
- *
- * ── KENAPA TOMBOL UBAH DI KANAN JUDUL ───────────────────────────────────────
- * Pola "judul kiri, aksi kanan" sudah dipakai baris "Cara masuk" di halaman
- * ini (judul + penghitung). Menaruhnya di tempat yang sama membuat kedua
- * bagian terasa satu keluarga, bukan dua desain berbeda.
- */
-
-.kam-ubah {
-  padding: 0.3rem 0.75rem;
-  font: inherit;
-  font-size: var(--fs-2);
-  font-weight: 500;
-  color: var(--teks, #e8e8ea);
-  background: transparent;
-  border: 1px solid var(--garis, rgba(255, 255, 255, 0.14));
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.kam-ubah:hover {
-  border-color: rgba(245, 197, 66, 0.5);
-  background: rgba(245, 197, 66, 0.06);
-}
-
-.kam-ubah:focus-visible {
-  outline: 2px solid rgba(245, 197, 66, 0.9);
-  outline-offset: 2px;
-}
-
-/* ── Form edit ──────────────────────────────────────────────────────────────── */
 
 .kam-form {
   display: grid;
@@ -833,434 +830,248 @@
   outline-offset: 2px;
 }
 
-/* ══ TATA LETAK: SIDEBAR + PANEL ══════════════════════════════════════════════
- * Pola dari komponen "Settings Card with Sidebar": sidebar sempit di kiri,
- * panel lebar di kanan, dipisah garis tipis. Item aktif = latar terang.
- *
- * Kenapa sidebar, bukan blok bertumpuk: sebelumnya "Profil" dan "Cara masuk"
- * bertumpuk dalam satu kolom panjang. Pengguna yang hanya ingin melihat email
- * harus menggulir melewati daftar cara masuk. Sekarang mereka MEMILIH.
- *
- * Sidebar 150px (bukan 40% seperti aslinya): label terpanjang cuma
- * "Cara masuk" (10 karakter). 150px cukup, dan menyisakan lebih banyak
- * untuk isi — bagian yang justru dibaca. */
-
-.kam-tata {
-  display: grid;
-  /* ── TAB HORIZONTAL, BUKAN SIDEBAR ─────────────────────────────────────────
-   *
-   * Versi sebelumnya: sidebar vertikal 172px di kiri, konten di kanan.
-   *
-   * Sekarang: satu kolom — tab di ATAS, konten di bawahnya.
-   *
-   * ── KENAPA DIUBAH ──────────────────────────────────────────────────────────
-   *
-   * 1. RUANG. Di ponsel, sidebar 172px memakan 45% lebar layar. Kontennya
-   *    terhimpit jadi kolom sempit, dan tabel/daftar jadi sulit dibaca.
-   *    Tab horizontal memberi konten LEBAR PENUH.
-   *
-   * 2. POLA YANG DIKENAL. HorizonX, GitHub, Stripe, dan Vercel semuanya
-   *    memakai tab horizontal dengan underline. Pengguna sudah tahu cara
-   *    memakainya — tidak perlu mempelajari tata letak baru.
-   *
-   * 3. LEBIH BANYAK TAB. Sidebar vertikal dengan 8+ tab mulai terasa panjang.
-   *    Tab horizontal bisa di-scroll, dan ruangnya tidak terbatas.
-   *
-   * ── KENAPA SATU KOLOM ──────────────────────────────────────────────────────
-   * `grid-template-columns: 1fr` (bukan `172px 1fr`). Tab dan konten kini
-   * bertumpuk vertikal, bukan berdampingan.
-   */
-  grid-template-columns: 1fr;
-  gap: 0;
-  align-items: start;
-}
-
-/* ── TAB: HORIZONTAL + UNDERLINE ──────────────────────────────────────────────
- *
- * ── KENAPA SCROLL, BUKAN WRAP ────────────────────────────────────────────────
- * Kalau tab dibiarkan membungkus ke baris kedua, tinggi bar-nya berubah-ubah
- * tergantung jumlah tab — dan konten di bawahnya ikut bergeser. Scroll
- * horizontal menjaga tinggi TETAP, jadi konten tidak pernah melompat.
- *
- * `-webkit-overflow-scrolling: touch` memberi scroll dengan momentum di iOS,
- * terasa seperti scroll native, bukan tersendat.
- *
- * ── KENAPA SCROLLBAR DISEMBUNYIKAN ───────────────────────────────────────────
- * Scrollbar di bar tab membuatnya terlihat seperti elemen yang bisa di-scroll
- * — mengalihkan perhatian dari fungsinya sebagai navigasi. Pengguna tetap bisa
- * scroll dengan sentuhan; scrollbar hanya visual.
- */
 .kam-sisi {
   display: flex;
-  flex-direction: row;
-  gap: 4px;
-  padding: 0;
-  /* Garis bawah tipis di seluruh lebar bar — underline tab aktif menempel
-     di atasnya, jadi terlihat seperti satu garis yang bersambung. */
+  align-items: stretch;
+  justify-content: space-between;
   border-bottom: 1px solid var(--garis);
-  border-right: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  /* Tab tidak boleh menyusut — kalau menyusut, labelnya terpotong. */
-  flex-wrap: nowrap;
 }
-
-.kam-sisi::-webkit-scrollbar { display: none; }
 
 .kam-sisi-item {
   display: flex;
   align-items: center;
-  gap: 7px;
-  /* ── KENAPA `width: auto` SEKARANG ──────────────────────────────────────────
-   * Di sidebar vertikal, setiap item melebar penuh (`width: 100%`) supaya
-   * bidang kliknya seragam dan rapi.
-   *
-   * Di tab horizontal, `width: 100%` justru salah: tab pertama akan memakan
-   * seluruh lebar bar. `auto` membuat tiap tab selebar isinya — itu yang
-   * membuatnya terbaca sebagai tab.
-   *
-   * `flex-shrink: 0` mencegah tab menyusut saat ruang sempit; tanpa itu label
-   * terpotong di tengah kata. */
-  width: auto;
-  flex-shrink: 0;
-  padding: 10px 12px;
-  border: 0;
-  /* Radius di ATAS saja — sudut bawah menempel garis bar, dan sudut membulat
-     di sana akan terlihat seperti celah. */
-  border-radius: var(--radius-ctl) 7px 0 0;
+  justify-content: center;
+  gap: 9px;
+  position: relative;
+  min-height: 66px;
+  padding: 0 8px;
   background: transparent;
   color: var(--teks-redup);
+  border: 0;
   font: inherit;
   font-size: var(--fs-2);
-  text-align: left;
   cursor: pointer;
-  /* Underline untuk tab aktif: elemen semu, bukan border — supaya bisa
-     dianimasikan melebar dari tengah. */
-  position: relative;
-  transition: background-color 0.16s var(--ease, ease), color 0.16s var(--ease, ease);
+  transition: color .18s;
 }
 
-/* ── UNDERLINE TAB AKTIF ──────────────────────────────────────────────────────
- *
- * ── KENAPA ELEMEN SEMU, BUKAN `border-bottom` ────────────────────────────────
- * `border-bottom` tidak bisa dianimasikan melebar dari tengah — ia muncul
- * seketika. Dengan elemen semu + `transform: scaleX()`, garisnya TUMBUH dari
- * tengah saat tab dipilih.
- *
- * `transform-origin: center` (bawaan) yang membuatnya tumbuh dari tengah,
- * bukan dari kiri.
- *
- * ── KENAPA 2px, BUKAN 1px ────────────────────────────────────────────────────
- * Bar-nya sendiri punya `border-bottom: 1px` abu-abu. Kalau underline tab juga
- * 1px, ia tenggelam ke dalam garis itu dan tidak terlihat sebagai penanda.
- * 2px membuatnya jelas menonjol.
- *
- * `bottom: -1px` menempelkannya TEPAT di atas garis bar, sehingga keduanya
- * terlihat seperti satu garis bersambung. */
 .kam-sisi-item::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
+  inset: auto 0 -1px;
   height: 2px;
-  background: var(--teks);
   transform: scaleX(0);
-  transition: transform 0.2s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+  background: var(--emas);
+  transition: transform .24s var(--pegas);
 }
 
+.kam-sisi-item:hover { color: var(--teks); }
+.kam-sisi-item.is-aktif { color: var(--emas-terang); }
 .kam-sisi-item.is-aktif::after { transform: scaleX(1); }
-
-/* Label tidak boleh membungkus. Satu item dua baris membuat tinggi baris
- * tidak seragam dan posisi aktif sulit dipindai dari sudut mata — dan itu
- * justru alasan sidebar ini ada. */
-.kam-sisi-item > span:not(.kam-sisi-ikon):not(.kam-sisi-hitung) {
-  white-space: nowrap;
-}
-
-.kam-sisi-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--teks);
-}
-
-/* Latar yang mengisi seluruh baris — bukan hanya warna teks — membuat posisi
- * aktif terlihat dari sudut mata tanpa membaca. Itu yang dibutuhkan saat
- * berpindah bagian berkali-kali. */
-.kam-sisi-item.is-aktif {
-  /* ── KENAPA LATAR DIHAPUS ─────────────────────────────────────────────────
-   * Di sidebar vertikal, latar abu menandai item aktif — dan itu benar, karena
-   * tidak ada penanda lain yang jelas di daftar vertikal.
-   *
-   * Di tab horizontal, underline 2px SUDAH jadi penanda. Menambah latar abu
-   * membuatnya jadi dua penanda untuk hal yang sama — dan bar-nya terlihat
-   * ramai, seperti deretan tombol, bukan tab.
-   *
-   * Hanya warna teks yang berubah: dari redup ke terang. */
-  background: transparent;
-  color: var(--teks);
-}
-
-.kam-sisi-item:focus-visible {
-  outline: 2px solid var(--emas);
-  outline-offset: 2px;
-}
-
-.kam-sisi-ikon {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-}
-
-/* `margin-left: auto` mendorong angka ke tepi, jadi label bisa panjang
- * tanpa mendorongnya keluar baris. */
-.kam-sisi-ikon svg { width: 100%; height: 100%; display: block; }
-.kam-sisi-ikon + span { flex: 1; }
-
-/* ── Penghitung di sidebar: pill angka, bukan kalimat ───────────────────────
- * Versi pertama menulis "1 cara masuk" (68px) di samping label "Keamanan"
- * (62px). Di kolom 172px, keduanya plus ikon tidak muat — teksnya membungkus
- * atau terpotong, dan sidebar terlihat rusak.
- *
- * Pola GitHub/Google: penghitung adalah ANGKA di dalam pill kecil, bukan
- * kalimat. Angka 11px cukup; keterangan lengkapnya ada di title dan
- * aria-label, jadi pembaca layar tetap mendapat kalimat utuh. */
+.kam-sisi-ikon { display: inline-flex; }
+.kam-sisi-ikon svg { width: 19px; height: 19px; }
 .kam-sisi-hitung {
-  flex-shrink: 0;
-  margin-left: auto;
-  min-width: 18px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: var(--fs-1);
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--teks-samar);
-  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  font: .6875rem/1.35 var(--kam-mono);
+  color: inherit;
 }
+.kam-sisi-hitung:empty { display: none; }
 
-.kam-sisi-item.is-aktif .kam-sisi-hitung {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--teks-redup);
-}
-
-/* ── Panel ────────────────────────────────────────────────────────────────────
- * Padding kiri 24px: jarak dari garis pemisah ke isi. Lebih lega dari jarak
- * antar-item (12px) supaya batas kolom terbaca jelas. */
 .kam-panel {
-  /* ── PADDING ATAS, BUKAN KIRI ─────────────────────────────────────────────
-   * Di tata letak sidebar, panel ada di KANAN sidebar — jadi butuh
-   * `padding-left: 24px` untuk memberi jarak.
-   *
-   * Di tata letak tab horizontal, panel ada di BAWAH tab — jadi jaraknya
-   * vertikal. `padding-left` yang tersisa hanya membuat konten menjorok ke
-   * kanan tanpa alasan. */
-  padding: 24px 0 0;
+  padding-top: clamp(28px, 3.2vw, 46px);
   min-width: 0;
 }
 
-/* `min-width: 0` penting: tanpa itu, isi panjang (email, nama perangkat)
- * memaksa kolom melebar dan merusak grid. Item grid punya `min-width: auto`
- * secara bawaan — jebakan klasik CSS Grid. */
+.kam-panel-isi { scroll-margin-block-start: 480px; }
 
-/* Panel tidak aktif sudah pakai atribut `hidden` — ditangani aturan global
- * di atas, jadi tidak perlu `display: none` lagi. */
-.kam-panel-isi { margin-bottom: 0; }
-
-/* Judul di dalam panel langsung diikuti isinya, bukan blok lain. */
-.kam-panel-isi .kam-judul { margin-bottom: 14px; }
-
-/* ── PONSEL: SIDEBAR JADI TAB DI ATAS ─────────────────────────────────────────
- * Di 390px, sidebar 150px memakan 38% lebar dan menyisakan ~200px untuk panel.
- * Daftar cara masuk dengan nama provider + tombol hapus tidak muat di 200px.
- *
- * Solusinya pola pengaturan iOS/Android: navigasi pindah ke atas sebagai tab
- * horizontal, isi mengisi lebar penuh. Jumlah pilihan sama, orientasi berubah.
- *
- * 640px adalah titiknya — di bawah itu panel turun ke bawah 320px, batas di
- * mana daftar mulai terpotong. */
-@media (max-width: 640px) {
-  .kam-tata {
-    grid-template-columns: 1fr;
-  }
-
-  .kam-sisi {
-    flex-direction: row;
-    gap: 6px;
-    padding: 0 0 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--garis);
-    margin-bottom: 18px;
-    /* Bisa digeser kalau bagian bertambah nanti, bukan terpotong. */
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .kam-sisi::-webkit-scrollbar { display: none; }
-
-  .kam-sisi-item {
-    width: auto;
-    flex-shrink: 0;
-    padding: 8px 14px;
-  }
-
-  .kam-panel { padding-left: 0; }
+.kam-panel-isi:not(#panelProfil) {
+  max-width: 800px;
+  margin-inline: auto;
 }
 
-/* ══ KARTU IDENTITAS: AVATAR + NAMA + EMAIL ═══════════════════════════════════
- *
- * ── POLA INI DARI SETTINGS GITHUB DAN VERCEL ─────────────────────────────────
- * Identitas (foto + nama) jadi BLOK TERSENDIRI di atas field lain — bukan
- * baris "Nama: ..." di dalam daftar. Alasannya: nama dan foto bukan DATA yang
- * dibaca, tapi penanda "ini akun siapa". Sejajar dengan email, ia terbaca
- * sebagai field biasa — padahal ia jawaban dari pertanyaan pertama pengunjung:
- * "apakah saya di akun yang benar?"
- *
- * ── JARAK 20px KE BAWAH ──────────────────────────────────────────────────────
- * Lebih besar dari jarak antar-item (12px), lebih kecil dari jarak antar-blok
- * (26px). Posisinya di antara keduanya karena kartu ini memang bukan bagian
- * dari daftar field — ia header dari panel itu.
- */
+#panelProfil {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 36px clamp(42px, 7vw, 100px);
+}
 
 .kam-identitas {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-/* ── AVATAR 52px ──────────────────────────────────────────────────────────────
- * GitHub memakai 48px di halaman settings, Vercel ~56px. 52px ada di antaranya:
- * cukup besar untuk jadi jangkar visual, tidak besar sampai mendorong nama
- * turun ke baris kedua di layar sempit.
- *
- * `overflow: hidden` + `border-radius: 50%` memotong gambar jadi lingkaran.
- * Bentuk lingkaran dipilih karena itu konvensi avatar di hampir semua layanan
- * — kotak akan terbaca sebagai thumbnail, bukan identitas. */
-.kam-avatar {
-  position: relative;
+  grid-column: 1 / -1;
   display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  border-radius: 50%;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "avatar info foto ubah"
+    ". pesan pesan pesan";
+  align-items: center;
+  column-gap: 12px;
+  padding-bottom: clamp(28px, 3.2vw, 46px);
+  border-bottom: 1px solid var(--garis);
+}
+
+.kam-avatar {
+  grid-area: avatar;
+  display: grid;
+  position: relative;
+  width: 92px;
+  aspect-ratio: 1;
+  margin-right: 12px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--garis);
+  border-radius: 50%;
+  background: #201b13;
+  box-shadow: 0 0 0 3px var(--latar), 0 0 0 4px var(--emas-garis);
 }
 
-.kam-avatar-gambar {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-/* Inisial huruf — terlihat sebelum gambar selesai dimuat, dan tetap terlihat
-   kalau gambar gagal. `[hidden]` sudah ditangani aturan global di atas. */
+.kam-avatar-gambar,
 .kam-avatar-inisial {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: var(--fs-4);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--emas);
-  font-variant-numeric: tabular-nums;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* ── NAMA 15px, EMAIL 13px ────────────────────────────────────────────────────
- * Perbandingan bobot dan ukuran yang jelas: nama adalah judul, email adalah
- * keterangan. Kalau keduanya sama besar, mata tidak tahu mana yang harus
- * dibaca dulu — dan di halaman identitas, urutan baca itu penting.
- *
- * `min-width: 0` + `overflow-wrap`: email panjang (seperti alamat uji dengan
- * timestamp) harus membungkus, bukan mendorong keluar panel. Ini jebakan
- * klasik flexbox — anak flex punya `min-width: auto` secara bawaan. */
-.kam-identitas-teks { min-width: 0; }
+.kam-avatar-inisial {
+  display: grid;
+  place-items: center;
+  color: var(--emas-terang);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.kam-identitas-teks {
+  grid-area: info;
+  overflow-wrap: anywhere;
+}
 
 .kam-identitas-nama {
-  margin: 0 0 2px;
-  font-size: var(--fs-3);
-  font-weight: 600;
-  color: var(--teks);
-  overflow-wrap: anywhere;
-  line-height: 1.35;
+  margin: 0 0 5px;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.2;
 }
 
 .kam-identitas-email {
   margin: 0;
-  font-size: var(--fs-2);
-  color: var(--teks-samar);
-  overflow-wrap: anywhere;
-  line-height: 1.4;
+  color: var(--teks-redup);
 }
 
-/* ══ GANTI FOTO PROFIL ═════════════════════════════════════════════════════════
- *
- * ── KENAPA TOMBOLNYA KECIL DAN REDUP ────────────────────────────────────────
- * Mengganti foto bukan tugas yang dikerjakan setiap kunjungan. Tombol besar
- * berwarna di bawah nama akan bersaing dengan informasi yang justru dicari
- * pengguna (nama, email) — jadi ukurannya sengaja sekecil teks di sekitarnya,
- * dan warnanya baru muncul saat disorot.
- *
- * Ini pola yang dipakai GitHub: di halaman settings, tombol "Edit" berada
- * sebagai tautan kecil di samping nama, bukan tombol besar di bawahnya.
- */
 .kam-foto-aksi {
+  grid-area: foto;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 7px;
 }
 
-.kam-foto-pilih {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border: 1px solid var(--garis);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--teks-redup);
-  font-size: var(--fs-1);
-  cursor: pointer;
-  transition: color var(--durasi-cepat) var(--pegas),
-              border-color var(--durasi-cepat) var(--pegas),
-              background var(--durasi-cepat) var(--pegas);
-}
-
-.kam-foto-pilih:hover {
-  color: var(--teks);
+.kam-identitas:has(#kamSimpanFoto:not([hidden])) .kam-ubah {
+  background: transparent;
   border-color: var(--garis-terang);
-  background: rgba(255, 255, 255, 0.07);
+  color: var(--teks);
+  box-shadow: none;
 }
 
-/* Fokus keyboard: <input type="file"> di dalam label menerima fokus, jadi
- * labelnya yang perlu penanda visual — tanpa ini, pengguna keyboard tidak
- * tahu di mana mereka berada. */
-.kam-foto-input:focus-visible + svg,
-.kam-foto-pilih:has(.kam-foto-input:focus-visible) {
-  outline: 2px solid var(--emas);
-  outline-offset: 2px;
+.kam-ubah { grid-area: ubah; }
+.kam-foto-pilih svg { width: 17px; height: 17px; }
+
+.kam-foto-pesan {
+  grid-area: pesan;
+  font-size: var(--fs-1);
+  color: var(--teks-redup);
+  text-align: right;
+  margin: 10px 0 0;
 }
 
-/* Ada perubahan menunggu disimpan → warnai emas, karena tombolnya sekarang
- * berarti "simpan", bukan "pilih". Perbedaan warna ini yang memberi tahu
- * pengguna bahwa langkah berikutnya berbeda dari yang tadi. */
-.kam-foto-pilih.is-ada-perubahan {
-  color: var(--emas);
-  border-color: var(--emas-garis);
-  background: var(--emas-redup);
+.kam-foto-pesan:empty { margin: 0; }
+.kam-foto-pesan.is-galat { color: var(--galat); }
+.kam-foto-pesan.is-sukses { color: var(--emas); }
+
+@media (min-width: 761px) {
+  .kam-tambah {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .kam-tambah .auth-oauth,
+  .kam-baris-setting .auth-oauth { width: auto; margin: 0; }
+  .kam-baris-setting .kam-lencana { align-self: center; }
 }
 
-.kam-foto-pilih.is-sibuk {
-  opacity: 0.6;
-  pointer-events: none;
+@media (max-width: 900px) {
+  .kam-sisi-item { font-size: .875rem; gap: 6px; padding: 0 4px; }
+  .kam-identitas { column-gap: 10px; }
+  .kam-avatar { width: 76px; margin-right: 8px; }
+  .kam-foto-hapus { padding: 0 8px; }
+  .kam-identitas-email { font-size: .875rem; }
+}
+
+@media (max-width: 760px) {
+  .auth-main { padding-bottom: 36px; }
+  .kam-sampul { --kam-tinggi: clamp(145px, 32vw, 200px); }
+  .kam-lanskap { left: 80%; width: min(51vw, 245px); }
+  .kam-lanskap::before { background-position: center calc(50% - 4vw); }
+  .kam-lanskap img { width: 57%; height: auto; top: 43%; translate: -50% -55%; }
+  .kam-kategori { font-size: .8125rem; gap: 6px; margin-bottom: 8px; }
+  .kam-judul-halaman { font-size: clamp(1.875rem, 8vw, 3rem); max-width: 58%; }
+  .kam-keluar { padding: 0 13px; min-height: 42px; }
+  .kam-sisi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px 0;
+  }
+  .kam-sisi-item { min-height: 44px; padding: 0; font-size: .8125rem; }
+  .kam-sisi-item::after { height: 1px; bottom: 0; }
+  .kam-sisi-item.is-aktif { background: var(--emas-redup); }
+  .kam-sisi-ikon svg { width: 16px; height: 16px; }
+  .kam-sisi-hitung { padding: 0 4px; }
+  .kam-panel { padding-top: 24px; }
+  #panelProfil { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .kam-judul { margin-bottom: 6px; }
+  .kam-baris, .kam-petak { min-height: 49px; padding: 10px 0; font-size: .875rem; }
+  .kam-baris dt, .kam-petak { gap: 9px; }
+  .kam-ikon-baris { width: 16px; height: 16px; }
+  .kam-identitas {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar info"
+      "foto foto"
+      "pesan pesan";
+    padding-bottom: 24px;
+  }
+  .kam-foto-aksi {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    width: calc(50% - 5px);
+  }
+  .kam-foto-aksi > * { width: 100%; }
+  .kam-identitas:has(.kam-ubah[hidden]) .kam-foto-aksi {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .kam-ubah {
+    grid-area: foto;
+    align-self: start;
+    justify-self: end;
+    width: calc(50% - 5px);
+    margin-top: 20px;
+  }
+  .kam-foto-pesan { text-align: left; }
+  .kam-avatar { width: 64px; }
+  .kam-avatar-inisial { font-size: 1.5rem; }
+}
+
+@media (max-width: 370px) {
+  .kam-sisi-item { gap: 3px; font-size: .75rem; }
+  .kam-sisi-ikon svg { width: 14px; height: 14px; }
+  .kam-foto-pilih, .kam-ubah { padding-inline: 6px; }
+  .kam-baris dt, .kam-petak { gap: 6px; }
+  .kam-baris, .kam-petak { font-size: .8125rem; }
+}
+
+@media (max-width: 350px) {
+  .kam-sisi-ikon { display: none; }
+  .kam-sisi-item { gap: 5px; font-size: .8125rem; }
 }
 
 /* ── INPUT BERKAS: DISEMBUNYIKAN SECARA VISUAL, BUKAN `display: none` ───────
@@ -1279,48 +1090,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.kam-foto-hapus {
-  padding: 4px 9px;
-  border: 1px solid var(--garis);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--teks-redup);
-  font: inherit;
-  font-size: var(--fs-1);
-  cursor: pointer;
-  transition: color var(--durasi-cepat) var(--pegas),
-              border-color var(--durasi-cepat) var(--pegas),
-              background var(--durasi-cepat) var(--pegas);
-}
-
-.kam-foto-hapus:hover,
-.kam-foto-hapus:focus-visible {
-  color: var(--galat);
-  border-color: rgba(248, 113, 113, 0.35);
-  background: rgba(248, 113, 113, 0.08);
-}
-
-.kam-foto-hapus:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Pesan status: tinggi minimum supaya kemunculannya tidak menggeser tata
- * letak di bawahnya (menghindari Cumulative Layout Shift). */
-.kam-foto-pesan {
-  margin: 6px 0 0;
-  min-height: 15px;
-  font-size: var(--fs-1);
-  line-height: 1.35;
-  color: var(--teks-redup);
-}
-
-.kam-foto-pesan.is-galat { color: var(--galat); }
-.kam-foto-pesan.is-sukses { color: var(--emas); }
-
-/* Di layar sempit, avatar sedikit lebih kecil supaya nama tidak terpotong. */
-@media (max-width: 400px) {
-  .kam-avatar { width: 44px; height: 44px; }
-  .kam-avatar-inisial { font-size: var(--fs-3); }
 }
 
 /* ══ LABEL "OPSIONAL" ══════════════════════════════════════════════════════════
@@ -1428,6 +1197,7 @@
  *
  * Warna netral menyelesaikan keduanya: baris ini terbaca sebagai keterangan,
  * dan yang menonjol tetap aksi. */
+.kam-item-judul .kam-lencana,
 .kam-lencana.is-netral {
   color: var(--teks-redup);
   background: rgba(255, 255, 255, 0.06);
@@ -1671,10 +1441,13 @@
    Elemen harus tetap TERLIHAT — hanya gerakannya yang dimatikan.
    Menyembunyikannya akan membuat halaman kosong. */
 @media (prefers-reduced-motion: reduce) {
+  .auth-body *,
+  .auth-body *::before,
+  .auth-body *::after { transition: none !important; }
+  .kam-petak:is(:hover, :focus-visible)::after { translate: none; }
   .kam-reveal.is-armed > * {
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
   }
   .kam-masuk { animation: none !important; }
 }
@@ -1750,11 +1523,8 @@
   animation: kamToastMasuk 0.24s var(--pegas, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
-/* Warna tepi kiri menandai jenis pesan. Tepi, bukan seluruh latar —
-   latar penuh berwarna akan terlalu mencolok untuk notifikasi kecil. */
-.kam-toast.is-sukses { border-left: 3px solid var(--sukses); }
-.kam-toast.is-galat  { border-left: 3px solid var(--galat); }
-.kam-toast.is-info   { border-left: 3px solid var(--accent, #f5c542); }
+/* Jenis pesan ditandai oleh warna ikonnya saja (di bawah). Garis warna di
+   tepi kiri dibuang: itu pola templat, dan ikon sudah membawa maknanya. */
 
 .kam-toast-ikon {
   flex: 0 0 auto;
@@ -1967,7 +1737,7 @@
 
 /* Baris yang tidak bisa diubah — latar sedikit berbeda menandakan statusnya
    berbeda dari baris yang bisa di-toggle. */
-.kam-pref.is-tetap { opacity: 0.75; }
+.kam-pref.is-tetap .kam-lencana { color: var(--teks-redup); border-color: var(--garis); }
 
 /* ── TOGGLE ───────────────────────────────────────────────────────────────────
  *
@@ -2466,7 +2236,7 @@
   font-weight: 600;
 }
 
-.auth-oauth-utama:hover {
+.auth-oauth-utama:hover:not(:disabled) {
   background: var(--emas-terang, #f7d77a);
   border-color: var(--emas-terang, #f7d77a);
 }
@@ -2615,7 +2385,7 @@
   border-radius: var(--radius-kontrol, 8px);
   background: rgba(255, 255, 255, 0.03);
   color: var(--teks);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-size: var(--fs-2);
   letter-spacing: 0.04em;
 }

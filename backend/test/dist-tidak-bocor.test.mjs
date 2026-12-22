@@ -105,20 +105,6 @@ test('nama infrastruktur tidak muncul di dist/', () => {
 
 /* ══ 3. FILTER DI BUILD SCRIPT ═════════════════════════════════════════════ */
 
-test('build-css.mjs mengecualikan cloudflare.config.ts', () => {
-  // ── KENAPA DIUJI DI SUMBERNYA ─────────────────────────────────────────────
-  // Tes di atas memeriksa HASIL build. Kalau build belum dijalankan, `dist/`
-  // masih versi lama dan tesnya lolos palsu. Memeriksa sumbernya memastikan
-  // aturannya benar-benar ada.
-  const src = readFileSync(join(AKAR, 'scripts', 'build-css.mjs'), 'utf8');
-
-  assert.ok(
-    src.includes('cloudflare.config.ts'),
-    'build-css.mjs tidak mengecualikan cloudflare.config.ts — berkas konfigurasi '
-    + 'akan ikut ter-deploy lagi',
-  );
-});
-
 test('build-css.mjs membuang berkas .ts di akar', () => {
   const src = readFileSync(join(AKAR, 'scripts', 'build-css.mjs'), 'utf8');
 
@@ -127,30 +113,4 @@ test('build-css.mjs membuang berkas .ts di akar', () => {
     'build-css.mjs tidak memfilter berkas .ts — konfigurasi alat build bisa '
     + 'ikut ter-deploy',
   );
-});
-
-/* ══ 4. KONFIGURASI MEMAKAI process.env, BUKAN NILAI LITERAL ═══════════════ */
-
-test('cloudflare.config.ts memakai process.env, bukan nilai rahasia literal', () => {
-  // ── KENAPA DIUJI ──────────────────────────────────────────────────────────
-  // Kalau suatu saat ada yang menulis nilai rahasia langsung ke berkas ini,
-  // bocornya berubah dari "topologi" menjadi "kredensial" — jauh lebih serius.
-  const jalur = join(AKAR, 'cloudflare.config.ts');
-  if (!existsSync(jalur)) return;
-
-  const src = readFileSync(jalur, 'utf8');
-
-  // Nilai rahasia literal: panjang, dan bukan referensi process.env.
-  const polaBahaya = [
-    /SERVICE_SECRET:\s*['"][^'"]{8,}['"]/,
-    /ADMIN_KEY:\s*['"][^'"]{8,}['"]/,
-    /TURNSTILE_SECRET_KEY:\s*['"][^'"]{8,}['"]/,
-  ];
-
-  for (const p of polaBahaya) {
-    assert.ok(
-      !p.test(src),
-      `cloudflare.config.ts memuat nilai rahasia LITERAL (${p}) — harus pakai process.env`,
-    );
-  }
 });

@@ -38,8 +38,8 @@
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * Berkas ini hanya tahu CARA MENGIRIM. Bentuk setiap email ada di:
- *   • src/email/layout.mjs    → kerangka (tabel, preheader, dark mode)
- *   • src/email/templates.mjs → satu template per alur
+ *   • email-src/templates.mjml.mjs → sumber desain dan teksnya
+ *   • src/email/templates.mjs      → satu fungsi per alur
  *
  * Pemisahan ini membuat template bisa diuji tanpa jaringan sama sekali —
  * cukup periksa HTML yang dihasilkan.
@@ -347,8 +347,7 @@ async function kirimTemplate({ ke, template, label = 'email', cadangan = '' }) {
  * dan yang disimpan di database hanya HASH token.
  */
 export async function kirimEmailResetSandi({ ke, nama, token }) {
-  const dasar = config.siteUrl || 'https://victer.is-a.dev';
-  const tautan = `${dasar}/reset-sandi?token=${encodeURIComponent(token)}`;
+  const tautan = `${config.siteUrl.replace(/\/$/, '')}/reset-sandi?token=${encodeURIComponent(token)}`;
 
   const template = templateResetSandi({ nama, tautan, berlakuMenit: 60 });
 
@@ -393,37 +392,35 @@ export async function kirimKodeBatalHapus({ ke, nama, kode, berlakuMenit = 15, s
 }
 
 /** Kirim email selamat datang setelah pendaftaran. */
-export async function kirimSelamatDatang({ ke, nama, email, tautanVerifikasi }) {
-  const template = templateSelamatDatang({ nama, email: email ?? ke, tautanVerifikasi });
+export async function kirimSelamatDatang({ ke, nama, email }) {
+  const template = templateSelamatDatang({ nama, email: email ?? ke });
 
   return kirimTemplate({ ke, template, label: 'selamat-datang' });
 }
 
 /** Kirim peringatan masuk dari perangkat baru. */
 export async function kirimPeringatanMasukBaru({
-  ke, nama, perangkat, lokasi, ip, waktu, tautanAmankan,
+  ke, nama, perangkat, lokasi, ip, waktu,
 }) {
-  const template = templateMasukPerangkatBaru({
-    nama, perangkat, lokasi, ip, waktu, tautanAmankan,
-  });
+  const template = templateMasukPerangkatBaru({ nama, perangkat, lokasi, ip, waktu });
 
   return kirimTemplate({ ke, template, label: 'masuk-perangkat-baru' });
 }
 
 /** Kirim struk pembayaran setelah pembayaran berhasil. */
 export async function kirimStrukPembayaran({
-  ke, nama, email, nomorPesanan, paket, periode, jumlah, status, waktu, tautanPesanan,
+  ke, nama, email, nomorPesanan, paket, periode, jumlah, status, waktu,
 }) {
   const template = templateStrukPembayaran({
-    nama, email: email ?? ke, nomorPesanan, paket, periode, jumlah, status, waktu, tautanPesanan,
+    nama, email: email ?? ke, nomorPesanan, paket, periode, jumlah, status, waktu,
   });
 
   return kirimTemplate({ ke, template, label: 'struk-pembayaran' });
 }
 
 /** Kirim pemberitahuan akun dinonaktifkan (masa tenggang dimulai). */
-export async function kirimAkunDinonaktifkan({ ke, nama, sisaHari = 30, tautanPulihkan }) {
-  const template = templateAkunDinonaktifkan({ nama, sisaHari, tautanPulihkan });
+export async function kirimAkunDinonaktifkan({ ke, nama, sisaHari = 30 }) {
+  const template = templateAkunDinonaktifkan({ nama, sisaHari });
 
   return kirimTemplate({ ke, template, label: 'akun-dinonaktifkan' });
 }
@@ -467,7 +464,6 @@ export async function kirimLanggananAkanBerakhir({
     ke,
     template,
     label: 'langganan-akan-berakhir',
-    cadangan: `PERPANJANG: ${paket} berakhir dalam ${sisaHari} hari → ${tautanPerpanjang ?? 'https://victer.is-a.dev/pricing'}`,
   });
 }
 
@@ -483,7 +479,6 @@ export async function kirimLanggananBerakhir({
     ke,
     template,
     label: 'langganan-berakhir',
-    cadangan: `AKTIFKAN KEMBALI: ${paket} → ${tautanPerpanjang ?? 'https://victer.is-a.dev/pricing'}`,
   });
 }
 
@@ -500,17 +495,14 @@ export async function kirimLanggananDiperpanjang({
 
 /** Pemberitahuan pembayaran gagal — dengan jendela waktu perbaikan. */
 export async function kirimPembayaranGagal({
-  ke, nama, paket, jumlah, alasan, sisaHari = 7, tautanBayar,
+  ke, nama, paket, jumlah, alasan, tautanBayar,
 }) {
-  const template = templatePembayaranGagal({
-    nama, paket, jumlah, alasan, sisaHari, tautanBayar,
-  });
+  const template = templatePembayaranGagal({ nama, paket, jumlah, alasan, tautanBayar });
 
   return kirimTemplate({
     ke,
     template,
     label: 'pembayaran-gagal',
-    cadangan: `BAYAR ULANG: ${paket} ${jumlah} — ${alasan} → ${tautanBayar ?? 'https://victer.is-a.dev/pricing'}`,
   });
 }
 
@@ -526,6 +518,5 @@ export async function kirimTokenAkanKedaluwarsa({
     ke,
     template,
     label: 'token-akan-kedaluwarsa',
-    cadangan: `TOKEN KEDALUWARSA: "${labelToken}" dalam ${sisaHari} hari`,
   });
 }

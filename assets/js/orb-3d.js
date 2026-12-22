@@ -403,21 +403,6 @@ export function create3DOrb(canvas, opts = {}) {
   };
 }
 
-/**
- * Pasang 3D Thinking Orb di dalam terminal jendela Hero.
- */
-export function initHeroOrb() {
-  const canvas = document.getElementById('heroOrbCanvas');
-  if (!canvas) return null;
-  return create3DOrb(canvas, {
-    count: 240,
-    radius: 75,
-    fov: 300,
-    accent: '#f5c542',
-    showLines: true,
-    mode: 'fibonacci',
-  });
-}
 
 /**
  * Pasang Laboratorium 3D Interaktif di hostId.
@@ -431,51 +416,17 @@ export function pasangLab3d(hostId) {
     <div class="lab3d-card">
       <div class="lab3d-header">
         <div class="lab3d-title-group">
-          <span class="orb-pulse-dot" aria-hidden="true"></span>
-          <span class="lab3d-title">Interactive 3D Neural Mesh</span>
-          <span class="lab3d-badge">WebGL / Canvas 3D</span>
+          <span class="lab3d-title">Gerak partikel</span>
         </div>
-        <div class="lab3d-controls" role="group" aria-label="Mode Animasi 3D">
-          <button type="button" class="lab3d-btn is-active" data-mode="fibonacci">Fibonacci Orb</button>
-          <button type="button" class="lab3d-btn" data-mode="constellation">Constellation</button>
-          <button type="button" class="lab3d-btn" data-mode="wave">Pulse Wave</button>
+        <div class="lab3d-controls" role="group" aria-label="Pilih bentuk partikel">
+          <button type="button" class="lab3d-btn is-active" aria-pressed="true" data-mode="fibonacci">Bola</button>
+          <button type="button" class="lab3d-btn" aria-pressed="false" data-mode="constellation">Rasi</button>
+          <button type="button" class="lab3d-btn" aria-pressed="false" data-mode="wave">Gelombang</button>
         </div>
       </div>
 
       <div class="lab3d-canvas-stage" id="lab3dStage">
-        <canvas class="lab3d-canvas" id="lab3dCanvas" aria-label="Simulasi 3D Partikel Interaktif"></canvas>
-        <div class="lab3d-hud-overlay">
-          <span class="lab3d-hud-stat">NODES: <strong>320 Partikel</strong></span>
-          <span class="lab3d-hud-stat">DEPTH: <strong>340px FOV</strong></span>
-          <span class="lab3d-hud-stat">STATUS: <strong>60 FPS &bull; 0 KB Ext Dep</strong></span>
-        </div>
-      </div>
-
-      <div class="lab3d-pillars">
-        <div class="lab3d-pillar">
-          <div class="lab3d-pillar-num">01 / VELOCITY PHYSICS</div>
-          <h3 class="lab3d-pillar-title">Smooth Momentum Scroll</h3>
-          <p class="lab3d-pillar-desc">
-            Mengadopsi pola Lenis dan GSAP: pergerakan berbasis inersia yang alami,
-            terkalibrasi presisi tanpa hambatan jank di perangkat 60Hz sampai 120Hz.
-          </p>
-        </div>
-        <div class="lab3d-pillar">
-          <div class="lab3d-pillar-num">02 / 3D MICRO-INTERACTION</div>
-          <h3 class="lab3d-pillar-title">Interactive Depth &amp; Perspective</h3>
-          <p class="lab3d-pillar-desc">
-            Mengadopsi pola Three.js dan React Bits: elemen responsif terhadap sudut pointer,
-            efek refraksi kedalaman, dan interaksi yang membuat antarmuka terasa hidup.
-          </p>
-        </div>
-        <div class="lab3d-pillar">
-          <div class="lab3d-pillar-num">03 / SECURITY &amp; INTEGRITY</div>
-          <h3 class="lab3d-pillar-title">Autonomous AI Hardening</h3>
-          <p class="lab3d-pillar-desc">
-            Mengadopsi standar Strix DAST: pengujian celah keamanan aplikasi secara aktif
-            serta pembersihan jejak metadata sebelum kode dirilis ke produksi.
-          </p>
-        </div>
+        <canvas class="lab3d-canvas" id="lab3dCanvas" aria-label="Partikel yang berubah bentuk sesuai pilihan Anda"></canvas>
       </div>
     </div>
   `;
@@ -494,8 +445,10 @@ export function pasangLab3d(hostId) {
   const buttons = host.querySelectorAll('.lab3d-btn');
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      buttons.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
+      buttons.forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       const m = btn.getAttribute('data-mode');
       if (instance && m) instance.setMode(m);
     });

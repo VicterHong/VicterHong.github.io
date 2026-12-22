@@ -72,7 +72,6 @@ const FILES = [
   'assets/css/tilt-panel.css',
   'assets/css/video-player.css',
   'assets/css/orb-menu.css',
-  'assets/css/narrative.css',
   'assets/css/project.css',
   'assets/css/tabel-banding.css',
   'assets/css/logo.css',

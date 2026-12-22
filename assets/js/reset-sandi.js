@@ -140,142 +140,40 @@
 
   // ── Panel ──────────────────────────────────────────────────────────────────
   function tampilkanPanel(nama) {
-    for (const p of document.querySelectorAll('.auth-panel')) {
-      p.classList.toggle('is-active', p.dataset.panel === nama);
+    document.querySelector('.auth-head').hidden = nama !== 'form';
+    for (const panel of document.querySelectorAll('.auth-panel')) {
+      panel.classList.toggle('is-active', panel.dataset.panel === nama);
+    }
+    const judul = document.querySelector('.auth-panel.is-active h2');
+    if (judul) {
+      judul.tabIndex = -1;
+      judul.focus();
     }
   }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // ── SYARAT SANDI ──────────────────────────────────────────────────────────
-  // ══════════════════════════════════════════════════════════════════════════
-  //
-  // ── KENAPA TIGA SYARAT, BUKAN "MINIMAL 8 KARAKTER" SAJA ───────────────────
-  //
-  // NIST SP 800-63B (panduan sandi resmi) menganjurkan panjang sebagai faktor
-  // utama, dan TIDAK mewajibkan campuran karakter. Tapi itu berlaku untuk
-  // sistem yang sudah menerapkan pemeriksaan sandi bocor (breach check) —
-  // dan sistem ini belum.
-  //
-  // Tanpa breach check, campuran karakter adalah pengaman yang murah: ia
-  // menaikkan biaya serangan kamus tanpa membebani pengguna secara berarti.
-  // Yang penting: syaratnya DIKATAKAN DI AWAL, bukan muncul sebagai error
-  // setelah submit.
-  //
-  // Backend tetap memvalidasi ulang — pemeriksaan di sini hanya untuk umpan
-  // balik, bukan pengamanan.
 
   const SYARAT = {
-    panjang: (s) => s.length >= 8,
-    huruf: (s) => /[a-z]/.test(s) && /[A-Z]/.test(s),
-    angka: (s) => /[0-9]/.test(s),
+    panjang: sandi => sandi.length >= 12 && sandi.length <= 200,
+    bukanAngka: sandi => /\D/.test(sandi),
+    beragam: sandi => sandi.length > 1 && !/^(.)\1+$/.test(sandi),
   };
 
-  function periksaSyarat(sandi) {
-    for (const [nama, uji] of Object.entries(SYARAT)) {
-      const item = daftarSyarat.querySelector(`[data-syarat="${nama}"]`);
-      if (item) item.classList.toggle('terpenuhi', uji(sandi));
+  function perbaruiSyarat(sandi) {
+    const aturan = Object.entries(SYARAT);
+    let jumlah = 0;
+    for (const [nama, uji] of aturan) {
+      const terpenuhi = uji(sandi);
+      if (terpenuhi) jumlah++;
+      daftarSyarat.querySelector(`[data-syarat="${nama}"]`)?.classList.toggle('terpenuhi', terpenuhi);
     }
-  }
-
-  function semuaSyaratTerpenuhi(sandi) {
-    return Object.values(SYARAT).every((uji) => uji(sandi));
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // ── METER KEKUATAN + PENGUMUMAN PEMBACA LAYAR ─────────────────────────────
-  // ══════════════════════════════════════════════════════════════════════════
-  //
-  // ── SKOR: 0–4, BUKAN 0–100 ──────────────────────────────────────────────────
-  //
-  // Meter punya empat segmen, jadi skornya juga 0–4. Menghitung skor 0–100
-  // lalu membaginya ke empat akan menciptakan ilusi presisi yang tidak
-  // berguna: pengguna tidak bisa membedakan "62" dari "64", dan tidak ada
-  // tindakan berbeda untuk keduanya.
-  //
-  // Yang bisa mereka lakukan: menambah panjang, menambah variasi. Empat
-  // tingkat itu cukup untuk menyampaikan "masih kurang" vs "sudah cukup".
-  //
-  // ── KENAPA PANJANG DIHITUNG DUA KALI (8 dan 12) ─────────────────────────────
-  // Delapan karakter adalah syarat MINIMUM — melewatinya tidak otomatis
-  // membuat sandi kuat. Dua belas karakter adalah ambang di mana panjang
-  // mulai memberi keamanan nyata (NIST SP 800-63B menekankan panjang di atas
-  // kompleksitas).
-  //
-  // Karena itu "Minimal 8 karakter" memenuhi satu syarat, tapi baru memberi
-  // poin kedua saat mencapai 12. Meter yang naik penuh di 8 karakter akan
-  // berbohong tentang kekuatan sandi.
-  const AMBANG = {
-    panjang: 8,
-    panjangKuat: 12,
-  };
-
-  const LABEL = ['', 'Lemah', 'Cukup', 'Baik', 'Kuat'];
-
-  function hitungSkor(sandi) {
-    if (!sandi) return 0;
-    let skor = 0;
-    if (sandi.length >= AMBANG.panjang) skor += 1;
-    if (/[a-z]/.test(sandi) && /[A-Z]/.test(sandi)) skor += 1;
-    if (/[0-9]/.test(sandi)) skor += 1;
-    if (sandi.length >= AMBANG.panjangKuat) skor += 1;
-    return skor;
-  }
-
-  // ── PENGUMUMAN PEMBACA LAYAR: DEBOUNCED ─────────────────────────────────────
-  //
-  // ── KENAPA HARUS DEBOUNCED ──────────────────────────────────────────────────
-  // Tanpa jeda, setiap huruf yang diketik memicu pengumuman. Pengguna pembaca
-  // layar akan mendengar "Lemah… Lemah… Lemah…" puluhan kali, dan itu membuat
-  // halaman tidak terpakai — pengumuman saling menimpa sebelum selesai.
-  //
-  // GSAP Vault menyebutnya "strength announced politely once typing pauses".
-  // Jeda 600ms: cukup lama untuk menandakan pengguna berhenti, cukup pendek
-  // agar umpan balik tidak terasa tertunda.
-  let timerSr = null;
-
-  function umumkanKekuatan(skor) {
-    const el = $('kekuatanSr');
-    if (!el) return;
-
-    clearTimeout(timerSr);
-    timerSr = setTimeout(() => {
-      // Kosong: tidak ada yang perlu diumumkan.
-      if (skor === 0) { el.textContent = ''; return; }
-
-      const label = LABEL[skor];
-      const kurang = 4 - skor;
-      el.textContent = kurang === 0
-        ? `Kekuatan sandi: ${label}. Semua syarat terpenuhi.`
-        : `Kekuatan sandi: ${label}. ${kurang} syarat lagi untuk kuat.`;
-    }, 600);
-  }
-
-  /** Perbarui meter + label visual. */
-  function perbaruiMeter(skor) {
-    const meter = $('meterSandi');
-    if (meter) {
-      // Setiap segmen diberi `data-isi` 1 atau 0. CSS yang mengurus animasi
-      // sapuan (arah masuk dari kiri, arah keluar dari kanan) — JS hanya
-      // menyatakan KEADAAN, bukan gerakannya.
-      [...meter.querySelectorAll('.auth-meter-segmen')].forEach((seg, i) => {
-        seg.dataset.isi = i < skor ? '1' : '0';
-      });
-    }
-
+    $('meterSandi').querySelectorAll('.auth-meter-segmen').forEach((segmen, indeks) => {
+      segmen.dataset.isi = indeks < jumlah ? '1' : '0';
+    });
     const label = $('labelKekuatan');
-    if (label) {
-      label.textContent = skor > 0 ? LABEL[skor] : '';
-      // Menyala hanya saat semua syarat terpenuhi — satu warna status,
-      // bukan gradien merah-kuning-hijau.
-      label.dataset.kuat = skor >= 4 ? '1' : '0';
-    }
+    label.textContent = sandi ? `${jumlah} dari ${aturan.length} syarat terpenuhi` : '';
+    label.dataset.kuat = jumlah === aturan.length ? '1' : '0';
+    return jumlah === aturan.length;
   }
 
-  // ══════════════════════════════════════════════════════════════════════════
-  // ── TOMBOL LIHAT SANDI ────────────────────────────────────────────────────
-  // ══════════════════════════════════════════════════════════════════════════
-  //
-  // Satu handler untuk dua tombol — perilakunya identik, hanya kolomnya beda.
   function pasangReveal(tombol, kolom) {
     if (!tombol || !kolom) return;
 
@@ -300,17 +198,9 @@
   // ══════════════════════════════════════════════════════════════════════════
 
   inpSandi.addEventListener('input', () => {
-    const nilai = inpSandi.value;
-
-    // 1. Tanda centang — digambar/dibatalkan lewat CSS stroke-dashoffset.
-    periksaSyarat(nilai);
-
-    // 2. Meter kekuatan + label.
-    const skor = hitungSkor(nilai);
-    perbaruiMeter(skor);
-
-    // 3. Pengumuman pembaca layar — debounced, tidak setiap huruf.
-    umumkanKekuatan(skor);
+    perbaruiSyarat(inpSandi.value);
+    inpSandi.removeAttribute('aria-invalid');
+    msgReset.textContent = '';
 
     // Pesan kecocokan lama tidak lagi relevan setelah sandi pertama berubah.
     if (msgCocok.textContent) msgCocok.textContent = '';
@@ -426,7 +316,7 @@
       return;
     }
 
-    if (!semuaSyaratTerpenuhi(sandi)) {
+    if (!perbaruiSyarat(sandi)) {
       msgReset.textContent = 'Sandi belum memenuhi semua syarat di atas.';
       inpSandi.focus();
       return;
@@ -467,6 +357,7 @@
       if (res.ok && isi?.ok) {
         // Email diambil dari respons server — hanya ada kalau tokennya sah.
         emailAkun = isi.email ?? null;
+        formReset.reset();
         isiDataSukses();
         tampilkanPanel('sukses');
         return;
@@ -476,7 +367,13 @@
       // Server sudah mengirim pesan berbahasa Indonesia yang spesifik
       // ("Tautan tidak valid atau sudah dipakai", dst). Menimpanya dengan teks
       // sendiri berarti membuang informasi yang lebih berguna.
-      const pesan = isi?.message ?? 'Tautan tidak bisa dipakai. Minta tautan baru.';
+      const pesan = isi?.message ?? 'Sandi belum tersimpan. Coba lagi sebentar lagi.';
+      if (isi?.error === 'sandi_tidak_valid') {
+        msgReset.textContent = pesan;
+        inpSandi.setAttribute('aria-invalid', 'true');
+        requestAnimationFrame(() => inpSandi.focus());
+        return;
+      }
 
       // ── SERVER MINTA KODE 2FA ─────────────────────────────────────────────
       // Terjadi kalau akun memakai 2FA tapi kolomnya belum terisi — misalnya
@@ -534,7 +431,7 @@
     $('judulGagal').textContent = 'Tautan tidak lengkap';
     $('pesanGagal').textContent =
       'Tautan ini tidak memuat kode reset. Pastikan Anda membuka tautan '
-      + 'lengkap dari email — atau minta tautan baru.';
+      + 'lengkap dari email atau minta tautan baru.';
     tampilkanPanel('gagal');
     return;
   }
@@ -594,5 +491,7 @@
 
   // Fokuskan kolom sandi — pengguna datang ke halaman ini dengan satu tugas.
   // Menunda fokus sampai panel terlihat supaya tidak menggulir halaman.
-  requestAnimationFrame(() => inpSandi.focus());
+  if (document.activeElement === document.body && matchMedia('(pointer: fine)').matches) {
+    inpSandi.focus({ preventScroll: true });
+  }
 })();

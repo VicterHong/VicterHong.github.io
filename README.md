@@ -1,88 +1,113 @@
-# Portfolio — Victer
+# VIVASTIC
 
-Portofolio pribadi dengan sistem akses berlapis. Situs statis: HTML, CSS, dan
-JavaScript murni tanpa build step.
+Portofolio Kael Anderson, pendiri Vivastic. Proyek website, integrasi, dan
+otomasi dikerjakan jarak jauh untuk klien di Indonesia dan luar negeri. Dukungan dan pengaduan:
+**vivastic.id@gmail.com**. Estimasi respons awal maksimal 1×24 jam pada hari kerja.
 
-**Live:** https://victerhong.github.io
+## Peta situs
 
----
+| Rute | Fungsi |
+|---|---|
+| `/` → `/home` | Pemeriksaan awal, lalu portofolio dan permintaan penawaran |
+| `/home#studio`, `/home#s6ahns` | Meja kerja Kael dengan galeri KA-01 dan profil Vivastic |
+| `/home#aura` | Demo interaktif headphone AURA X1 |
+| `/home#utqvwf`, `/s/<kode>/` | Poster proyek, studi kasus dan detail bertoken |
+| `/home#cckxsk`, `/home#5nfyzw` | Layanan dan proses pengerjaan |
+| `/home#89fk39`, `/home#briefForm` | Kontak dan penyusunan draf email di perangkat |
+| `/pricing`, `/akses/` | Paket akses kode dan harga akses 3D. Harga jasa disepakati melalui brief. |
+| `/pricing#international` | Draf permintaan invoice internasional via email |
+| `/sign-in`, `/sign-up` | Email, Google, Microsoft, GitHub, LinkedIn dan SSO sesuai konfigurasi |
+| `/lupa-sandi`, `/reset-sandi` | Permintaan dan penggunaan tautan pemulihan |
+| `/klien`, `/pesanan` | Koleksi proyek, metrik dan status pesanan |
+| `/keamanan` | Profil, passkey, pembelian, sesi, aktivitas dan notifikasi |
+| `/docs`, `/changelog`, `/arsip` | Panduan, riwayat perubahan dan proyek latihan |
+| `/privasi#brief`, `/syarat#jasa`, `/syarat#kontak` | Privasi, ketentuan jasa dan pengaduan |
 
-## Struktur situs
+VIVASTIC menawarkan jasa otomasi, integrasi dan pengembangan website.
+Di layar komputer KA-01, pilih karya dengan tombol, geser horizontal, atau
+panah keyboard. Buka layar atau nama karya untuk membaca studi kasus MINA,
+Spareparts Inventory, WhatsApp Family Assistant, atau mencoba demo AURA X1.
 
+**AURA X1 adalah contoh website produk, bukan barang dagangan.** Harga di akhir
+demo adalah simulasi, bukan tarif jasa atau paket akses. Tombol **Buat website
+serupa** membuka brief bertopik **Web 3D dan animasi**, bukan checkout.
+**Kembali ke portofolio** menuju meja kerja dan mempertahankan pilihan galeri.
+
+Setiap proyek di beranda tampil sebagai poster dengan warna sampulnya
+(`assets/css/posters.css`). Isinya satu janji, tiga manfaat dan satu ajakan.
+Tulis manfaat yang benar-benar bisa dilakukan proyek itu; teknologi cukup
+disebut di dalam studi kasus.
+
+Panduan, catatan rilis, dokumen legal, arsip, studi kasus berkode dan Akses 3D
+berbagi `assets/css/publication.css`. Pengaturan akun memakai warna yang sama
+lewat `assets/css/account.css`. Ubah di sana agar halaman tetap satu keluarga.
+
+Beranda memakai modul ES, CSS dan WebGL opsional. Demo React di `studio/app/`
+dan aplikasi akses di `akses/app/` dibundel terpisah. Lihat [panduan aset 3D
+dan gerak](scripts/render/README.md) untuk mengubah model, gerakan dan poster.
+
+## Menyiapkan dan memeriksa situs
+
+Gunakan Node.js dengan dukungan `node:sqlite`, npm dan dependensi sesuai lockfile.
+Dari akar repositori, dengan Bash:
+
+```sh
+npm ci
+npm run build
+node scripts/preflight.mjs
+npm run verifikasi
+node --test backend/test/{studio,identitas-layanan,dist-tidak-bocor,navigasi-profesional,kontak-profesional,consent,halaman-privat}.test.mjs
 ```
-/                           Beranda
-/s/e7kz4swubfvg/            Halaman proyek MINA (kode acak, privat)
-/s/zsvjp554dkt4/            Halaman proyek Spareparts (kode acak, privat)
 
-/assets/css/main.css        Tampilan beranda
-/assets/css/*.css           Modul tampilan (astra, bento, cinematic, dst)
-/assets/js/app.js           Logika render beranda (DOM murni)
-/assets/js/project.js       Halaman proyek + gerbang token
-/assets/js/api.js           Klien layanan token
-/assets/js/data/projects.js SATU sumber kebenaran untuk semua isi
-/assets/narrative/*.mp4     Video narasi per proyek
-/assets/hero.mp4            Video latar beranda (opsional)
-
-/backend/                   Layanan token (Node murni + SQLite)
-/docs/                      PRD dan panduan operasional
-
-/favicon.svg                Ikon brand { • }
-/manifest.json              Metadata aplikasi web
-/robots.txt                 Panduan crawler
-/sitemap.xml                Peta situs
-/404.html                   Halaman error
-/backend-url.json           Alamat backend (diperbarui otomatis oleh tunnel)
-```
-
-URL sengaja bersih: `/<slug>/` alih-alih `/<slug>/index.html`. Ini standar situs
-korporat — lebih pendek, mudah diingat, dan lebih baik untuk mesin pencari.
-
-## Lapisan akses
-
-| Lapisan | Akses | Isi |
-|---------|-------|-----|
-| Publik | Gratis | Halaman utama, ringkasan proyek, kontak |
-| Halaman proyek | Gratis | Masalah, sorotan publik, metrik yang bisa diverifikasi |
-| Bagian terkunci | Token | Arsitektur, keputusan desain, metrik internal |
-| Enterprise | Kontak sales | Multi-proyek, SLA, catatan audit |
-
-Konten terkunci **tidak ada di repo ini**. Ia disimpan di server VPS dan hanya
-dikirim setelah token lolos verifikasi. Panduan lengkap:
-[docs/OPERASIONAL.md](docs/OPERASIONAL.md).
-
-## Kenapa tanpa framework
-
-Situs ini beberapa bagian teks dan satu video latar. React atau Vue akan
-menambah ratusan kilobita untuk pekerjaan yang bisa diselesaikan puluhan baris
-DOM. GitHub Pages menyajikan berkas statis apa adanya, jadi tidak ada langkah
-build yang bisa rusak dan tidak ada dependensi yang bisa kedaluwarsa.
-
-Backend token juga tanpa dependency: modul bawaan Node (`node:sqlite`,
-`node:http`, `node:crypto`) cukup untuk seluruh pekerjaannya.
+Build membuat ulang `dist/`, termasuk demo, font lokal, aplikasi akses, CSS
+dan JS terkompresi serta header CSP berdasarkan HTML akhir. Untuk pratinjau
+lokal dari sumber, jalankan `npm run build:studio` setelah instalasi dan tiap
+perubahan di `studio/app/`. Perintah itu tidak memperbarui `dist/`.
+Jangan menyajikan akar repositori
+sebagai situs publik. Gunakan lingkungan Pages lokal untuk menguji rute tanpa
+ekstensi, header dan Functions. Server statis saja tidak menyediakan login,
+sesi, data paket, verifikasi token atau pembayaran.
 
 ## Mengubah isi
 
-Semua teks proyek ada di `assets/js/data/projects.js`. **Tidak ada yang perlu
-diubah di `index.html` atau `app.js`** untuk menambah atau menyunting proyek.
+- Identitas dan data proyek: `assets/js/data/projects.js`. Cocokkan juga
+  `home.html` (termasuk JSON-LD), footer, halaman legal dan template email.
+  Jika template berubah, jalankan `npm run email:build`.
+- Beranda: `home.html`, bukan gerbang `index.html`. Tiga studi kasus utama
+  memiliki naskah tersendiri. `assets/js/app.js` mengisi layanan dan proyek
+  tambahan. Bedakan target dari hasil terukur. Jangan tulis data privat.
+- Penawaran: `assets/js/kontak.js` menyusun tautan `mailto:` setelah pengunjung
+  mengisi kebutuhan. Pemilihan layanan mengatur topik. Draf bukan bukti pengiriman.
+  Tidak ada tombol atau nomor WhatsApp bisnis.
+- Akses kode: nama, harga dan isi paket ada di `backend/src/pricing.mjs`, dan dipakai
+  juga oleh struk, email dan tagihan Midtrans. Konten terkunci hanya
+  boleh dikirim server sesuai hak akun atau token. Kode URL bukan autentikasi.
+- Proyek berkode: daftarkan `slug` dan `access_codes`, buat
+  `s/<kode>/index.html`, lalu uji ringkasan publik dan akses terkunci terpisah.
+- Pembayaran: pesanan rupiah mengikuti [alur Midtrans](docs/PEMBAYARAN-MIDTRANS.md).
+  Stripe Link dan Bitcoin hanya pilihan pada draf invoice internasional.
+  Draf tidak menagih klien, memproses dana, atau mengaktifkan paket.
 
-Aturan yang dijaga di berkas itu: setiap angka harus bisa diverifikasi dengan
-membuka repositori proyeknya. Portofolio yang menyebut "231 tes" harus bisa
-dibuktikan.
+## Memperbarui panduan dan catatan rilis
 
-Angka ringkas di bagian pembuka **dihitung** dari data proyek (`stats()`),
-bukan diketik manual — jadi tidak bisa basi saat proyek baru ditambahkan.
+Tulis jawaban di `docs.html` dan pertahankan ID judul agar tautan yang telah
+dibagikan tetap terbuka. Untuk perubahan perilaku, periksa [rujukan API](docs/API-REFERENCE.md)
+dan [prosedur akun](docs/OPERASIONAL.md) sebelum menjelaskan apa yang bisa dilakukan klien.
 
-## Menambah proyek baru
+Tambahkan satu entri per tanggal di [docs/rilis.json](docs/rilis.json). Isi
+`tanggal` (YYYY-MM-DD), `judul`, `ringkasan` dan `catatan`. Setiap catatan
+berisi `[kategori, perubahan bagi pembaca, aksi, tujuan]`. Pilih Proyek,
+Akun, Pembayaran atau Panduan. Gunakan alamat internal, misalnya `/docs#invoice`.
+Untuk tanggal yang membahas beberapa topik, `judulTopik` dapat memberi judul
+khusus saat difilter, misalnya `{"Akun":"Verifikasi saat memulihkan sandi"}`.
+Catat perubahan yang tersedia untuk klien; riwayat Git tetap untuk tim teknis.
 
-1. Tambahkan entri di `assets/js/data/projects.js` — termasuk `access_codes`
-   (kode acak untuk URL) dan `slug` (kunci internal untuk API)
-2. Buat folder `/s/<kode>/index.html` (salin dari `/s/e7kz4swubfvg/` sebagai
-   contoh, sesuaikan slug proyeknya)
-3. Jika ada video narasi, letakkan di `assets/narrative/` dan tambahkan
-   slug-nya ke `AVAILABLE` di `assets/js/narrative.js`
-
-Halaman proyek **tidak didaftarkan di `sitemap.xml`** — URL-nya berkode acak
-dan bersifat privat.
+`npm run discovery` menyusun ulang `CHANGELOG.md`, `changelog.json`, bagian
+antara `<!-- rilis:start -->` dan `<!-- rilis:end -->` di `changelog.html`,
+serta `feed.xml` (30 tanggal terbaru), sitemap, robots dan llms. Jangan
+mengedit keluaran tersebut secara terpisah. `npm run build` menjalankan
+generator sebelum menyalin berkas publik. Periksa tautan dari RSS sampai
+ke halaman tujuan dengan `node --test backend/test/rilis.test.mjs`.
 
 ## Merotasi kode proyek
 
@@ -111,66 +136,40 @@ bekerja.
 
 ## Anchor section
 
-Anchor di beranda memakai kode acak (`/#utqvwf`, bukan `/#work`) supaya nama
-bagian tidak terlihat di URL. Peta kodenya:
+Peta tujuan navigasi pada `/home`:
 
 ```
 zs6xae → atas (top)        utqvwf → proyek (work)
+aura   → demo produk       studio → meja kerja dan galeri
 s6ahns → tentang (about)   5nfyzw → cara kerja (approach)
 cckxsk → layanan (services) 89fk39 → kontak (contact)
 ```
 
-Kalau mengubah anchor, perbarui tiga tempat: `id` di `index.html`, `href` di
-navigasi, dan `assets/css/main.css` (navbar mobile menyembunyikan dua tautan
-lewat selektor `href`).
+Jika mengubah anchor, perbarui `home.html`, seluruh header publik, footer,
+tautan dari aplikasi akses, dan pengujian lintas halaman.
 
-## Video latar (opsional)
+## Sebelum rilis
 
-Letakkan berkas di `assets/hero.mp4`. Situs memeriksanya dengan `HEAD` saat
-dimuat:
-
-- **Ada dan bertipe `video/*`** → video diputar sebagai latar, memudar masuk perlahan.
-- **Tidak ada** → gradien yang bergerak lambat tampil sebagai gantinya.
-
-Tidak ada kotak hitam kosong dan tidak ada ikon "video rusak" di kedua kasus.
-Video juga **tidak diputar** kalau pengunjung mengaktifkan "kurangi gerakan"
-di sistemnya.
-
-## Menjalankan lokal
-
-ES module tidak bisa dimuat lewat `file://` (aturan CORS browser). Pakai server
-lokal:
-
-```bash
-python3 -m http.server 8899
-# buka http://localhost:8899
-```
-
-## Deploy
-
-Repo ini disajikan GitHub Pages dari branch `main`, direktori akar.
-`.nojekyll` ada supaya berkas dan folder yang diawali garis bawah tidak
-diabaikan Jekyll.
-
-```bash
-git add -A && git commit -m "..." && git push
-```
-
-Perubahan tampil dalam ~1 menit.
-
-## Aksesibilitas
-
-- Setiap bagian punya `aria-labelledby`.
-- Video latar `aria-hidden` — tidak dibacakan pembaca layar.
-- `prefers-reduced-motion` mematikan animasi **dan** video; konten tetap terlihat penuh.
-- Teks sekunder dijaga di atas rasio kontras yang layak terhadap latar gelap.
-- Focus ring dirancang khusus, terlihat jelas saat navigasi keyboard.
-
-## Mesin pencari
-
-- `robots.txt` mengizinkan halaman publik, mengecualikan bagian terkunci dan
-  berkas internal.
-- `sitemap.xml` mendaftarkan halaman publik.
-- Setiap halaman punya `canonical`, Open Graph, dan Twitter Card — tautan yang
-  dibagikan ke WhatsApp, LinkedIn, atau X tampil rapi dengan judul, deskripsi,
-  dan gambar pratinjau.
+1. Periksa kepemilikan kanal pengaduan, petugas, prosedur tindak lanjut dan
+   batas waktu penyelesaian tiap jenis pengaduan. Cantumkan tenggat yang
+   telah disetujui dalam ketentuan layanan sebelum menerima pesanan. Estimasi
+   respons awal bukan janji waktu penyelesaian. Verifikasi penerapan [PP 80/2019, Pasal 27](https://peraturan.go.id/id/pp-no-80-tahun-2019)
+   sebelum menerima transaksi: bila berlaku, siapkan alamat dan nomor kontak
+   pengaduan resmi. Jangan memakai alamat rumah, nomor pribadi atau data contoh.
+   Email saja tidak membuktikan pemenuhan seluruh kewajiban.
+2. Cocokkan aliran data, penyedia yang aktif, retensi dan prosedur pemenuhan
+   hak dengan [UU 27/2022](https://peraturan.go.id/id/uu-no-27-tahun-2022).
+   Tinjau pembatalan, pengembalian dana, lisensi dan hak konsumen dengan
+   [UU 8/1999](https://peraturan.go.id/files/uu8-1999.pdf). Minta validasi hukum
+   sesuai model usaha. Daftar ini bukan sertifikasi kepatuhan.
+3. Pastikan `/api/ready` lewat situs menjawab, serta izin origin dan CSP sesuai
+   dengan lingkungan tujuan.
+   Jalankan `npm run build` dan periksa hasil generator serta isi `dist/`.
+   Ikuti [panduan rilis dan pemulihan](docs/PRODUCTION.md).
+4. Ulangi tes setelah build. Uji pada staging: akses anonim, login, pemulihan,
+   perubahan profil, persetujuan dan pencabutan analitik, hak akses per akun,
+   draf email, checkout sandbox dan status pascapembayaran. Pastikan aset akses
+   opsional tersedia atau memiliki poster. Jangan memakai data pelanggan asli.
+5. Terbitkan dengan `npm run deploy:aman`. Periksa kembali halaman publik,
+   respons API dan header keamanan di domain tujuan. Lihat juga
+   [panduan operasional](docs/OPERASIONAL.md).

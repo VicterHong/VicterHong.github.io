@@ -4,6 +4,7 @@
  * Sengaja memakai modul bawaan Node saja: tidak ada framework, tidak ada dependency.
  */
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { config } from './config.mjs';
 
 /** Batas ukuran body permintaan (byte) — mencegah unggahan raksasa. */
@@ -138,12 +139,40 @@ export function mutationAllowed(req) {
 }
 
 /**
+ * Kunci yang dikirim Worker situs di `X-Edge-Key`. Diturunkan dari
+ * SERVICE_SECRET, jadi tidak ada rahasia kedua yang harus disimpan;
+ * scripts/deploy-worker.mjs menghitung nilai yang sama saat memasang Worker.
+ */
+export function kunciEdge(secret = config.secret) {
+  return createHmac('sha256', String(secret)).update('portfolio-edge-v1').digest('hex');
+}
+
+/**
+ * Apakah permintaan ini diteruskan oleh Worker situs?
+ *
+ * Alamat tunnel bisa dibuka siapa saja, dan `X-Client-IP` serta `X-Geo-*`
+ * hanyalah teks. Tanpa bukti ini, satu header palsu cukup untuk melewati batas
+ * laju dan menulis alamat karangan ke log audit.
+ */
+export function dariEdge(req) {
+  const nilai = req.headers['x-edge-key'];
+  if (typeof nilai !== 'string' || !config.secret) return false;
+  const a = Buffer.from(nilai);
+  const b = Buffer.from(kunciEdge());
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
  * Alamat IP klien.
  *
  * Backend hanya listen di loopback, jadi satu-satunya perantara yang sah
- * adalah cloudflared — dan edge Cloudflare MENIMPA `CF-Connecting-IP`
- * dengan alamat pengunjung sungguhan. Nilai dari klien tidak bisa lolos
- * ke header itu selama request melewati Cloudflare.
+ * adalah cloudflared, dan edge Cloudflare MENIMPA `CF-Connecting-IP`.
+ *
+ * Rantainya: browser, pages.dev, workers.dev, tunnel, backend. Lewat rantai
+ * itu `CF-Connecting-IP` berisi alamat Cloudflare, sehingga alamat pengunjung
+ * dibawa di `X-Client-IP`. Nilainya dipercaya hanya kalau dariEdge() benar.
+ * Permintaan langsung ke tunnel memakai `CF-Connecting-IP`, yang di jalur itu
+ * memang alamat pengunjung.
  *
  * `X-Forwarded-For` TIDAK dipercaya: header itu bisa dikirim siapa saja,
  * dan memakainya berarti penyerang bisa memalsukan IP hanya dengan
@@ -159,44 +188,12 @@ export function mutationAllowed(req) {
  * alamat asli. Untuk kunci rate limit, pakai `ipBucket()`.
  */
 export function clientIp(req) {
-  // ── URUTAN PEMBACAAN, DAN BATAS KEMAMPUANNYA ─────────────────────────────
-  // `X-Client-IP` diperiksa lebih dulu karena Cloudflare MENIMPA
-  // `CF-Connecting-IP` di setiap hop fetch() antar domain.
-  //
-  // ── PENTING: NILAI INI TIDAK SEPENUHNYA AKURAT ───────────────────────────
-  // Rantai permintaan punya EMPAT hop:
-  //
-  //   browser → pages.dev → workers.dev → tunnel → backend
-  //
-  // Di setiap hop, Cloudflare menimpa header IP. Terukur: backend menerima
-  // `2a06:98c0:3600::103` (IP Cloudflare) meski Pages Function dan Worker
-  // sama-sama mencoba meneruskan IP asli.
-  //
-  // Jadi nilai yang dikembalikan fungsi ini adalah **IP Cloudflare**, bukan
-  // IP pengunjung. Itu SUDAH CUKUP untuk dua pemakaian:
-  //
-  //   1. Rate limit per-IP — Cloudflare punya banyak IP edge, tapi jauh
-  //      lebih sedikit daripada tanpa batas sama sekali. Batas laju tetap
-  //      berfungsi, hanya lebih longgar dari yang ideal.
-  //   2. Audit log — mencatat IP Cloudflare lebih baik daripada kosong.
-  //
-  // Yang TIDAK BOLEH memakai nilai ini: apa pun yang butuh akurasi
-  // per-pengunjung, seperti mengikat cookie ke mesin. Itu sebabnya
-  // clearance gate memakai nonce acak, bukan IP — lihat gate.mjs.
-  //
-  // ── KENAPA TETAP AMAN DARI PEMALSUAN ────────────────────────────────────
-  // Header dari klien tidak dipercaya. Worker SELALU menimpanya, dan backend
-  // hanya listen di loopback — satu-satunya jalur masuk adalah tunnel.
-  // Kalau backend pernah dibuka ke jaringan publik, header ini HARUS
-  // diabaikan.
-  const xc = req.headers['x-client-ip'];
+  const xc = dariEdge(req) ? req.headers['x-client-ip'] : '';
   if (typeof xc === 'string') {
     const v = xc.trim();
     if (v && v.length <= 45) return v;
   }
 
-  // Cadangan: kalau permintaan datang langsung (bukan lewat Worker), header
-  // Cloudflare masih asli.
   const cf = req.headers['cf-connecting-ip'];
   if (typeof cf === 'string') {
     const v = cf.trim();
@@ -364,16 +361,16 @@ export function clientGeo(req) {
 
   // ── URUTAN PEMBACAAN: X- DULU, LALU CF- ─────────────────────────────────────
   //
-  // `X-Geo-*` adalah header yang DISET functions/[[path]].js — sudah terbukti
-  // bertahan melewati rantai empat hop (browser -> pages.dev -> workers.dev ->
-  // tunnel -> backend).
+  // `X-Geo-*` diisi functions/[[path]].js dan, seperti alamat IP, hanya
+  // dipercaya kalau Worker situs yang meneruskannya.
   //
   // `cf-*` dibaca sebagai cadangan: kalau backend suatu saat diakses langsung
   // lewat Cloudflare tanpa melewati Functions, header aslinya tersedia.
   //
   // Membaca keduanya berarti kedua jalur berfungsi, dan tidak ada yang perlu
   // diubah kalau topologinya berubah.
-  const ambilDua = (x, cf) => ambil(x) || ambil(cf);
+  const edge = dariEdge(req);
+  const ambilDua = (x, cf) => (edge && ambil(x)) || ambil(cf);
 
   return {
     kota: ambilDua('x-geo-city', 'cf-ipcity'),

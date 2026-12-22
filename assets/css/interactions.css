@@ -15,9 +15,6 @@
    Elemen itu tetap mendapat efek tekan (scale), hanya tanpa gelombang. */
 .btn,
 .cookie-btn,
-.copy-btn,
-.link-btn,
-.chip,
 .tab,
 .nav-toggle,
 .site-nav a {
@@ -32,9 +29,6 @@
 
 .btn,
 .cookie-btn,
-.copy-btn,
-.link-btn,
-.chip,
 .tab,
 .nav-toggle,
 .site-nav a,
@@ -50,9 +44,6 @@
 }
 .btn:active,
 .cookie-btn:active,
-.copy-btn:active,
-.link-btn:active,
-.chip:active,
 .tab:active,
 .nav-toggle:active,
 .site-nav a:active,
@@ -60,7 +51,7 @@
   transform: scale(0.975);
 }
 
-/* Elemen gelombang — dibuat oleh ripple.js.
+/* Elemen gelombang.
    Warna memakai currentColor: otomatis kontras di tombol terang maupun
    gelap, tanpa perlu dua set warna.
 
@@ -162,12 +153,6 @@
     0 6px 18px rgba(255, 255, 255, 0.14);
 }
 
-/* Tombol salin di halaman panduan: kaca tipis. */
-.copy-btn {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
 /* Tab: kilau halus saat aktif — penanda bahwa ini tab yang sedang dipilih. */
 .tab {
   backdrop-filter: blur(6px);
@@ -175,29 +160,23 @@
 }
 
 /* ── Gerak diminimalkan ─────────────────────────────────────────────────────
-   Semua animasi mati. Gelombang tidak dibuat sama sekali oleh ripple.js,
+   Semua animasi mati. Gelombang tidak dibuat sama sekali,
    dan transisi tekan dilepas — tapi tombol tetap berfungsi normal. */
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .cookie-btn,
-  .copy-btn,
-  .link-btn,
-  .chip,
-  .tab,
-  .orb-item,
-  .nav-toggle,
-  .site-nav a {
+.cookie-btn,
+.tab,
+.orb-item,
+.nav-toggle,
+.site-nav a {
     transition: none;
   }
   .btn:active,
-  .cookie-btn:active,
-  .copy-btn:active,
-  .link-btn:active,
-  .chip:active,
-  .tab:active,
-  .orb-item:active,
-  .nav-toggle:active,
-  .site-nav a:active {
+.cookie-btn:active,
+.tab:active,
+.orb-item:active,
+.nav-toggle:active,
+.site-nav a:active {
     transform: none;
   }
   .ripple { display: none; }

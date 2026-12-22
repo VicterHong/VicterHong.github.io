@@ -1,4 +1,4 @@
-# robots.txt — dihasilkan otomatis oleh scripts/generate-discovery.mjs
+# Aturan perayapan VIVASTIC
 # Jangan edit manual: perubahan akan hilang saat build berikutnya.
 
 User-agent: *
@@ -6,7 +6,7 @@ Allow: /
 Disallow: /s/
 Disallow: /api/
 
-# AI answer engines — diizinkan (AEO)
+# Perayap yang diizinkan
 User-agent: GPTBot
 Allow: /
 

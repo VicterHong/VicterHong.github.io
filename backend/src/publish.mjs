@@ -1,18 +1,14 @@
 /**
- * Publish — orkestrasi deploy dengan gerbang mutu.
+ * Gerbang mutu dan catatan rilis untuk panel admin.
  *
- * Meniru "Publish" Framer: deploy bukan sekadar unggah berkas. Ada urutan:
- *   preflight (anggaran performa + berkas discovery) → deploy → verifikasi
- *   (cek URL publik benar-benar hidup) → catat rilis.
- *
- * Kalau preflight gagal, deploy TIDAK dijalankan. Ini yang membedakan
- * "publish dengan percaya diri" dari "unggah lalu berdoa".
+ * Modul ini memeriksa berkas (preflight), memastikan alamat publik menjawab
+ * (verify), dan mencatat rilis. Penerbitannya dilakukan scripts/deploy-aman.mjs.
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { ENV_FILE } from './config.mjs';
 import { getDb } from './db.mjs';
 import { auditAssets } from './performance.mjs';
 
@@ -46,7 +42,7 @@ export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) 
         name: 'performance-budget',
         ok: audit.ok,
         detail: audit.ok
-          ? `total ${kb(audit.bytes.total)} (anggaran ${kb(audit.budgets.totalBytes)})`
+          ? `kritis ${kb(audit.bytes.critical)} (anggaran ${kb(audit.budgets.totalBytes)}), 3D opsional ${kb(audit.bytes.studio)}`
           : audit.violations.map(v => `${v.rule}: ${kb(v.actual)} > ${kb(v.budget)}`).join('; '),
       });
     } catch (err) {
@@ -66,6 +62,20 @@ export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) 
 }
 
 /**
+ * Nilai rahasia yang benar-benar dipakai layanan, dari service.env. Dipilih
+ * menurut nama, jadi rahasia baru ikut diperiksa tanpa mengubah daftar.
+ */
+export function nilaiRahasia(berkas = ENV_FILE) {
+  let isi = '';
+  try { isi = readFileSync(berkas, 'utf8'); } catch { return []; }
+  const publik = /SITE_KEY|CLIENT_(?:KEY|ID)|PUBLIC|PREFIX/;
+  return [...isi.matchAll(/^([A-Z0-9_]+)=(.+)$/gm)]
+    .filter(([, nama]) => /SECRET|TOKEN|KEY|PASS/.test(nama) && !publik.test(nama))
+    .map(([, , nilai]) => nilai.trim().replace(/^["']|["']$/g, ''))
+    .filter((nilai) => nilai.length >= 16 && !/^https?:/.test(nilai));
+}
+
+/**
  * Pindai berkas statis untuk RAHASIA yang tidak boleh ikut ter-deploy.
  *
  * Pendekatan dua lapis — supaya tidak ada false positive:
@@ -77,13 +87,8 @@ export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) 
  *      di HTML (widget tidak bisa render tanpa itu).
  */
 function scanForSecrets(rootDir, limit = 40) {
-  // Lapis 1: nilai rahasia nyata dari environment.
-  const literalSecrets = [
-    process.env.TURNSTILE_SECRET,
-    process.env.ADMIN_KEY,
-    process.env.TOKEN_SECRET,
-    process.env.OPENAI_API_KEY,
-  ].filter(v => typeof v === 'string' && v.length >= 16);
+  // Lapis 1: nilai rahasia nyata.
+  const literalSecrets = nilaiRahasia();
 
   // Lapis 2: pola yang tidak ambigu.
   const patterns = [
@@ -129,27 +134,6 @@ function scanForSecrets(rootDir, limit = 40) {
 
   try { walk(rootDir); } catch { /* abaikan */ }
   return hits;
-}
-
-/**
- * Jalankan deploy (wrangler pages) dan catat rilis.
- * `runner` bisa diganti untuk pengujian — default execFileSync.
- */
-export function deploy(rootDir, { project = 'portfolio-victer', runner = defaultRunner } = {}) {
-  const result = { started_at: Date.now(), ok: false, output: '' };
-  try {
-    const out = runner('npx', ['wrangler', 'pages', 'deploy', '.', `--project-name=${project}`], { cwd: rootDir });
-    result.output = String(out).slice(-2000);
-    result.ok = true;
-  } catch (err) {
-    result.output = String(err.stderr ?? err.message).slice(-2000);
-  }
-  result.finished_at = Date.now();
-  return result;
-}
-
-function defaultRunner(cmd, args, opts) {
-  return execFileSync(cmd, args, { ...opts, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /**

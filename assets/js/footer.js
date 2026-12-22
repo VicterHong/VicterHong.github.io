@@ -34,16 +34,6 @@
  * Satu berkas JS + satu tag <script> per halaman = satu sumber kebenaran.
  * Kalau ada yang perlu diubah, diubah sekali.
  *
- * ══════════════════════════════════════════════════════════════════════════
- * KENAPA TIDAK ADA NOMOR TELEPON DAN ALAMAT
- * ══════════════════════════════════════════════════════════════════════════
- *
- * Komponen aslinya menampilkan telepon dan alamat kantor. VIVASTIC tidak
- * punya keduanya di data — dan MENGARANG nomor atau alamat lebih buruk
- * daripada tidak menampilkannya. Pengunjung yang menelepon nomor palsu akan
- * kehilangan kepercayaan seketika.
- *
- * Yang ditampilkan hanya kontak yang BENAR-BENAR ada: GitHub, Ko-fi, Saweria.
  */
 
 (function () {
@@ -56,20 +46,16 @@
 
   const DATA = {
     nama: 'VIVASTIC',
-    deskripsi:
-      'Alat otomasi dan sistem self-hosted untuk perangkat yang sudah ada. ' +
-      'Dibangun hemat sumber daya, tanpa langganan wajib.',
-
-
-    // Kolom tautan. Setiap href sudah dipastikan ada.
+    deskripsi: 'Kael Anderson, Founder Vivastic. Saya membuat website 3D dan sistem otomasi yang bisa dijalankan di perangkat tim Anda.',
     kolom: [
       {
         judul: 'Layanan',
         tautan: [
-          { teks: 'Otomasi alur kerja', href: '/home#cckxsk' },
-          { teks: 'Bot & integrasi', href: '/home#cckxsk' },
-          { teks: 'Sistem self-hosted', href: '/home#cckxsk' },
-          { teks: 'Audit & perbaikan', href: '/home#cckxsk' },
+          { teks: 'Pengembangan sistem', href: '/home#cckxsk' },
+          { teks: 'Minta penawaran', href: '/home#89fk39' },
+          { teks: 'Ketentuan jasa', href: '/syarat#jasa' },
+          { teks: 'Harga dan akses', href: '/pricing' },
+          { teks: 'International invoices', href: '/pricing#international' },
         ],
       },
       {
@@ -78,24 +64,18 @@
           { teks: 'Tentang', href: '/home#s6ahns' },
           { teks: 'Proyek', href: '/home#utqvwf' },
           { teks: 'Cara kerja', href: '/home#5nfyzw' },
-          { teks: 'Harga', href: '/pricing' },
+          { teks: 'Visi dan misi', href: '/home#prinsip-kerja' },
+          { teks: 'Arsip', href: '/arsip' },
         ],
       },
       {
         judul: 'Bantuan',
         tautan: [
+          { teks: 'Akses dan token', href: '/home#akses-proyek' },
           { teks: 'Panduan', href: '/docs' },
-          { teks: 'Kontak', href: '/home#89fk39' },
-          // ── MASUK / DAFTAR TIDAK DI SINI ──────────────────────────────────
-          // Header sudah punya "Sign in" yang selalu terlihat, di setiap
-          // halaman. Menambah "Masuk" + "Daftar" di footer berarti satu
-          // halaman punya tiga pintu ke alur yang sama — pola yang membuat
-          // halaman terasa dibuat mesin, bukan dirancang.
-          //
-          // Yang menggantikan: Changelog, tautan yang memang belum ada di
-          // footer dan berguna bagi pengunjung yang membaca sampai bawah.
+          { teks: 'Dukungan', href: 'mailto:vivastic.id@gmail.com?subject=Dukungan%20VIVASTIC' },
+          { teks: 'Pengaduan', href: '/syarat#kontak' },
           { teks: 'Changelog', href: '/changelog' },
-          { teks: 'Arsip', href: '/arsip' },
         ],
       },
     ],
@@ -144,7 +124,7 @@
     const merek = document.createElement('a');
     merek.className = 'footer-merek';
     merek.href = '/home';
-    merek.setAttribute('aria-label', `${DATA.nama} — beranda`);
+    merek.setAttribute('aria-label', `Beranda ${DATA.nama}`);
     merek.innerHTML = `
       <img class="footer-merek-mark" src="/assets/brand-vics.png" alt="" width="22" height="22" decoding="async" loading="lazy">
       <span class="footer-merek-teks">${DATA.nama}</span>
@@ -235,14 +215,7 @@
 
     const legal = document.createElement('p');
     legal.className = 'footer-legal';
-    DATA.legal.forEach((l, i) => {
-      if (i > 0) {
-        const pisah = document.createElement('span');
-        pisah.className = 'footer-pisah';
-        pisah.setAttribute('aria-hidden', 'true');
-        pisah.textContent = '·';
-        legal.appendChild(pisah);
-      }
+    DATA.legal.forEach(l => {
       const a = document.createElement('a');
       a.href = l.href;
       a.textContent = l.teks;
@@ -276,6 +249,8 @@
   const baru = buat();
 
   if (lama) {
+    const signature = lama.querySelector('.footer-signature');
+    if (signature) baru.append(signature);
     lama.replaceWith(baru);
   } else {
     // Tidak ada footer lama → tambahkan sebelum skrip terakhir, atau di

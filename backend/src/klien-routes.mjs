@@ -29,6 +29,7 @@ import { sendJson, readBody, clientIp, parseCookies } from './http-util.mjs';
 import { validateAccountSession as validateSession } from './sessions.mjs';
 import { tokenProblem, issueToken } from './tokens.mjs';
 import { cariPengguna } from './users.mjs';
+import { bolehMasuk, ringkasanPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { config } from './config.mjs';
 import { projectDetails } from './project-details.mjs';
 import {
@@ -97,11 +98,20 @@ function penggunaDariRequest(req) {
   // sesinya masih ada di database.
   if (tokenProblem(hasil.tokenRow)) return null;
 
-  const pengguna = cariPengguna(hasil.tokenRow.issued_to);
+  const pengguna = segarkanStatusAkun(cariPengguna(hasil.tokenRow.issued_to));
   if (!pengguna) return null;
-  if (pengguna.status !== 'aktif') return null;
+  // Akun yang ditangguhkan atau diblokir tidak punya ruang klien. Akun yang
+  // 'dibatasi' tetap masuk supaya bisa membaca keadaan akunnya; aksi yang
+  // mengubah sesuatu (membuat token, memakai kuota) diperiksa terpisah lewat
+  // `dibatasi` di bawah.
+  if (!bolehMasuk(pengguna)) return null;
 
-  return { id: pengguna.id, email: pengguna.email, nama: pengguna.nama };
+  return {
+    id: pengguna.id,
+    email: pengguna.email,
+    nama: pengguna.nama,
+    dibatasi: ringkasanPembatasan(pengguna),
+  };
 }
 
 /** Bungkus handler: tolak kalau belum masuk, teruskan pengguna kalau sudah. */
@@ -151,6 +161,9 @@ const ruteRingkasan = {
       nama: pengguna.nama,
       email: pengguna.email,
       ...ringkas,
+      // Null kalau akun normal. Diisi kalau akun sedang dibatasi, supaya
+      // ruang klien bisa menampilkan alasan, rujukan, dan tanggal berakhir.
+      pembatasan: pengguna.dibatasi ?? null,
       // Pesan siap-tampil untuk keadaan yang menghalangi, supaya kalimatnya
       // tidak ditulis ulang di JavaScript halaman (dan bisa berbeda).
       pesan: {
@@ -205,8 +218,14 @@ const ruteMetrikProyek = {
     const detail = projectDetails(slug);
     if (!detail) return sendJson(res, 503, { ok: false, error: 'konten_belum_tersedia' });
     const access = keadaanMetrik(pengguna.id);
-    if (req.method === 'GET' && !access.berbayar && !access.proyek.includes(slug)) {
-      return sendJson(res, 403, { ok: false, error: 'proyek_belum_dibuka' });
+    if (!access.berbayar && !access.proyek.includes(slug)) {
+      if (pengguna.dibatasi) {
+        return sendJson(res, 403, {
+          ok: false, error: 'akun_dibatasi', pembatasan: pengguna.dibatasi,
+          pesan: 'Selama pembatasan, Anda hanya dapat membaca metrik yang sudah dibuka.',
+        });
+      }
+      if (req.method === 'GET') return sendJson(res, 403, { ok: false, error: 'proyek_belum_dibuka' });
     }
     const hasil = periksaAksesMetrik(pengguna.id, slug, { sudahStar: bonus });
 
@@ -262,6 +281,17 @@ const ruteBuatToken = {
       // Body kosong atau bukan JSON — token tetap bisa dibuat dengan label
       // bawaan. Menolak di sini akan menghukum pengguna yang tidak mengirim
       // body, padahal body-nya opsional.
+    }
+
+    // Pembatasan menahan pembuatan token baru: token bisa dibagikan dan
+    // dipakai di luar akun ini, jadi ia termasuk kemampuan yang ditahan
+    // sampai pembatasannya selesai.
+    if (pengguna.dibatasi) {
+      return sendJson(res, 403, {
+        ok: false, error: 'akun_dibatasi',
+        pesan: 'Akun Anda sedang dibatasi. Token baru belum bisa dibuat sampai pembatasan selesai.',
+        pembatasan: pengguna.dibatasi,
+      });
     }
 
     const label = String(body.label || '').slice(0, 80).trim();

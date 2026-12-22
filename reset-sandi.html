@@ -16,22 +16,24 @@
 -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#171814">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" crossorigin>
 
 <link rel="stylesheet" href="/assets/css/logo.css">
-<link rel="stylesheet" href="/assets/css/auth-bg.css">
 <link rel="stylesheet" href="/assets/css/auth.css">
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/controls.css">
+<link rel="stylesheet" href="/assets/css/session.css">
+<link rel="stylesheet" href="/assets/css/auth-bg.css">
+<script type="module" src="/assets/js/auth-session.js"></script>
 <link rel="stylesheet" href="assets/css/skip-link.css">
 </head>
-<body class="auth-body">
+<body class="auth-body" data-press="dusk">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
 <!--
@@ -41,62 +43,38 @@
   Satu gradien radial statis, sama seperti halaman auth lain. Tanpa animasi —
   alasannya ada di auth.css bagian "Latar".
 -->
-<div class="auth-bg" aria-hidden="true"></div>
-
-<!--
-  ══════════════════════════════════════════════════════════════════════════════
-  ── NAVIGASI ─────────────────────────────────────────────────────────────────
-  ══════════════════════════════════════════════════════════════════════════════
-  Sama seperti halaman auth lain: brand + tautan redup.
--->
-<!--
-  ══════════════════════════════════════════════════════════════════════════════
-  ── KEPALA: LOGO SAJA, TANPA NAVIGASI ────────────────────────────────────────
-  ══════════════════════════════════════════════════════════════════════════════
-
-  ── KENAPA TIDAK ADA MENU (Beranda / Harga / Panduan) ────────────────────────
-  Halaman ini adalah RUANG PRIBADI. Pengguna yang sedang mengganti sandi:
-
-    • butuh fokus pada satu tugas
-    • mungkin sedang panik (kalau lupa sandi)
-    • mungkin memakai perangkat orang lain
-
-  Menu navigasi mengundang mereka KELUAR dari alur. Satu klik tidak sengaja
-  di halaman daftar berarti mengisi ulang seluruh form.
-
-  Lima produk besar memakai pola yang sama — tidak satu pun menampilkan menu
-  pemasaran di halaman login:
-    Stripe · Linear · Vercel · GitHub · Google
-
-  ── KENAPA LOGO TIDAK BISA DIKLIK ────────────────────────────────────────────
-  Di halaman publik, logo yang bisa diklik adalah konvensi baik (pulang ke
-  beranda). Di sini itu JEBAKAN: pengguna yang tidak sengaja menyentuhnya
-  akan meninggalkan form dan kehilangan isinya.
-
-  Logo tetap ada sebagai identitas — pengguna harus tahu mereka di situs yang
-  benar. Tapi ia elemen visual, bukan pintu keluar.
-
-  ── KENAPA PAKAI <div>, BUKAN <a> TANPA href ─────────────────────────────────
-  <a> tanpa href tidak fokusabel dan tidak diumumkan sebagai tautan — jadi
-  secara teknis sudah "tidak bisa diklik". Tapi memakai <a> untuk elemen yang
-  bukan tautan adalah markup yang menyesatkan: pembaca kode akan mengira ada
-  navigasi yang hilang.
-
-  <div> menyatakan maksudnya dengan jujur: ini bukan tautan, ini identitas.
--->
+<div class="auth-bg" aria-hidden="true">
+  <div class="press-stage">
+    <div class="press-object">
+      <div class="press-disc"><span>Vivastic</span></div>
+      <div class="press-sleeve">
+        <picture>
+          <source media="(max-width: 820px), (max-height: 360px)" srcset="/assets/img/mina-dusk-small.webp">
+          <img src="/assets/img/mina-dusk.webp" alt="" width="960" height="960" fetchpriority="high">
+        </picture>
+        <i class="press-eye"></i><i class="press-eye"></i>
+      </div>
+    </div>
+  </div>
+</div>
 <header class="auth-nav auth-nav-polos">
   <div class="auth-nav-brand" role="img" aria-label="VIVASTIC">
     <span class="auth-nav-mark" aria-hidden="true"></span>
     <span>VIVASTIC</span>
   </div>
+  <div class="auth-konteks">
+    <p>Sandi baru</p>
+    <span>Setelah sandi diganti, semua sesi lama di perangkat lain berakhir.</span>
+  </div>
 </header>
 
 <main id="konten-utama" class="auth-main" tabindex="-1">
-  <div class="auth-card" id="card">
+  <noscript>Aktifkan JavaScript untuk menggunakan layanan akun VIVASTIC.</noscript>
+  <div class="auth-card session-page" id="card">
 
     <header class="auth-head">
       <h1 class="auth-title" id="judul">Buat sandi baru</h1>
-      <p class="auth-sub" id="subjudul">Sandi baru minimal 8 karakter.</p>
+      <p class="auth-sub" id="subjudul">Pilih frasa unik yang belum pernah Anda gunakan.</p>
     </header>
 
     <!--
@@ -115,7 +93,7 @@
     -->
     <section class="auth-panel is-active" id="panel-form" data-panel="form">
 
-      <form class="auth-form" id="formReset" autocomplete="on" novalidate>
+      <form method="post" class="auth-form" id="formReset" autocomplete="on" novalidate>
 
         <!--
           ── KOLOM SANDI BARU ─────────────────────────────────────────────────
@@ -140,7 +118,7 @@
               </svg>
             </span>
             <input class="auth-input" type="password" id="inpSandi" name="sandi"
-                   required autocomplete="new-password" minlength="8"
+                   required autocomplete="new-password" minlength="12" maxlength="200"
                    aria-describedby="daftarSyarat">
             <!--
               ── TOMBOL LIHAT SANDI ──────────────────────────────────────────
@@ -173,79 +151,12 @@
           </div>
         </div>
 
-        <!--
-          ── DAFTAR PERSYARATAN SANDI ─────────────────────────────────────────
-          Panduan UX Patterns for Developers: "Position password requirements
-          near the password field" dan "Don't hide the password requirements
-          until after the user makes an error".
-
-          Tiga syarat ditampilkan sekaligus dan masing-masing diberi tanda
-          terpenuhi/belum saat pengguna mengetik. Ini memberi umpan balik
-          SPESIFIK ("tambahkan angka") — riset menunjukkan itu lebih membantu
-          daripada skor abstrak ("kekuatan: 60%").
-
-          role="status" + aria-live="polite" — pembaca layar mengumumkan
-          perubahan status tanpa memotong apa yang sedang dibaca.
-        -->
-        <!--
-          ══════════════════════════════════════════════════════════════════════
-          ── SYARAT SANDI + METER KEKUATAN ────────────────────────────────────
-          ══════════════════════════════════════════════════════════════════════
-
-          ── DUA BAGIAN, DUA TUGAS ─────────────────────────────────────────────
-          Meter di atas menjawab "seberapa kuat?" dengan satu pandangan.
-          Daftar di bawah menjawab "apa yang kurang?" dengan tepat.
-
-          Keduanya diperlukan: meter saja membuat pengguna menebak apa yang
-          harus diubah; daftar saja tidak memberi gambaran kemajuan.
-
-          ── KENAPA METER 4 SEGMEN, BUKAN BAR MENERUS ──────────────────────────
-          Bar menerus dengan gradien panjang terlihat seperti progress bar
-          unggahan — bahasa visual yang salah untuk keamanan. Empat segmen
-          diskret (pola GSAP Vault) terbaca sebagai "tingkat", bukan "proses".
-
-          Setiap segmen menyapu masuk dari kiri ke kanan saat terisi, dan
-          menyapu keluar dari kanan ke kiri saat kosong — arah yang berlawanan
-          membuat pengosongan terasa seperti "membatalkan", bukan "mengulang".
-        -->
         <div class="auth-meter" id="meterSandi" aria-hidden="true">
           <span class="auth-meter-segmen" data-isi="0"></span>
           <span class="auth-meter-segmen" data-isi="0"></span>
           <span class="auth-meter-segmen" data-isi="0"></span>
-          <span class="auth-meter-segmen" data-isi="0"></span>
         </div>
-
-        <!-- Label kekuatan — teks, bukan warna saja.
-             Warna saja tidak terbaca oleh pengguna buta warna, dan "3 dari 4
-             segmen" tidak bermakna apa pun tanpa label. -->
-        <p class="auth-meter-label" id="labelKekuatan" aria-hidden="true"></p>
-
-        <!--
-          ── PENGUMUMAN PEMBACA LAYAR ──────────────────────────────────────────
-          Terpisah dari label visual, dan aria-live="polite" — pembaca layar
-          mengumumkan setelah pengguna berhenti mengetik, bukan setiap huruf.
-
-          Kalau digabung dengan daftar syarat, setiap huruf yang diketik akan
-          memicu pengumuman ulang seluruh daftar — tidak terbaca oleh manusia.
-        -->
-        <p class="auth-sr-only" id="kekuatanSr" role="status" aria-live="polite"></p>
-
-        <!--
-          ── DAFTAR SYARAT ─────────────────────────────────────────────────────
-          Setiap tanda adalah SVG dengan lingkaran + jalur centang. Centang
-          DIGAMBAR lewat stroke-dashoffset saat syarat terpenuhi, dan
-          DIBATALKAN (dashoffset kembali) saat syarat hilang.
-
-          ── KENAPA SVG, BUKAN KARAKTER ✓ ATAU ::after ─────────────────────────
-          Versi sebelumnya memakai ::after dengan border yang dirotasi —
-          centang muncul mendadak, tanpa animasi. SVG stroke-dashoffset
-          adalah satu-satunya cara menggambar garis secara bertahap.
-
-          ── KENAPA role="list" DI <ul> ──────────────────────────────────────
-          list-style: none membuat Safari menghapus semantik daftar.
-          Menambahkan role="list" secara eksplisit mengembalikannya, sehingga
-          pembaca layar mengumumkan "daftar, 3 item".
-        -->
+        <p class="auth-meter-label" id="labelKekuatan" role="status"></p>
         <ul class="auth-syarat" id="daftarSyarat" role="list">
           <li class="auth-syarat-item" data-syarat="panjang">
             <svg class="auth-syarat-tanda" viewBox="0 0 16 16" width="16" height="16"
@@ -253,23 +164,23 @@
               <circle class="auth-syarat-lingkaran" cx="8" cy="8" r="6.5" fill="none"/>
               <path class="auth-syarat-centang" d="M5 8.2l2.2 2.2L11 6" fill="none"/>
             </svg>
-            <span class="auth-syarat-teks">Minimal 8 karakter</span>
+            <span class="auth-syarat-teks">12–200 karakter</span>
           </li>
-          <li class="auth-syarat-item" data-syarat="huruf">
+          <li class="auth-syarat-item" data-syarat="bukanAngka">
             <svg class="auth-syarat-tanda" viewBox="0 0 16 16" width="16" height="16"
                  aria-hidden="true" focusable="false">
               <circle class="auth-syarat-lingkaran" cx="8" cy="8" r="6.5" fill="none"/>
               <path class="auth-syarat-centang" d="M5 8.2l2.2 2.2L11 6" fill="none"/>
             </svg>
-            <span class="auth-syarat-teks">Huruf besar dan kecil</span>
+            <span class="auth-syarat-teks">Tidak hanya berisi angka</span>
           </li>
-          <li class="auth-syarat-item" data-syarat="angka">
+          <li class="auth-syarat-item" data-syarat="beragam">
             <svg class="auth-syarat-tanda" viewBox="0 0 16 16" width="16" height="16"
                  aria-hidden="true" focusable="false">
               <circle class="auth-syarat-lingkaran" cx="8" cy="8" r="6.5" fill="none"/>
               <path class="auth-syarat-centang" d="M5 8.2l2.2 2.2L11 6" fill="none"/>
             </svg>
-            <span class="auth-syarat-teks">Minimal satu angka</span>
+            <span class="auth-syarat-teks">Bukan satu karakter yang diulang</span>
           </li>
         </ul>
 
@@ -294,7 +205,7 @@
               </svg>
             </span>
             <input class="auth-input" type="password" id="inpUlangi" name="ulangi"
-                   required autocomplete="new-password" minlength="8"
+                   required autocomplete="new-password" minlength="12" maxlength="200"
                    aria-describedby="msgCocok">
             <button type="button" class="auth-reveal" id="btnRevealUlangi"
                     aria-label="Tampilkan sandi" aria-pressed="false">
@@ -345,7 +256,7 @@
           blok ini hanya setelah server mengonfirmasi akun memakai 2FA.
         -->
         <div class="auth-field" id="blok2fa" hidden>
-          <label for="inpKode2fa">Kode verifikasi dua langkah</label>
+          <label id="labelOtp" for="inpKode2fa0">Kode verifikasi dua langkah</label>
           <p class="auth-2fa-catatan" id="catatan2fa">
             Akun ini memakai verifikasi dua langkah. Buka aplikasi authenticator
             dan masukkan 6 digit kode yang ditampilkan.
@@ -354,7 +265,7 @@
           <!-- Enam kotak, komponen yang sama dengan halaman masuk dan hapus
                akun (.auth-otp dari auth.css) — pengguna yang pernah mengisi
                kode 2FA di tempat lain menemukan pola yang persis sama. -->
-          <div class="auth-otp" id="otp2faReset" aria-describedby="bantuan2fa">
+          <div class="auth-otp" id="otp2faReset" role="group" aria-labelledby="labelOtp" aria-describedby="catatan2fa bantuan2fa">
             <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
                    id="inpKode2fa0" data-otp-reset="0" aria-label="Digit 1" autocomplete="one-time-code">
             <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
@@ -375,7 +286,7 @@
           </p>
         </div>
 
-        <button type="submit" class="auth-submit" id="btnSimpan">
+        <button type="submit" class="auth-submit ink-fill" id="btnSimpan">
           <span class="auth-submit-label">Simpan sandi baru</span>
           <span class="auth-submit-spinner" aria-hidden="true"></span>
         </button>
@@ -415,7 +326,7 @@
       ── KENAPA DESAIN INI BERBEDA DARI SEBELUMNYA ────────────────────────────
       Versi sebelumnya memakai badge gradien emas 78×78 dengan kilau, cincin
       atmosferik, titik percikan, dan animasi tiga tahap. Itu SEMUA tanda
-      template generik — "AI slop".
+      templat generik.
 
       Dari spesifikasi Linear yang dipublikasikan:
 
@@ -515,7 +426,7 @@
         masuk ulang dengan sandi baru.
       </p>
 
-      <a class="auth-submit" href="/sign-in">
+      <a class="auth-submit ink-fill" href="/sign-in">
         <span class="auth-submit-label">Masuk sekarang</span>
       </a>
 
@@ -528,7 +439,7 @@
       -->
       <p class="auth-status-bantuan">
         Tidak mengenali aktivitas ini?
-        <a href="mailto:support@victer.is-a.dev">Hubungi dukungan</a>
+        <a href="mailto:vivastic.id@gmail.com">Hubungi dukungan</a>
       </p>
 
     </section>
@@ -556,7 +467,7 @@
           Tautan reset hanya bisa dipakai sekali dan berlaku 1 jam. Minta
           tautan baru untuk melanjutkan.
         </p>
-        <a class="auth-submit" href="/sign-in">
+        <a class="auth-submit ink-fill" href="/lupa-sandi">
           <span class="auth-submit-label">Minta tautan baru</span>
         </a>
       </div>

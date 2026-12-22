@@ -195,9 +195,7 @@ function tampilkanHasil(wadah, h) {
   // menyimpulkan hal yang menyenangkan penjual.
   if (!h.menguntungkan) {
     wadah.append(el('p', 'roi-catatan roi-catatan--rugi',
-      'Dengan angka ini, biaya pemeliharaan self-hosted lebih besar dari '
-      + 'penghematannya. Artinya self-hosted BUKAN pilihan yang tepat untuk '
-      + 'keadaan Anda — dan itu lebih baik diketahui sekarang.'));
+      'Dengan angka yang Anda masukkan, biaya pemeliharaan sistem sendiri melebihi penghematannya.'));
     return;
   }
 
@@ -251,9 +249,7 @@ function tampilkanHasil(wadah, h) {
   // Angka ini perkiraan, bukan janji. Mengatakannya mencegah pengunjung
   // memakai hasilnya sebagai patokan pasti.
   wadah.append(el('p', 'roi-catatan roi-catatan--kecil',
-    'Perkiraan ini dihitung dari angka yang Anda isi, bukan dari klaim saya. '
-    + 'Ia mengandaikan sistem barunya menghabiskan waktu manual yang disebutkan '
-    + '— dan pengandaian itu perlu Anda sesuaikan sendiri.'));
+    'Sesuaikan perkiraan waktu kerja manual dengan catatan tim Anda untuk melihat pengaruhnya pada hasil.'));
 }
 
 /* ── Pemasangan ─────────────────────────────────────────────────────────── */

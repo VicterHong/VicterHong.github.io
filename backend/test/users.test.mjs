@@ -257,6 +257,17 @@ test('token reset tidak bisa dipakai DUA kali', async () => {
   assert.equal((await pakaiTokenReset(token, 'sandi-baru-panjang-c')).ok, false);
 });
 
+test('hanya satu permintaan reset bersamaan yang berhasil', async () => {
+  const akun = await buatPengguna({ email: 'bersamaan@uji.com', nama: 'Uji',
+    perusahaan: 'PT', sandi: 'sandi-lama-panjang', tokenId: 'tok-bersamaan' });
+  const token = buatTokenReset(akun.id);
+  const pilihan = ['frasa yang pertama', 'frasa yang kedua'];
+  const hasil = await Promise.all(pilihan.map(sandi => pakaiTokenReset(token, sandi)));
+  assert.equal(hasil.filter(respons => respons.ok).length, 1);
+  const diterima = pilihan[hasil.findIndex(respons => respons.ok)];
+  assert.equal(await verifyPassword(diterima, cariPengguna(akun.email).password_hash), true);
+});
+
 test('token reset palsu ditolak', async () => {
   const hasil = await pakaiTokenReset('token-karangan-yang-tidak-ada', 'sandi-panjang-baru-1');
   assert.equal(hasil.ok, false);

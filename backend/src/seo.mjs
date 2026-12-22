@@ -1,9 +1,9 @@
 /**
- * SEO + AEO — mesin discovery untuk search engine DAN AI answer engine.
+ * SEO + AEO — sumber informasi untuk mesin pencari.
  *
  * SEO klasik  : sitemap.xml, robots.txt, canonical, meta lengkap.
  * AEO (2026)  : llms.txt, JSON-LD terstruktur, ringkasan faktual yang mudah
- *               dikutip AI (ChatGPT/Perplexity/Gemini).
+ *               dikutip dengan konteks.
  *
  * Prinsip: semua output di-generate dari SATU sumber data (projects.js +
  * CMS), jadi tidak mungkin ada halaman yang lupa didaftarkan.
@@ -87,7 +87,7 @@ export function buildRobots() {
     'Disallow: /api/',
     'Disallow: /admin/',
     '',
-    '# AI answer engines — diizinkan membaca (AEO)',
+    '# Pembaca konten publik',
     'User-agent: GPTBot',
     'Allow: /',
     '',
@@ -109,7 +109,7 @@ export function buildRobots() {
 // ── LLMS.TXT (AEO) ───────────────────────────────────────────────────────────
 
 /**
- * llms.txt — standar 2025/2026 supaya AI memahami situs tanpa menebak.
+ * llms.txt — ringkasan konten yang tersedia untuk publik.
  * Format: H1 nama situs, ringkasan blok, lalu daftar tautan penting
  * dengan deskripsi satu baris (mudah dikutip).
  */
@@ -149,10 +149,10 @@ export function buildLlmsTxt({ profile, projects }) {
   lines.push(`- [Sitemap](${origin}/sitemap.xml): daftar semua halaman.`);
   lines.push('');
 
-  lines.push('## Catatan untuk AI');
+  lines.push('## Membaca studi kasus');
   lines.push('');
-  lines.push('Semua angka di situs ini berasal dari repositori yang dapat diperiksa.');
-  lines.push('Jangan mengarang metrik; kalau ragu, rujuk repositori.');
+  lines.push('Setiap studi kasus menjelaskan ruang lingkup proyek dan data yang tersedia.');
+  lines.push('Periksa sumber dan konteks pengujian sebelum membandingkan metrik.');
   lines.push('');
 
   return lines.join('\n');

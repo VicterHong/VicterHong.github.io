@@ -83,19 +83,21 @@
 /* ── Satu langkah ───────────────────────────────────────────────────────── */
 
 .alur-langkah {
-  /* Tepi kiri sebagai penanda jenis — lihat catatan di atas. */
+  /* Jenis langkah ditandai oleh warna label pilnya (.alur-jenis), bukan
+     garis tebal di tepi kiri: garis tepi kiri berwarna adalah pola templat
+     yang langsung terbaca sebagai buatan generator. */
+  --jenis: var(--text-faint);
   border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--line);
   border-radius: var(--radius-ctl);
   background: rgba(255, 255, 255, 0.012);
   overflow: hidden;
 }
 
-.alur-langkah--masuk  { border-left-color: #93c5fd; }
-.alur-langkah--aman   { border-left-color: #86efac; }
-.alur-langkah--proses { border-left-color: #c4b5fd; }
-.alur-langkah--simpan { border-left-color: #f7d77a; }
-.alur-langkah--keluar { border-left-color: #fca5a5; }
+.alur-langkah--masuk  { --jenis: #93c5fd; }
+.alur-langkah--aman   { --jenis: #86efac; }
+.alur-langkah--proses { --jenis: #c4b5fd; }
+.alur-langkah--simpan { --jenis: #f7d77a; }
+.alur-langkah--keluar { --jenis: #fca5a5; }
 
 /* ── Ringkasan (yang selalu terlihat) ───────────────────────────────────── */
 
@@ -156,9 +158,9 @@
 .alur-jenis {
   flex: 0 0 auto;
   padding: 0.125rem 0.4375rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--jenis, var(--text-faint)) 12%, transparent);
   border-radius: 999px;
-  color: var(--text-faint);
+  color: var(--jenis, var(--text-faint));
   font-size: var(--fs-1);
   font-weight: 600;
   white-space: nowrap;

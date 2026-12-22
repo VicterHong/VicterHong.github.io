@@ -148,7 +148,11 @@ body {
    Sans untuk badan teks, serif untuk judul — pasangan yang dipakai template.
    Satoshi (Fontshare) untuk badan, Playfair untuk display. Mono tetap
    JetBrains untuk angka/kode supaya kolom metrik tetap rata. */
-h1, h2, h3, .hero-title, .section-title, .project-name {
+h1,
+h2,
+h3,
+.hero-title,
+.section-title {
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -215,44 +219,9 @@ a { color: inherit; text-decoration: none; }
    terlalu redup — di layar mobile video tampak seperti gradien polos. */
 .hero-video.is-ready { opacity: 0.55; }
 
-/* Cadangan: gradien yang bergerak sangat lambat. Terlihat hidup, tidak mengganggu. */
-.hero-fallback {
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(ellipse 60% 50% at 22% 18%, rgba(245, 197, 66, 0.16), transparent 62%),
-    radial-gradient(ellipse 50% 45% at 78% 72%, rgba(88, 120, 255, 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(245, 197, 66, 0.07), transparent 70%);
-  animation: drift 26s ease-in-out infinite alternate;
-}
-
 @keyframes drift {
   from { transform: translate3d(-2%, -1%, 0) scale(1); }
   to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
-}
-
-/* Lapisan gelap + butiran halus: menjaga teks tetap terbaca di atas video apa pun.
-   Sebelumnya overlay ini 86% gelap di tengah — bersama video opacity 0.34,
-   video jadi praktis tak terlihat (terutama di layar mobile kecil).
-   Sekarang: overlay lebih ringan di area atas (tempat video terlihat), tetap
-   gelap di bawah (tempat teks panjang) supaya kontras terjaga. */
-.hero-grain {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg,
-      rgba(10,10,11,0.30) 0%,
-      rgba(10,10,11,0.52) 42%,
-      rgba(10,10,11,0.78) 68%,
-      var(--bg) 100%);
-}
-
-.hero-grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ── KEPALA ──────────────────────────────────────────────────────────────────── */
@@ -281,6 +250,51 @@ a { color: inherit; text-decoration: none; }
 }
 
 .site-header.is-scrolled { border-bottom-color: var(--line-soft); }
+
+.portfolio-header {
+  max-width: none;
+  padding-inline: 0;
+  background: rgb(10 10 11 / 85%);
+  border-bottom-color: var(--hairline);
+}
+
+.portfolio-header .site-header-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: .875rem clamp(1rem, 4vw, 1.5rem);
+}
+
+.portfolio-header .site-nav { margin-inline: auto; align-items: center; }
+.portfolio-header .nav-akun { margin-left: 0; }
+.portfolio-header .nav-signin { border-color: var(--line-strong); }
+.nav-more { position: relative; }
+.nav-more summary {
+  display: flex;
+  gap: .625rem;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more[open] summary, .nav-more summary:hover { color: var(--text); }
+.nav-more[open] summary { text-decoration: underline; text-underline-offset: .32em; }
+.nav-more-links {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 1rem);
+  min-width: 12rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+}
+.nav-more-links a {
+  display: block;
+  padding: .75rem;
+  border-radius: var(--radius-ctl);
+}
+.nav-more-links a:hover { background: var(--surface-3); }
 
 /* Progress bar scroll — garis tipis di bawah header yang mengisi seiring
    halaman digulir. Detail kecil yang menandakan halaman ini "dipikirkan",
@@ -511,32 +525,42 @@ a { color: inherit; text-decoration: none; }
   transform: rotate(180deg);
 }
 
-/* Menu dropdown. `min-width` memastikan email panjang tidak membuat menu
-   sempit dan terpotong. */
 .nav-akun-menu {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
   z-index: 60;
-  min-width: 15rem;
+  width: min(17.5rem, calc(100vw - 5.5rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.4rem;
-  background: var(--surface, #131316);
-  border: 1px solid var(--line);
+  background: linear-gradient(155deg, #211e18, #151517 42%);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 22px 50px rgb(0 0 0 / 54%);
 }
 
 .nav-akun-kepala {
-  padding: 0.5rem 0.65rem 0.5rem;
+  padding: .75rem .65rem;
+  min-width: 0;
   font-size: var(--fs-1);
-  color: var(--muted, #9a9a9f);
+  color: var(--text-dim);
   border-bottom: 1px solid var(--line);
   margin-bottom: 0.35rem;
 }
 
+.nav-akun-identitas {
+  display: block;
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: .125rem;
+}
+
 /* Email panjang dipotong, bukan dibungkus — kepala menu harus tetap satu
  * baris supaya tingginya bisa diprediksi. */
-.nav-akun-email {
+.nav-akun-email,
+.nav-akun-identitas {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -544,7 +568,9 @@ a { color: inherit; text-decoration: none; }
 
 .nav-akun-tautan,
 .nav-akun-keluar {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   width: 100%;
   padding: 0.55rem 0.65rem;
   font: inherit;
@@ -608,54 +634,6 @@ a { color: inherit; text-decoration: none; }
 
 .nav-akun-label { flex: 1; min-width: 0; }
 
-/* ══ BADGE ════════════════════════════════════════════════════════════════════
- *
- * ── KENAPA BADGE, BUKAN BARIS DATA TERPISAH ─────────────────────────────────
- * Paket dan sisa masa berlaku adalah jawaban atas pertanyaan yang muncul saat
- * pengguna membuka menunya: "akun saya paket apa, masih berlaku sampai kapan?"
- * Sebagai baris data, keduanya memakan dua baris menu; sebagai badge, satu
- * baris menjawab keduanya sekaligus.
- *
- * ── KENAPA HURUF KECIL SEMUA, BUKAN KAPITAL ─────────────────────────────────
- * Nilainya datang dari database ("standard", "pro") dan bisa apa saja. Kalau
- * dipaksa kapital, nilai tak terduga akan terlihat lebih besar dari labelnya
- * sendiri. Huruf kecil membuat apa pun yang datang tetap terbaca sebagai
- * keterangan.
- */
-.nav-akun-badge-baris {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  /* Tanpa padding kiri/kanan: baris ini kini bersarang di dalam kepala menu,
-   * yang sudah punya padding sendiri. Padding ganda akan mendorong badge
-   * menjorok ke kanan dibanding email di atasnya. */
-  margin-top: 0.4rem;
-}
-
-.nav-akun-badge {
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-ctl);
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-
-/* Paket: aksen emas situs — ini penanda status akun, bukan peringatan. */
-.nav-akun-badge.is-paket {
-  color: var(--accent);
-  background: rgba(245, 197, 66, 0.1);
-  border-color: rgba(245, 197, 66, 0.28);
-}
-
-/* Sisa masa berlaku: netral. Ia keterangan waktu, bukan status. */
-.nav-akun-badge.is-sisa {
-  color: var(--muted, #9a9a9f);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--line);
-}
-
 .nav-akun-tautan:hover,
 .nav-akun-keluar:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -690,9 +668,16 @@ a { color: inherit; text-decoration: none; }
 
 /* Di layar sempit, nama di tombol disembunyikan — avatar + panah saja.
    Header di ponsel tidak punya ruang untuk nama panjang. */
-@media (max-width: 640px) {
+@media (max-width: 1000px) {
   .nav-akun-nama { display: none; }
-  .nav-akun-tombol { padding: 0.3rem; }
+  .nav-akun-tombol { min-height: 44px; padding: .375rem .5rem; }
+}
+
+@media (max-width: 900px) {
+  .portfolio-header .nav-akun-menu {
+    right: -56px;
+    width: min(17.5rem, calc(100vw - 2 * var(--gutter, 24px)));
+  }
 }
 
 .site-nav a[aria-current="true"] {
@@ -743,7 +728,11 @@ a { color: inherit; text-decoration: none; }
   transition: color 0.15s, border-color 0.15s;
 }
 .nav-toggle:hover { color: var(--text); border-color: var(--text-faint); }
-.nav-toggle .icon { display: block; }
+.menu-label { display: block; min-width: 5ch; font: 600 .875rem/1.3 var(--sans, sans-serif); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-toggle[aria-expanded="true"] .menu-label { animation: menu-close-in .32s ease-out; }
+  @keyframes menu-close-in { from { transform: translateY(.4em); opacity: .2; } }
+}
 
 .nav-scrim { display: none; }
 
@@ -770,6 +759,29 @@ a { color: inherit; text-decoration: none; }
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
   }
   .site-nav.is-open { display: flex; }
+
+  .portfolio-header .site-nav {
+    align-items: stretch;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .portfolio-header .site-nav > a { flex-shrink: 0; }
+  .nav-more summary {
+    justify-content: space-between;
+    padding: .9rem 1.25rem;
+    color: var(--text);
+    font-size: var(--fs-3);
+  }
+  .nav-more-links {
+    position: static;
+    background: var(--bg);
+    border: none;
+    border-radius: 0;
+    padding: 0 0 0 1rem;
+    box-shadow: none;
+  }
 
   .site-nav a {
     padding: 0.9rem 1.25rem;
@@ -826,174 +838,10 @@ a { color: inherit; text-decoration: none; }
 
 /* ── PEMBUKA ─────────────────────────────────────────────────────────────────── */
 
-/* Hero dua kolom: kiri copy, kanan bukti (terminal window).
-   Di layar < 1024px turun jadi satu kolom — copy dulu, terminal disembunyikan
-   supaya pesan utama tetap di atas lipatan. */
-.hero {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 5.5rem 1.5rem 4rem;
-  min-height: 78vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 3.5rem;
-  align-items: center;
-}
-
-@media (max-width: 1024px) {
-  .hero { grid-template-columns: 1fr; gap: 2.5rem; }
-  .hero-visual { display: none; }
-}
-
-.hero-copy { min-width: 0; }
-
-.hero-kicker {
-  /* ── KENAPA TIDAK LAGI EMAS (DIUKUR) ───────────────────────────────────────
-     Kicker 14px emas berdiri 22px di atas judul 44px. Dua elemen terkuat di
-     layar pertama memakai warna yang sama, jadi tidak ada yang menang: mata
-     masuk ke "Automation & self-hosted tools" (informasi sekunder) dengan
-     bobot yang sama seperti ke judul (pesan utama).
-
-     Emas di hero sekarang HANYA dipakai kata bergradien di dalam judul.
-     Kicker menjadi label redup ber-tracking: hadir, terbaca, tapi mundur. */
-  font-size: var(--fs-1);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin: 0 0 1.15rem;
-}
-
-.hero-title {
-  font-size: var(--fs-5);
-  /* ── LEADING (DIUKUR, bukan selera) ────────────────────────────────────────
-     Sebelumnya 1.08 = 47,5px untuk glyph setinggi 44px (ascent 35 + descent 9).
-     Sisa jarak antar-baris hanya 3,5px: descender "y/g" baris atas menyentuh
-     ascender baris bawah. Diukur dengan Range.getClientRects() pada Playfair
-     Display 700 44px, lalu diperiksa visual pada tangkapan 2x.
-
-     1.14 memberi jarak 50,2 - 44 = 6,2px — cukup untuk descender tanpa
-     membuat judul terasa longgar. Untuk serif kontras tinggi, leading < 1.12
-     hampir selalu bertabrakan karena descent Playfair dalam. */
-  line-height: 1.14;
-  letter-spacing: -0.035em;
-  font-weight: 700;
-  margin: 0 0 1.5rem;
-  /* text-wrap: balance membuat baris terakhir tidak menggantung sendirian.
-     Ini yang benar-benar menyeimbangkan judul — BUKAN max-width. */
-  text-wrap: balance;
-  /* max-width SENGAJA TIDAK DIPAKAI di sini. Lihat catatan di bawah. */
-}
-
-/* ── Kenapa TIDAK ada max-width (DIUKUR) ─────────────────────────────────────
-   Usulan audit: `max-width: 12-14ch`. Diukur — TIDAK BEKERJA:
-     max-width 12ch → 28% (LEBIH BURUK), 15ch/18ch/24ch → 20% (tidak berubah)
-   Penyebab: <br> eksplisit MEMAKSA pemecahan; max-width tidak bisa menimpanya.
-   Yang benar: hapus <br> → text-wrap:balance bekerja → 81%.
-   Detail: docs/PRD-PERBAIKAN-DESAIN.md P1-3 */
-
-.hero-title .accent {
-  background: linear-gradient(100deg, var(--accent), var(--accent-light));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Kata-kata di dalam .accent juga butuh gradient sendiri.
-   Saat teks dipecah jadi .cine-word dengan transform, browser mobile membuat
-   layer compositing baru — background-clip: text dari parent tidak menempel
-   lagi ke glyph anak, dan teks jadi transparan tanpa gradient (tak terlihat).
-   Memberi gradient langsung ke tiap kata memperbaiki ini. */
-.hero-title .accent .cine-word {
-  background: linear-gradient(100deg, var(--accent), var(--accent-light));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-lede {
-  font-size: var(--fs-3);
-  color: var(--text-dim);
-  max-width: 52ch;
-  margin: 0 0 2.2rem;
-}
-
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 3rem; }
-
-/* ── Terminal window (bukti visual hero) ──────────────────────────────────────
-   Meniru jendela terminal sungguhan — pola yang dipakai Vercel, Linear, dan
-   portofolio engineering di Framer. Tujuannya: pengunjung melihat alatnya
-   BEKERJA, bukan cuma membaca klaim. */
-.hero-visual { min-width: 0; }
-
-.terminal {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: rgba(13, 13, 16, 0.82);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
-  overflow: hidden;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-2);
-  line-height: 1.75;
-}
-
-.terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.7rem 0.95rem;
-  border-bottom: 1px solid var(--line-soft);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.terminal-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #3a3a42;
-}
-.terminal-dot:first-child { background: #ff5f57; }
-.terminal-dot:nth-child(2) { background: #febc2e; }
-.terminal-dot:nth-child(3) { background: #28c840; }
-
-.terminal-title {
-  margin-left: 0.5rem;
-  font-size: var(--fs-1);
-  color: var(--text-faint);
-}
-
-.terminal-body { padding: 1.1rem 1.15rem 1.3rem; }
-.tline { margin: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tline.tdim { color: var(--text-faint); }
-.tprompt { color: var(--accent); }
-.tcmd { color: #e8e8ea; }
-.tok { color: var(--sukses); }
-/* Ikon SVG (dari assets/js/icons.js) — menggantikan emoji supaya tampilan
-   konsisten di semua OS, bisa diwarnai lewat CSS, dan tidak mengganggu
-   screen reader. Ukuran diatur lewat atribut width/height pada SVG. */
 .icon {
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
-}
-.tok .icon { color: inherit; }
-
-/* Kursor berkedip di baris terakhir — detail kecil yang membuat terminal
-   terasa hidup (pola standar di portofolio engineering). */
-.tcaret { display: flex; align-items: center; gap: 0.5rem; }
-.caret {
-  display: inline-block;
-  width: 8px;
-  height: 1.05em;
-  background: var(--accent);
-  animation: caret-blink 1.1s steps(2, start) infinite;
-}
-@keyframes caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .caret { animation: none; }
 }
 
 .btn {
@@ -1089,23 +937,6 @@ a { color: inherit; text-decoration: none; }
   margin: 0 0 0.6rem;
 }
 
-/* ── LEBAR BACA CATATAN SEKSI (diukur 1440px) ────────────────────────────────
-   max-width 56ch = 575px, tapi glyph rata-rata nyata hanya 6,5px sementara
-   ch (lebar glyph "0") 10,3px — hasilnya 86 karakter nyata per baris, di atas
-   batas 75. 46ch = 473px → ≈72 karakter nyata, masuk rentang 60-75. */
-.section-note { color: var(--text-faint); font-size: var(--fs-2); margin: 0; max-width: 46ch; }
-
-/* ── PROYEK UNGGULAN ─────────────────────────────────────────────────────────── */
-
-
-/* ── RITME GALERI (PRD desain — pola feed) ───────────────────────────────────
-   Diagnosis: section terbaca sebagai tiga panel dokumentasi, bukan koleksi
-   yang ingin dijelajahi — semua kartu rata dan seragam.
-   Yang terlihat: kartu 2 bergeser kanan, kartu 3 ke kiri. Mata membaca tiga
-   objek tersendiri. Offset TETAP (bukan animasi) — tidak beradu depth.js. */
-.projects-bento > .project:nth-child(2) { margin-inline-start: clamp(0px, 4vw, 48px); }
-.projects-bento > .project:nth-child(3) { margin-inline-end: clamp(0px, 4vw, 48px); }
-
 /* ── ARTEFAK PROYEK ─────────────────────────────────────────────────────────
    Visual dari DATA ASLI (metrics/stack/highlights) — bukan screenshot generik.
    Kontras dan bentuk dibuat besar supaya terbaca sekilas, sebelum membaca. */
@@ -1124,54 +955,6 @@ a { color: inherit; text-decoration: none; }
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
-}
-/* Detail bereaksi saat hover — KARTU TIDAK IKUT BERGOYANG. Respons lokal. */
-.project-art__detail {
-  transition: opacity 280ms var(--ease), color 280ms var(--ease),
-              border-color 280ms var(--ease), background-color 280ms var(--ease);
-}
-.project:hover .project-art__detail,
-.project:focus-within .project-art__detail {
-  color: #fff;
-  border-color: rgba(245, 197, 66, .42);
-}
-/* Aksen naik 4px — gerak kecil yang berhenti halus. Elemen ini tidak
-   dikendalikan depth.js/tilt-panel.js, jadi aman dari konflik transform. */
-.project-art__accent { transition: transform var(--motion-enter) cubic-bezier(.16, 1, .3, 1); }
-.project:hover .project-art__accent,
-.project:focus-within .project-art__accent { transform: translateY(-4px); }
-
-.project-art__metrics { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-.project-art__metric { display: flex; flex-direction: column; gap: .15rem; }
-.project-art__metric dd {
-  margin: 0; font-size: var(--fs-4); font-weight: 700;
-  letter-spacing: -.03em; color: var(--text); line-height: 1;
-}
-.project-art__metric dt {
-  font-size: var(--fs-1); text-transform: uppercase;
-  letter-spacing: .08em; color: var(--text-faint);
-}
-.project-art__stack { display: flex; gap: .4rem; flex-wrap: wrap; }
-.project-art__chip {
-  font-size: var(--fs-1); font-family: 'JetBrains Mono', ui-monospace, monospace;
-  padding: .2rem .55rem; border: 1px solid var(--line);
-  border-radius: 999px; color: var(--text-dim); white-space: nowrap;
-}
-.project-art__label {
-  font-size: var(--fs-1); font-family: 'JetBrains Mono', ui-monospace, monospace;
-  text-transform: uppercase; letter-spacing: .1em; color: var(--text-faint);
-}
-.project-art__title {
-  font-size: var(--fs-4); font-weight: 700; letter-spacing: -.02em;
-  margin: 0; color: var(--text);
-}
-
-@media (max-width: 700px) {
-  .projects-bento > .project:nth-child(2),
-  .projects-bento > .project:nth-child(3) { margin-inline: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .project-art__detail, .project-art__accent { transition: none; }
 }
 
 .project {
@@ -1195,38 +978,13 @@ a { color: inherit; text-decoration: none; }
   transform-style: preserve-3d;
   transition: transform 0.35s var(--ease);
 }
-
-/* Isi kartu di lapisan Z berbeda — saat kartu miring, judul bergeser lebih
-   jauh dari isi. Inilah yang membuat kedalaman terasa nyata. */
-.project-card-inner > .project-head { transform: translateZ(28px); }
-.project-card-inner > .project-summary,
-.project-card-inner > .project-problem { transform: translateZ(14px); }
 .project-card-inner > .project-highlights { transform: translateZ(6px); }
-.project-card-inner > .project-foot { transform: translateZ(18px); }
 
 
 /* Layar sentuh / reduced-motion: lapisan Z dimatikan supaya teks tidak
    pecah di perangkat yang tidak butuh efek ini. */
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .project-card-inner > * { transform: none !important; }
-}
-
-/* Garis aksen kiri untuk proyek unggulan — dikelola di src/bento.css
-   (satu aturan untuk semua kartu, muncul saat hover). */
-
-.project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; margin-bottom: 0.35rem; }
-.project-name { font-size: var(--fs-4); font-weight: 650; letter-spacing: -0.02em; margin: 0; }
-.project-sub { color: var(--text-faint); font-size: var(--fs-2); }
-
-.project-summary { color: var(--text-dim); max-width: 68ch; margin: 0.9rem 0 1.5rem; }
-
-.project-problem {
-  border-left: 2px solid var(--line);
-  padding-left: 1rem;
-  margin: 0 0 1.7rem;
-  color: var(--text-faint);
-  font-size: var(--fs-2);
-  max-width: 66ch;
 }
 
 .project-highlights {
@@ -1251,16 +1009,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 .highlight p { margin: 0; font-size: var(--fs-2); color: var(--text-dim); line-height: 1.6; }
-
-.project-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.2rem;
-  justify-content: space-between;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line-soft);
-}
 
 .project-metrics { display: flex; flex-wrap: wrap; gap: 1.6rem; }
 .project-metrics div { display: flex; flex-direction: column; }
@@ -1300,10 +1048,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--accent);
 }
 
-/* Panah "→" pada link, di belakang teks. */
-.project-link::after { content: '→'; transition: transform 0.25s var(--ease); }
-.project-link:hover::after { transform: translateX(4px); }
-
 /* Dua tautan berdampingan: "Detail teknis" (halaman dalam situs) dan "Buka repo" (keluar). */
 .project-links {
   display: flex;
@@ -1311,25 +1055,6 @@ a { color: inherit; text-decoration: none; }
   gap: 1.25rem;
   align-items: center;
 }
-
-/* Hierarki CTA kartu proyek:
-   "Detail teknis" = jalur konversi bisnis (menuju halaman token) → tombol
-   solid accent, paling kuat. "Buka repo" = sekunder → teks accent biasa.
-   Ini kebalikan dari tampilan lama (detail outlined, repo menonjol) yang
-   membuat aksi utama justru terlihat lemah. */
-.project-link-detail {
-  padding: 0.5rem 1.05rem;
-  background: var(--accent);
-  color: #1a0d06;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  font-size: var(--fs-2);
-  font-weight: 500;
-  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.project-link-detail::after { content: none; }
-.project-link-detail:hover { background: var(--accent-light); transform: translateY(-1px); }
 
 /* ── PROYEK PENDUKUNG ────────────────────────────────────────────────────────── */
 
@@ -1505,48 +1230,6 @@ a { color: inherit; text-decoration: none; }
 .principle h3 { margin: 0 0 0.5rem; font-size: var(--fs-3); font-weight: 600; }
 .principle p { margin: 0; font-size: var(--fs-2); color: var(--text-dim); line-height: 1.62; }
 
-/* ── TENTANG ─────────────────────────────────────────────────────────────────── */
-
-.about-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
-}
-
-.about-body p {
-  color: var(--text-dim);
-  max-width: 62ch;
-  margin: 0 0 1.15rem;
-  line-height: 1.72;
-}
-
-.about-body p:last-child { margin-bottom: 0; }
-
-/* CSS skill-group/skill-tags lama dihapus — digantikan panel tilt
-   (src/tilt-panel.css). about-skills kini hanya wadah panel. */
-.about-skills { display: block; }
-
-/* ── LAYANAN ─────────────────────────────────────────────────────────────────── */
-
-.services-grid {
-  display: grid;
-  /* Dua kolom: dengan 4 kartu hasilnya 2×2 yang seimbang.
-     Tiga kolom menyisakan satu kartu menggantung di baris kedua. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* Gap dinaikkan dari 1.25rem (20px) ke 1.5rem (24px).
-     Referensi Kombai (Features/Axiom) memakai gap 64px antar kolom —
-     jauh lebih lega. Kita tidak perlu sebesar itu karena kartu kita punya
-     border dan latar (referensi tidak), tapi 20px terlalu rapat untuk
-     kartu ber-border: dua kotak berdekatan dengan jarak 20px terasa
-     seperti satu blok, bukan dua kartu terpisah. */
-  gap: 1.5rem;
-}
-
-@media (max-width: 640px) {
-  .services-grid { grid-template-columns: 1fr; }
-}
-
 .service-card {
   /* ── Tata letak: ikon KIRI (diukur 3 opsi) ───────────────────────────────────
      A ikon atas : 194px, densitas 25%
@@ -1572,36 +1255,6 @@ a { color: inherit; text-decoration: none; }
 .service-card h3,
 .service-card p {
   grid-column: 2;
-}
-
-/* ── Ikon kartu layanan ──────────────────────────────────────────────────────
-   Diukur: kartu 506x138px, teks 48px = densitas 35% (65% kosong).
-   Ikon mengisi ruang dan memberi jangkar visual sebelum judul.
-   Wadah 40px (ikon 22px) — latar lembut membuatnya terlihat disengaja. */
-.service-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  /* Tidak ada margin-bottom: kartu memakai grid dua kolom, jadi posisi ikon
-     ditentukan `align-items: start` — bukan margin. Menambah margin di sini
-     akan mendorong ikon turun dari judul. */
-  border-radius: var(--radius-ctl);
-  background: var(--accent-soft);
-  color: var(--accent);
-  /* Ikon mewarisi warna dari sini — SVG memakai stroke="currentColor" */
-  flex-shrink: 0;
-  /* Ikon membentang dua baris grid (sejajar judul + teks di kolom kanan). */
-  grid-row: span 2;
-}
-
-.service-icon svg { display: block; }
-
-/* Saat kartu di-hover, ikon ikut menyala — menghubungkan gerak kartu
-   dengan elemen di dalamnya, bukan dua hal terpisah. */
-.service-card:hover .service-icon {
-  background: var(--accent-line);
 }
 
 .service-card p {
@@ -1855,9 +1508,7 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
 }
 
 @media (max-width: 640px) {
-  .hero { padding: 3.6rem 1.25rem 3rem; min-height: auto; }
   .project { padding: 1.5rem; }
-  .project-foot { flex-direction: column; align-items: flex-start; }
   .section { padding: 3.2rem 1.25rem; }
 
   /* ── TAP TARGET CTA KARTU PROYEK (diukur 390px) ─────────────────────────
@@ -1865,8 +1516,7 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
      keduanya di bawah minimum 44px. min-height melebarkan area ketuk
      TANPA menyentuh tipografi: teks tetap di tengah karena kedua elemen
      sudah inline-flex + align-items: center. */
-  .project-link,
-  .project-link-detail { min-height: 44px; }
+  .project-link { min-height: 44px; }
 }
 
 /* ── JARING PENGAMAN GLOBAL: prefers-reduced-motion ─────────────────────────
@@ -2040,47 +1690,6 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
   color: var(--text-faint);
 }
 
-/* ── Ikon sosial ────────────────────────────────────────────────────────────── */
-
-/* ── TAUTAN SOSIAL SEBAGAI TEKS ──────────────────────────────────────────────
- *
- * Sebelumnya deretan ikon bulat 38px. Diganti teks karena dua alasan:
- *
- *   1. DUPLIKASI — tiga tautan yang sama sudah muncul sebagai tombol di
- *      bagian "Mari bicara" tepat di atas footer. Ikon bulat menarik
- *      perhatian, dan menarik perhatian ke sesuatu yang sudah dilihat
- *      pengguna satu layar sebelumnya hanya mengulang tanpa menambah.
- *
- *   2. BOBOT VISUAL — ikon bulat adalah bentuk untuk AKSI UTAMA. Di footer,
- *      tautan sosial adalah pelengkap; teks menempatkannya pada bobot yang
- *      benar, sejajar dengan tautan footer lainnya.
- * ──────────────────────────────────────────────────────────────────────────── */
-.footer-sosial-teks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-sosial-teks a {
-  font-size: var(--fs-2);
-  color: var(--text-faint);
-  text-decoration: none;
-  transition: color var(--motion-ui) var(--ease);
-}
-
-.footer-sosial-teks a:hover {
-  color: var(--text);
-}
-
-.footer-sosial-teks a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: var(--radius-hair);
-}
-
 /* ── Tiga kolom tautan ──────────────────────────────────────────────────────── */
 
 .footer-kolom-grup {
@@ -2161,10 +1770,6 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
 
 .footer-legal a:hover {
   color: var(--text);
-}
-
-.footer-pisah {
-  opacity: 0.4;
 }
 
 /* ── Responsif ──────────────────────────────────────────────────────────────── */

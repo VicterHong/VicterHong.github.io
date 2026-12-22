@@ -4,9 +4,9 @@
  * Memeriksa tiga titik setiap 5 menit (via cron):
  *   1. Landing/Pages   — harus 200 dan mengandung penanda halaman
  *   2. Worker health   — /health harus ok:true
- *   3. Backend (tunnel) — /api/health harus ok:true
+ *   3. Backend: /api/ready lewat situs harus ok:true
  *
- * Kenapa lewat Worker/tunnel, bukan langsung ke 127.0.0.1:8788? Karena yang
+ * Kenapa lewat situs, bukan langsung ke 127.0.0.1:8788? Karena yang
  * ingin diketahui adalah "apakah pengunjung bisa mengakses", bukan "apakah
  * proses hidup". Tunnel bisa mati sementara prosesnya hidup — dan sebaliknya.
  *
@@ -18,38 +18,25 @@
  */
 
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 
 const STATE_DIR = join(homedir(), '.portfolio-token');
 const STATE_FILE = join(STATE_DIR, 'uptime-state.json');
 const LOG_FILE = join(STATE_DIR, 'uptime.log');
 
-// Alamat backend dipasok eksplisit atau dibaca dari backend-url.json.
-// Jangan fallback ke tunnel lama: monitor yang memeriksa origin mati memberi
-// sinyal palsu dan menyamarkan gangguan backend yang sebenarnya.
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-let configuredBackend = process.env.BACKEND_URL?.trim() || '';
-try {
-  const data = JSON.parse(readFileSync(join(REPO, 'backend-url.json'), 'utf8'));
-  configuredBackend ||= typeof data?.api_base === 'string' ? data.api_base.trim() : '';
-} catch { /* URL tidak terkonfigurasi: readiness akan gagal dengan pesan jelas */ }
-let backendBase = '';
-try {
-  const candidate = new URL(configuredBackend);
-  if (candidate.protocol === 'https:') {
-    backendBase = candidate.origin;
-  }
-} catch { /* URL tidak sah: readiness akan gagal dengan pesan jelas */ }
+// Backend diperiksa lewat jalur yang sama dengan pengunjung: situs, Worker,
+// lalu tunnel. Memeriksa alamat tunnel langsung tetap hijau saat Worker masih
+// menunjuk ke alamat lama, padahal pengunjung sudah tidak bisa masuk.
+const SITUS = (process.env.UPTIME_SITE_URL || 'https://portfolio-victer.pages.dev').replace(/\/$/, '');
 
 const TARGETS = [
   {
     name: 'landing',
-    url: 'https://portfolio-victer.pages.dev/home',
-    // Penanda konten: status 200 saja tidak cukup — halaman error dari
-    // CDN juga bisa 200. Kita periksa penanda nyata dari halaman.
-    expect: (body) => body.includes('Victer') && body.includes('hero-title'),
+    url: `${SITUS}/home`,
+    // Status 200 saja tidak cukup: halaman galat dari CDN juga bisa 200.
+    // Tautan kanonis dipakai karena tidak ikut berubah saat desain berganti.
+    expect: (body) => body.includes(`rel="canonical" href="${SITUS}/home"`),
   },
   {
     name: 'worker',
@@ -61,7 +48,7 @@ const TARGETS = [
     // "proses hidup". Kalau database terkunci, pengunjung tidak bisa
     // dilayani walau prosesnya hidup — itu yang ingin kita ketahui.
     name: 'backend',
-    url: backendBase ? `${backendBase}/api/ready` : null,
+    url: `${SITUS}/api/ready`,
     expect: (body) => {
       try {
         const d = JSON.parse(body);
@@ -92,7 +79,6 @@ function log(line) {
 }
 
 async function check(target) {
-  if (!target.url) return { up: false, detail: 'BACKEND_URL/backend-url.json tidak tersedia atau bukan HTTPS', ms: 0 };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12_000);
   const started = Date.now();

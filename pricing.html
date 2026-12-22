@@ -3,69 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Paket &amp; Harga | VIVASTIC</title>
-<meta name="description" content="Bandingkan paket Free, Standar, Profesional, dan Enterprise untuk akses proyek dan kode VIVASTIC. Jasa pembangunan dibicarakan terpisah.">
+<title>Vivastic Sessions | Harga akses proyek</title>
+<meta name="description" content="Bandingkan Sleeve Plan, Tracklist Plan, Master Plan, dan Studio Plan untuk menilai proyek, memeriksa kode, atau membahas lisensi. Jasa pembangunan dibicarakan terpisah.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#f7f5ee">
 <link rel="canonical" href="https://portfolio-victer.pages.dev/pricing">
 
-<!-- Ikon -->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 
-<!-- Open Graph -->
 <meta property="og:title" content="Paket &amp; Harga, VIVASTIC">
 <meta property="og:description" content="Paket akses proyek dan kode VIVASTIC. Jasa pembangunan sistem dibicarakan terpisah.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/hero-poster.jpg">
-<meta property="og:image:alt" content="VIVASTIC: otomasi dan sistem self-hosted">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/pricing">
 
-<!--
-  ── KENAPA noindex ────────────────────────────────────────────────────────
-  Halaman ini masih dalam penilaian. Membiarkan mesin pencari mengindeksnya
-  berarti orang bisa menemukan halaman setengah jadi.
-
-  Hapus baris ini setelah halaman diputuskan dipakai.
--->
 <meta name="robots" content="noindex, nofollow">
 
-<!-- Font — sama dengan halaman lain supaya konsisten -->
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-<!--
-  ── CSS: HANYA 3 BERKAS ───────────────────────────────────────────────────
-  main.css    → token warna, tipografi, header/footer
-  logo.css    → brand mark
-  pricing.css → halaman ini
-
-  home.html memuat 22 berkas CSS karena punya banyak bagian bergerak.
-  Halaman ini tidak butuh itu semua — memuatnya berarti mengirim byte yang
-  tidak terpakai dan memperlambat halaman.
--->
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
-<link rel="stylesheet" href="assets/css/pricing.css">
 <link rel="stylesheet" href="assets/css/roi.css">
 
-<!--
-  ── GERBANG VERIFIKASI ────────────────────────────────────────────────────
-  Halaman ini ikut digerbang seperti home/docs/masuk/daftar, supaya perlakuan
-  sama di seluruh situs — halaman yang ditautkan di navigasi selalu punya
-  gate yang sama.
-
-  ── KENAPA CSS DI HEAD, BUKAN AKHIR BODY ─────────────────────────────────
-  Aturan anti-FOUC di cf-gate.css (`html.cf-gating body { visibility: hidden }`)
-  harus sudah aktif SEBELUM konten pertama digambar. Kalau CSS-nya dimuat di
-  akhir body, konten sempat berkedip tampil lalu tertutup overlay — persis
-  kedipan yang ingin dihindari.
--->
 <link rel="stylesheet" href="assets/css/cf-gate.css">
 <link rel="stylesheet" href="assets/css/skip-link.css">
 <script>
@@ -81,15 +47,19 @@
     }
   } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
 </script>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/controls.css">
+<link rel="stylesheet" href="/assets/css/session.css">
+<link rel="stylesheet" href="/assets/css/pricing.css">
+<script type="module" src="/assets/js/navigation.js"></script>
 </head>
-<body>
+<body class="public-page">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
-<!-- ══ HEADER ══════════════════════════════════════════════════════════════
-     Disalin dari home.html supaya navigasi terasa sama di seluruh situs. -->
-<header class="site-header">
+<header class="site-header portfolio-header">
   <div class="site-header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-text">VIVASTIC</span>
     </a>
@@ -97,382 +67,403 @@
       <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
-      <a href="/pricing" aria-current="page">Harga</a>
-      <a href="/docs">Panduan</a>
-      <a href="/changelog">Changelog</a>
+      <a href="/home#5nfyzw">Proses</a>
       <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/pricing" aria-current="page">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
     </nav>
-    <!-- Grup akun — TERPISAH dari nav. -->
-      <div class="nav-akun" id="navAkun">
-        <a class="nav-signin" href="/sign-in">Sign in</a>
+        <div class="nav-akun" id="navAkun">
+        <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
 
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18"/>
-      </svg>
+      <span class="menu-label">Menu</span>
     </button>
   </div>
 </header>
 
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-<main id="konten-utama" class="pricing-page" tabindex="-1">
-  <div class="pricing-wrap">
-
-    <!--
-      ══ ISI HALAMAN DIISI OLEH assets/js/pricing.js ══════════════════════════
-
-      ── KENAPA HTML-NYA KOSONG ───────────────────────────────────────────────
-      Harga TIDAK ditulis di sini. Halaman ini memuatnya dari /api/pricing,
-      lalu menggambar kartu dan FAQ-nya.
-
-      Alasannya: harga yang ditulis di HTML berarti harus diubah di setiap
-      tempat ia muncul — dan satu yang terlewat sudah cukup untuk membuat
-      halaman menampilkan angka yang salah.
-
-      Dengan data dari server, mengubah harga cukup di satu tempat:
-      backend/src/pricing.mjs
-
-      ── KENAPA TETAP ADA KERANGKA DI SINI ────────────────────────────────────
-      Judul, wadah, dan bagian-bagiannya sudah ada sebagai elemen kosong.
-      Skrip hanya MENGISI, bukan membuat seluruh halaman dari nol.
-
-      Ini penting untuk dua hal:
-        1. Kalau JavaScript mati, halamannya tidak benar-benar kosong —
-           header, footer, dan judulnya tetap terbaca.
-        2. Struktur halaman bisa dilihat di HTML, tanpa harus membaca JS.
-    -->
-
-    <!--
-      ── KALAU JAVASCRIPT MATI ────────────────────────────────────────────────
-      Harga dimuat dari server, jadi tanpa JavaScript halaman ini tidak bisa
-      menampilkan angka apa pun. Lebih baik menjelaskannya daripada
-      menampilkan halaman yang tampak rusak.
-    -->
-    <noscript>
-      <div class="pricing-error" role="alert">
-        <p class="pricing-error-judul">Halaman ini memerlukan JavaScript</p>
-        <p class="pricing-error-teks">
-          Harga dimuat langsung dari server supaya angkanya selalu yang berlaku ,
-          dan itu memerlukan JavaScript. Nyalakan JavaScript, atau
-          <a href="/home#89fk39">hubungi saya</a> untuk penawaran.
-        </p>
+<main id="konten-utama" class="pricing-page session-page" tabindex="-1">
+  <svg class="press-marks" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-.5 4 .5M5 12q2-.5 4 .5"/></symbol>
+    <symbol id="mark-chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 16v-4m6 4V6m6 10V9"/></symbol>
+    <symbol id="mark-bookmark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5V3ZM9 8h6"/></symbol>
+    <symbol id="mark-folder" viewBox="0 0 24 24"><path d="M2 7V5a1 1 0 0 1 1-1h6l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7Zm0 4h20"/></symbol>
+    <symbol id="mark-pass" viewBox="0 0 24 24"><path d="M13 9a5 5 0 1 0 0 5h4v3h4v-3h1V9H13ZM8 11.5h.8"/></symbol>
+    <symbol id="mark-mail" viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 7l9 7 9-7"/></symbol>
+    <symbol id="mark-code" viewBox="0 0 24 24"><path d="M8 8l-5 4 5 4m8-8 5 4-5 4M14 4l-4 16"/></symbol>
+    <symbol id="mark-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5L12 3Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="mark-talk" viewBox="0 0 24 24"><path d="M8 17l-5 3 1-5C.5 10 4 4 11 4c5 0 9 3 9 7s-4 7-9 7q-1.5 0-3-1Zm0-8h8m-8 4h5"/></symbol>
+    <symbol id="mark-license" viewBox="0 0 24 24"><path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v6M8 7h7m-7 4h4m-4 4h3m3 2a4 4 0 1 0 8 0 4 4 0 1 0-8 0Zm2-0.2 1.4 1.4 2.6-2.6"/></symbol>
+    <symbol id="mark-screen" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v10H3V6q0-2 2-2ZM3 16h18l2 3H1l2-3ZM8 8h8M8 11h4"/></symbol>
+  </svg>
+  <section class="catalogue" id="paket" aria-labelledby="judulUtama">
+    <div class="price-frame">
+      <div class="price-intro">
+        <h1 id="judulUtama">Vivastic <em>Sessions</em></h1>
+        <p>Mulai dari studi kasus gratis. Kalau ada proyek yang cocok, periksa hasil uji atau bedah kodenya bersama saya.</p>
+        <a class="ink-link" href="#international" lang="en">International invoices</a>
       </div>
-    </noscript>
-
-    <!-- ══ 1. HERO ══════════════════════════════════════════════════════════ -->
-    <div class="pricing-head">
-      <h1 class="pricing-title" id="judulUtama">Paket yang jelas, tanpa biaya tersembunyi</h1>
-
-      <p class="pricing-sub" id="judulSub">
-        Pilih Free, Standar, Profesional, atau Enterprise sesuai hak akses yang dibutuhkan.
-        Jasa pembangunan sistem memiliki penawaran terpisah.
-      </p>
+      <div class="catalogue-spread">
+        <div class="album-art" aria-hidden="true">
+          <div class="album-stack">
+            <div class="vinyl"></div>
+            <img data-cover="gratis" src="/assets/img/edition-gratis.webp" alt="" width="760" height="760">
+            <img data-cover="enterprise" src="/assets/img/edition-enterprise.webp" alt="" width="760" height="760">
+            <img data-cover="profesional" src="/assets/img/edition-profesional.webp" alt="" width="760" height="760">
+            <img data-cover="standar" src="/assets/img/edition-standar.webp" alt="" width="760" height="760" fetchpriority="high">
+          </div>
+        </div>
+        <div class="price-ledger">
+          <div class="term-row">
+            <span>Periode tagihan</span>
+            <div class="term-switch" role="group" aria-label="Periode tagihan">
+              <button type="button" data-period="bulanan" aria-pressed="false">Bulanan</button>
+              <button type="button" data-period="tahunan" aria-pressed="true">Tahunan</button>
+            </div>
+          </div>
+          <div id="wadahKartu">
+            <details class="harga-kartu" name="paket" data-tier="gratis">
+              <summary>
+                <span class="edition-name">Sleeve Plan</span>
+                <span class="edition-use">Kenali proyek sebelum membuat akun.</span>
+                <span class="price-tag">Gratis</span>
+                <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
+              </summary>
+              <div class="plan-notes">
+                <ul class="benefits" role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-book"/></svg>
+                    <div><strong>Studi kasus dan dokumentasi</strong> Baca langsung tanpa mendaftar.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-chart"/></svg>
+                    <div><strong>Metrik tiga proyek</strong> Setelah masuk, Anda bisa membandingkan kinerja tiga proyek.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-bookmark"/></svg>
+                    <div><strong>Buka kembali kapan saja</strong> Membaca ulang metrik proyek yang sama tidak mengurangi kuota.</div>
+                  </li>
+                </ul>
+                <p class="access-note">Akses gratis tidak mencakup kode privat atau token.</p>
+                <div class="plan-actions">
+                  <a class="ink-fill" href="/sign-up?lanjut=%2Fklien">Buat akun gratis</a>
+                  <a class="ink-link" href="/home#utqvwf">Lihat karya</a>
+                </div>
+              </div>
+            </details>
+            <details class="harga-kartu" name="paket" data-tier="standar">
+              <summary>
+                <span class="edition-name">Tracklist Plan</span>
+                <span class="edition-use">Bandingkan hasil uji sebelum memilih sistem.</span>
+                <span class="price-tag" data-price>Memuat harga</span>
+                <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
+              </summary>
+              <div class="plan-notes">
+                <ul class="benefits" role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-chart"/></svg>
+                    <div><strong>Hasil uji dan metrik</strong> Dapatkan akses Sleeve dan periksa kinerja semua proyek.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-folder"/></svg>
+                    <div><strong>Struktur repositori</strong> Lihat susunan folder dan nama berkas. Isi kode tersedia mulai Master.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-pass"/></svg>
+                    <div><strong data-quota>Token akses bulanan</strong> Ajukan akses dari halaman proyek yang Anda pilih.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-mail"/></svg>
+                    <div><strong>Dukungan lewat email</strong> Saya bantu membaca hasil uji atau mengatasi kendala akses.</div>
+                  </li>
+                </ul>
+                <p class="price-total" data-total><span></span></p>
+                <div class="plan-actions">
+                  <button class="ink-fill" type="button" data-checkout disabled>Pilih Tracklist Plan</button>
+                  <a class="ink-link" href="/docs#menggunakan-token">Panduan token</a>
+                </div>
+              </div>
+            </details>
+            <details class="harga-kartu" name="paket" data-tier="profesional">
+              <summary>
+                <span class="edition-name">Master Plan</span>
+                <span class="edition-use">Pelajari cara kerja sistem langsung dari kodenya.</span>
+                <span class="price-tag" data-price>Memuat harga</span>
+                <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
+              </summary>
+              <div class="plan-notes">
+                <ul class="benefits" role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-code"/></svg>
+                    <div><strong>Kode sumber lengkap</strong> Baca berkas internal dan semua hasil uji di Tracklist.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-layers"/></svg>
+                    <div><strong>Catatan arsitektur</strong> Telusuri alasan saya memilih struktur dan alur data tiap proyek.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-pass"/></svg>
+                    <div><strong data-quota>Token akses bulanan</strong> Gunakan untuk membuka bagian privat proyek yang disetujui.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-talk"/></svg>
+                    <div><strong>Diskusi teknis prioritas</strong> Tanyakan langsung kepada saya cara kerja bagian yang Anda pilih.</div>
+                  </li>
+                </ul>
+                <p class="access-note">Lisensi ini untuk membaca kode. Izin pakai ulang tersedia di Studio.</p>
+                <p class="price-total" data-total><span></span></p>
+                <div class="plan-actions">
+                  <button class="ink-fill" type="button" data-checkout disabled>Pilih Master Plan</button>
+                  <a class="ink-link" href="/docs#paket">Rincian akses</a>
+                </div>
+              </div>
+            </details>
+            <details class="harga-kartu" name="paket" data-tier="enterprise">
+              <summary>
+                <span class="edition-name">Studio Plan</span>
+                <span class="edition-use">Bawa kode ke produk Anda dengan lisensi tertulis.</span>
+                <span class="price-tag">Penawaran</span>
+                <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
+              </summary>
+              <div class="plan-notes">
+                <ul class="benefits" role="list">
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-screen"/></svg>
+                    <div><strong>Bonus satu demo web bermerek</strong> Coba tampilan dan alur di ponsel sebelum menyetujui produksi.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-license"/></svg>
+                    <div><strong>Hak pakai ulang</strong> Gunakan kode di produk Anda sesuai ruang lingkup lisensi.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-folder"/></svg>
+                    <div><strong>Riwayat lengkap dan token tanpa batas</strong> Telusuri perubahan kode beserta seluruh materi Master.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-talk"/></svg>
+                    <div><strong>Pendampingan integrasi dan SLA</strong> Kita sepakati jam dukungan, target respons, dan jalur eskalasi secara tertulis. <a class="ink-link" href="#dukungan">Lihat SLA</a></div>
+                  </li>
+                </ul>
+                <p class="access-note">Biaya mengikuti cakupan lisensi dan integrasi yang kita sepakati.</p>
+                <div class="plan-actions">
+                  <a class="ink-fill" href="/home?brief=lisensi-studio#briefForm">Bahas lisensi</a>
+                  <a class="ink-link" href="#studio-demo">Coba demo Studio</a>
+                  <a class="ink-link" href="#international" lang="en">Request an invoice</a>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="price-feedback">
+            <span id="priceStatus" role="status"></span>
+            <button type="button" id="reloadPricing" class="ink-link" hidden>Muat ulang harga</button>
+          </div>
+          <noscript>Aktifkan JavaScript untuk melihat harga dan melanjutkan pembayaran.</noscript>
+          <p class="ledger-footer">Harga akses ini bukan biaya pembuatan sistem. Pembayaran rupiah melalui Midtrans. Metode yang tersedia muncul saat pembayaran. <a class="ink-link" href="/pesanan">Cek pesanan</a></p>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <!-- ══ 2. KARTU HARGA ═══════════════════════════════════════════════════
-         Diisi oleh skrip. Sebelum data tiba, berisi skeleton — blok abu-abu
-         yang menggambarkan bentuk kartunya. -->
-    <!-- ── PILIHAN PERIODE ──────────────────────────────────────────────────
-         Bulanan (diskon 20%) atau Tahunan (diskon 25%).
+  <section class="studio-demo" id="studio-demo" aria-labelledby="studioTitle">
+    <div class="price-frame price-columns">
+      <div class="demo-message">
+        <h2 id="studioTitle">Bonus Studio Plan</h2>
+        <p>Saya buatkan satu demo web untuk merek Anda. Tim bisa mencoba alurnya di ponsel sebelum menyetujui produksi.</p>
+        <p>Masukkan nama merek untuk mencoba contoh ini. Gulir untuk melihat detail headphone dan pilih warnanya. Kita sepakati isi demo Anda dalam penawaran.</p>
+        <label for="demoName">Nama merek</label>
+        <input id="demoName" maxlength="12" placeholder="AURA" autocomplete="off" dir="auto" aria-describedby="brandHint">
+        <p id="brandHint">Nama hanya dipakai untuk pratinjau di tab ini.</p>
+        <a class="ink-fill" id="launchStudio" href="/home?session=studio#aura">Buka demo 3D</a>
+        <a class="ink-link" href="/home?brief=demo-studio#briefForm">Bahas Studio</a>
+        <p role="status" id="demoStatus"></p>
+      </div>
+      <div class="demo-print" aria-hidden="true">
+        <div class="demo-type"><b id="demoWord">AURA</b> <span>X1</span></div>
+        <img src="/assets/img/aura-x1.webp" alt="" loading="lazy" width="1080" height="1080">
+      </div>
+    </div>
+  </section>
 
-         ── KENAPA DI ATAS KARTU ────────────────────────────────────────────
-         Harga yang tampil berbeda per periode. Kalau toggle-nya di bawah,
-         pengunjung membaca harga lebih dulu lalu baru sadar ada pilihan
-         lain — dan harus membaca ulang.
+  <section class="support-chapter" id="dukungan" aria-labelledby="supportTitle">
+    <div class="price-frame price-columns">
+      <div class="chapter-intro">
+        <h2 id="supportTitle">Setelah<br>berlangganan</h2>
+        <p>Untuk pertanyaan akses atau kendala transaksi, hubungi saya dari email akun Anda.</p>
+        <a class="ink-link" href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a>
+      </div>
+      <div class="support-notes">
+        <details open>
+          <summary>Respons dan SLA</summary>
+          <p>Estimasi balasan pertama maksimal 1×24 jam pada hari kerja. Saya akan mengonfirmasi laporan dan memberi perkiraan waktu penyelesaian setelah memeriksa masalahnya.</p>
+          <p>Untuk Studio Plan, SLA tertulis menetapkan jam dukungan, tingkat gangguan, target respons, jalur eskalasi, dan jadwal pembaruan. Ketentuan berlaku setelah disepakati kedua pihak.</p>
+          <a class="ink-link" href="/syarat#kontak">Prosedur bantuan</a>
+        </details>
+        <details>
+          <summary>Aktivasi dan token</summary>
+          <p>Periksa status pembayaran di halaman pesanan. Setelah pembayaran dikonfirmasi, lihat paket dan kuota di area klien. Minta token lewat formulir proyek yang ingin Anda buka.</p>
+          <a class="ink-link" href="/klien">Area klien</a>
+          <a class="ink-link" href="/docs#menggunakan-token">Panduan token</a>
+        </details>
+        <details>
+          <summary>Pengembalian dana</summary>
+          <p>Ajukan pengembalian untuk langganan pertama dalam 7 hari sejak pembayaran. Laporkan juga transaksi ganda atau pembayaran gagal yang tetap terpotong.</p>
+          <p>Setelah disetujui, dana kembali ke metode yang sama dalam 7 sampai 14 hari kerja, tergantung penyedia pembayaran.</p>
+          <a class="ink-link" href="/syarat#pengembalian">Syarat pengembalian</a>
+        </details>
+        <details>
+          <summary>Berhenti berlangganan</summary>
+          <p>Tidak ada penagihan otomatis. Saya kirim pengingat lewat email sebelum akses berakhir. Kalau tidak diperpanjang, akses berhenti setelah masanya habis. Sisa periode tahunan tidak dikembalikan secara prorata.</p>
+          <p>Naik paket berlaku setelah pembayaran diterima. Sisa masa paket lama diubah menjadi tambahan masa paket baru sesuai perbandingan harganya.</p>
+          <a class="ink-link" href="/syarat#berhenti">Ketentuan langganan</a>
+        </details>
+      </div>
+    </div>
+  </section>
 
-         Ditaruh di atas, pilihannya terlihat sebelum angkanya. -->
-    <div id="wadahPeriode" class="periode-wadah"></div>
+  <section class="invoice-chapter" id="international" lang="en" aria-labelledby="invoiceTitle" tabindex="-1">
+    <div class="price-frame price-columns">
+      <div class="chapter-intro">
+        <h2 id="invoiceTitle">International<br>invoices</h2>
+        <p>I’ll confirm the scope, currency, fees and total by email before I issue an invoice. No account or payment is needed to ask.</p>
+      </div>
+      <form id="invoiceForm" action="mailto:vivastic.id@gmail.com" method="get">
+        <div class="invoice-selection" id="billSelection" hidden>
+          <div class="session-print">
+            <span class="pocket-sleeve" aria-hidden="true"></span>
+            <div>
+              <h3 id="billTitle"></h3>
+              <p id="billReference"></p>
+            </div>
+          </div>
+          <div id="billSuggestion" hidden>
+            <p>Your original choice is still in the form.</p>
+            <button class="ink-link" type="button" id="billApply"></button>
+          </div>
+        </div>
+        <label>Billing name or company
+          <input id="billName" autocomplete="organization" maxlength="100" required pattern=".*\S.*">
+        </label>
+        <label>Country or region
+          <input id="billRegion" autocomplete="country-name" maxlength="80" required pattern=".*\S.*">
+        </label>
+        <label>Service
+          <select id="billService" aria-describedby="billReference" required>
+            <option value="standar">Tracklist Plan</option>
+            <option value="profesional">Master Plan</option>
+            <option value="enterprise">Studio Plan</option>
+            <option value="custom">Custom development</option>
+          </select>
+        </label>
+        <label id="billTermLabel">Billing period
+          <select id="billTerm" aria-describedby="billReference"><option value="bulanan">Monthly</option><option value="tahunan" selected>Annual</option></select>
+        </label>
+        <fieldset class="preferences">
+          <legend>Preferred payment method</legend>
+          <p class="invoice-fine">Stripe Link and Bitcoin are preferences only. I’ll confirm what’s available by email.</p>
+          <label><input type="radio" name="method" value="Stripe Link">Stripe Link</label>
+          <label><input type="radio" name="method" value="Bitcoin (BTC)">Bitcoin (BTC)</label>
+          <label><input type="radio" name="method" value="Open to available methods" checked>Discuss by email</label>
+        </fieldset>
+        <p class="invoice-fine">Your draft stays in this browser until you copy it or open your email app. Please leave out card and wallet details. <a class="ink-link" href="/privasi#brief">Privacy</a></p>
+        <button class="ink-fill" id="reviewDraft" type="submit" disabled>Review request</button>
+        <noscript>Email your request to vivastic.id@gmail.com.</noscript>
+        <div class="draft" id="invoiceReview" hidden>
+          <h3 tabindex="-1" id="draftTitle">Review your request</h3>
+          <div class="draft-address">
+            <span>To: <a class="ink-link" id="draftRecipient" href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a></span>
+            <button class="ink-link" id="editDraft" type="button">Edit details</button>
+          </div>
+          <textarea aria-label="Message" id="draftBody" readonly rows="10"></textarea>
+          <p>Nothing has been sent. Send the draft from your email app or copy it into your preferred email service.</p>
+          <a class="ink-fill" id="openDraft">Open email app</a>
+          <button class="ink-link" id="copyDraft" type="button">Copy request</button>
+          <p role="status" id="draftStatus"></p>
+        </div>
+      </form>
+    </div>
+  </section>
 
-    <p class="pricing-sub">Harga di halaman ini untuk akses proyek dan kode, bukan biaya pembuatan sistem khusus. <a href="/home#89fk39">Diskusikan kebutuhan jasa</a> untuk penawaran terpisah.</p>
-    <div class="harga-grid" id="wadahKartu" aria-busy="true"></div>
-
-    <!-- ── TAUTAN KE PERBANDINGAN ────────────────────────────────────────────
-         Tabel perbandingan rinci ada di halaman Panduan, bukan di sini.
-
-         Halaman ini menjawab "berapa harganya dan apa isinya" — informasi.
-         Halaman Panduan menjawab "apa bedanya" — perbandingan rinci.
-
-         Kalau tabelnya ditaruh di sini, pengunjung harus menggulir melewati
-         15 baris tabel dulu sebelum sampai ke angka yang ingin dilihat.
-
-         Tautan ini memastikan yang MEMANG ingin membandingkan tetap bisa
-         menemukannya — satu ketukan, bukan tersembunyi. -->
-    <p class="harga-tautan">
-      Ingin membandingkan fitur tiap paket?
-      <a href="/docs#paket">
-        Lihat perbandingan lengkap
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-      </a>
-    </p>
-
-    <!-- ══ 3b. CARA KERJA TOKEN + BONUS STAR ════════════════════════════════
-         Ditaruh SETELAH kartu harga, SEBELUM FAQ.
-
-         ── KENAPA DI SINI ──────────────────────────────────────────────────
-         Setelah membaca harga, pertanyaan berikutnya adalah "bagaimana saya
-         memakainya?". Bagian ini menjawabnya dengan tiga langkah — dan
-         sekaligus menjelaskan apa yang sebenarnya dibeli.
-
-         Bonus star ditaruh di bagian yang sama karena ia berlaku untuk SEMUA
-         paket, termasuk yang gratis. Kalau ditaruh di dalam kartu paket, ia
-         terlihat seperti fitur satu paket saja.
-
-         ── KENAPA DIISI JAVASCRIPT, BUKAN DITULIS DI SINI ─────────────────
-         Angka kuotanya (1, 5, tanpa batas) harus cocok dengan sistem
-         langganan. Kalau ditulis di HTML, ada dua tempat yang bisa berbeda —
-         dan halaman akan menjanjikan yang tidak bisa dipenuhi. -->
-    <section class="bagian bagian-token" aria-labelledby="judulToken">
-      <h2 class="bagian-judul" id="judulToken">Cara memakai token akses</h2>
-      <p class="bagian-sub" id="subToken">Tiga langkah dari berlangganan sampai membuka proyek.</p>
-      <div id="wadahLangkahToken" aria-busy="true"></div>
-      <div id="wadahBonusStar" aria-busy="true"></div>
-    </section>
-
-    <!-- ══ 4. FAQ ═══════════════════════════════════════════════════════════
-         Pengguna yang sudah membaca semua informasi biasanya punya satu-dua
-         keraguan terakhir sebelum memutuskan. FAQ menjawabnya DI HALAMAN YANG
-         SAMA — tanpa perlu menghubungi atau mencari di tempat lain. -->
-    <!-- ══ KALKULATOR ROI ══════════════════════════════════════════════════════
-         ── KENAPA DI SINI, SETELAH HARGA DAN SEBELUM FAQ ────────────────────────
-         Pengunjung sudah melihat angkanya dan tahu paket mana yang masuk akal.
-         Pertanyaan berikutnya pasti: "tapi apakah ini sepadan?"
-
-         FAQ menjawab keberatan. Kalkulator ini menjawab pertanyaan yang lebih
-         mendasar dengan cara yang lebih kuat — ia tidak menyuruh percaya, tapi
-         menghitung dari angka pengunjung sendiri.
-
-         ── KENAPA KALKULATORNYA TIDAK MENYEBUT HARGA PAKET ──────────────────────
-         Ia menghitung nilai yang DIHEMAT (waktu + langganan lama), bukan harga
-         yang dibayar. Mencampur keduanya berarti harus ada tabel harga di sini —
-         dan tabel harga sudah ada di atas, di tempat yang benar.
-         ══════════════════════════════════════════════════════════════════════ -->
-    <section class="bagian bagian-roi" aria-labelledby="judulRoi">
-      <h2 class="bagian-judul" id="judulRoi">Hitung sendiri penghematannya</h2>
-      <p class="bagian-teks">
-        Perhitungan penghematan memerlukan angka operasional tim Anda.
-        Masukkan data Anda sendiri untuk memeriksa estimasi ini secara transparan.
-      </p>
-
-      <!-- Diisi oleh roi-calculator.js -->
+  <section class="commission" aria-labelledby="commissionTitle">
+    <div class="price-frame price-columns">
+      <h2 id="commissionTitle">Proyek khusus</h2>
+      <div>
+        <p>Ceritakan satu pekerjaan yang ingin Anda sederhanakan. Sebelum mulai, kita tetapkan hasil yang bisa diuji, jadwal, batas revisi, dan kriteria serah terima dalam penawaran tertulis.</p>
+        <p>Biaya layanan pihak ketiga seperti hosting dan API dihitung terpisah sesuai kebutuhan.</p>
+        <a class="ink-fill" href="/home#briefForm">Bahas proyek</a>
+        <a class="ink-link" href="/syarat#jasa">Ketentuan jasa</a>
+      </div>
+    </div>
+    <details class="price-frame calculator">
+      <summary>Hitung potensi penghematan otomasi</summary>
       <div id="kalkulatorRoi"></div>
-    </section>
+    </details>
+  </section>
 
-    <section class="bagian" aria-labelledby="judulFaq">
-      <h2 class="bagian-judul" id="judulFaq">Pertanyaan yang sering muncul</h2>
-      <p class="bagian-sub" id="subFaq">Hal-hal yang biasanya ditanyakan sebelum memutuskan.</p>
-      <div id="wadahFaq" aria-busy="true"></div>
-    </section>
-
-    <!-- ══ 5. CTA AKHIR ═════════════════════════════════════════════════════
-         Satu ajakan setelah semua informasi terbaca — bukan tombol yang
-         muncul sebelum pengguna sempat menilai. -->
-    <section class="cta-akhir">
-      <h2 class="cta-judul" id="judulCta">Masih ragu mana yang cocok?</h2>
-      <p class="cta-sub" id="subCta">
-        Ceritakan kebutuhan Anda, saya bantu pilihkan paket yang paling sesuai,
-        atau buat penyesuaian kalau memang perlu.
-      </p>
-      <div class="cta-tombol">
-        <a class="tombol tombol--utama" href="/home#89fk39">
-          Bicara dulu
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
-        </a>
-        <a class="tombol tombol--sekunder" href="/docs">
-          Lihat dokumentasi
-        </a>
+  <dialog class="dialog-bayar" id="dialogBayar" aria-labelledby="dialogBayarJudul" aria-describedby="bayarAkses bayarKuota bayarTotal">
+    <div class="payment-top">
+      <span>Ringkasan pesanan</span>
+      <button class="ink-link" id="bayarBatal" type="button" autofocus>Tutup</button>
+    </div>
+    <div class="session-print">
+      <span class="pocket-sleeve" aria-hidden="true"></span>
+      <div>
+        <h2 id="dialogBayarJudul">Konfirmasi paket</h2>
+        <p id="bayarAkses"></p>
+        <p id="bayarKuota"></p>
       </div>
-    </section>
-
-  </div>
-    <!-- ══ DIALOG PEMBAYARAN ═══════════════════════════════════════════════
-         Muncul saat tombol paket berbayar diklik.
-
-         ── TIGA KEADAAN, SATU DIALOG ─────────────────────────────────────────
-         Isinya menyesuaikan keadaan akun, bukan menampilkan form yang sama
-         untuk semua orang:
-
-           belum masuk  → ajakan masuk (pembelian TIDAK bisa anonim)
-           perlu 2FA    → kolom kode 6 digit (step-up sebelum uang keluar)
-           siap         → ringkasan + tombol bayar
-
-         ── KENAPA EMAIL TIDAK DIMINTA DI SINI ────────────────────────────────
-         Email pembelian adalah email AKUN yang sedang masuk. Meminta email
-         berarti membuka dua masalah: pengguna bisa mengetik email orang lain
-         (dan tokennya terbit untuk akun yang tidak memintanya), atau salah
-         ketik dan tokennya dikirim ke alamat yang salah. Dengan mengambilnya
-         dari akun, keduanya tidak mungkin terjadi.
-
-         <dialog> asli browser: fokus terkurung otomatis, Escape menutup, dan
-         latar belakang inert — tanpa satu baris pun JavaScript untuk itu. -->
-    <dialog class="dialog-bayar" id="dialogBayar" aria-labelledby="dialogBayarJudul">
-      <div class="dialog-bayar-form">
-        <h2 class="dialog-bayar-judul" id="dialogBayarJudul">Langganan</h2>
-        <p class="dialog-bayar-sub" id="dialogBayarSub"></p>
-
-        <p class="dialog-bayar-status" id="bayarStatus" role="status" aria-live="polite">
-          Memeriksa akun…
-        </p>
-
-        <!-- ── Keadaan 1: belum masuk ───────────────────────────────────── -->
-        <div class="dialog-bayar-blok" id="bayarBlokMasuk" hidden>
-          <p class="dialog-bayar-info">
-            Pembelian terikat pada akun, jadi Anda perlu masuk dulu.
-            Setelah masuk, Anda kembali ke halaman ini.
-          </p>
-          <!-- ── SATU TOMBOL, BUKAN DUA ───────────────────────────────────
-               Sebelumnya di sini ada "Masuk untuk melanjutkan" DAN "Daftar
-               dulu" berdampingan. Di dalam dialog, dua tombol berarti pembeli
-               harus memilih di antara dua hal yang belum bisa ia bedakan —
-               dan halaman masuk sendiri sudah menawarkan pendaftaran.
-               Satu tombol = satu keputusan. -->
-          <a class="tombol tombol--utama dialog-bayar-lebar" id="bayarKeMasuk"
-             href="/sign-in?lanjut=%2Fpricing">Masuk untuk melanjutkan</a>
-          <p class="dialog-bayar-info dialog-bayar-info--kecil">
-            Belum punya akun? Anda bisa membuatnya di halaman berikutnya.
-          </p>
-        </div>
-
-        <!-- ── Keadaan 2: perlu 2FA ─────────────────────────────────────── -->
-        <div class="dialog-bayar-blok" id="bayarBlok2fa" hidden>
-          <p class="dialog-bayar-info">
-            Akun ini memakai verifikasi dua langkah. Masukkan kode dari
-            aplikasi authenticator untuk melanjutkan pembayaran.
-          </p>
-          <label class="dialog-bayar-label" for="bayarKode">Kode 6 digit</label>
-          <input class="dialog-bayar-input dialog-bayar-kode" id="bayarKode"
-                 inputmode="numeric" autocomplete="one-time-code"
-                 maxlength="6" pattern="[0-9]{6}" placeholder="000000"
-                 aria-describedby="bayarKodeBantuan">
-          <p class="dialog-bayar-info dialog-bayar-info--kecil" id="bayarKodeBantuan">
-            Kehilangan akses ke authenticator? Masukkan kode pemulihan Anda
-            (format XXXXX-XXXXX).
-          </p>
-        </div>
-
-        <!-- ── Keadaan 3: siap bayar ────────────────────────────────────── -->
-        <div class="dialog-bayar-blok" id="bayarBlokSiap" hidden>
-          <dl class="dialog-bayar-ringkas">
-            <dt>Akun</dt>
-            <dd id="bayarAkun">—</dd>
-            <dt>Total</dt>
-            <dd id="bayarTotal">—</dd>
-          </dl>
-          <p class="dialog-bayar-info dialog-bayar-info--kecil" id="bayarSudoInfo" hidden>
-            Kode 2FA sudah diverifikasi di perangkat ini.
-          </p>
-        </div>
-
-        <p class="dialog-bayar-galat" id="bayarGalat" role="alert" hidden></p>
-
-        <div class="dialog-bayar-aksi">
-          <button class="tombol tombol--sekunder" id="bayarBatal" type="button">Batal</button>
-          <button class="tombol tombol--utama" id="bayarVerifikasi" type="button" hidden>
-            Verifikasi kode
-          </button>
-          <button class="tombol tombol--utama" id="bayarLanjut" type="button" hidden>
-            Lanjut ke pembayaran
-          </button>
-        </div>
-
-        <p class="dialog-bayar-catatan">
-          Pembayaran diproses Midtrans. Setelah selesai, Anda kembali ke halaman pesanan.
-        </p>
-      </div>
-    </dialog>
-
+    </div>
+    <p id="bayarTotal"><strong id="bayarHarga"></strong> <span id="bayarPeriode"></span></p>
+    <p id="bayarStatus" role="status"></p>
+    <div id="bayarBlokMasuk" hidden>
+      <p>Gunakan akun yang akan menerima akses. Paket dan periode pilihan Anda tetap tersimpan setelah masuk.</p>
+    </div>
+    <form id="bayarBlok2fa" hidden>
+      <label for="bayarKode" id="kodeLabel">Kode autentikasi</label>
+      <input id="bayarKode" required inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" aria-describedby="bayarKodeBantuan">
+      <p id="bayarKodeBantuan">6 digit dari aplikasi autentikasi Anda.</p>
+    </form>
+    <div id="bayarBlokSiap" hidden>
+      <p>Akses untuk <strong id="bayarAkun"></strong>.</p>
+      <p>Pilih metode pembayaran dan periksa totalnya di Midtrans.</p>
+      <a class="ink-link" href="/syarat#pengembalian">Ketentuan pengembalian</a>
+    </div>
+    <p id="bayarGalat" role="alert" hidden></p>
+    <div class="payment-actions">
+      <a class="ink-fill" id="bayarKeMasuk" href="/sign-in" hidden>Masuk ke akun</a>
+      <button class="ink-fill" id="bayarUlang" type="button" hidden>Periksa ulang akun</button>
+      <button class="ink-fill" id="bayarVerifikasi" type="submit" form="bayarBlok2fa" hidden>Verifikasi kode</button>
+      <button class="ink-fill" id="bayarLanjut" type="button" hidden>Lanjut ke Midtrans</button>
+      <a class="ink-link" href="#international" lang="en" id="bayarInvoice">Request an international invoice</a>
+    </div>
+  </dialog>
 </main>
 
 <footer class="site-footer">
   <p>
     &copy; <span id="year"></span> VIVASTIC. Seluruh hak cipta dilindungi.
-    <span class="mono" style="opacity:.5">&middot;</span>
     <a href="/privasi">Privasi</a>
-    <span class="mono" style="opacity:.5">&middot;</span>
     <a href="/syarat">Syarat</a>
   </p>
 </footer>
 
-<!--
-  ══════════════════════════════════════════════════════════════════════════
-   SKRIP — HANYA DUA HAL
-  ══════════════════════════════════════════════════════════════════════════
-
-   1. Toggle menu mobile (dibutuhkan header)
-   2. Tahun di footer
-
-   ── KENAPA TIDAK ADA KALKULATOR ──────────────────────────────────────────
-   Versi sebelumnya punya kalkulator harga. Itu dihapus karena menambah
-   JavaScript yang harus dijaga, dan membuat halaman tidak bisa dipahami
-   tanpa JavaScript — padahal isinya hanya informasi harga.
-
-   Halaman harga yang jelas lebih berguna daripada kalkulator yang
-   menghasilkan angka yang belum tentu berlaku.
-  ══════════════════════════════════════════════════════════════════════════
--->
-<!--
-  ══════════════════════════════════════════════════════════════════════════
-   SKRIP
-  ══════════════════════════════════════════════════════════════════════════
-
-   Dua hal:
-     1. Navigasi header (toggle menu, tahun footer) — kecil, inline
-     2. assets/js/pricing.js — memuat data harga & menggambar halaman
-
-   ── KENAPA pricing.js BERKAS TERPISAH ────────────────────────────────────
-   Isinya ~350 baris: memuat data, menangani error, menggambar kartu dan
-   FAQ, plus skeleton. Menaruh itu semua inline berarti HTML-nya harus
-   diunduh ulang setiap kali ada perubahan skrip — dan tidak bisa di-cache
-   browser secara terpisah.
-
-   Navigasi header tetap inline karena hanya ~25 baris dan dipakai di
-   setiap halaman.
-  ══════════════════════════════════════════════════════════════════════════
--->
-<script>
-(function () {
-  'use strict';
-
-  // Tahun di footer
-  var elTahun = document.getElementById('year');
-  if (elTahun) elTahun.textContent = String(new Date().getFullYear());
-
-  // Toggle menu mobile
-  var tombolNav = document.getElementById('navToggle');
-  var nav = document.getElementById('siteNav');
-  var scrim = document.getElementById('navScrim');
-
-  if (tombolNav && nav) {
-    tombolNav.addEventListener('click', function () {
-      var terbuka = nav.classList.toggle('is-open');
-      tombolNav.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
-      if (scrim) scrim.classList.toggle('is-open', terbuka);
-    });
-
-    if (scrim) {
-      scrim.addEventListener('click', function () {
-        nav.classList.remove('is-open');
-        tombolNav.setAttribute('aria-expanded', 'false');
-        scrim.classList.remove('is-open');
-      });
-    }
-  }
-})();
-</script>
-
-<!-- Data harga dari server, lalu gambarkan. `defer` supaya tidak
-     memblokir parsing HTML — halaman tampil dulu, skrip menyusul. -->
-<script src="assets/js/pricing.js" defer></script>
-<!-- Kalkulator ROI: modul terpisah dari pricing.js. Ia tidak butuh data harga,
-     dan kegagalannya tidak boleh menghentikan halaman harga. -->
+<script type="module" src="/assets/js/pricing.js"></script>
 <script type="module">
   import { pasangKalkulator } from '/assets/js/roi-calculator.js';
   pasangKalkulator('kalkulatorRoi');
 </script>
 
-<!-- Gerbang verifikasi (mode dinamis — cf-gate.js membangun overlay sendiri).
-     cf-gate-i18n.js HARUS lebih dulu: cf-gate.js membacanya saat dijalankan. -->
 <script>
   window.CF_GATE_CONFIG = {
     siteKey: '0x4AAAAAAFMyWUdxNriDmfym',
@@ -490,9 +481,6 @@
 <script src="assets/js/cf-gate.js"></script>
 <script src="/assets/js/nav-akun.js" defer></script>
 
-<!-- Logo interaktif — kurung bergerak saat hover, berputar saat klik.
-     Dipasang di sini (bukan lewat app.js) supaya halaman ini tidak perlu
-     memuat bundel beranda hanya untuk satu animasi logo. -->
 <script type="module" src="assets/js/logo-mount.js"></script>
 
 <script src="/assets/js/footer.js" defer></script>

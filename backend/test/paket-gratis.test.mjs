@@ -78,7 +78,7 @@ test('Gratis menyatakan "selamanya" (pola GitHub)', () => {
 test('CTA Gratis tidak menyebut harga', () => {
   // "Mulai gratis" — bukan "Berlangganan". Tombol paket gratis tidak boleh
   // berbunyi seperti tindakan berbayar.
-  assert.equal(gratis.cta.teks, 'Mulai Free');
+  assert.equal(gratis.cta.teks, 'Mulai Sleeve Plan');
 });
 
 test('Gratis memberi JATAH PROYEK, BUKAN token', () => {
@@ -149,7 +149,7 @@ test('fitur NEGATIF diulang di setiap paket yang masih memilikinya', () => {
   const punyaBatasanKode = data.paket
     .filter((p) => p.fitur.some((f) => !f.termasuk && /kode sumber/i.test(f.teks)))
     .map((p) => p.nama);
-  assert.deepEqual(punyaBatasanKode, ['Free', 'Standar'],
+  assert.deepEqual(punyaBatasanKode, ['Sleeve Plan', 'Tracklist Plan'],
     'batasan kode sumber harus muncul di Gratis DAN Standar');
 
   // ── CATATAN: POLA INI PERNAH SALAH DUA KALI ───────────────────────────────
@@ -171,7 +171,7 @@ test('fitur NEGATIF diulang di setiap paket yang masih memilikinya', () => {
   const punyaBatasanPakaiUlang = data.paket
     .filter((p) => p.fitur.some((f) => !f.termasuk && /pakai ulang|makai ulang/i.test(f.teks)))
     .map((p) => p.nama);
-  assert.deepEqual(punyaBatasanPakaiUlang, ['Free', 'Standar', 'Profesional'],
+  assert.deepEqual(punyaBatasanPakaiUlang, ['Sleeve Plan', 'Tracklist Plan', 'Master Plan'],
     'batasan pakai ulang harus muncul di Gratis, Standar, DAN Profesional');
 });
 
@@ -187,8 +187,8 @@ test('setiap paket berbayar menyatakan cakupan paket di bawahnya', () => {
     const paket = data.paket[i];
     const bawah = data.paket[i - 1].nama;
     assert.ok(
-      paket.fitur.some((f) => f.termasuk && new RegExp(`Mencakup seluruh fitur paket ${bawah}`, 'i').test(f.teks)),
-      `${paket.nama} harus menyatakan mencakup seluruh fitur paket ${bawah}`
+      paket.fitur.some((f) => f.termasuk && new RegExp(`Mencakup seluruh fitur ${bawah}`, 'i').test(f.teks)),
+      `${paket.nama} harus menyatakan mencakup seluruh fitur ${bawah}`
     );
   }
 });
@@ -199,7 +199,7 @@ test('FAQ menjelaskan beda Gratis dan bonus star, di posisi pertama', () => {
   // to pick." Halaman ini punya DUA jalur gratis — paket Gratis dan bonus
   // star — jadi harus dijelaskan sebelum pengunjung bingung.
   assert.ok(data.faq.length > 0, 'FAQ tidak boleh kosong');
-  assert.match(data.faq[0].tanya, /Free/i, 'FAQ pertama harus soal paket Gratis');
+  assert.match(data.faq[0].tanya, /Sleeve Plan/, 'FAQ pertama harus soal paket Gratis');
   assert.match(data.faq[0].jawab, /star/i, 'jawabannya harus menjelaskan bonus star');
 });
 
@@ -220,7 +220,7 @@ test('FAQ uji coba TIDAK lagi menyiratkan tidak ada cara mencoba gratis', () => 
   // menyesatkan.
   const f = data.faq.find((x) => /uji coba gratis/i.test(x.tanya));
   assert.ok(f, 'FAQ uji coba harus tetap ada (masih ditanyakan)');
-  assert.match(f.jawab, /paket (Free|Gratis)/i, 'jawabannya harus menyebut paket Free');
+  assert.match(f.jawab, /Sleeve Plan/, 'jawabannya harus menyebut paket gratis');
 });
 
 test('nomor urut paket unik dan berurutan dari 0', () => {
@@ -296,7 +296,7 @@ test('bonus star di halaman IKUT berubah saat bonus sistem diubah', () => {
     // BONUS_STAR diekspor sebagai const primitif, jadi tidak bisa diubah dari
     // luar modul. Yang bisa diuji: hubungannya dengan KUOTA_DASAR tetap benar.
     const d = buildPricing();
-    const f = d.bonusStar.hasil.find((h) => h.paket === 'Standar');
+    const f = d.bonusStar.hasil.find((h) => h.paket === 'Tracklist Plan');
     assert.equal(f.dapat, `Kuota bulan itu jadi ${KUOTA_DASAR.standar + BONUS_STAR} token`,
       'hasil bonus harus = kuota dasar + bonus, bukan angka yang diketik');
   } finally {

@@ -206,7 +206,7 @@ export async function prosesGambar(buffer) {
     ({ default: sharp } = await import('sharp'));
   } catch {
     throw Object.assign(
-      new Error('sharp tidak tersedia di server ini — unggahan gambar dinonaktifkan'),
+      new Error('unggahan gambar sedang tidak tersedia'),
       { statusCode: 503 },
     );
   }
@@ -288,7 +288,7 @@ export function validasiUnggahan(buffer, contentType) {
   const mime = String(contentType ?? '').split(';')[0].trim().toLowerCase();
   if (!MIME_DITERIMA.has(mime)) {
     throw Object.assign(
-      new Error('format tidak didukung — pakai JPG, PNG, WebP, atau AVIF'),
+      new Error('format tidak didukung. Pakai JPG, PNG, WebP, atau AVIF'),
       { statusCode: 415 },
     );
   }

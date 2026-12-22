@@ -1,68 +1,19 @@
-/* ══ Halaman Masuk — logika ════════════════════════════════════════════════
- *
- * PRINSIP (dari skill motion-advanced, diadaptasi ke vanilla JS):
- *
- *   1. INTERRUPT-SAFE — setiap animasi bisa dibatalkan di tengah jalan dan
- *      digantikan yang baru tanpa lompatan. Di sini: kartu 3D memakai lerp
- *      (interpolasi bertahap), jadi target bisa berubah kapan saja.
- *
- *   2. HEMAT SAAT TIDAK TERLIHAT — animasi tanpa henti berhenti saat tab
- *      disembunyikan. Animasi dijeda lewat CSS.
- *
- *   3. HANYA TRANSFORM + OPACITY — kartu 3D memakai transform, tidak
- *      requestAnimationFrame, tapi hanya mengubah posisi x/y. Tidak ada
- *      pembacaan layout (offsetWidth dll) di dalam loop — itu memicu
- *      "layout thrashing" yang membuat frame drop.
- *
- *   4. HORMATI prefers-reduced-motion — animasi dinonaktifkan sepenuhnya
- *      kalau pengguna memilih mengurangi gerak.
- *
- *   5. CLEANUP — semua listener dilepas, RAF dibatalkan saat halaman
- *      ditinggalkan. Tanpa ini, memori bocor di navigasi SPA-style.
- */
-
 (() => {
   'use strict';
 
   // ── Pengaturan terpusat ──────────────────────────────────────────────────
   const KONFIG = {
-    tilt: {
-      maksDerajat: 5.5,    // 5.5° terasa hidup tanpa terlihat miring
-      lerp: 0.12,          // faktor interpolasi — makin kecil makin "berat"
-      maksGeser: 6,        // px geser vertikal mengikuti kursor
-    },
     otp: {
       panjang: 6,
       kirimOtomatis: true, // kirim begitu 6 digit terisi
     },
   };
 
-  /**
-   * Durasi frame acuan dalam milidetik — 60fps.
-   *
-   * ── KENAPA PERLU ──
-   * Faktor lerp harus dihitung dari WAKTU YANG BENAR-BENAR BERLALU, bukan
-   * diasumsikan 1 frame. Tanpa ini:
-   *   layar 120Hz  → animasi 2× lebih cepat dari yang didesain
-   *   HP lambat    → animasi 2× lebih lambat, terasa berat
-   *   tab tak fokus → RAF di-throttle ~1fps, animasi membeku lalu melompat
-   *
-   * Rumusnya: faktor = 1 - (1 - lerp)^(dt / FRAME_ACUAN)
-   * Dengan FRAME_ACUAN = 16.67ms, hasilnya identik di semua framerate.
-   *
-   * ── CATATAN ──
-   * Konstanta ini SEMPAT hilang dari kode — komentarnya ada, nilainya tidak.
-   * Akibatnya animasi tilt melempar ReferenceError setiap frame dan mati
-   * total, tanpa terlihat di UI (error di dalam RAF hanya muncul di console).
-   */
-  const FRAME_ACUAN = 1000 / 60;   // 16.67 ms
-
   // Hormati preferensi pengguna — dibaca sekali, dipantau perubahannya
   const mediaGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
   let kurangiGerak = mediaGerak.matches;
   mediaGerak.addEventListener('change', (e) => {
     kurangiGerak = e.matches;
-    // (partikel dihapus — latar sekarang grid statis)
   });
 
   // ══ Utilitas ═════════════════════════════════════════════════════════════
@@ -172,7 +123,7 @@
   /** Getar kartu saat ada galat. Kelas dilepas setelah animasi selesai
    *  supaya bisa dipicu lagi (kalau tidak, animasi kedua tidak jalan). */
   function getar(kartu) {
-    if (kurangiGerak || !kartu) return;
+    if (kurangiGerak || navigator.connection?.saveData || !kartu) return;
     kartu.classList.remove('is-goyang');
     void kartu.offsetWidth;   // paksa reflow — satu-satunya di luar RAF loop
     kartu.classList.add('is-goyang');
@@ -190,170 +141,86 @@
     tombol.setAttribute('aria-busy', memuat ? 'true' : 'false');
   }
 
-  // ── PANEL YANG TIDAK MEMAKAI JUDUL KARTU ────────────────────────────────────
-  //
-  // ── MASALAH YANG DIPERBAIKI ─────────────────────────────────────────────────
-  // Kartu punya judul tetap di atas ("Sign in" + "Sign in to your account")
-  // yang TIDAK ikut berubah saat panel berganti. Saat pengguna membuka panel
-  // pemulihan sandi, kartu menampilkan DUA judul bertumpuk:
-  //
-  //   ┌──────────────────────────────┐
-  //   │         Sign in              │  ← judul kartu (tidak berubah)
-  //   │   Sign in to your account    │
-  //   │                              │
-  //   │  Pemulihan sandi             │  ← judul panel
-  //   │  Masukkan email terdaftar…   │
-  //   │  Email  [___________]        │
-  //
-  // Pengguna tidak yakin sedang di halaman apa: judul terbesar bilang "Sign in",
-  // sementara isinya form reset sandi. Halaman korporat (Stripe, Linear) TIDAK
-  // pernah menaruh judul halaman lain di atas form — judul harus mencerminkan
-  // aksi yang sedang dilakukan.
-  //
-  // ── KENAPA DISEMBUNYIKAN, BUKAN DIUBAH TEKSNYA ──────────────────────────────
-  // Mengubah teks berarti dua sumber kebenaran: judul di HTML dan teks
-  // pengganti di JS. Kalau salah satu diubah, yang lain tertinggal. Panel
-  // sudah punya judulnya sendiri (`h2.auth-panel-title`) — jadi yang perlu
-  // dilakukan hanyalah menyembunyikan judul kartu saat panel itu aktif.
-  //
-  // Panel yang tetap memakai judul kartu: 'masuk' (judulnya memang "Sign in").
-  const PANEL_TANPA_JUDUL_KARTU = new Set(['lupa', 'lupa-selesai', 'sukses', 'gagal']);
+  const kartu = $('#card');
+  // A delayed redirect and a form submission must never race each other.
+  const sedangMasuk = () => Boolean(kartu?.querySelector('[aria-busy="true"]'));
 
   function pindahPanel(nama) {
-    document.querySelectorAll('.auth-panel').forEach((p) => {
-      p.classList.toggle('is-active', p.dataset.panel === nama);
-    });
-
-    // Judul kartu disembunyikan saat panel punya judulnya sendiri.
-    const head = document.querySelector('.auth-head');
-    if (head) head.hidden = PANEL_TANPA_JUDUL_KARTU.has(nama);
-  }
-
-  // ══ Kartu 3D mengikuti kursor ════════════════════════════════════════════
-
-  const scene = $('#scene');
-  const kartu = $('#card');
-
-  // Nilai saat ini & target. Interpolasi bertahap (lerp) menuju target
-  // membuat gerakan terasa "berat" dan tidak pernah melompat — inilah
-  // pengganti spring tanpa library.
-  const tilt = { rx: 0, ry: 0, ty: 0, trx: 0, try_: 0, tty: 0 };
-  let rafTilt = null;
-  let tiltAktif = false;
-  let waktuFrameLalu = 0;
-
-  function terapkanTilt(waktuSekarang) {
-    // ── Delta-time: animasi berbasis WAKTU, bukan frame ────────────────────
-    //
-    // Masalah yang diperbaiki: lerp `nilai += selisih * 0.12` dihitung PER
-    // FRAME. Akibatnya durasi animasi berubah-ubah tergantung perangkat:
-    //
-    //   layar 120Hz  → 2× lebih cepat dari yang didesain
-    //   HP lambat    → 2× lebih lambat, terasa berat
-    //   tab tak fokus→ RAF di-throttle ~1fps, animasi membeku lalu melompat
-    //
-    // Terukur: pada 10fps, sisa kemiringan setelah 1,7 detik = 0,24° —
-    // seharusnya sudah berhenti di bawah 0,01°.
-    //
-    // Perbaikan: hitung faktor lerp dari waktu yang benar-benar berlalu.
-    //   faktor = 1 - (1 - lerp)^(dt / frame_acuan)
-    //
-    // Hasilnya identik di semua framerate — inilah cara animasi yang benar.
-    const dt = waktuFrameLalu ? Math.min(waktuSekarang - waktuFrameLalu, 100) : FRAME_ACUAN;
-    waktuFrameLalu = waktuSekarang;
-
-    // Batasi dt maksimum 100ms. Kalau tab sempat tidak aktif, dt bisa
-    // ribuan milidetik — tanpa batas ini, faktor menjadi ~1 dan kartu
-    // MELOMPAT ke posisi akhir alih-alih bergerak halus.
-    const faktor = 1 - Math.pow(1 - KONFIG.tilt.lerp, dt / FRAME_ACUAN);
-
-    // Selisih kecil → berhenti. Tanpa ambang, loop berjalan selamanya
-    // mengejar nilai yang perbedaannya sudah tidak terlihat.
-    const dx = tilt.trx - tilt.rx;
-    const dy = tilt.try_ - tilt.ry;
-    const dz = tilt.tty - tilt.ty;
-
-    if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01 && Math.abs(dz) < 0.05) {
-      tilt.rx = tilt.trx; tilt.ry = tilt.try_; tilt.ty = tilt.tty;
-      kartu.style.setProperty('--rx', `${tilt.rx.toFixed(3)}deg`);
-      kartu.style.setProperty('--ry', `${tilt.ry.toFixed(3)}deg`);
-      kartu.style.setProperty('--ty', `${tilt.ty.toFixed(2)}px`);
-      rafTilt = null;
-      waktuFrameLalu = 0;   // reset supaya frame berikutnya mulai bersih
-      return;
+    const aktif = document.querySelector(`.auth-panel[data-panel="${nama}"]`);
+    if (!aktif) return;
+    for (const panel of document.querySelectorAll('.auth-panel')) {
+      panel.classList.toggle('is-active', panel === aktif);
     }
-
-    tilt.rx += dx * faktor;
-    tilt.ry += dy * faktor;
-    tilt.ty += dz * faktor;
-
-    kartu.style.setProperty('--rx', `${tilt.rx.toFixed(3)}deg`);
-    kartu.style.setProperty('--ry', `${tilt.ry.toFixed(3)}deg`);
-    kartu.style.setProperty('--ty', `${tilt.ty.toFixed(2)}px`);
-
-    rafTilt = requestAnimationFrame(terapkanTilt);
-  }
-
-  function jadwalkanTilt() {
-    // Reset penanda waktu supaya frame pertama memakai dt acuan (16,67ms),
-    // bukan selisih dari animasi sebelumnya yang sudah lama berhenti.
-    if (rafTilt === null) {
-      waktuFrameLalu = 0;
-      rafTilt = requestAnimationFrame(terapkanTilt);
+    const utama = nama === 'masuk' || nama === 'daftar';
+    for (const bagian of document.querySelectorAll('.auth-head, .auth-foot')) bagian.hidden = !utama;
+    const judul = utama ? $('#authTitle') : aktif.querySelector('h2');
+    if (judul) {
+      judul.tabIndex = -1;
+      judul.focus();
     }
   }
 
-  function onPointerMove(e) {
-    if (!tiltAktif || kurangiGerak || !kartu) return;
 
-    const rect = kartu.getBoundingClientRect();
-    // Posisi relatif: -1 … 1 dari tengah kartu
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const nx = Math.max(0, Math.min(1, px)) * 2 - 1;
-    const ny = Math.max(0, Math.min(1, py)) * 2 - 1;
+  // Hanya respons autentikasi yang boleh memasok rincian. OAuth membawa kode saja.
+  function tampilkanBatas(hasil) {
+    const { error, pembatasan } = hasil ?? {};
+    const sementara = error === 'akun_ditangguhkan';
+    if ((!sementara && error !== 'akun_diblokir') || !$('#limitTitle')) return false;
+    const detail = pembatasan?.kode === error ? pembatasan : {};
+    const akhir = new Date(detail.berakhir_pada);
+    const bertanggal = sementara && Number.isFinite(detail.berakhir_pada)
+      && detail.berakhir_pada > 0 && Number.isFinite(akhir.getTime());
+    const rujukan = String(detail.rujukan || '').slice(0, 64);
+    const banding = sementara && detail.bisa_banding !== false;
 
-    tilt.try_ = nx * KONFIG.tilt.maksDerajat;     // rotasi sumbu Y dari gerak X
-    tilt.trx = -ny * KONFIG.tilt.maksDerajat;     // rotasi sumbu X dari gerak Y
-    tilt.tty = -ny * KONFIG.tilt.maksGeser;
-
-    // Posisi kursor untuk sorot cahaya (dalam persen, untuk CSS)
-    kartu.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-    kartu.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-
-    jadwalkanTilt();
+    $('#limitTitle').textContent = sementara ? 'Akun ditangguhkan' : 'Akun diblokir';
+    $('#limitCopy').textContent = sementara
+      ? (bertanggal ? 'Anda bisa masuk lagi setelah masa penangguhan berakhir.'
+        : 'Akses masuk dihentikan sementara. Hubungi kami dari email terdaftar untuk memeriksa status akun.')
+      : 'Akses ke akun ini telah dihentikan secara permanen.';
+    $('#limitReason').hidden = !detail.alasan;
+    $('#limitReason').textContent = String(detail.alasan || '').slice(0, 500);
+    $('#limitDetails').hidden = !bertanggal && !rujukan;
+    $('#limitExpiry').hidden = !bertanggal;
+    const waktu = $('#limitExpiry time');
+    waktu.textContent = '';
+    waktu.removeAttribute('datetime');
+    if (bertanggal) {
+      waktu.dateTime = akhir.toISOString();
+      waktu.textContent = akhir.toLocaleString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+      });
+    }
+    $('#limitRef').hidden = !rujukan;
+    $('#limitRef dd').textContent = rujukan;
+    const aksi = $('#limitAction');
+    const subjek = 'Peninjauan akun VIVASTIC ' + rujukan.replace(/[^a-z0-9-]/gi, '');
+    aksi.href = banding ? 'mailto:vivastic.id@gmail.com?subject=' + encodeURIComponent(subjek.trim()) : '/syarat#larangan';
+    aksi.textContent = banding ? 'Minta peninjauan' : 'Baca ketentuan';
+    sandiMasuk = emailMasuk = '';
+    for (const el of kartu.querySelectorAll('input[type=password], [name^=password], [data-otp]')) {
+      el.value = '';
+      el.classList.remove('is-terisi');
+    }
+    sembunyikanSaranDaftar();
+    pesan(msgMasuk, '');
+    pesan(msgTotp, '');
+    pindahPanel('status-akun');
+    return true;
   }
 
-  function onPointerEnter() {
-    if (kurangiGerak || !kartu) return;
-    tiltAktif = true;
-    kartu.classList.add('is-menempel');
-  }
-
-  function onPointerLeave() {
-    tiltAktif = false;
-    if (!kartu) return;
-    kartu.classList.remove('is-menempel');
-    // Kembali datar dengan lembut
-    tilt.trx = 0; tilt.try_ = 0; tilt.tty = 0;
-    jadwalkanTilt();
-  }
-
-  function pasangTilt() {
-    // Di perangkat sentuh tidak ada kursor — lewati sepenuhnya.
-    // `matchMedia('(hover: hover)')` lebih andal daripada mendeteksi UA.
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    if (!scene || !kartu) return;
-
-    scene.addEventListener('pointerenter', onPointerEnter);
-    scene.addEventListener('pointermove', onPointerMove, { passive: true });
-    scene.addEventListener('pointerleave', onPointerLeave);
-  }
-
-  // ══ Input OTP ════════════════════════════════════════════════════════════
+  $('#limitBack')?.addEventListener('click', () => {
+    pindahPanel(formMasuk ? 'masuk' : 'daftar');
+    if (turnstileWidgetId !== null && window.turnstile) {
+      turnstileToken = '';
+      window.turnstile.reset(turnstileWidgetId);
+    }
+    const email = $('#inpEmailMasuk') ?? $('#inpEmail');
+    email?.select();
+  });
 
   function pasangOtp() {
-    const sel = Array.from(document.querySelectorAll('.auth-otp-cell'));
+    const sel = Array.from(document.querySelectorAll('[data-otp]'));
     if (!sel.length) return;
 
     // Timer auto-submit. Disimpan di luar loop supaya bisa dibatalkan:
@@ -372,8 +239,14 @@
     };
 
     sel.forEach((s, i) => {
-      // Hanya terima angka — tempel teks dari SMS/authenticator sering
-      // berisi spasi atau tanda hubung; bersihkan dulu.
+      s.addEventListener('paste', event => {
+        const digit = event.clipboardData?.getData('text').replace(/\D/g, '');
+        if (!digit) return;
+        event.preventDefault();
+        s.value = digit;
+        s.dispatchEvent(new Event('input'));
+      });
+
       s.addEventListener('input', () => {
         const bersih = s.value.replace(/\D/g, '');
         if (bersih.length > 1) {
@@ -400,7 +273,10 @@
         if (KONFIG.otp.kirimOtomatis && nilai().length === sel.length) {
           clearTimeout(timerKirim);
           timerKirim = setTimeout(() => {
-            document.getElementById('formTotp')?.requestSubmit();
+            const form = $('#formTotp');
+            if (form?.closest('.is-active') && nilai().length === sel.length && !$('#btnTotp')?.disabled) {
+              form.requestSubmit();
+            }
           }, 280);
         }
       });
@@ -465,83 +341,40 @@
   let turnstileWidgetId = null;
   let turnstileToken = '';
 
-  /** Muat skrip Turnstile SEKALI.
-   *
-   *  ── BUG YANG DIPERBAIKI DI SINI ──────────────────────────────────────────
-   *  Halaman (sign-in.html, sign-up.html) SUDAH memuat api.js lewat tag
-   *  `<script>` di HTML. Fungsi ini dulu memuatnya LAGI dengan src yang sama
-   *  persis, karena ia hanya mencari `script[data-turnstile]` — penanda yang
-   *  hanya dipasang oleh fungsi ini sendiri, bukan oleh tag di HTML.
-   *
-   *  Akibatnya Cloudflare memuat library DUA KALI dan mencatat:
-   *    "[Cloudflare Turnstile] Turnstile already has been loaded.
-   *     Was Turnstile imported multiple times?"
-   *  lalu widget gagal render dengan error 110200 dan token tidak pernah
-   *  terbit. Form tersangkut: server menolak karena token kosong.
-   *
-   *  ── PERBAIKANNYA: CARI LEBIH LUAS ────────────────────────────────────────
-   *  Sekarang ia mencari SEMUA script yang menunjuk ke api.js Turnstile —
-   *  baik yang dipasang HTML maupun oleh fungsi ini. Kalau sudah ada, ia
-   *  menunggu script itu selesai dimuat alih-alih menambah yang baru.
-   *
-   *  ── KENAPA TIDAK MENGHAPUS TAG DARI HTML ────────────────────────────────
-   *  Memuat lewat HTML lebih cepat: browser menemukan script saat mem-parsing
-   *  halaman, bukan setelah JavaScript jalan. Itu berarti verifikasi mulai
-   *  lebih awal dan pengguna menunggu lebih singkat. */
+  // The verification gate and auth form share one script. A blocked request
+  // may have already failed before this deferred script runs.
+  let pemuatanTurnstile;
   function muatTurnstile() {
-    return new Promise((resolve, reject) => {
-      if (window.turnstile) return resolve();
-
-      // Cari script Turnstile yang SUDAH ada — dari HTML maupun dari fungsi
-      // ini. Memakai selector atribut supaya keduanya tertangkap.
+    if (window.turnstile) return Promise.resolve();
+    if (pemuatanTurnstile) return pemuatanTurnstile;
+    pemuatanTurnstile = new Promise(resolve => {
       const ada = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
-      if (ada) {
-        // Kalau scriptnya sudah selesai dimuat tapi window.turnstile belum ada,
-        // berarti gagal. Kalau masih dimuat, tunggu.
-        if (ada.dataset.selesai === '1') {
-          // Sudah selesai tapi turnstile tidak ada → gagal.
-          if (window.turnstile) return resolve();
-          return reject(new Error('gagal_muat'));
-        }
-        ada.addEventListener('load', () => { ada.dataset.selesai = '1'; resolve(); }, { once: true });
-        ada.addEventListener('error', () => reject(new Error('gagal_muat')), { once: true });
-        return;
+      const script = ada || document.createElement('script');
+      const selesai = () => {
+        clearTimeout(timer);
+        script.removeEventListener('load', selesai);
+        script.removeEventListener('error', selesai);
+        window.removeEventListener('load', selesai);
+        resolve();
+      };
+      const timer = setTimeout(selesai, 6000);
+      script.addEventListener('load', selesai);
+      script.addEventListener('error', selesai);
+      if (!ada) {
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        document.head.appendChild(script);
+      } else if (document.readyState === 'complete') {
+        selesai();
+      } else {
+        window.addEventListener('load', selesai);
       }
-
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      s.async = true;
-      s.defer = true;
-      s.addEventListener('load', () => { s.dataset.selesai = '1'; resolve(); }, { once: true });
-      s.addEventListener('error', () => reject(new Error('gagal_muat')), { once: true });
-      document.head.appendChild(s);
     });
+    return pemuatanTurnstile;
   }
 
-  /**
-   * Tunggu sampai widget Turnstile menghasilkan token.
-   *
-   * ── BUG YANG DIPERBAIKI ─────────────────────────────────────────────────────
-   * Sebelumnya kode memanggil `siapkanTurnstile()` lalu LANGSUNG mengirim
-   * request. Tapi widget Turnstile butuh waktu untuk menyelesaikan tantangan
-   * dan memanggil callback yang mengisi `turnstileToken` — jadi request
-   * berangkat dengan token KOSONG, dan server menolaknya dengan
-   * 'token_kosong' ('Selesaikan verifikasi keamanan dulu').
-   *
-   * Gejalanya membingungkan: pengguna sudah mengisi token akses dengan benar,
-   * tapi ditolak dengan pesan yang menyuruh "selesaikan verifikasi keamanan"
-   * padahal tidak ada yang terlihat perlu diselesaikan.
-   *
-   * ── CARA KERJA ──────────────────────────────────────────────────────────────
-   * Polling `turnstileToken` setiap 100ms sampai terisi atau timeout.
-   * Timeout PENTING: kalau Cloudflare tidak terjangkau (iklan pemblokir,
-   * jaringan perusahaan), kita tidak boleh menggantung selamanya — pengguna
-   * harus dapat respons, meski itu pesan galat.
-   *
-   * @param {number} timeoutMs - batas tunggu
-   * @returns {Promise<string>} token, atau string kosong kalau timeout
-   */
   function tungguTokenTurnstile(timeoutMs = 8000) {
+    if (turnstileWidgetId === null) return Promise.resolve('');
     return new Promise((resolve) => {
       if (turnstileToken) return resolve(turnstileToken);
 
@@ -555,49 +388,8 @@
     });
   }
 
-  /** Siapkan widget Turnstile di slot yang tersedia.
-   *
-   *  ── PERUBAHAN: WIDGET SELALU TERLIHAT, TOMBOL SIGN IN MENUNGGU ────────────
-   *
-   *  Sebelumnya widget memakai `appearance: 'interaction-only'` — ia hanya
-   *  muncul kalau Cloudflare mendeteksi perlu tantangan. Akibatnya:
-   *
-   *    • Pengguna tidak melihat apa pun, dan tidak tahu ada verifikasi
-   *    • Sulit dipastikan widget benar-benar bekerja
-   *    • Tombol Sign in aktif sebelum verifikasi selesai, jadi klik pertama
-   *      sering gagal dengan 'token_kosong' dari server
-   *
-   *  Sekarang `appearance: 'always'` — widget terlihat di bawah kolom sandi,
-   *  dan tombol Sign in DITAHAN sampai verifikasi selesai. Pengguna melihat
-   *  jelas apa yang sedang terjadi.
-   *
-   *  ── KENAPA TOMBOL DITAHAN, BUKAN DIBIARKAN AKTIF ──────────────────────────
-   *  Kalau tombol aktif tapi token belum ada, pengguna mengklik → menunggu
-   *  8 detik → gagal. Itu pengalaman yang buruk dan terasa seperti bug.
-   *  Menahan tombol dengan label yang jelas lebih jujur: pengguna tahu harus
-   *  menunggu, bukan menebak kenapa gagal.
-   *
-   *  ── KALAU TURNSTILE GAGAL DIMUAT ─────────────────────────────────────────
-   *  Tombol TIDAK dikunci selamanya. Kalau Cloudflare tidak terjangkau
-   *  (iklan pemblokir, jaringan perusahaan), tombol dibuka kembali setelah
-   *  batas waktu — server tetap punya pertahanan sendiri (rate limit).
-   *  Lebih baik pengguna bisa mencoba daripada terkunci total. */
+  // The server verifies every challenge. Don't wait for an absent widget.
   async function siapkanTurnstile() {
-    // ── SLOT BISA BERBEDA NAMA DI SETIAP HALAMAN ─────────────────────────────
-    //
-    // Sebelumnya fungsi ini HANYA mencari `#turnstileSlot` — dan halaman
-    // daftar memakai `#turnstileSlotDaftar`. Akibatnya widget tidak pernah
-    // dirender di halaman daftar: slot tidak ditemukan → fungsi keluar lebih
-    // awal → `tungguTokenTurnstile(8000)` menunggu 8 detik penuh untuk token
-    // yang tidak akan pernah datang → form tersangkut di "Mengirim…" dan
-    // tidak ada request API sama sekali.
-    //
-    // Gejalanya sangat menyesatkan: pesannya "Mengirim…" (seolah request
-    // sedang berjalan), padahal tidak ada request apa pun.
-    //
-    // Sekarang fungsi mencari slot PERTAMA yang ada dari daftar kandidat.
-    // Setiap halaman cukup memakai salah satu id ini; halaman yang tidak
-    // punya slot Turnstile (mis. panel 2FA) tidak terpengaruh.
     const slot = $('#turnstileSlot') ?? $('#turnstileSlotDaftar') ?? $('#turnstileSlotLupa');
     if (!slot || turnstileWidgetId !== null) return;
 
@@ -611,7 +403,7 @@
 
     try {
       await muatTurnstile();
-      if (!window.turnstile) {
+      if (turnstileWidgetId !== null || !window.turnstile) {
         // Script gagal dimuat (iklan pemblokir, jaringan). Keluar senyap —
         // tombol TIDAK ditahan di frontend, jadi tidak ada yang perlu dibuka.
         // Backend tetap menilai token (yang akan kosong) dan menolak dengan
@@ -646,7 +438,7 @@
         //
         // Ambang 350px dipilih dari hitungan: 350 − 24 (main) − 24 (kartu)
         // = 302px, tepat di atas lantai 300px. Di bawah itu → compact.
-        size: window.innerWidth < 350 ? 'compact' : 'flexible',
+        size: slot.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
         // ── WIDGET TERLIHAT, TAPI TIDAK MENGHALANGI ───────────────────────────
         // 'always' supaya pengguna melihat verifikasi sedang berjalan.
         // Tapi tombol Sign in TIDAK ditahan — lihat catatan di bawah.
@@ -714,6 +506,7 @@
 
   formMasuk?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sedangMasuk()) return;
 
     const email = $('#inpEmailMasuk')?.value?.trim() ?? '';
     const sandi = $('#inpSandi')?.value ?? '';
@@ -759,6 +552,7 @@
       });
 
       if (!hasil.ok) {
+        if (tampilkanBatas(hasil.isi)) return;
         // ── AKUN TIDAK DITEMUKAN: PESAN + JALAN KELUAR ────────────────────────
         //
         // ── KENAPA DIBEDAKAN DARI "SANDI SALAH" ─────────────────────────────
@@ -782,19 +576,9 @@
           // Tanpa ini pengguna hanya tahu gagal, tidak tahu harus apa.
           tampilkanSaranDaftar(email);
           getar(kartu);
-          // ── AUTO-REDIRECT KE SIGN UP SETELAH 2 DETIK ──────────────
-          // Pola Clerk: "Couldn't find your account" → langsung tawarkan
-          // daftar. Pengguna tidak perlu mencari tombol — sistem yang
-          // mengalihkan. Email sudah dibawa ke query string supaya tidak
-          // perlu mengetik ulang.
-          if (hasil.isi?.saran === 'daftar' && email) {
-            setTimeout(() => {
-              window.location.href = '/sign-up?email=' + encodeURIComponent(email);
-            }, 2000);
-          }
           if (turnstileWidgetId !== null && window.turnstile) {
-            window.turnstile.reset(turnstileWidgetId);
             turnstileToken = '';
+            window.turnstile.reset(turnstileWidgetId);
           }
           return;
         }
@@ -834,8 +618,8 @@
           }
 
           if (turnstileWidgetId !== null && window.turnstile) {
-            window.turnstile.reset(turnstileWidgetId);
             turnstileToken = '';
+            window.turnstile.reset(turnstileWidgetId);
           }
           return;
         }
@@ -847,8 +631,8 @@
         // Token Turnstile sekali pakai — reset supaya percobaan berikutnya
         // mendapat yang baru.
         if (turnstileWidgetId !== null && window.turnstile) {
-          window.turnstile.reset(turnstileWidgetId);
           turnstileToken = '';
+          window.turnstile.reset(turnstileWidgetId);
         }
         return;
       }
@@ -904,8 +688,8 @@
 
   formTotp?.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    const kode = Array.from(document.querySelectorAll('.auth-otp-cell'))
+    if (btnTotp.disabled) return;
+    const kode = Array.from(document.querySelectorAll('[data-otp]'))
       .map((s) => s.value)
       .join('');
 
@@ -929,6 +713,7 @@
       });
 
       if (!hasil.ok) {
+        if (tampilkanBatas(hasil.isi)) return;
         const kodeGalat = hasil.isi?.error;
 
         // ── STATUS AKUN: KEMBALI KE PANEL MASUK, BUKAN TETAP DI TOTP ────────
@@ -957,11 +742,11 @@
 
         pesan(msgTotp, pesanGalat(hasil, 'Kode tidak valid.'), 'galat');
         getar(kartu);
-        document.querySelectorAll('.auth-otp-cell').forEach((s) => {
+        document.querySelectorAll('[data-otp]').forEach((s) => {
           s.value = '';
           s.classList.remove('is-terisi');
         });
-        document.querySelector('.auth-otp-cell')?.focus();
+        document.querySelector('[data-otp]')?.focus();
         return;
       }
 
@@ -983,7 +768,10 @@
     pesan(msgTotp, '');
     // Bersihkan sandi tersimpan saat pengguna membatalkan.
     sandiMasuk = '';
+    formTotp.reset();
+    formTotp.querySelectorAll('[data-otp]').forEach(input => input.classList.remove('is-terisi'));
     pindahPanel('masuk');
+    $('#inpSandi')?.focus();
   });
 
   // ══ Alur: LUPA SANDI ═════════════════════════════════════════════════════
@@ -1014,11 +802,10 @@
   // bawaan peramban tetap bekerja.
   const linkLupa = $('#linkLupaSandi');
   if (linkLupa) {
+    linkLupa.href = tujuanAkun('/lupa-sandi');
     linkLupa.addEventListener('click', () => {
       const email = $('#inpEmailMasuk')?.value?.trim();
-      if (email) {
-        linkLupa.href = `/lupa-sandi?email=${encodeURIComponent(email)}`;
-      }
+      linkLupa.href = tujuanAkun('/lupa-sandi', email);
     });
   }
 
@@ -1098,6 +885,7 @@
 
   formDaftar?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sedangMasuk()) return;
 
     // Field sign up murni: nama, email, perusahaan (opsional), sandi.
     // Field lead (anggaran, urgensi, pesan) TIDAK ada di sini — itu pertanyaan
@@ -1122,7 +910,9 @@
     // Sandi minimal 12 karakter — sama dengan aturan server (NIST SP 800-63B).
     // Memeriksa di klien menghemat perjalanan ke server untuk kesalahan yang
     // bisa diketahui sekarang.
-    if (sandi.length < 12) return gagal('Sandi minimal 12 karakter.', '#inpSandiDaftar');
+    if (sandi.length < 12 || sandi.length > 200) return gagal('Gunakan 12–200 karakter.', '#inpSandiDaftar');
+    if (/^\d+$/.test(sandi)) return gagal('Sandi tidak boleh hanya berisi angka.', '#inpSandiDaftar');
+    if (/^(.)\1+$/.test(sandi)) return gagal('Jangan ulangi satu karakter saja.', '#inpSandiDaftar');
 
     // Konfirmasi sandi — harus cocok dengan field sandi (pola Clerk/Auth0).
     if (konfirmasi !== sandi) return gagal('Konfirmasi sandi tidak cocok.', '#inpSandiKonfirmasi');
@@ -1151,6 +941,7 @@
       });
 
       if (!hasil.ok) {
+        if (tampilkanBatas(hasil.isi)) return;
         // ── EMAIL SUDAH TERDAFTAR: PESAN + JALAN KELUAR ────────────────────
         //
         // ── KENAPA DIBEDAKAN ──────────────────────────────────────────────
@@ -1172,8 +963,8 @@
           tampilkanSaranMasuk(email);
           getar(kartu);
           if (turnstileWidgetId !== null && window.turnstile) {
-            window.turnstile.reset(turnstileWidgetId);
             turnstileToken = '';
+            window.turnstile.reset(turnstileWidgetId);
           }
           return;
         }
@@ -1181,6 +972,10 @@
         // Kegagalan lain (validasi, rate limit, Turnstile) → pesan biasa.
         sembunyikanSaranMasuk();
         pesan(msgDaftar, pesanGalat(hasil, 'Gagal mengirim. Coba lagi.'), 'galat');
+        if (turnstileWidgetId !== null && window.turnstile) {
+          turnstileToken = '';
+          window.turnstile.reset(turnstileWidgetId);
+        }
         getar(kartu);
         return;
       }
@@ -1190,35 +985,9 @@
 
       pesan(msgDaftar, '');
       pindahPanel('daftar-selesai');
-
-      // ── ALIHKAN KE HALAMAN MASUK SETELAH 2,2 DETIK ────────────────────────
-      //
-      // ── KENAPA TIDAK LANGSUNG MASUK ───────────────────────────────────────
-      // Banyak pengguna mengira harus menunggu email verifikasi setelah
-      // mendaftar. Membiarkan mereka di halaman "berhasil" tanpa tindakan
-      // membuat sebagian menutup tab dan tidak pernah masuk.
-      //
-      // Mengalihkan ke halaman masuk membuat mereka LANGSUNG mencoba — dan
-      // karena itu berhasil, mereka tahu akunnya sudah aktif.
-      //
-      // ── KENAPA 2,2 DETIK ──────────────────────────────────────────────────
-      // Cukup untuk membaca judul + subjudul di panel selesai, tidak cukup
-      // membuat pengguna menunggu. Kalau terlalu cepat (< 1,5 detik), panel
-      // selesai tidak sempat terbaca dan terasa seperti lompatan tanpa alasan.
-      //
-      // ── EMAIL DIBERI LEWAT QUERY STRING ──────────────────────────────────
-      // Supaya pengguna tidak perlu mengetik ulang emailnya. Yang dilewatkan
-      // HANYA email — tidak ada sandi, tidak ada token. Email bukan rahasia
-      // (pengguna sendiri yang mengetiknya), dan halaman masuk akan
-      // memvalidasinya lagi saat submit.
-      if (!kurangiGerak) {
-        // `lanjut` diteruskan supaya pengguna yang mendaftar di tengah alur
-        // pembelian kembali ke halaman harga setelah masuk — bukan ke beranda.
-        const lanjut = tujuanLanjut();
-        const tujuan = `/sign-in?email=${encodeURIComponent(email)}`
-          + (lanjut ? `&lanjut=${encodeURIComponent(lanjut)}` : '');
-        setTimeout(() => { window.location.href = tujuan; }, 2200);
-      }
+      const tujuan = tujuanAkun('/sign-in', email);
+      $('#btnKembaliMasuk').href = tujuan;
+      if (!kurangiGerak) timerAlih = setTimeout(() => { window.location.href = tujuan; }, 2200);
     } catch (err) {
       pesan(msgDaftar, err?.name === 'AbortError'
         ? 'Server tidak merespons.'
@@ -1240,9 +1009,6 @@
     inp.focus();
   });
 
-  $('#btnKembaliMasuk')?.addEventListener('click', () => {
-    window.location.href = '/sign-in';
-  });
 
   // ══ Selesai ══════════════════════════════════════════════════════════════
 
@@ -1271,34 +1037,32 @@
    * '//host' ditolak karena browser memperlakukannya sebagai absolut.
    */
   function tujuanLanjut() {
-    let nilai;
-    try {
-      nilai = new URLSearchParams(location.search).get('lanjut');
-    } catch {
-      return null;
-    }
-    if (!nilai) return null;
+    const nilai = new URLSearchParams(location.search).get('lanjut');
+    if (!nilai || nilai.length > 300 || !nilai.startsWith('/') || nilai.startsWith('//')) return null;
+    if (/[\\\u0000-\u001f\u007f]/.test(nilai)) return null;
+    return nilai;
+  }
 
-    const s = String(nilai);
-    if (!s.startsWith('/')) return null;
-    if (s.startsWith('//')) return null;
-    if (s.includes('\\')) return null;
-    // Batasi panjangnya — URL yang wajar tidak sepanjang ini.
-    return s.slice(0, 300);
+  function tujuanAkun(path, email) {
+    const tujuan = new URL(path, location.origin);
+    if (email) tujuan.searchParams.set('email', email);
+    const lanjut = tujuanLanjut();
+    if (lanjut) tujuan.searchParams.set('lanjut', lanjut);
+    return tujuan.pathname + tujuan.search;
   }
 
   function selesai(proyek, data) {
     if (proyek) proyekAktif = proyek;
-    const tujuan = tujuanLanjut() || data?.redirect || (proyek ? `/${proyek}` : '/home');
+    const tujuan = tujuanLanjut() || data?.redirect || (proyek ? `/${proyek}` : '/klien');
     const tautan = $('#btnGoProject');
-    if (tautan) tautan.href = tujuan;
-
-    const sub = $('#doneSub');
-    if (sub) {
-      const nama = proyek === 'mina' ? 'MINA' :
-                   proyek === 'spareparts' ? 'Spareparts Inventory' : proyek;
-      sub.textContent = `Mengalihkan ke ${nama}…`;
+    if (tautan) {
+      tautan.href = tujuan;
+      tautan.textContent = tujuan === '/klien' ? 'Buka proyek saya' : 'Lanjutkan';
     }
+    const sub = $('#doneSub');
+    if (sub) sub.textContent = kurangiGerak
+      ? 'Akun Anda siap digunakan. Anda juga bisa mengatur verifikasi dua langkah.'
+      : 'Sebentar, kami sedang membuka halaman Anda.';
 
     pindahPanel('done');
 
@@ -1505,6 +1269,7 @@
    * tanpa mengetik email. Browser yang memilih akun yang cocok.
    */
   $('#btnPasskey')?.addEventListener('click', async () => {
+    if (sedangMasuk()) return;
     const tombol = $('#btnPasskey');
 
     // ── Ambil simpul TEKS, bukan seluruh tombol ────────────────────────────
@@ -1529,6 +1294,7 @@
 
     if (tombol) {
       tombol.disabled = true;
+      tombol.setAttribute('aria-busy', 'true');
       if (spanTeks) spanTeks.textContent = 'Menunggu passkey…';
     }
 
@@ -1536,6 +1302,8 @@
     const pulihkan = () => {
       if (tombol) {
         tombol.disabled = false;
+        tombol.removeAttribute('aria-busy');
+        tombol.dispatchEvent(new Event('auth-idle'));
         if (spanTeks) spanTeks.textContent = teksAsli;
       }
     };
@@ -1616,6 +1384,7 @@
 
       if (!resSelesai.ok || !hasil.ok) {
         pulihkan();
+        if (tampilkanBatas(hasil)) return;
         pesan(msgToken, hasil.message || 'Passkey tidak dikenali. Gunakan cara lain.', 'galat');
         return;
       }
@@ -1646,21 +1415,7 @@
     }
   });
 
-  // ══ SSO (Google / Microsoft / Apple / GitHub) ════════════════════════════
-  //
-  // ── TOMBOL TERLIHAT TAPI NONAKTIF SAMPAI BACKEND SIAP ──────────────────────
-  // Backend BELUM punya endpoint OAuth (`/api/auth/google`, `/api/auth/github`,
-  // dst. tidak ada — sudah diverifikasi dengan grep). Mengaktifkan tombol
-  // sekarang = 404 = pengguna mengira situsnya rusak.
-  //
-  // ── KENAPA DITAMPILKAN, BUKAN DISEMBUNYIKAN ────────────────────────────────
-  // Menyembunyikan berarti pengunjung tidak tahu metode ini akan ada, dan
-  // halaman terasa lebih miskin dari yang sebenarnya. Menampilkannya redup
-  // dengan catatan "segera hadir" jujur pada dua sisi: bentuknya terlihat,
-  // dan tidak ada yang mengklik tombol mati.
-  //
-  // Ketika endpoint OAuth ditambahkan nanti, tombol menyala sendiri tanpa
-  // perlu mengubah HTML — cukup set flag di config server.
+  // Tampilkan hanya penyedia yang diaktifkan lewat /api/config.
   async function siapkanSso() {
     let aktif = { google: false, github: false, microsoft: false, apple: false, linkedin: false, sso: false };
     // Label tombol SSO disimpan di scope FUNGSI, bukan di dalam blok try —
@@ -1733,6 +1488,26 @@
     //
     // `id` adalah daftar: satu tombol per halaman, diproses dengan logika
     // yang sama. Kalau salah satu tidak ada di halaman itu, ia dilewati.
+    // Satu ketukan hanya membuka satu penyedia. Beri cetakan waktu singkat
+    // saat deteksi perangkat berjalan. Kembali dari IdP harus bisa memilih lagi.
+    let pilihan = null;
+    let timerPilihan;
+    function lepasPilihan() {
+      clearTimeout(timerPilihan);
+      if (!pilihan) return;
+      pilihan.removeAttribute('aria-busy');
+      pilihan.dispatchEvent(new Event('auth-idle'));
+      pilihan = null;
+    }
+    function mulaiPilihan(btn) {
+      pilihan = btn;
+      btn.setAttribute('aria-busy', 'true');
+      timerPilihan = setTimeout(lepasPilihan, 8000);
+      if (kurangiGerak || navigator.connection?.saveData) return Promise.resolve();
+      return new Promise(selesai => setTimeout(selesai, 210));
+    }
+    window.addEventListener('pagehide', lepasPilihan);
+
     const penyedia = [
       { id: ['#btnGoogle',    '#btnDaftarGoogle'],    url: '/api/auth/google',    siap: aktif.google },
       { id: ['#btnMicrosoft', '#btnDaftarMicrosoft'], url: '/api/auth/microsoft', siap: aktif.microsoft },
@@ -1752,6 +1527,8 @@
           btn.disabled = false;
           btn.removeAttribute('title');
           btn.addEventListener('click', async () => {
+            if (pilihan || sedangMasuk()) return;
+            const cetak = mulaiPilihan(btn);
             // ── SIMPAN DETEKSI PERANGKAT SEBELUM NAVIGASI ──────────────────
             //
             // ── KENAPA HARUS SEBELUM NAVIGASI ──────────────────────────────
@@ -1792,7 +1569,8 @@
             const tujuanAuth = new URL(p.url, location.origin);
             tujuanAuth.searchParams.set('flow', sel.startsWith('#btnDaftar') ? 'signup' : 'signin');
             if (lanjut) tujuanAuth.searchParams.set('lanjut', lanjut);
-            window.location.href = tujuanAuth.pathname + tujuanAuth.search;
+            await cetak;
+            if (pilihan === btn) window.location.href = tujuanAuth.pathname + tujuanAuth.search;
           });
         } else {
           // Belum dikonfigurasi → sembunyikan sepenuhnya.
@@ -1810,27 +1588,7 @@
       if (aktif.sso) {
         btnSso.disabled = false;
         btnSso.removeAttribute('title');
-        // Bawa tujuan kembali — sama seperti tombol provider lain.
-        btnSso.addEventListener('click', () => {
-          const lanjut = tujuanLanjut();
-          if (lanjut) {
-            window.location.href = `/api/auth/sso?lanjut=${encodeURIComponent(lanjut)}`;
-          }
-        });
-
-        // ── Label dari server, bukan hardcoded ───────────────────────────────
-        //
-        // Kalau organisasi memakai IdP yang dikenali pengguna (Okta, Azure AD),
-        // menyebut namanya lebih jelas daripada "SSO perusahaan". Label
-        // berasal dari /api/config (SSO_LABEL di env), jadi mengubahnya tidak
-        // perlu menyentuh HTML.
-        // ── Label dari server, KALAU diisi ─────────────────────────────────
-        //
-        // SSO_LABEL kosong → pakai teks bawaan HTML ("Masuk dengan SSO").
-        // SSO_LABEL diisi  → pakai itu, mis. "Masuk dengan Okta".
-        //
-        // Formatnya fleksibel: kalau nilainya sudah memuat "Masuk dengan",
-        // pakai apa adanya. Kalau hanya nama vendor, tambahkan awalan.
+        btnSso.hidden = false;
         if (labelSso) {
           const span = btnSso.querySelector('span');
           if (span) {
@@ -1839,22 +1597,15 @@
               : 'Masuk dengan ' + labelSso;
           }
         }
-
-        // ── Kirim email kalau sudah diisi ────────────────────────────────────
-        //
-        // login_hint membantu IdP memilih akun yang benar, dan dipakai server
-        // untuk memeriksa domain (kalau SSO dibatasi ke organisasi tertentu).
-        // Tanpa ini, pengguna dari domain lain akan diarahkan ke IdP yang
-        // pasti menolaknya.
-        btnSso.addEventListener('click', () => {
-          const email = ($('#inpEmailMasuk')?.value ?? '').trim();
-          const tujuan = email ? `/api/auth/sso?email=${encodeURIComponent(email)}` : '/api/auth/sso';
-          window.location.href = tujuan;
+        btnSso.addEventListener('click', async () => {
+          if (pilihan || sedangMasuk()) return;
+          await mulaiPilihan(btnSso);
+          if (pilihan !== btnSso) return;
+          const email = ($('#inpEmailMasuk') ?? $('#inpEmail'))?.value.trim();
+          window.location.href = tujuanAkun('/api/auth/sso', email);
         });
       } else {
-        // SSO TIDAK dimasukkan ke daftar catatan: ia punya tombolnya sendiri
-        // di bawah, jadi menyebutnya lagi di catatan sosial hanya mengulang.
-        btnSso.title = 'SSO perusahaan — akan tersedia';
+        btnSso.hidden = true;
       }
     }
 
@@ -2060,7 +1811,7 @@
         if (skeleton) skeleton.hidden = true;
         const detail = $('#secretDetail');
         if (detail) detail.open = true;
-        pesan(msg, hasil.isi?.qr_catatan ?? 'QR tidak tersedia — masukkan kode secara manual.', 'galat');
+        pesan(msg, hasil.isi?.qr_catatan ?? 'Kode QR tidak tersedia. Masukkan kode secara manual.', 'galat');
       }
 
       const sec = $('#secretText');
@@ -2138,7 +1889,7 @@
     if (!kodePemulihanSaatIni.length) return;
 
     const baris = [
-      'KODE PEMULIHAN — Area Klien',
+      'Kode pemulihan Area Klien',
       '='.repeat(40),
       '',
       'Simpan berkas ini di tempat aman. Setiap kode hanya bisa',
@@ -2253,18 +2004,6 @@
     // (partikel dihapus — tidak ada yang perlu dijeda saat tab tersembunyi)
   }
 
-  function onResize() {
-    // Partikel sudah dihapus — tidak ada kanvas yang perlu diukur ulang.
-    // Listener ini tetap ada karena tilt kartu 3D membaca ukuran viewport.
-  }
-
-  function bersihkan() {
-    // (partikel dihapus)
-    if (rafTilt !== null) { cancelAnimationFrame(rafTilt); rafTilt = null; }
-    document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('resize', onResize);
-  }
-
   // ══ Mulai ════════════════════════════════════════════════════════════════
 
   /**
@@ -2309,6 +2048,12 @@
       'Akun Anda dinonaktifkan sementara. Login diblokir. Hubungi dukungan untuk meninjau status akun.',
     akun_menunggu_hapus:
       'Akun Anda sedang menunggu penghapusan. Login diblokir. Hubungi dukungan untuk meminta pembatalan.',
+    akun_dibatasi:
+      'Akun Anda sedang dibatasi. Masuk tetap bisa, tetapi sebagian kemampuan ditahan.',
+    akun_ditangguhkan:
+      'Akun Anda ditangguhkan sementara. Masuk lewat email untuk melihat alasan dan tanggal berakhirnya.',
+    akun_diblokir:
+      'Akses akun ini dihentikan. Hubungi dukungan dengan email terdaftar bila perlu penjelasan.',
     ditolak_pengguna:
       '',   // pengguna sendiri yang membatalkan — tidak perlu pesan galat
     terlalu_banyak:
@@ -2334,7 +2079,7 @@
     // URL-nya TETAP dibersihkan di bawah.
     const teks = PESAN_GALAT_OAUTH[kode];
     const areaPesan = msgMasuk || msgDaftar;
-    if (teks) pesan(areaPesan, teks, 'galat');
+    if (!tampilkanBatas({ error: kode }) && typeof teks === 'string' && teks) pesan(areaPesan, teks, 'galat');
 
     // ── KENAPA URL SELALU DIBERSIHKAN ──
     // Tanpa ini, memuat ulang halaman menampilkan galat yang sama selamanya,
@@ -2451,7 +2196,7 @@
       const teks = btnProfil.querySelector('.auth-profil-teks');
       if (teks) {
         teks.textContent = profil.metode && profil.metode !== 'sandi'
-          ? `Lihat profil tersimpan · terakhir dengan ${namaMetode(profil.metode)}`
+          ? `Lihat profil tersimpan, terakhir masuk dengan ${namaMetode(profil.metode)}`
           : 'Lihat profil tersimpan';
       }
 
@@ -2692,7 +2437,8 @@
   }
 
   function init() {
-    pasangTilt();
+    const tautanAkun = $('.auth-foot-aksi a');
+    if (tautanAkun) tautanAkun.href = tujuanAkun(tautanAkun.pathname);
     pasangOtp();
     pasangEnrollment2fa();
     siapkanPasskey();
@@ -2771,46 +2517,14 @@
     });
 
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', onResize, { passive: true });
-    window.addEventListener('pagehide', bersihkan, { once: true });
-
-    // Fokuskan field pertama — hemat satu klik untuk pengguna keyboard.
-    // Di halaman daftar, field pertama adalah nama; di halaman masuk, email.
-    // Keduanya memakai ?. jadi aman kalau elemennya tidak ada.
-    // ── ISI EMAIL OTOMATIS DARI QUERY STRING ─────────────────────────────
-    // Dua arah pemakaian:
-    //   /masuk?email=...    → setelah berhasil daftar
-    //   /sign-up?email=...  → setelah gagal masuk karena akun tidak ditemukan
-    //
-    // Keduanya butuh perilaku yang sama: isi email, lalu fokuskan ke field
-    // berikutnya supaya pengguna tinggal melanjutkan.
-    //
-    // Hanya diisi kalau field-nya masih kosong — jangan menimpa apa yang
-    // sudah diketik pengguna.
-    try {
-      const dariUrl = new URLSearchParams(location.search).get('email');
-      if (dariUrl) {
-        // `#inpEmailMasuk` = halaman masuk, `#inpEmail` = halaman daftar.
-        // Sebelumnya hanya yang pertama dicari, jadi tautan dari halaman
-        // masuk ke halaman daftar tidak pernah mengisi emailnya — pengguna
-        // harus mengetik ulang, dan itu sumber salah ketik yang paling umum.
-        const inpMasuk = $('#inpEmailMasuk');
-        const inpDaftar = $('#inpEmail');
-
-        if (inpMasuk && !inpMasuk.value) {
-          inpMasuk.value = dariUrl;
-          // Fokuskan ke sandi, bukan email — emailnya sudah terisi.
-          $('#inpSandi')?.focus();
-        } else if (inpDaftar && !inpDaftar.value) {
-          inpDaftar.value = dariUrl;
-          // Fokuskan ke sandi juga: nama biasanya sudah terisi dari autofill,
-          // dan kalau belum, pengguna tetap melihatnya saat mengisi.
-          $('#inpSandiDaftar')?.focus();
-        }
-      }
-    } catch { /* URL tidak bisa dibaca — abaikan */ }
-
-    ($('#inpEmailMasuk') ?? $('#inpNama'))?.focus();
+    window.addEventListener('pagehide', batalkanAlih);
+    const email = $('#inpEmailMasuk') ?? $('#inpEmail');
+    const dariUrl = new URLSearchParams(location.search).get('email');
+    if (email && dariUrl && !email.value) email.value = dariUrl;
+    if (document.activeElement === document.body && matchMedia('(pointer: fine)').matches) {
+      const awal = $('#inpNama') ?? (email?.value ? $('#inpSandi') : email);
+      awal?.focus({ preventScroll: true });
+    }
 
     // ── TURNSTILE: RENDER SAAT HALAMAN DIMUAT ───────────────────────────────
     //

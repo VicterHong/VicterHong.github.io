@@ -104,7 +104,7 @@ function halamanTransisi({ kode, js, css, nonce }) {
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080a">
-<title>Menyiapkan akses — VIVASTIC</title>
+<title>Menyiapkan akses | VIVASTIC</title>
 <link rel="preload" href="${dasar}${css}" as="style">
 <link rel="stylesheet" href="${dasar}${css}">
 <style>

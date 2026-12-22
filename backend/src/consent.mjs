@@ -29,7 +29,7 @@ export const TERMS_VERSION = '1.0';
  * Teks syarat akses. Ditulis dalam bahasa yang bisa dipahami non-pengacara,
  * karena audiensnya engineering leader, bukan tim legal.
  */
-export const TERMS_TEXT = `SYARAT AKSES KONTEN TERKUNCI — Versi ${TERMS_VERSION}
+export const TERMS_TEXT = `SYARAT AKSES KONTEN TERKUNCI, versi ${TERMS_VERSION}
 
 Dengan membuka konten terkunci ini, Anda menyetujui:
 

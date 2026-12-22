@@ -165,46 +165,87 @@ function buatAvatarSvg(nama: string, ukuran: number): string {
 export interface Env {
   ENVIRONMENT: string;
   ASSETS: R2Bucket;
+  /** Menunjuk backend lain tanpa mengubah alamat produksi, mis. saat uji. */
+  BACKEND_URL?: string;
+  /** Bukti untuk backend bahwa permintaan melewati Worker ini. */
+  EDGE_KEY?: string;
 }
 
 const PAGES_URL = "https://portfolio-victer.pages.dev";
+const PAGES_HOST = new URL(PAGES_URL).hostname;
 
-// ── ALAMAT BACKEND: JANGAN DI-HARDCODE ────────────────────────────────────────
+// ── ALAMAT BACKEND ───────────────────────────────────────────────────────────
 //
-// KEJADIAN NYATA (16 Okt 2026): alamat di bawah dulu hardcoded ke quick tunnel
-// yang sudah MATI. Semua /api/* (gate Turnstile, token, media) menjawab 530
-// "Origin DNS error" — pengunjung TIDAK BISA melewati gate karena verifikasi
-// Turnstile selalu gagal. Cloudflare Worker tetap hidup, jadi tidak ada alarm.
-//
-// Quick tunnel berganti URL setiap restart. Sumber kebenarannya SATU: berkas
-// backend-url.json di situs (diperbarui otomatis oleh portfolio-tunnel.service).
-// Env var BACKEND_URL dipakai lebih dulu supaya operator bisa menunjuk backend
-// lain tanpa deploy (mis. staging).
-const URL_FILE_RAW = "https://raw.githubusercontent.com/VicterHong/VicterHong.github.io/main/backend-url.json";
+// Quick tunnel berganti alamat setiap restart. backend/scripts/alamat-backend.mjs
+// menulis alamat baru ke R2 (config/, tidak terjangkau dari /media/), dan Worker
+// membacanya di sini. R2 langsung konsisten; GitHub raw bisa tertahan cache
+// sampai lima menit, jadi ia hanya cadangan kalau penulisan ke R2 gagal. Alamat
+// yang baru saja mati dilewati selama sumber lain punya alamat berbeda.
+const ALAMAT_R2 = "config/backend.json";
+const ALAMAT_CADANGAN = "https://raw.githubusercontent.com/VicterHong/VicterHong.github.io/main/backend-url.json";
+const UMUR_ALAMAT_MS = 30_000;
+let alamat = { base: "", dibaca: 0 };
+let alamatMati = "";
 
-function bacaApiBase(d) {
-  return d && typeof d.api_base === "string" ? d.api_base.replace(/\/$/, "") : null;
+function bacaApiBase(d: unknown): string {
+  const nilai = (d as { api_base?: unknown } | null)?.api_base;
+  if (typeof nilai !== "string") return "";
+  try {
+    const url = new URL(nilai);
+    return url.protocol === "https:" ? url.origin : "";
+  } catch {
+    return "";
+  }
 }
 
-function resolveBackendUrl(request, env) {
-  // 1. Override operator (env var) — menang mutlak.
-  const fromEnv = env && typeof env.BACKEND_URL === "string" ? env.BACKEND_URL.trim() : "";
-  if (fromEnv) return Promise.resolve(fromEnv.replace(/\/$/, ""));
-  // 2. GitHub raw — SELALU commit terbaru dari tunnel.sh, tidak menunggu deploy.
-  //    Inilah sumber yang membuat URL quick tunnel yang berganti-ganti tetap terpakai.
-  return fetch(URL_FILE_RAW, { cf: { cacheTtl: 60 } })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => bacaApiBase(d))
-    .catch(() => null)
-    // 3. Cadangan terakhir: berkas di origin situs (bisa lebih tua dari repo).
-    .then((base) => {
-      if (base) return base;
-      const url = new URL("/backend-url.json", new URL(request.url).origin);
-      return fetch(url, { cf: { cacheTtl: 60 } })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => bacaApiBase(d))
-        .catch(() => null);
-    });
+async function dariR2(env: Env): Promise<string> {
+  try {
+    const obj = await env.ASSETS.get(ALAMAT_R2);
+    return obj ? bacaApiBase(await obj.json()) : "";
+  } catch {
+    return "";
+  }
+}
+
+async function dariCadangan(): Promise<string> {
+  try {
+    const r = await fetch(ALAMAT_CADANGAN, { cf: { cacheTtl: 60 } });
+    return r.ok ? bacaApiBase(await r.json()) : "";
+  } catch {
+    return "";
+  }
+}
+
+async function alamatBackend(env: Env): Promise<string> {
+  if (env.BACKEND_URL) return env.BACKEND_URL.trim().replace(/\/$/, "");
+  if (alamat.base && alamat.base !== alamatMati && Date.now() - alamat.dibaca < UMUR_ALAMAT_MS) return alamat.base;
+
+  const utama = await dariR2(env);
+  const base = utama && utama !== alamatMati ? utama : (await dariCadangan()) || utama;
+  if (base) alamat = { base, dibaca: Date.now() };
+  return alamat.base;
+}
+
+/** Tunnel mati dijawab Cloudflare dengan halaman HTML 52x atau 530. */
+const tunnelMati = (r: Response) => r.status >= 520 && !(r.headers.get("Content-Type") ?? "").includes("json");
+
+function layananTerputus(): Response {
+  return new Response(
+    JSON.stringify({
+      ok: false,
+      error: "layanan_terputus",
+      message: "Layanan akun sedang tersambung ulang. Coba lagi sebentar lagi.",
+    }),
+    {
+      status: 503,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "15",
+        ...SECURITY_HEADERS,
+      },
+    },
+  );
 }
 
 const SECURITY_HEADERS = {
@@ -264,14 +305,14 @@ export default {
         })
         .join("/");
 
-      // Tolak percobaan keluar dari folder spotlight/.
-      //
-      // Tanpa pemeriksaan ini, `/media/../backups/tokens.db.enc` bisa membaca
-      // cadangan database dari bucket yang sama. R2 sendiri tidak menormalkan
-      // '..' seperti filesystem, tapi tetap: tolak di pintu masuk, jangan
-      // bergantung pada perilaku penyimpanan.
-      if (!key || key.includes("..") || key.startsWith("/")) {
-        return new Response("Kunci tidak valid", { status: 400, headers: SECURITY_HEADERS });
+      // Hanya folder galeri yang publik. Bucket yang sama juga menyimpan
+      // cadangan database (backups/) dan foto profil (avatar/), jadi daftar
+      // izin dipakai di sini: folder baru tetap tertutup sampai dibuka sengaja.
+      if (!key.startsWith("spotlight/") || key.includes("..")) {
+        return new Response("Tidak ditemukan", {
+          status: 404,
+          headers: { "Cache-Control": "no-store", ...SECURITY_HEADERS },
+        });
       }
 
       const obj = await env.ASSETS.get(key);
@@ -375,38 +416,20 @@ export default {
 
     // ── 3. API → BACKEND ────────────────────────────────────────────────────
     if (pathname.startsWith("/api/")) {
-      // ── TERUSKAN IP DI X-Client-IP (UNTUK RATE LIMIT & AUDIT) ────────────
-      // Cloudflare MENIMPA `CF-Connecting-IP` di setiap hop fetch() antar
-      // domain. Header `X-Client-IP` tidak disentuh, jadi nilai hop-pertama
-      // bisa bertahan sampai backend.
-      //
-      // ── BATAS KEMAMPUANNYA — SUDAH DIUJI ────────────────────────────────
-      // Meski Pages Function dan Worker sama-sama meneruskan, terukur backend
-      // TETAP menerima IP Cloudflare (`2a06:98c0:3600::103`). Rantai empat
-      // hop terlalu panjang untuk header ini bertahan utuh.
-      //
-      // Nilainya tetap berguna untuk rate limit dan audit log — lebih baik
-      // daripada tidak ada. TAPI JANGAN dipakai untuk apa pun yang butuh
-      // akurasi per-pengunjung (seperti mengikat cookie ke mesin). Clearance
-      // gate memakai nonce acak karena alasan ini.
+      // ── ALAMAT IP: HANYA DARI HOP YANG TERBUKTI ──────────────────────────
+      // Cloudflare mengisi `CF-Worker` sendiri dan menolak nilai dari klien
+      // (diuji 22 Des 2026). Kalau pengirimnya proyek Pages kita, alamat asli
+      // ada di `X-Client-IP`. Kalau Worker dibuka langsung, alamat aslinya
+      // `CF-Connecting-IP`, dan `X-Client-IP` hanya teks kiriman klien.
       const headers = new Headers(request.headers);
-
-      // ── JANGAN BACA `CF-Connecting-IP` DI SINI ────────────────────────────
-      // Di hop ini (workers.dev), header itu SUDAH DITIMPA Cloudflare dengan
-      // IP Cloudflare sendiri — bukan IP pengunjung. Membacanya di sini
-      // berarti menyimpan nilai yang salah.
-      //
-      // Yang benar: teruskan `X-Client-IP` yang sudah diisi Pages Function
-      // di hop pertama (pages.dev) — di sana header masih berisi IP
-      // pengunjung asli.
-      //
-      // Kalau Worker diakses LANGSUNG (bukan lewat Pages Function), tidak ada
-      // X-Client-IP. Dalam hal itu kita isi dari CF-Connecting-IP — nilai itu
-      // IP pengunjung karena ini hop pertama.
-      if (!headers.has("X-Client-IP")) {
-        const langsung = request.headers.get("CF-Connecting-IP") ?? "";
-        if (langsung) headers.set("X-Client-IP", langsung);
+      headers.delete("X-Edge-Key");
+      if (request.headers.get("CF-Worker") !== PAGES_HOST) {
+        for (const nama of [...headers.keys()]) {
+          if (nama.startsWith("x-geo-")) headers.delete(nama);
+        }
+        headers.set("X-Client-IP", request.headers.get("CF-Connecting-IP") ?? "");
       }
+      if (env.EDGE_KEY) headers.set("X-Edge-Key", env.EDGE_KEY);
 
       // ── redirect: 'manual' — WAJIB, JANGAN DIHAPUS ───────────────────────
       //
@@ -425,22 +448,29 @@ export default {
       //
       // 'manual' membuat 302 diteruskan APA ADANYA ke browser — browser
       // yang mengikutinya, dan itu memang yang diinginkan.
-      const backend = await resolveBackendUrl(request, env);
-      if (!backend) {
-        // Alamat backend tidak bisa dibaca. Lebih baik 502 yang JELAS daripada
-        // fetch ke alamat basi yang menghasilkan 530 "Origin DNS error" tanpa
-        // petunjuk apa pun bagi operator.
-        return new Response(
-          JSON.stringify({ ok: false, error: "backend_tidak_terbaca", pesan: "Alamat layanan token tidak tersedia." }),
-          { status: 502, headers: { "Content-Type": "application/json", ...SECURITY_HEADERS } },
-        );
-      }
-      return fetch(`${backend}${pathname}${url.search}`, {
+      const kirim = (base: string) => fetch(`${base}${pathname}${url.search}`, {
         method: request.method,
         headers,
         body: request.body,
-        redirect: 'manual',
+        redirect: "manual",
       });
+      const base = await alamatBackend(env);
+      if (!base) return layananTerputus();
+      const jawaban = await kirim(base);
+      if (!tunnelMati(jawaban)) {
+        if (alamatMati === base) alamatMati = "";
+        return jawaban;
+      }
+
+      // Alamatnya mungkin baru saja berganti. Hanya GET dan HEAD yang diulang:
+      // mengirim ulang POST bisa membuat dua pesanan.
+      alamatMati = base;
+      const baru = await alamatBackend(env);
+      if (baru !== base && (request.method === "GET" || request.method === "HEAD")) {
+        const ulang = await kirim(baru);
+        if (!tunnelMati(ulang)) return ulang;
+      }
+      return layananTerputus();
     }
 
     // ── 4. SISANYA → PAGES ──────────────────────────────────────────────────

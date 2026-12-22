@@ -105,27 +105,17 @@ test('escape mengubah & TERLEBIH DAHULU (bukan dua kali)', () => {
   assert.notEqual(V.escapeHtml('<'), '&amp;lt;', 'tidak boleh ter-escape dua kali');
 });
 
-// ── 3. URL TIDAK boleh di-escape ──────────────────────────────────────────────
+// ── 3. Alamat di dalam atribut dan di versi teks ──────────────────────────────
 
-test('URL di daftar "mentah" tidak di-escape (query string tetap utuh)', () => {
-  // ── KENAPA INI KRITIS ────────────────────────────────────────────────────
-  // URL dengan query string mengandung `&`. Kalau di-escape jadi `&amp;`,
-  // tautannya menunjuk ke halaman yang SALAH — dan pengguna tidak bisa
-  // mereset sandinya.
-  const url = 'https://x.id/reset?token=abc&user=1';
-  const hasil = V.isiVariabel('<a href="{{u}}">{{u}}</a>', { u: url }, { mentah: ['u'] });
-
-  assert.ok(hasil.includes('token=abc&user=1'), 'query string harus utuh');
-  assert.ok(!hasil.includes('&amp;'), 'tidak boleh ter-escape');
+test('alamat di-escape di HTML dan tetap utuh di versi teks', () => {
+  const url = 'https://x.id/reset?token=abc&dari=email';
+  assert.equal(V.isiVariabel('<a href="{{u}}">', { u: url }), '<a href="https://x.id/reset?token=abc&amp;dari=email">');
+  assert.equal(V.isiVariabel('{{u}}', { u: url }, { teks: true }), url);
 });
 
-test('URL di teks BIASA tetap di-escape (untuk tampilan)', () => {
-  // Kalau URL ditampilkan sebagai teks (kotak "salin tautan ini"), `&`
-  // harus di-escape supaya HTML-nya valid.
-  const url = 'https://x.id/reset?token=abc&user=1';
-  const hasil = V.isiVariabel('<p>{{u}}</p>', { u: url });
-
-  assert.ok(hasil.includes('&amp;'), 'teks biasa harus ter-escape');
+test('nilai tidak bisa menutup atribut atau mengisi variabel lain', () => {
+  assert.doesNotMatch(V.isiVariabel('<a href="{{u}}">', { u: '"><script>' }), /"><script>/);
+  assert.equal(V.isiVariabel('{{nama}} {{kode}}', { nama: '{{kode}}', kode: '123456' }), '{{kode}} 123456');
 });
 
 // ── 4. Deteksi placeholder tersisa ────────────────────────────────────────────
@@ -137,15 +127,6 @@ test('placeholderTersisa menemukan semua placeholder yang belum diisi', () => {
 
 test('placeholderTersisa mengembalikan array kosong kalau semua terisi', () => {
   assert.deepEqual(V.placeholderTersisa('Halo Victer, kode 123456'), []);
-});
-
-// ── 5. Nilai standar ──────────────────────────────────────────────────────────
-
-test('nilaiStandar mengisi judul, judul_email, dan tahun', () => {
-  const n = V.nilaiStandar({ judul: 'Ganti sandi' });
-  assert.equal(n.judul, 'Ganti sandi');
-  assert.equal(n.judul_email, 'Ganti sandi', 'judul_email memakai judul kalau tidak diisi');
-  assert.equal(n.tahun, new Date().getFullYear(), 'tahun harus tahun sekarang');
 });
 
 // ── 6. Integrasi: template nyata tidak menyisakan placeholder ─────────────────

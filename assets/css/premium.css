@@ -62,7 +62,8 @@
    otomatis mengikuti radius asli elemen, jadi tidak perlu dan tidak boleh
    diatur di sini. */
 :focus-visible {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   box-shadow: var(--focus-ring);
   transition: box-shadow var(--dur-fast) var(--ease-out-quad);
 }
@@ -83,10 +84,7 @@
 /* ── KARTU: SURFACE LADDER + STACKED SHADOW ────────────────────────────────────
    Kartu naik satu tingkat luminansi dari latar, dengan hairline dan stacked
    shadow. Hover menaikkan satu tingkat lagi — bukan menggeser posisi. */
-.project-card,
-.about-body,
-.about-skills,
-.contact-card {
+.project-card {
   background: var(--surface-1);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-1);
@@ -129,40 +127,6 @@
   text-wrap: balance;
 }
 
-.project-name {
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-/* Paragraf: jangan biarkan baris terakhir hanya berisi satu kata */
-.about-body p,
-.project-body p,
-.contact-card p {
-  text-wrap: pretty;
-}
-
-/* ── GLOW AMBIENT DI HERO (Linear) ─────────────────────────────────────────────
-   Satu glow radial hangat di belakang headline. Linear memakai versi indigo
-   untuk tujuan sama: memberi kedalaman atmosferik tanpa gradien dekoratif.
-   Hanya SATU sumber cahaya — bukan gradien ungu-biru multi-warna. */
-.hero {
-  position: relative;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -20% 0 auto;
-  height: 70%;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 60% 100% at 50% 0%,
-    rgba(245, 197, 66, 0.10) 0%,
-    rgba(245, 197, 66, 0.04) 35%,
-    transparent 70%
-  );
-  z-index: -1;
-}
 
 /* ── SELEKSI TEKS BERWARNA AKSEN ───────────────────────────────────────────────
    Detail kecil yang membuat situs terasa diperhatikan sampai level teks. */
@@ -215,8 +179,7 @@ button.btn:disabled {
 
 /* ── PEMISAH HAIRLINE YANG DIRANCANG ───────────────────────────────────────────
    Bukan <hr> default. Gradien yang memudar ke kanan. */
-hr,
-.section-divider {
+hr {
   border: 0;
   height: 1px;
   background: linear-gradient(90deg, var(--hairline) 0%, transparent 100%);

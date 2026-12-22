@@ -3,41 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mengalihkan… — Victer</title>
+<title>Membuka proyek | VIVASTIC</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f0e9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!--
-  Pengalih kode LAMA → kode sekarang.
-
-  Kode proyek bisa dirotasi (mis. tautan lama tersebar terlalu luas, atau
-  ada karyawan keluar). Halaman ini menjaga tautan lama tetap bekerja
-  sehingga klien yang menyimpan tautan lama tidak menemui halaman rusak.
-
-  Setelah tautan lama benar-benar tidak dipakai, folder ini dan entri di
-  `access_codes` boleh dihapus — tautan lama lalu berhenti bekerja.
--->
+<!-- Kode lama. Tautan yang sudah dibagikan tetap terbuka selama folder ini dan
+     kodenya di access_codes masih ada. Hapus keduanya untuk mencabut tautan. -->
 <style>
-  body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
-    background: #0a0a0b; color: #a1a1aa;
-    font-family: 'Inter', system-ui, sans-serif; font-size: 15px;
-  }
-  .wrap { text-align: center; }
-  .mark { font-size: 1.6rem; color: #f5c542; font-family: monospace; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #f3f0e9; color: #211f1a; font: 400 1.0625rem/1.5 'Instrument Sans', system-ui, sans-serif; }
+  a { color: #a43717; }
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <p class="mark">{ • }</p>
-  <p>Mengalihkan ke halaman proyek…</p>
-</div>
-
+<p>Membuka proyek. <a href="/s/e7kz4swubfvg/">Lanjutkan</a></p>
 <script>
-  // Kode lama ini sekarang diarahkan ke kode utama.
-  // Ganti nilai di bawah kalau kode dirotasi lagi.
   location.replace('/s/e7kz4swubfvg/' + location.search + location.hash);
 </script>
-
 </body>
 </html>

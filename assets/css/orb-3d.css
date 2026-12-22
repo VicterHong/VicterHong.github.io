@@ -4,47 +4,6 @@
  * Nol dependensi eksternal, performa 60 FPS.
  */
 
-/* ── 3D Viewport di dalam Terminal Hero ────────────────────────────────────── */
-.terminal-orb-wrap {
-  position: relative;
-  width: 100%;
-  height: 190px;
-  background: radial-gradient(circle at 50% 50%, rgba(245, 197, 66, 0.06), transparent 70%);
-  border-bottom: 1px solid var(--line-soft);
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.terminal-orb-wrap:active {
-  cursor: grabbing;
-}
-
-.hero-orb-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.orb-telemetry {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.8rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.55rem;
-  background: rgba(13, 13, 16, 0.75);
-  border: 1px solid rgba(245, 197, 66, 0.2);
-  border-radius: 999px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-1);
-  color: var(--text-faint);
-  letter-spacing: 0.03em;
-  pointer-events: none;
-  backdrop-filter: blur(6px);
-}
 
 .orb-pulse-dot {
   width: 6px;
@@ -60,16 +19,6 @@
   50% { opacity: 1; transform: scale(1.25); }
 }
 
-.orb-hint {
-  position: absolute;
-  bottom: 0.6rem;
-  left: 0.8rem;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: var(--fs-1);
-  color: var(--text-faint);
-  opacity: 0.7;
-  pointer-events: none;
-}
 
 /* ── Bagian Laboratorium 3D Interaktif (Mobile & Desktop) ───────────────────── */
 .lab3d-card {

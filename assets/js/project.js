@@ -1,24 +1,19 @@
 /**
- * Halaman proyek — gerbang token.
+ * Halaman proyek: gerbang token dan permintaan akses.
  *
- * Flow baru (v2.1):
- *   1. User submit token → POST /api/token/session → server set httpOnly cookie
- *   2. Konten diambil via GET /api/project/:slug/locked (cookie otomatis terkirim)
- *   3. Session persist di cookie, tidak di sessionStorage
- *   4. Logout → POST /api/token/logout → cookie dihapus
+ * Token ditukar dengan sesi di cookie. Kalau pemilik token memakai verifikasi
+ * dua langkah, sesi baru dibuat setelah kodenya benar. Tokennya hanya dipegang
+ * di memori selama langkah itu dan tidak pernah disimpan di peramban.
  *
- * Konten terkunci TIDAK pernah ada di halaman ini sampai server mengirimkannya.
+ * Isi terkunci tidak ada di halaman ini sampai server mengirimkannya.
  */
 
 import {
-  clearToken, createSession, destroySession, fetchLockedContent,
-  requestAccess, storeToken, storedToken, trackEvent, validateToken, apiBase,
+  createSession, destroySession, fetchLockedContent, requestAccess, trackEvent, verifySecondStep,
 } from './api.js';
-import { initAstra } from './astra.js';
-import { createNarrativeVideo } from './narrative.js';
-import { pasangMonogram } from './monogram.js';
+import { initControls } from './controls.js';
+import { canAnimate } from './editions.js';
 import { projects } from './data/projects.js';
-import { icon } from './icons.js';
 
 /**
  * Petakan kode akses acak → slug internal.
@@ -55,11 +50,14 @@ const ACCESS_CODE = currentCode();
 const $ = (sel) => document.querySelector(sel);
 
 const gate = $('#lockedGate');
-const body = $('#lockedBody');
 const contentHost = $('#lockedContent');
 const form = $('#tokenForm');
 const input = $('#tokenInput');
 const submit = $('#tokenSubmit');
+const tokenStep = $('#tokenStep');
+const codeStep = $('#codeStep');
+const codeInput = $('#codeInput');
+const changeToken = $('#changeToken');
 const status = $('#gateStatus');
 const requestSection = $('#request');
 const requestForm = $('#requestForm');
@@ -107,19 +105,10 @@ function renderLocked(payload) {
   const head = document.createElement('div');
   head.className = 'locked-content-head';
   const h2 = document.createElement('h2');
-  h2.textContent = content.title ?? 'Detail arsitektur';
+  h2.textContent = 'Detail arsitektur';
   head.append(h2);
 
-  // Badge tier — ikon SVG, bukan emoji (konsisten di semua OS,
-  // bisa diwarnai CSS, dan tidak dibaca sebagai nama emoji oleh screen reader).
   const tier = payload?.tier ?? 'standard';
-  const badge = document.createElement('span');
-  badge.className = `tier-badge tier-${tier}`;
-  const badgeIcon = icon(tier === 'enterprise' ? 'shield' : 'lock', { size: 13 });
-  if (badgeIcon) badge.append(badgeIcon);
-  badge.append(document.createTextNode(tier === 'enterprise' ? 'Enterprise' : 'Gated'));
-  head.append(badge);
-
   if (payload.issued_to || payload.company) {
     const who = document.createElement('p');
     who.className = 'locked-issued';
@@ -183,7 +172,6 @@ function renderLocked(payload) {
     // lewat `body` yang menjelaskan caranya.
     if (a.label && a.mailto) {
       const btn = document.createElement('a');
-      btn.className = 'btn btn-primary';
       btn.href = a.mailto;
       btn.textContent = a.label;
       repoBox.append(btn);
@@ -199,22 +187,13 @@ function renderLocked(payload) {
     contentHost.append(repoBox);
   }
 
-  // Video narasi proyek — dimuat lazy, hanya untuk pengguna dengan akses.
-  const videoSlug = { mina: 'mina', spareparts: 'spareparts' }[PROJECT] ?? 'portal';
-  contentHost.append(createNarrativeVideo({
-    slug: videoSlug,
-    title: `${PROJECT.toUpperCase()} — Video Narasi`,
-    caption: 'Ringkasan visual arsitektur dan alur kerja sistem.',
-  }));
-
   // Watermark: nama perusahaan + tier
   const wmText = payload.company
-    ? `Lisensi: ${payload.company} • ${tier.toUpperCase()}`
-    : `Lisensi: ${payload.issued_to || 'Dibatasi'} • ${tier.toUpperCase()}`;
+    ? `Lisensi: ${payload.company}, ${tier.toUpperCase()}`
+    : `Lisensi: ${payload.issued_to || 'Dibatasi'}, ${tier.toUpperCase()}`;
   addWatermark(contentHost, wmText);
 
-  // Sembunyikan pratinjau kabur dan gerbang; tampilkan konten asli.
-  body.hidden = true;
+  // Ganti gerbang dengan isi yang baru diterima.
   gate.hidden = true;
   contentHost.hidden = false;
 
@@ -222,64 +201,69 @@ function renderLocked(payload) {
   foot.className = 'locked-content-foot';
   const lockBtn = document.createElement('button');
   lockBtn.type = 'button';
-  lockBtn.className = 'link-btn';
-  lockBtn.textContent = 'Kunci kembali / Logout';
+  lockBtn.textContent = 'Tutup sesi';
   lockBtn.addEventListener('click', async () => {
-    await destroySession();
-    clearToken();
+    lockBtn.disabled = true;
+    const closed = await destroySession();
+    lockBtn.disabled = false;
+    if (!closed.ok) {
+      lockBtn.textContent = 'Belum tertutup. Coba lagi';
+      return;
+    }
     contentHost.hidden = true;
     contentHost.innerHTML = '';
-    body.hidden = false;
     gate.hidden = false;
-    input.value = '';
-    // Token Turnstile sekali pakai — minta yang baru untuk sesi berikutnya,
-    // dan kunci tombol lagi sampai verifikasi ulang berhasil.
-    if (gateWidgetId !== null && window.turnstile?.reset) {
-      gateVerified = false;
-      setBusy(false);
-      window.turnstile.reset(gateWidgetId);
-    }
-    setStatus('Sesi ditutup. Token dihapus dari peramban ini.', 'ok');
+    askForToken();
+    if (gateWidgetId === null) renderGateTurnstile();
+    else resetGateTurnstile();
+    setStatus('Sesi proyek ditutup.', 'ok');
+    input.focus({ preventScroll: true });
   });
   foot.append(lockBtn);
   contentHost.append(foot);
 }
 
-/** Buka konten: token → session → content. */
-async function unlock(token) {
-  setBusy(true);
-  setStatus('Memeriksa token…');
+/** Token yang menunggu kode verifikasi. Kosong di luar langkah itu. */
+let pendingToken = '';
 
-  // Token Turnstile dari widget gerbang (kalau aktif). Server menolak
-  // pembuatan sesi tanpa verifikasi manusia — lapis kedua yang tidak bisa
-  // dilewati dengan mengirim request langsung.
-  const turnstileToken = (gateWidgetId !== null && window.turnstile?.getResponse)
-    ? (window.turnstile.getResponse(gateWidgetId) ?? '')
-    : '';
+function askForToken() {
+  pendingToken = '';
+  input.value = codeInput.value = '';
+  tokenStep.hidden = false;
+  codeStep.hidden = changeToken.hidden = true;
+}
 
-  // Step 1: Buat session cookie
-  const sess = await createSession(token, PROJECT, { 'cf-turnstile-response': turnstileToken });
-  if (!sess.ok) {
-    setBusy(false);
-    const message = sess.data?.message
-      ?? (sess.status === 0
-        ? 'Tidak bisa menghubungi server. Coba lagi sebentar lagi.'
-        : 'Token tidak dapat digunakan.');
-    setStatus(message, 'error');
-    return false;
-  }
+function askForCode(token) {
+  pendingToken = token;
+  codeInput.value = '';
+  tokenStep.hidden = true;
+  codeStep.hidden = changeToken.hidden = false;
+  setStatus('Token diterima. Masukkan kode verifikasi pemilik token.');
+  codeInput.focus();
+}
 
-  // Step 2: Ambil konten dengan session cookie
-  const result = await fetchLockedContent(PROJECT);
+/** Jawaban Turnstile hanya sah sekali, jadi setiap percobaan butuh yang baru. */
+function resetGateTurnstile() {
+  if (gateWidgetId === null || !window.turnstile?.reset) return;
+  gateVerified = false;
   setBusy(false);
+  window.turnstile.reset(gateWidgetId);
+}
 
+const failure = (result, fallback) => result.data?.message
+  ?? (result.status === 0 ? 'Tidak bisa menghubungi server. Coba lagi sebentar lagi.' : fallback);
+
+async function openLocked() {
+  const result = await fetchLockedContent(PROJECT);
   if (!result.ok) {
-    setStatus(result.data?.message ?? 'Konten tidak bisa dibuka.', 'error');
+    setStatus(failure(result, 'Konten tidak bisa dibuka.'), 'error');
     return false;
   }
-
-  renderLocked(result.data);
+  askForToken();
   setStatus('');
+  renderLocked(result.data);
+  contentHost.focus({ preventScroll: true });
+  contentHost.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'auto', block: 'start' });
   return true;
 }
 
@@ -287,60 +271,72 @@ async function unlock(token) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-
-  // Lapis pertama (klien): jangan izinkan kirim sebelum verifikasi berhasil.
-  // Lapis kedua (server) tetap memeriksa — ini mencegah percobaan sia-sia.
-  if (gateWidgetId !== null && !gateVerified) {
-    setStatus('Selesaikan verifikasi keamanan dulu.', 'error');
+  if (submit.disabled) {
+    if (!gateVerified) setStatus('Selesaikan verifikasi keamanan dulu.', 'error');
     return;
   }
 
-  // Token dinormalkan ke huruf besar: alfabet token hanya A–Z dan 2–9,
-  // jadi pengunjung yang mengetik huruf kecil tetap bisa membuka.
+  const answer = {
+    'cf-turnstile-response': gateWidgetId === null ? '' : window.turnstile?.getResponse?.(gateWidgetId) ?? '',
+  };
+
+  if (pendingToken) {
+    const code = codeInput.value.trim();
+    if (!code) {
+      setStatus('Isi kode verifikasi dulu.', 'error');
+      codeInput.focus();
+      return;
+    }
+    setBusy(true);
+    setStatus('Memeriksa kode…');
+    const session = await verifySecondStep(pendingToken, PROJECT, code, answer);
+    if (!session.ok) {
+      setStatus(failure(session, 'Kode tidak dapat digunakan.'), 'error');
+      codeInput.select();
+    } else if (await openLocked()) trackEvent('token_success', PROJECT);
+    setBusy(false);
+    resetGateTurnstile();
+    return;
+  }
+
+  // Alfabet token hanya A sampai Z dan 2 sampai 9, jadi huruf kecil diterima.
   const token = input.value.trim().toUpperCase();
   if (!token) {
     setStatus('Masukkan token akses Anda terlebih dahulu.', 'error');
     input.focus();
     return;
   }
-
-  // Format token: VP-XXXX-XXXX-XXXX-XXXX (4 segmen × 4 karakter base32).
-  // Dicek di klien supaya salah ketik ketahuan sebelum request dikirim —
-  // server tetap memeriksa ulang, ini hanya mempercepat umpan balik.
+  // Salah ketik ketahuan sebelum permintaan dikirim. Server tetap memeriksa.
   if (!/^VP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(token)) {
     setStatus('Format token tidak sesuai. Contoh: VP-XXXX-XXXX-XXXX-XXXX.', 'error');
     input.focus();
     return;
   }
 
-  // Track: token attempt
   trackEvent('token_attempt', PROJECT);
-
-  const ok = await unlock(token);
-
-  // Token Turnstile sekali pakai — reset supaya percobaan berikutnya
-  // mendapat token baru (kalau tidak, server menolak "timeout-or-duplicate").
-  if (gateWidgetId !== null && window.turnstile?.reset) {
-    gateVerified = false;
-    setBusy(false);
-    window.turnstile.reset(gateWidgetId);
-  }
-
-  if (ok) {
-    // Token hanya disimpan di sessionStorage sebagai backup (cookie adalah utama)
-    storeToken(token);
-    // Track: token success
-    trackEvent('token_success', PROJECT);
-  } else {
-    // Track: token fail
+  setBusy(true);
+  setStatus('Memeriksa token…');
+  const session = await createSession(token, PROJECT, answer);
+  if (session.ok && session.data.perlu_2fa) askForCode(token);
+  else if (session.ok && await openLocked()) trackEvent('token_success', PROJECT);
+  else {
+    if (!session.ok) setStatus(failure(session, 'Token tidak dapat digunakan.'), 'error');
     trackEvent('token_fail', PROJECT);
   }
+  setBusy(false);
+  resetGateTurnstile();
+});
+
+changeToken.addEventListener('click', () => {
+  askForToken();
+  setStatus('');
+  input.focus();
 });
 
 $('#requestAccessBtn').addEventListener('click', () => {
   requestSection.hidden = false;
-  requestSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#reqCompany').focus();
+  requestSection.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'auto', block: 'start' });
+  $('#reqCompany').focus({ preventScroll: true });
 
   // Catat waktu form mulai terlihat. Dipakai backend untuk menilai apakah
   // pengisian terlalu cepat (ciri bot) — lihat backend/src/spam-guard.mjs.
@@ -377,8 +373,7 @@ let turnstileConfig = null;
 async function loadTurnstileConfig() {
   if (turnstileConfig !== null) return turnstileConfig;
   try {
-    const base = await apiBase();
-    const res = await fetch(`${base}/api/config`, { cache: 'no-store' });
+    const res = await fetch('/api/config', { cache: 'no-store' });
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     turnstileConfig = data?.turnstile ?? { enabled: false };
@@ -415,7 +410,7 @@ async function renderGateTurnstile() {
     try {
       gateWidgetId = window.turnstile.render(slot, {
         sitekey: cfg.site_key,
-        theme: 'dark',
+        theme: 'light',
         // ── BAHASA & TAMPILAN: SAMA DENGAN HALAMAN AUTH ─────────────────────
         // Widget berbahasa Inggris di halaman berbahasa Indonesia adalah
         // detail yang membuat situs terasa dirakit, bukan dirancang.
@@ -424,14 +419,11 @@ async function renderGateTurnstile() {
         language: 'id',
         appearance: 'always',
         action: 'token_gate',
+        // Widget sudah menampilkan centang dan tombol ikut aktif. Pesan di
+        // bawah form dibiarkan: isinya bisa jadi alasan token ditolak.
         callback: () => {
           gateVerified = true;
           setBusy(false);
-          // Tidak ada pesan sukses. Widget Turnstile sendiri sudah
-          // menampilkan centang hijau, dan tombol berubah dari redup
-          // menjadi aktif — indikator yang cukup. Pesan tambahan hanya
-          // menambah noise di alur produksi.
-          setStatus('');
         },
         'expired-callback': () => {
           gateVerified = false;
@@ -474,7 +466,7 @@ async function renderRequestTurnstile() {
     slot.hidden = false;
     requestWidgetId = window.turnstile.render(slot, {
       sitekey: cfg.site_key,
-      theme: 'dark',
+      theme: 'light',
       language: 'id',
       appearance: 'always',
       action: 'lead_form',
@@ -524,8 +516,8 @@ const FIELD_RULES = [
   { id: 'reqEmail', errId: 'errEmail', name: 'Email',
     test: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),
     message: 'Masukkan alamat email kerja yang valid, misalnya nama@perusahaan.co.id.' },
-  { id: 'reqBudget', errId: 'errBudget', name: 'Kisaran budget',
-    test: (v) => v !== '', message: 'Pilih kisaran budget supaya permintaan bisa ditinjau dengan tepat.' },
+  { id: 'reqBudget', errId: 'errBudget', name: 'Kisaran anggaran',
+    test: (v) => v !== '', message: 'Pilih kisaran anggaran supaya permintaan bisa ditinjau dengan tepat.' },
   { id: 'reqUrgency', errId: 'errUrgency', name: 'Urgensi',
     test: (v) => v !== '', message: 'Pilih urgensi kebutuhan Anda.' },
   { id: 'reqMessage', errId: 'errMessage', name: 'Keperluan',
@@ -574,7 +566,7 @@ function validateRequestForm() {
 
   if (firstInvalid) {
     firstInvalid.focus();
-    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    firstInvalid.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'auto', block: 'center' });
     return null;
   }
   return Object.fromEntries(new FormData(requestForm).entries());
@@ -648,10 +640,10 @@ requestForm.addEventListener('submit', async (event) => {
 
   if (result.ok) {
     requestForm.reset();
-    requestStatus.textContent = 'Permintaan terkirim. Sales akan menghubungi Anda lewat email.';
+    requestStatus.textContent = 'Permintaan terkirim. Balasan akan dikirim ke email Anda.';
     requestStatus.className = 'request-status is-ok';
     // Track: lead submitted
-    trackEvent('lead_submit', PROJECT, { company: data.company, email });
+    trackEvent('lead_submit', PROJECT);
   } else {
     requestStatus.textContent = result.data?.message ?? 'Gagal mengirim permintaan. Coba lagi.';
     requestStatus.className = 'request-status is-error';
@@ -689,9 +681,21 @@ observer.observe(gate);
   // tidak perlu dirender.
   if (contentHost.hidden) renderGateTurnstile();
 
-  // Micro-interactions Astra — setelah konten statis siap.
-  initAstra();
-
-  // Logo interaktif — simbol coding yang bergerak saat hover/klik.
-  pasangMonogram();
 })();
+
+// Perangkat membuka lapisan yang sedang dijelaskan. Urutan dan isi teks tetap
+// lengkap tanpa skrip ini.
+initControls();
+const device = $('#caseDevice');
+const layers = document.querySelectorAll('.case-layers [data-layer]');
+if (device && layers.length) {
+  const open = (layer) => { device.dataset.active = layer.dataset.layer; };
+  const reading = new IntersectionObserver((entries) => {
+    const entry = entries.find((item) => item.isIntersecting);
+    if (entry) open(entry.target);
+  }, { rootMargin: '-38% 0px -46% 0px' });
+  for (const layer of layers) {
+    reading.observe(layer);
+    layer.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') open(layer); });
+  }
+}
