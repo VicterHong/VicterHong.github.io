@@ -27,6 +27,7 @@ export const CONTOH = {
     nama, paket: 'Studio Plan', tanggalBerakhir: WAKTU + 365 * SEHARI, nomorPesanan,
   }),
   'pembayaran-gagal': T.templatePembayaranGagal({ nama, paket: 'Tracklist Plan', jumlah: 'Rp63.200', alasan: 'Ditolak oleh bank' }),
+  'salam-akhir-tahun': T.templateSalamAkhirTahun({ nama }),
   'token-akan-kedaluwarsa': T.templateTokenAkanKedaluwarsa({
     nama, labelToken: 'Tim produk', sisaHari: 14, tanggalKedaluwarsa: WAKTU + 14 * SEHARI,
   }),

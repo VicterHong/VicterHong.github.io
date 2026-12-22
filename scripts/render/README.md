@@ -118,6 +118,9 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
 - `tide.py` membentuk 201 bilah titanium yang kedua ujungnya keluar dari
   bingkai. `tide_web.py` menyimpannya sebagai `assets/img/tide.webp`
   (2600 × 884, transparan) untuk galeri otomatis, Kontak dan Pengaturan akun.
+- `year_end.py` menumpuk piringan menjadi pohon untuk email akhir tahun. Jalankan
+  lewat `year_end.sh` supaya sampul proyeknya ikut yang terbaru. Hasilnya
+  `assets/img/email-akhir-tahun.jpg` (1200 × 1200).
 - `studio.py` menghasilkan alas 69 bilah logam di `assets/img/studio.webp`
   (1440 × 1440) untuk gambar pembuka halaman masuk dan materi lama.
 - `hardware.py` menghasilkan tiga lapisan transparan 768 × 768 per studi kasus
