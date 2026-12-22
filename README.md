@@ -96,14 +96,19 @@ dan [prosedur akun](docs/OPERASIONAL.md) sebelum menjelaskan apa yang bisa dilak
 
 Tambahkan satu entri per tanggal di [docs/rilis.json](docs/rilis.json). Isi
 `tanggal` (YYYY-MM-DD), `judul`, `ringkasan` dan `catatan`. Setiap catatan
-berisi `[kategori, perubahan bagi pembaca, aksi, tujuan]`. Pilih Proyek,
-Akun, Pembayaran atau Panduan. Gunakan alamat internal, misalnya `/docs#invoice`.
-Untuk tanggal yang membahas beberapa topik, `judulTopik` dapat memberi judul
-khusus saat difilter, misalnya `{"Akun":"Verifikasi saat memulihkan sandi"}`.
-Catat perubahan yang tersedia untuk klien; riwayat Git tetap untuk tim teknis.
+berisi `jenis` (`baru`, `perbaikan`, `performa` atau `keamanan`), `topik` (Proyek,
+Akun, Pembayaran atau Panduan) dan `teks`. Pasangan `aksi` dan `href` boleh kosong.
+Gunakan alamat internal, misalnya `/docs#invoice`. Catat perubahan yang tersedia
+untuk klien; riwayat Git tetap untuk tim teknis.
+
+Kalender disusun dari tanggal yang sama. `assets/js/kalender.js` dipakai generator
+dan browser, jadi lembar bulan terbaru sudah ada di HTML. Hari pasaran dihitung dari
+17 Agustus 1945 (Jumat Legi). Hanya libur nasional bertanggal tetap yang ditandai,
+karena libur keagamaan lain berpindah tiap tahun. Gambar bulan berasal dari
+`scripts/render/months.py`, dan lengan piringan di panduan dari `scripts/render/tonearm.py`.
 
 `npm run discovery` menyusun ulang `CHANGELOG.md`, `changelog.json`, bagian
-antara `<!-- rilis:start -->` dan `<!-- rilis:end -->` di `changelog.html`,
+di antara penanda `kalender`, `rilis` dan `tanggal` di `changelog.html`,
 serta `feed.xml` (30 tanggal terbaru), sitemap, robots dan llms. Jangan
 mengedit keluaran tersebut secara terpisah. `npm run build` menjalankan
 generator sebelum menyalin berkas publik. Periksa tautan dari RSS sampai

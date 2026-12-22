@@ -121,6 +121,11 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
 - `year_end.py` menumpuk piringan menjadi pohon untuk email akhir tahun. Jalankan
   lewat `year_end.sh` supaya sampul proyeknya ikut yang terbaru. Hasilnya
   `assets/img/email-akhir-tahun.jpg` (1200 × 1200).
+- `months.py` menggambar dua belas lembar kalender untuk catatan rilis. Warna latarnya
+  harus sama dengan `WARNA` di `assets/js/kalender.js`.
+- `tonearm.py` merender lengan piringan untuk panduan. Porosnya ada di 79% lebar gambar,
+  sama dengan `transform-origin` di `assets/css/docs.css`. `tonearm_web.py` menambahkan bayangan
+  dan menyimpannya sebagai `assets/img/lengan.webp` (1200 × 360).
 - `studio.py` menghasilkan alas 69 bilah logam di `assets/img/studio.webp`
   (1440 × 1440) untuk gambar pembuka halaman masuk dan materi lama.
 - `hardware.py` menghasilkan tiga lapisan transparan 768 × 768 per studi kasus
