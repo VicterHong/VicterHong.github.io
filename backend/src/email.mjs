@@ -61,6 +61,7 @@ import {
   templateLanggananDiperpanjang,
   templatePembayaranGagal,
   templateTokenAkanKedaluwarsa,
+  templateSalamAkhirTahun,
 } from './email/templates.mjs';
 
 /**
@@ -504,6 +505,11 @@ export async function kirimPembayaranGagal({
     template,
     label: 'pembayaran-gagal',
   });
+}
+
+/** Salam akhir tahun. Email promosi: pemanggil wajib memeriksa notif_promosi. */
+export async function kirimSalamAkhirTahun({ ke, nama }) {
+  return kirimTemplate({ ke, template: templateSalamAkhirTahun({ nama }), label: 'salam-akhir-tahun' });
 }
 
 /** Pengingat token akses yang mendekati kedaluwarsa. */

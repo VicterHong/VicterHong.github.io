@@ -140,5 +140,10 @@ export function templateTokenAkanKedaluwarsa({ nama, labelToken, sisaHari, tangg
   });
 }
 
+/** Email promosi. Kirim hanya ke akun dengan notif_promosi = 1. */
+export function templateSalamAkhirTahun({ nama }) {
+  return bangun('salam_akhir_tahun', 'Semoga liburan Anda menyenangkan.', { sapaan: sapaan(nama) });
+}
+
 /** Nama semua template yang dikompilasi. */
 export const daftarTemplate = () => Object.keys(HTML_EMAIL);

@@ -114,3 +114,11 @@ test('build-css.mjs membuang berkas .ts di akar', () => {
     + 'ikut ter-deploy',
   );
 });
+
+test('berkas yang diabaikan Git tidak ikut diterbitkan', () => {
+  // Folder alat lokal pernah membuat dist/ membengkak menjadi 155 MB di satu
+  // mesin, padahal di mesin lain 8 MB. Build membaca daftarnya dari Git.
+  const src = readFileSync(join(AKAR, 'scripts', 'build-css.mjs'), 'utf8');
+  assert.match(src, /'ls-files', '-oi', '--exclude-standard'/);
+  assert.match(src, /if \(!rel && DIABAIKAN\.has\(entry\.name\)\) continue;/);
+});

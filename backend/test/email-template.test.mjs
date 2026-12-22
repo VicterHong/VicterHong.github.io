@@ -65,6 +65,7 @@ const WAJIB = {
   'langganan-berakhir': [/berakhir/i, 'Tracklist Plan', '/pricing'],
   'langganan-diperpanjang': [/aktif/i, 'Studio Plan', '22 Desember 2027'],
   'pembayaran-gagal': [/gagal/i, 'Tracklist Plan', 'Rp63.200', 'Ditolak oleh bank', '/pricing'],
+  'salam-akhir-tahun': [/berlibur/i, 'Kael Anderson', '/home#89fk39', '/keamanan#panelNotif'],
   'token-akan-kedaluwarsa': [/kedaluwarsa/i, 'Tim produk', '14 hari'],
 };
 const SEMUA = Object.entries(CONTOH).map(([nama, hasil]) => {

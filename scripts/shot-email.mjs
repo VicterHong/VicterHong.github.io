@@ -29,9 +29,9 @@ for (const [nama, { html, teks, subjek }] of Object.entries(CONTOH)) {
     // Chromium tanpa layar tidak mau lebih sempit dari 500 piksel, jadi email
     // dibuka di dalam bingkai selebar ponsel.
     const bingkai = join(KELUAR, `${nama}-${layar}.html`);
-    writeFileSync(bingkai, `<!doctype html><body style="margin:0;background:#777"><iframe src="file://${berkas}" style="display:block;border:0;width:${lebar}px;height:1180px"></iframe>`);
+    writeFileSync(bingkai, `<!doctype html><body style="margin:0;background:#777"><iframe src="file://${berkas}" style="display:block;border:0;width:${lebar}px;height:1900px"></iframe>`);
     execFileSync(CHROME, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
-      `--window-size=${Math.max(lebar, 500)},1180`, `--screenshot=${join(KELUAR, `${nama}-${layar}.png`)}`, `file://${bingkai}`], { stdio: 'pipe', timeout: 60_000 });
+      `--window-size=${Math.max(lebar, 500)},1900`, `--screenshot=${join(KELUAR, `${nama}-${layar}.png`)}`, `file://${bingkai}`], { stdio: 'pipe', timeout: 60_000 });
   }
   console.log(nama);
 }

@@ -1206,6 +1206,9 @@
       // bukan pesan merah.
       if (resProfil.status === 401 || resIdentitas.status === 401) {
         memuat.hidden = true;
+        // Setelah masuk, kembali ke panel yang dituju, mis. dari tautan email.
+        belumMasuk.querySelector('a[href="/sign-in"]')
+          ?.setAttribute('href', '/sign-in?lanjut=' + encodeURIComponent('/keamanan' + location.hash));
         belumMasuk.hidden = false;
         return;
       }

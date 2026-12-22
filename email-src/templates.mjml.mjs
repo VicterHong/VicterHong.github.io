@@ -24,6 +24,9 @@ const BANTUAN = 'vivastic.id@gmail.com';
 const polos = (html) => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
 
 const p = (html) => ({ mjml: `<mj-text>${html}</mj-text>`, teks: polos(html) });
+const subjudul = (teks) => ({
+  mjml: `<mj-text font-family="${SERIF}" font-size="28px" line-height="1.15" letter-spacing="-0.3px" padding="0 0 12px">${teks}</mj-text>`, teks,
+});
 const kecil = (html) => ({
   mjml: `<mj-text font-size="14px" line-height="1.55" color="${SAMAR}">${html}</mj-text>`, teks: polos(html),
 });
@@ -44,7 +47,16 @@ const rincian = (baris) => ({
   teks: baris.map(([label, nilai]) => `${label}: ${polos(nilai)}`).join('\n'),
 });
 
-function email({ subjek, preheader, variabelWajib, sampul = false, blok, alasan }) {
+const tombolGaris = (label, href) => ({
+  ...tombol(label, href),
+  mjml: `<mj-button href="${href}" background-color="${KERTAS}" color="${TINTA}" border="2px solid ${TINTA}" inner-padding="14px 26px">${label}</mj-button>`,
+});
+
+/**
+ * `poster` menaruh satu gambar selebar email di antara dua bagian teks:
+ * { gambar, alt, blok }. `berhenti` menambah tautan pengaturan untuk email promosi.
+ */
+function email({ subjek, preheader, variabelWajib, sampul = false, blok, poster, alasan, berhenti = '' }) {
   const badan = blok.map((b) => b.mjml).join('\n        ');
   const judul = `<mj-text padding="0 0 18px" font-family="${SERIF}" font-size="38px" line-height="1.08" letter-spacing="-0.6px">{{judul}}</mj-text>`;
   const isi = sampul
@@ -64,7 +76,17 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, alasan 
         ${judul}
         ${badan}
       </mj-column>
-    </mj-section>`;
+    </mj-section>${poster ? `
+    <mj-section padding="20px 0 0">
+      <mj-column width="100%">
+        <mj-image src="{{situs}}/assets/img/${poster.gambar}" alt="${poster.alt}" width="600px" padding="0" fluid-on-mobile="true" />
+      </mj-column>
+    </mj-section>
+    <mj-section padding="40px 24px 0">
+      <mj-column width="100%">
+        ${poster.blok.map((b) => b.mjml).join('\n        ')}
+      </mj-column>
+    </mj-section>` : ''}`;
 
   return {
     subjek,
@@ -106,13 +128,14 @@ function email({ subjek, preheader, variabelWajib, sampul = false, blok, alasan 
     <mj-section padding="16px 24px 44px">
       <mj-column width="100%">
         <mj-divider border-width="1px" border-color="${GARIS}" padding="0 0 20px" />
-        <mj-text font-size="14px" color="${SAMAR}" padding="0 0 8px">${alasan}</mj-text>
+        <mj-text font-size="14px" color="${SAMAR}" padding="0 0 8px">${alasan}${berhenti && ` <a href="${berhenti}">Berhenti menerima email promosi</a>`}</mj-text>
         <mj-text font-size="14px" color="${SAMAR}" padding="0">Butuh bantuan? Tulis ke <a href="mailto:${BANTUAN}">${BANTUAN}</a> atau buka <a href="{{situs}}/docs">panduan akun</a>.</mj-text>
       </mj-column>
     </mj-section>
   </mj-body>
 </mjml>`,
-    teks: () => ['VIVASTIC', '{{judul}}', ...blok.map((b) => b.teks), alasan, `Butuh bantuan? Tulis ke ${BANTUAN}.`]
+    teks: () => ['VIVASTIC', '{{judul}}', ...[...blok, ...(poster?.blok ?? [])].map((b) => b.teks), alasan,
+      ...(berhenti ? [`Berhenti menerima email promosi:\n${berhenti}`] : []), `Butuh bantuan? Tulis ke ${BANTUAN}.`]
       .join('\n\n'),
   };
 }
@@ -291,6 +314,28 @@ export const TEMPLATE = {
       kecil('Saldo sudah terpotong? Kirim bukti pembayaran ke alamat bantuan di bawah sebelum mencoba lagi.'),
     ],
     alasan: 'Email ini dikirim karena ada pembayaran yang belum berhasil.',
+  }),
+
+  salam_akhir_tahun: email({
+    subjek: 'Selamat berlibur dari VIVASTIC',
+    preheader: 'Terima kasih sudah mampir tahun ini.',
+    variabelWajib: [],
+    blok: [
+      p('{{sapaan}}'),
+      p('Terima kasih sudah mampir ke VIVASTIC tahun ini. Semoga liburan Anda tenang, dan pekerjaan yang menunggu di bulan Januari terasa lebih ringan.'),
+      p('Salam hangat,<br>Kael Anderson'),
+    ],
+    poster: {
+      gambar: 'email-akhir-tahun.jpg',
+      alt: 'Pohon dari tumpukan piringan hitam dengan monogram VIVASTIC di puncaknya. Sampul MINA, Spareparts, WhatsApp dan AURA bersandar di kakinya sebagai kado.',
+      blok: [
+        subjudul('Ada pekerjaan yang ingin dirapikan tahun depan?'),
+        p('Ceritakan proses yang paling menyita waktu tim Anda. Saya tinjau kebutuhannya dulu, lalu kirim penawaran.'),
+        tombolGaris('Ceritakan kebutuhan Anda', '{{situs}}/home#89fk39'),
+      ],
+    },
+    alasan: 'Anda menerima email ini karena mengizinkan email promosi di pengaturan akun.',
+    berhenti: '{{situs}}/keamanan#panelNotif',
   }),
 
   token_akan_kedaluwarsa: email({

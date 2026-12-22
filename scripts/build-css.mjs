@@ -105,8 +105,16 @@ const LEWATI_SUMBER = new Set([
   'akses/app', 'studio', 'projects', 'domains', 'assets-original', 'design-system', 'email-src', 'functions',
 ]);
 
+/**
+ * Isi akar repo yang diabaikan Git: hasil alat lokal, catatan, unggahan mentah.
+ * Tidak satu pun bagian dari situs, dan namanya berbeda di setiap mesin.
+ */
+const DIABAIKAN = new Set(execFileSync('git', ['ls-files', '-oi', '--exclude-standard', '--directory'], { cwd: ROOT, encoding: 'utf8' })
+  .split('\n').map((jalur) => jalur.replace(/\/$/, '')).filter((jalur) => jalur && !jalur.includes('/')));
+
 function salin(dir, rel = '') {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!rel && DIABAIKAN.has(entry.name)) continue;
     if (entry.name.startsWith('.') && entry.name !== '.well-known') continue;
     if (LEWATI_DIR.has(entry.name)) continue;
     if (LEWATI_SUMBER.has(rel ? `${rel}/${entry.name}` : entry.name)) continue;
@@ -255,7 +263,7 @@ console.log(`  JS : ${jsFiles.length} berkas · ${totalJsAsli} → ${totalJsMin}
 // dilihat pengembang, tidak untuk pengunjung situs.
 const htmlFiles = readdirSync(ROOT)
   .filter((f) => f.endsWith('.html'))
-  .filter((f) => !LEWATI_BERKAS.has(f));
+  .filter((f) => !LEWATI_BERKAS.has(f) && !DIABAIKAN.has(f));
 let nHtml = 0;
 
 function prosesHtml(isi) {
