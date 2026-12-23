@@ -10,13 +10,13 @@ import { getDb, now } from './db.mjs';
 
 /** Catat satu peristiwa akses. */
 export function recordEvent({
-  tokenId = null, projectSlug = '', action, outcome,
+  tokenId = null, userId = null, projectSlug = '', action, outcome,
   ip = '', userAgent = '', country = '', detail = '',
 }) {
   getDb().prepare(`
-    INSERT INTO access_events (token_id, project_slug, action, outcome, ip, user_agent, country, detail, at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(tokenId, projectSlug, action, outcome, ip, userAgent, country, detail, now());
+    INSERT INTO access_events (token_id, user_id, project_slug, action, outcome, ip, user_agent, country, detail, at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(tokenId, userId, projectSlug, action, outcome, ip, userAgent, country, detail, now());
 }
 
 /** Peristiwa terbaru, terbaru lebih dulu. */

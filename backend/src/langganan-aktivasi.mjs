@@ -243,6 +243,21 @@ export function batalkanLangganan(paymentId) {
 }
 
 /**
+ * Batas waktu jaminan uang kembali, atau null kalau tidak berlaku.
+ *
+ * Mengikuti Syarat dan Ketentuan: 7 hari, dan hanya untuk pembayaran pertama.
+ */
+export function uangKembaliSampai(email) {
+  const lunas = getDb().prepare(`
+    SELECT status, dibayar_pada FROM payments
+    WHERE lower(email) = lower(?) AND dibayar_pada IS NOT NULL LIMIT 2
+  `).all(String(email || ''));
+  if (lunas.length !== 1 || lunas[0].status !== 'dibayar') return null;
+  const batas = lunas[0].dibayar_pada + 7 * 24 * 60 * 60 * 1000;
+  return batas > now() ? batas : null;
+}
+
+/**
  * Ringkasan langganan seorang pengguna — untuk ditampilkan di halaman pesanan.
  */
 export function langgananPengguna(userId) {

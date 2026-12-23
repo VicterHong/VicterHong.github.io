@@ -1208,6 +1208,12 @@ function migrate(handle) {
   addColumn('users', 'disetujui_pada', 'INTEGER');
   addColumn('users', 'catatan_admin', "TEXT NOT NULL DEFAULT ''");
 
+  // Pemilik peristiwa akun. `token_id` tidak dipakai untuk ini: alamat IP dari
+  // kolom itu dihitung pendeteksi token yang dibagikan, jadi masuk dari
+  // beberapa jaringan bisa mencabut token pemiliknya sendiri.
+  addColumn('access_events', 'user_id', 'TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_events_user ON access_events(user_id, at)');
+
   // ══ KOLOM MIDTRANS — MIGRASI DARI SKEMA XENDIT ════════════════════════════
   //
   // ── KENAPA INI ADA ─────────────────────────────────────────────────────────

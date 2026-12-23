@@ -28,14 +28,11 @@ const BAGIAN = (process.argv.find((a) => a.startsWith('--bagian=')) || '--bagian
 /* Aturan per bagian → berkas → nilai mentah → token pengganti.
  * Syarat token: TERSEDIA di semua halaman yang memuat berkas itu —
  *   - berkas yang dimuat bersama main.css → token main.css;
- *   - keamanan.css (halaman tanpa main.css) → gaya fallback
- *     var(--token, #nilai) seperti konvensi berkas itu;
  *   - auth.css → token milik auth.css sendiri (--latar). */
 const ATURAN = {
   radius: {
     'docs.css':          { 'border-radius: 9px': 'border-radius: var(--radius-sm)' },
     'spotlight.css':     { 'border-radius: 14px': 'border-radius: var(--radius)' },
-    'keamanan.css':      { 'border-radius: 9px': 'border-radius: var(--radius-sm, 9px)' },
   },
   aksen: {
     'main.css':          { '#f7d77a': 'var(--accent-light)' },
@@ -47,7 +44,6 @@ const ATURAN = {
   status: {
     'main.css':          { '#4ade80': 'var(--sukses)' },
     'docs.css':          { '#4ade80': 'var(--sukses)' },
-    'keamanan.css':      { '#4ade80': 'var(--sukses)', '#f87171': 'var(--galat)' },
   },
   /* Durasi gerak: hanya nilai yang PERSIS sama dengan token yang diganti.
      Token main.css: --motion-fast 120ms · --motion-ui 180ms · --motion-enter
@@ -63,10 +59,6 @@ const ATURAN = {
     'pricing.css':       { '0.18s': 'var(--motion-ui)' },
     'tilt-panel.css':    { '0.12s': 'var(--motion-fast)' },
     'auth.css':          { '220ms': 'var(--durasi-cepat)', '380ms': 'var(--durasi-sedang)' },
-    /* keamanan.html TIDAK memuat main.css → --motion-ui tidak tersedia;
-       pola fallback var(--x, nilai) = konvensi defensif berkas ini
-       (sama seperti var(--ease, …) di sekitarnya). */
-    'keamanan.css':      { '0.18s': 'var(--motion-ui, 0.18s)' },
   },
 };
 

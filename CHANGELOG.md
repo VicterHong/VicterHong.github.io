@@ -11,6 +11,10 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran. [Nyalakan komputer](https://portfolio-victer.pages.dev/home#cahaya)
 - **Baru, Proyek.** Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh.
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
+- **Baru, Akun.** Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
+- **Baru, Akun.** Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)
+- **Perbaikan, Akun.** Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk.
+- **Perbaikan, Akun.** Riwayat aktivitas mencatat setiap kali akun dipakai masuk, termasuk percobaan yang gagal. [Riwayat aktivitas](https://portfolio-victer.pages.dev/keamanan#panelAktivitas)
 - **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
 - **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
 - **Keamanan, Akun.** Akun yang diminta dihapus benar-benar hilang setelah 30 hari, termasuk foto dan riwayat aksesnya. Sebelum itu Anda bisa memulihkannya dengan kode dari email. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)

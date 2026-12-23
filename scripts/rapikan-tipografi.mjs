@@ -66,7 +66,6 @@ const FILES = [
   'assets/css/changelog.css',
   'assets/css/cookies.css',
   'assets/css/pricing.css',
-  'assets/css/keamanan.css',
   'assets/css/spotlight.css',
   'assets/css/editorial.css',
   'assets/css/tilt-panel.css',
