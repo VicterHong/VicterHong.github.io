@@ -125,6 +125,7 @@ function setAccount(ctx) {
   const free = rows[0].querySelector('.ink-fill');
   free.href = ctx.masuk ? '/klien' : '/sign-up?lanjut=%2Fklien';
   setControlLabel(free, ctx.masuk ? 'Buka area klien' : 'Buat akun gratis');
+  if (activeTier === 'enterprise') setControlLabel(byId('studioMinta'), 'Buka Studio');
   if (rates.size) renderPrices();
 }
 

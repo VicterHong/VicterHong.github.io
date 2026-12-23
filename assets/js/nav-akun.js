@@ -98,7 +98,9 @@
     }
     akar.querySelector('.akun-paket strong').textContent = NAMA_PAKET[jenis];
     akar.querySelector('.akun-paket span').textContent = masa;
-    akar.querySelector('.akun-paket-aksi').textContent = sisaHari != null && sisaHari <= 14 ? 'Perpanjang' : 'Lihat paket';
+    const aksi = akar.querySelector('.akun-paket-aksi');
+    aksi.textContent = jenis === 'enterprise' ? 'Buka Studio' : sisaHari != null && sisaHari <= 14 ? 'Perpanjang' : 'Lihat paket';
+    if (jenis === 'enterprise') aksi.href = '/studio-plan';
   }
 
   /** Angka di kanan baris hanya diminta saat menu pertama kali dibuka. */

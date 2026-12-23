@@ -7,8 +7,17 @@ const mode = film.querySelector('.film-mode');
 const meter = loader.querySelector('progress');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const connection = navigator.connection;
-if (new URLSearchParams(location.search).get('session') === 'studio') {
-  const brand = studioBrand() || 'AURA';
+const params = new URLSearchParams(location.search);
+const kode = params.get('demo');
+// Demo yang sudah berakhir atau gagal dimuat tetap tampil sebagai AURA.
+const milik = /^[\w-]{16}$/.test(kode ?? '')
+  ? await fetch('/api/studio/demo/' + kode, { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null), () => null) : null;
+if (milik || params.get('session') === 'studio') {
+  const brand = milik ? milik.merek || 'AURA' : studioBrand() || 'AURA';
+  if (milik?.warna) {
+    film.dataset.warna = milik.warna;
+    film.style.setProperty('--merek', milik.warna);
+  }
   const model = brand + ' X1';
   const title = film.querySelector('.film-title');
   title.querySelector('b').textContent = brand;
@@ -20,8 +29,9 @@ if (new URLSearchParams(location.search).get('session') === 'studio') {
   film.querySelector('.film-poster').alt = 'Headphone konsep ' + model;
   loader.querySelector('span').textContent = 'Menyiapkan ' + model;
   const back = film.querySelector('.film-skip');
+  film.dataset.kembali = milik ? '/studio-plan' : '/pricing#studio-demo';
   back.textContent = 'Kembali ke Studio';
-  back.href = '/pricing#studio-demo';
+  back.href = film.dataset.kembali;
 }
 let paused = false;
 let failed = false;

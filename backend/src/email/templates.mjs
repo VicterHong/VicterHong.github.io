@@ -154,6 +154,27 @@ export function templateTokenAkanKedaluwarsa({ nama, labelToken, sisaHari, tangg
   });
 }
 
+const rupiah = (n) => `Rp${Number(n).toLocaleString('id-ID')}`;
+
+/** Jawaban untuk formulir akses: token beserta tempat memakainya. */
+export function templateAksesDisetujui({ nama, pesan, token, proyek, paket, berlakuSampai, tautan, batasPerangkat }) {
+  return bangun('akses_disetujui', 'Akses Anda disetujui', {
+    sapaan: sapaan(nama), pesan, token, proyek, paket, berlaku_sampai: berlakuSampai ? tanggal(berlakuSampai) : 'dicabut',
+    tautan, batas_perangkat: batasPerangkat,
+  });
+}
+
+export function templatePenawaranStudio({ nama, pesan, nomor, item, total, berlakuSampai, tautan }) {
+  return bangun('penawaran_studio', 'Penawaran untuk Anda', {
+    sapaan: sapaan(nama), pesan, nomor, lisensi: item.filter((i) => i.slug).map((i) => i.nama.replace(/^Lisensi /, '')).join(', '),
+    total: rupiah(total), berlaku_sampai: tanggal(berlakuSampai), tautan, paket: 'Studio Plan', sampul: sampul('enterprise'),
+  });
+}
+
+export function templatePermintaanDitolak({ nama, pesan, perihal }) {
+  return bangun('permintaan_ditolak', 'Terima kasih atas permintaan Anda', { sapaan: sapaan(nama), pesan, perihal });
+}
+
 /** Email promosi. Kirim hanya ke akun dengan notif_promosi = 1. */
 export function templateSalamAkhirTahun({ nama }) {
   return bangun('salam_akhir_tahun', 'Semoga liburan Anda menyenangkan.', { sapaan: sapaan(nama) });

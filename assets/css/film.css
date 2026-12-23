@@ -38,6 +38,8 @@ body:has(.film:target) > .site-footer { display: none; }
   --spring: var(--ease-studio);
   --num: 500 .875rem/1.3 var(--numbers);
 }
+/* Warna merek pelanggan, dicerahkan supaya tetap terbaca di latar gelap. */
+@supports (color: oklch(from red l c h)) { .film[data-warna] { --accent: oklch(from var(--merek) max(l, .78) c h); } }
 .film.is-active { height: 600vh; }
 .film-screen {
   position: sticky;

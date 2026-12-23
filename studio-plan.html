@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Plan | VIVASTIC</title>
+<meta name="description" content="Minta penawaran lisensi untuk memakai kode MINA, Spareparts atau WhatsApp Family Assistant di produk Anda, lengkap dengan pendampingan dan satu demo web 3D.">
+<meta name="author" content="VIVASTIC">
+<meta name="theme-color" content="#f7f5ee">
+<link rel="canonical" href="https://portfolio-victer.pages.dev/studio-plan">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<!-- Kunci penawaran ada di alamat setelah #, jadi jangan dikirim ke situs lain. -->
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/logo.css">
+<link rel="stylesheet" href="assets/css/cf-gate.css">
+<link rel="stylesheet" href="assets/css/skip-link.css">
+<script>
+  // Anti-FOUC: sembunyikan konten sampai gate memutuskan.
+  // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
+  // tampil — pengunjung tidak pernah terjebak di layar kosong.
+  try {
+    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+      document.documentElement.classList.add('cf-gating');
+      setTimeout(function () {
+        document.documentElement.classList.remove('cf-gating');
+      }, 8000);
+    }
+  } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
+</script>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/controls.css">
+<link rel="stylesheet" href="/assets/css/session.css">
+<link rel="stylesheet" href="/assets/css/studio-plan.css">
+<link rel="stylesheet" href="/assets/css/sambutan.css">
+<script type="module" src="/assets/js/navigation.js"></script>
+</head>
+<body class="public-page">
+<a class="skip-link" href="#konten-utama">Lompat ke konten</a>
+
+<header class="site-header portfolio-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">VIVASTIC</span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/home#utqvwf">Proyek</a>
+      <a href="/home#cckxsk">Layanan</a>
+      <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/pricing">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
+    </nav>
+        <div class="nav-akun" id="navAkun">
+        <a class="nav-signin" href="/sign-in">Masuk</a>
+      </div>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
+      <span class="menu-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+
+<main id="konten-utama" class="session-page session-sheet sp" data-edition="enterprise" tabindex="-1">
+  <div class="sp-muat" id="spMuat" role="status">Memuat Studio Plan…</div>
+
+  <!-- Belum berlangganan: minta penawaran. -->
+  <div class="sp-dua" id="spMinta" hidden>
+    <div class="sp-pembuka">
+      <h1 tabindex="-1">Studio Plan</h1>
+      <p class="sp-lede">Pakai kode proyek ini di produk Anda sendiri, dengan lisensi tertulis dan pendampingan sampai berjalan.</p>
+      <ol class="sp-alur" aria-label="Yang terjadi setelah formulir dikirim">
+        <li><strong>Saya tinjau kebutuhannya</strong>Balasan pertama maksimal 1×24 jam pada hari kerja.</li>
+        <li><strong>Penawaran masuk ke email Anda</strong>Isinya lisensi per proyek, pendampingan, total harga dan masa berlaku.</li>
+        <li><strong>Anda setujui, lalu bayar</strong>Lewat Midtrans, atau transfer dengan invoice untuk perusahaan.</li>
+        <li><strong>Studio Plan langsung aktif</strong>Repositori, token tanpa batas, demo web 3D dan kontak WhatsApp saya terbuka di halaman ini.</li>
+      </ol>
+      <p class="paper-note">Meminta penawaran tidak menimbulkan tagihan. <a class="ink-link" href="/pricing#paket">Bandingkan paket</a></p>
+    </div>
+    <div class="sp-kertas record-actions">
+      <form id="spForm" novalidate>
+        <h2>Minta penawaran</h2>
+        <fieldset class="sp-proyek">
+          <legend>Kode yang ingin dipakai</legend>
+          <div id="spProyek"></div>
+        </fieldset>
+        <div class="sp-isian"><label for="spNama">Nama</label><input id="spNama" name="name" autocomplete="name" maxlength="120"></div>
+        <div class="sp-isian"><label for="spPerusahaan">Perusahaan atau tim</label><input id="spPerusahaan" name="company" autocomplete="organization" maxlength="160"></div>
+        <div class="sp-isian"><label for="spEmail">Email</label><input id="spEmail" name="email" type="email" autocomplete="email" maxlength="200"></div>
+        <div class="sp-isian"><label for="spAnggaran">Kisaran anggaran</label>
+          <select id="spAnggaran" name="budget_range">
+            <option value="Belum ditentukan">Belum ditentukan</option>
+            <option value="Di bawah Rp10 juta">Di bawah Rp10 juta</option>
+            <option value="Rp10 sampai 25 juta">Rp10 sampai 25 juta</option>
+            <option value="Rp25 sampai 50 juta">Rp25 sampai 50 juta</option>
+            <option value="Di atas Rp50 juta">Di atas Rp50 juta</option>
+          </select></div>
+        <div class="sp-isian"><label for="spWaktu">Kapan dibutuhkan</label>
+          <select id="spWaktu" name="urgency">
+            <option value="Masih mencari tahu">Masih mencari tahu</option>
+            <option value="Dalam satu minggu">Dalam satu minggu</option>
+            <option value="Bulan ini">Bulan ini</option>
+            <option value="Tiga bulan ke depan">Tiga bulan ke depan</option>
+          </select></div>
+        <div class="sp-isian"><label for="spPesan">Rencana pemakaian</label>
+          <textarea id="spPesan" name="message" rows="4" maxlength="4000" placeholder="Contoh: Modul stok Spareparts untuk dua gudang, disambungkan ke sistem kasir kami."></textarea></div>
+        <!-- Umpan untuk bot. Pengunjung tidak melihat dan tidak mengisinya. -->
+        <div class="sp-umpan" aria-hidden="true"><label for="spSitus">Situs</label><input id="spSitus" name="website" tabindex="-1" autocomplete="off"></div>
+        <div id="spTurnstile"></div>
+        <p class="paper-error" id="spFormPesan" role="alert"></p>
+        <button class="ink-fill" type="submit" id="spKirim">Kirim permintaan</button>
+        <p class="paper-note">Data ini dipakai untuk menyusun penawaran. <a class="ink-link" href="/privasi#data">Privasi</a></p>
+      </form>
+      <div id="spTerkirim" hidden>
+        <h2 tabindex="-1">Permintaan terkirim</h2>
+        <p>Penawaran saya kirim ke <strong id="spTerkirimKe"></strong>. Periksa juga folder spam.</p>
+        <p>Tautan di email itu membuka rincian dan pembayarannya di halaman ini.</p>
+        <a class="ink-link" href="/pricing#studio-demo">Coba demo 3D sambil menunggu</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Penawaran, dari tautan di email. -->
+  <div class="sp-dua" id="spTawaran" hidden>
+    <div class="sp-pembuka">
+      <p class="paper-note" id="spNomor"></p>
+      <h1 tabindex="-1" id="spTawaranJudul">Penawaran untuk Anda</h1>
+      <p class="sp-lede" id="spTawaranInfo"></p>
+      <p class="sp-catatan" id="spCatatan"></p>
+      <h2 class="sp-kecil">Yang Anda dapatkan</h2>
+      <ul class="sp-manfaat" id="spManfaat"></ul>
+    </div>
+    <div class="sp-kertas record-actions">
+      <table class="sp-rincian">
+        <caption>Rincian biaya</caption>
+        <tbody id="spItem"></tbody>
+        <tfoot><tr><th scope="row">Total untuk 12 bulan</th><td id="spTotal"></td></tr></tfoot>
+      </table>
+      <p class="paper-note" id="spBerlaku"></p>
+      <form id="spBayar">
+        <label class="sp-setuju"><input type="checkbox" id="spSetuju"><span>Saya menyetujui isi penawaran ini dan <a href="/syarat#hak-pakai">ketentuan lisensinya</a>.</span></label>
+        <div class="sp-isian" id="sp2fa" hidden>
+          <label for="spKode">Kode autentikasi</label>
+          <input id="spKode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-describedby="spKodeKet">
+          <p class="paper-note" id="spKodeKet">Enam digit dari aplikasi autentikasi Anda.</p>
+        </div>
+        <p class="paper-error" id="spBayarPesan" role="alert"></p>
+        <button class="ink-fill" type="submit" id="spBayarTombol">Setujui dan bayar</button>
+        <p class="paper-note" id="spAkun"></p>
+      </form>
+      <div class="sp-tautan">
+        <a class="ink-link" id="spTransfer" href="mailto:vivastic.id@gmail.com">Bayar lewat transfer</a>
+        <button class="ink-link" type="button" id="spCetak">Cetak atau simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Plan aktif. -->
+  <div id="spRuang" hidden>
+    <div class="sp-kepala">
+      <div>
+        <p id="spSampai" class="paper-note"></p>
+        <h1 tabindex="-1">Studio Anda</h1>
+        <p class="sp-lede" id="spLisensi"></p>
+      </div>
+      <div class="sp-kontak record-actions">
+        <a class="ink-fill" id="spWa" target="_blank" rel="noopener noreferrer">Chat saya di WhatsApp</a>
+        <a class="ink-link" href="mailto:vivastic.id@gmail.com?subject=Studio%20Plan">Tulis email</a>
+      </div>
+    </div>
+
+    <section class="sp-demo" aria-labelledby="spDemoJudul">
+      <div>
+        <h2 id="spDemoJudul">Demo web 3D merek Anda</h2>
+        <p id="spDemoKet">Beri nama dan warna merek, lalu bagikan tautannya ke tim. Mereka bisa membukanya tanpa akun.</p>
+        <form id="spDemoForm">
+          <div class="sp-isian"><label for="spMerek">Nama merek</label><input id="spMerek" maxlength="12" placeholder="AURA" autocomplete="off"></div>
+          <div class="sp-isian sp-warna"><label for="spWarna">Warna merek</label><input id="spWarna" type="color" value="#efc58f"></div>
+          <button class="ink-link" type="submit" id="spDemoSimpan">Simpan tampilan</button>
+          <p id="spDemoPesan" role="status"></p>
+        </form>
+        <div class="sp-demo-aksi">
+          <a class="ink-fill" id="spDemoBuka">Buka demo 3D</a>
+          <button class="ink-link" type="button" id="spDemoSalin">Salin tautan demo</button>
+          <a class="ink-link" id="spDemoKhusus" target="_blank" rel="noopener noreferrer" hidden>Buka demo buatan khusus</a>
+        </div>
+      </div>
+      <div class="sp-cetak" aria-hidden="true">
+        <div class="sp-cetak-kata"><b id="spKata">AURA</b> <span>X1</span></div>
+        <img src="/assets/img/aura-x1.webp" alt="" loading="lazy" width="1080" height="1080">
+      </div>
+    </section>
+
+    <div class="sp-lain">
+      <section aria-labelledby="spRepoJudul">
+        <h2 id="spRepoJudul">Repositori privat</h2>
+        <p id="spRepoKet"></p>
+        <form id="spRepoForm" class="record-actions">
+          <div class="sp-isian"><label for="spGithub">Nama pengguna GitHub</label><input id="spGithub" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+          <p id="spRepoPesan" role="status"></p>
+          <button class="ink-link" type="submit">Minta undangan</button>
+        </form>
+      </section>
+      <section aria-labelledby="spTokenJudul">
+        <h2 id="spTokenJudul">Token akses</h2>
+        <p>Tanpa batas jumlah. Buat satu untuk setiap orang di tim, supaya mudah dicabut kalau ada yang keluar.</p>
+        <a class="ink-link" href="/keamanan#panelToken">Buat token</a>
+      </section>
+      <section aria-labelledby="spBantuJudul">
+        <h2 id="spBantuJudul">Pendampingan</h2>
+        <p>Jadwal integrasi dan jaminan layanan mengikuti penawaran Anda. Kirim kendala mendesak lewat WhatsApp, dan permintaan perubahan lewat email.</p>
+        <a class="ink-link" id="spLihatTawaran" hidden>Lihat penawaran Anda</a>
+        <a class="ink-link" href="/klien">Proyek saya</a>
+      </section>
+    </div>
+  </div>
+
+  <div class="sp-gagal" id="spGagal" role="alert" hidden>
+    <h1 tabindex="-1" id="spGagalJudul">Belum bisa dimuat</h1>
+    <p class="sp-lede" id="spGagalTeks"></p>
+    <button class="ink-link" type="button" id="spUlang">Coba lagi</button>
+    <a class="ink-link" href="/home#89fk39">Hubungi saya</a>
+  </div>
+  <noscript><p class="sp-muat">Halaman ini memerlukan JavaScript. Tulis ke <a href="mailto:vivastic.id@gmail.com">vivastic.id@gmail.com</a> untuk meminta penawaran.</p></noscript>
+</main>
+
+<script type="module" src="/assets/js/studio-plan.js"></script>
+<!-- Gerbang verifikasi (mode dinamis — cf-gate.js membangun overlay sendiri).
+     cf-gate-i18n.js HARUS lebih dulu: cf-gate.js membacanya saat dijalankan. -->
+<script>
+  window.CF_GATE_CONFIG = {
+    siteKey: '0x4AAAAAAFMyWUdxNriDmfym',
+    // RELATIF, bukan absolut — ini WAJIB untuk cookie clearance.
+    verifyEndpoint: '/api/verify-turnstile'
+  };
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="assets/js/cf-gate-i18n.js"></script>
+<script src="assets/js/cf-gate.js"></script>
+<script src="/assets/js/nav-akun.js" defer></script>
+
+<!-- Logo interaktif — kurung bergerak saat hover, berputar saat klik. -->
+<script type="module" src="assets/js/logo-mount.js"></script>
+
+<script src="/assets/js/footer.js" defer></script>
+</body>
+</html>

@@ -9,6 +9,10 @@ export const finishes = [
   { name: 'Sampanye', metal: '#e7c69e', fabric: '#e0ceba', leather: '#b49d84', trim: '#ffe1a9' },
 ];
 
+// Demo milik pelanggan Studio Plan memakai warna mereknya sebagai pilihan ketiga.
+const warna = document.getElementById('aura')?.dataset.warna;
+if (warna) finishes[2] = { name: 'Warna merek', metal: warna, fabric: '#39393a', leather: '#232324', trim: '#f1e4cf' };
+
 const colors = finishes.map(finish => Object.fromEntries(
   ['metal', 'fabric', 'leather', 'trim'].map(key => [key, new Color(finish[key])]),
 ));
@@ -62,10 +66,15 @@ function face(context, size) {
     context.fillRect(-1.6, 466, 3.2, 14);
   }
   context.scale(1.15, 1);
-  context.fill(new Path2D('M-126 56L-38 -98H1L-88 56ZM-60 56L20 -84L102 56H62L20 -17L-20 56Z'));
-  context.font = '600 26px sans-serif';
   context.textAlign = 'center';
-  context.fillText('A  U  R  A     X  1', -8, 126);
+  const merek = document.getElementById('aura')?.dataset.model?.replace(/ X1$/, '') ?? 'AURA';
+  if (merek === 'AURA') context.fill(new Path2D('M-126 56L-38 -98H1L-88 56ZM-60 56L20 -84L102 56H62L20 -17L-20 56Z'));
+  else {
+    context.font = "800 190px 'Plus Jakarta Sans', sans-serif";
+    context.fillText(Array.from(merek)[0].toUpperCase(), 0, 58);
+  }
+  context.font = '600 26px sans-serif';
+  context.fillText(`${Array.from(merek.toUpperCase()).join('  ')}     X  1`, -8, 126);
 }
 
 function grille(context, size) {

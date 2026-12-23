@@ -364,6 +364,8 @@ export const PAKET = [
       { teks: 'Hak pakai ulang kode di produk Anda sendiri', termasuk: true, tebal: true },
       { teks: 'Jaminan layanan yang disepakati bersama', termasuk: true },
       { teks: 'Pendampingan integrasi sampai berjalan', termasuk: true },
+      { teks: 'Demo web 3D dengan nama dan warna merek Anda', termasuk: true },
+      { teks: 'Kontak langsung lewat WhatsApp', termasuk: true },
       { teks: 'Mencakup seluruh fitur Master Plan', termasuk: true },
     ],
   },
@@ -492,6 +494,8 @@ export const TABEL = [
   { fitur: 'Hak pakai ulang kode', nilai: [false, false, false, true] },
   { fitur: 'Jaminan layanan disepakati', nilai: [false, false, false, true] },
   { fitur: 'Pendampingan integrasi', nilai: [false, false, false, true] },
+  { fitur: 'Demo web 3D bermerek', nilai: [false, false, false, true] },
+  { fitur: 'Kontak WhatsApp langsung', nilai: [false, false, false, true] },
 ];
 
 /**
@@ -533,7 +537,7 @@ export const FAQ = [
   },
   {
     tanya: 'Kenapa Studio Plan tidak mencantumkan harga?',
-    jawab: 'Jumlah proyek, lama dukungan, dan banyaknya penyesuaian berbeda di setiap tim. Ceritakan kebutuhan Anda lewat halaman kontak dan saya kirim penawaran tertulis.',
+    jawab: 'Jumlah proyek, lama dukungan, dan banyaknya penyesuaian berbeda di setiap tim. Isi formulir di halaman Studio Plan, lalu penawaran dengan harga per proyek saya kirim ke email Anda. Penawaran berlaku 30 hari.',
   },
   {
     tanya: 'Apakah langganan ditagih otomatis?',

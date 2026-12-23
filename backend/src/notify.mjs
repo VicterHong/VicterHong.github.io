@@ -89,6 +89,16 @@ export function notifyLead(lead) {
     });
 }
 
+/** Pelanggan Studio Plan mengisi akun GitHub, dan menunggu undangan repositori. */
+export function notifyStudio({ email, github, lisensi }) {
+  sendNotification({
+    title: 'Undang ke repositori', severity: 'lead',
+    lines: [`**Pelanggan:** ${email}`, `**GitHub:** ${github}`, `**Lisensi:** ${lisensi.join(', ') || '-'}`],
+  }).then((r) => {
+    if (!r.sent && r.reason !== 'webhook_belum_dikonfigurasi') console.error(`[notify] undangan Studio gagal terkirim: ${r.reason}`);
+  });
+}
+
 /** Notifikasi token dicabut otomatis (sharing/scrape terdeteksi). */
 export function notifyAutoRevoke({ tokenLabel, reason, ipCount, detail = '' }) {
   const lines = [

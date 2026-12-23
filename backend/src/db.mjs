@@ -986,6 +986,43 @@ function migrate(handle) {
     CREATE INDEX IF NOT EXISTS idx_komunitas_status ON komunitas(status, dibuat_at);
     CREATE INDEX IF NOT EXISTS idx_komunitas_user   ON komunitas(user_id, dibuat_at);
 
+    -- Studio Plan (studio.mjs). Nomor WhatsApp dan harga ada di pengaturan
+    -- karena repo ini publik.
+    CREATE TABLE IF NOT EXISTS pengaturan (
+      kunci     TEXT PRIMARY KEY,
+      nilai     TEXT NOT NULL,
+      diubah_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS penawaran (
+      id             TEXT PRIMARY KEY,
+      nomor          TEXT NOT NULL UNIQUE,
+      lead_id        INTEGER,
+      user_id        TEXT,
+      email          TEXT NOT NULL,
+      nama           TEXT NOT NULL DEFAULT '',
+      perusahaan     TEXT NOT NULL DEFAULT '',
+      item           TEXT NOT NULL,
+      total          INTEGER NOT NULL,
+      catatan        TEXT NOT NULL DEFAULT '',
+      -- terkirim | dibayar | dibatalkan | dikembalikan
+      status         TEXT NOT NULL DEFAULT 'terkirim',
+      berlaku_sampai INTEGER NOT NULL,
+      dibuat_at      INTEGER NOT NULL,
+      disetujui_at   INTEGER,
+      dibayar_at     INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_penawaran_user ON penawaran(user_id, dibuat_at);
+    CREATE TABLE IF NOT EXISTS studio_ruang (
+      user_id     TEXT PRIMARY KEY,
+      demo_kode   TEXT NOT NULL UNIQUE,
+      demo_url    TEXT NOT NULL DEFAULT '',
+      merek       TEXT NOT NULL DEFAULT '',
+      warna       TEXT NOT NULL DEFAULT '',
+      github      TEXT NOT NULL DEFAULT '',
+      diundang_at INTEGER,
+      dibuat_at   INTEGER NOT NULL
+    );
+
     -- Tabel LAMA dibiarkan ada. Isinya dipindahkan ke metrik_terbuka oleh
     -- migrasi di bawah, dan membiarkan tabelnya tidak merugikan apa pun —
     -- sementara menghapusnya berarti kehilangan data kalau migrasinya perlu
@@ -1291,6 +1328,11 @@ function migrate(handle) {
 
   // Kapan pengingat perpanjangan dikirim. Kosong = belum (pengingat-langganan.mjs).
   addColumn('langganan', 'diingatkan_at', 'INTEGER');
+  // Kapan dialog sambutan paketnya ditutup, supaya tampil sekali di semua perangkat.
+  addColumn('langganan', 'disambut_at', 'INTEGER');
+  addColumn('payments', 'penawaran_id', 'TEXT');
+  // Slug yang dipilih di formulir Studio Plan, dipisah koma.
+  addColumn('sales_leads', 'minat', "TEXT NOT NULL DEFAULT ''");
 
   // ── INDEX PEMBAYARAN ───────────────────────────────────────────────────────
   //

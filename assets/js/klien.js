@@ -1,6 +1,7 @@
 import { initControls, setControlLabel } from './controls.js';
 import { planName } from './billing.js';
 import { editions } from './editions.js';
+import { sambut } from './sambutan.js';
 
 initControls();
 
@@ -67,6 +68,7 @@ function plan(account) {
   $('#klienPaketNama').textContent = planName(account.paket);
   $('#klienPaket').dataset.edition = account.paket;
   $('#klienPaket').hidden = false;
+  $('#klienStudio').hidden = account.paket !== 'enterprise';
   let caption = 'Metrik semua proyek terbuka.';
   if (!account.berbayar) {
     caption = meter.sisa > 0
@@ -223,6 +225,7 @@ async function reload() {
   note.textContent = 'Memuat proyek Anda…';
   try {
     await updateCatalogue();
+    sambut();
   } catch {
     failed('Proyek dan kuota belum bisa diperbarui. Periksa koneksi, lalu coba lagi.');
   } finally {

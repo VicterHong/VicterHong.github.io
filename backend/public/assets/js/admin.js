@@ -1,13 +1,17 @@
 /** Panel admin: pintu masuk, daftar halaman dan perpindahannya. */
 import { $, el, ambil, kirimPintu, mintaPasskey, buatPasskey, saatSesiHabis, kabari, isian, kosong, angka } from './admin-inti.js';
-import * as halaman from './admin-halaman.js';
+import * as dasar from './admin-halaman.js';
+import { studio } from './admin-studio.js';
+
+const halaman = { ...dasar, studio };
 
 const DAFTAR = [
   [null, [['ringkasan', 'Ringkasan', 'Keadaan situs hari ini.']]],
   ['Pelanggan', [
     ['pengguna', 'Pengguna', 'Akun yang terdaftar dan paketnya.'],
     ['pembayaran', 'Pembayaran', 'Pesanan paket lewat Midtrans.'],
-    ['permintaan', 'Permintaan akses', 'Pesan dari formulir di situs.'],
+    ['permintaan', 'Permintaan', 'Pesan dari formulir di situs.'],
+    ['studio', 'Studio Plan', 'Penawaran, pelanggan, harga dan kontaknya.'],
     ['akun', 'Penghapusan', 'Akun yang minta dihapus dan masa pemulihannya.'],
   ]],
   ['Akses', [
@@ -125,7 +129,7 @@ const kirimPintuAwal = () => ambil('/api/admin/masuk');
 // ── Panel ────────────────────────────────────────────────────────────────────
 
 function gambarNavigasi() {
-  const jumlah = { akun: panel.antrean.akun, komunitas: panel.antrean.komunitas, permintaan: panel.antrean.permintaan };
+  const jumlah = { akun: panel.antrean.akun, komunitas: panel.antrean.komunitas, permintaan: panel.antrean.permintaan, studio: panel.antrean.studio };
   $('navigasi').replaceChildren(el('span', { class: 'nav-sorot', 'aria-hidden': 'true' }), ...DAFTAR.map(([judul, isi]) => el('div', {},
     judul && el('h2', { class: 'nav-judul' }, judul),
     el('ul', {}, isi.map(([id, teks]) => el('li', {}, el('a', { class: 'nav-tautan', href: `#${id}`, 'data-halaman': id },
@@ -210,6 +214,7 @@ $('muatUlang').addEventListener('click', async ({ currentTarget: t }) => {
   t.disabled = false;
 });
 $('keluar').addEventListener('click', async () => { if ($('kabar').matches(':popover-open')) $('kabar').hidePopover(); await kirimPintu('/api/admin/keluar').catch(() => {}); masuk(); });
+matchMedia('(min-width: 961px)').addEventListener('change', () => { if (panel) tandai(); });
 $('sisi').addEventListener('toggle', (e) => { if (e.newState === 'open') tandai(); });
 
 // Tanpa kegiatan, isi layar dikosongkan bersamaan dengan sesinya di server.

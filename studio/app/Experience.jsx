@@ -52,7 +52,7 @@ function Words({ children }) {
   </React.Fragment>);
 }
 
-function Copy({ chapter, right, variant, go, studioModel }) {
+function Copy({ chapter, right, variant, go, studioModel, kembali }) {
   if (chapter === 0) return <button className="film-scroll" onClick={() => go(chapters[1].target)}>
    Gulir untuk menjelajah
   </button>;
@@ -83,7 +83,7 @@ function Copy({ chapter, right, variant, go, studioModel }) {
       <h2><Words>{studioModel || 'AURA X1'}</Words></h2>
       <p className="film-price">Rp2.490.000</p>
       <p>Harga simulasi. Produk konsep ini tidak dijual.</p>
-      <a className="film-cta" href={studioModel ? '/pricing#studio-demo' : '#89fk39'} data-brief={studioModel ? undefined : 'Web 3D dan animasi'}>
+      <a className="film-cta" href={studioModel ? kembali : '#89fk39'} data-brief={studioModel ? undefined : 'Web 3D dan animasi'}>
         {studioModel ? 'Kembali ke Studio' : 'Buat website serupa'}
       </a>
     </div>
@@ -192,7 +192,7 @@ function Experience({ film, state, report, fail }) {
         <path pathLength="1" /><circle r="3" /><text textAnchor={index < 2 ? 'start' : 'end'}>{label}</text>
       </g>)}
     </svg>
-    <Copy studioModel={film.dataset.model} key={chapter} chapter={chapter} right={right} variant={variant} go={go} />
+    <Copy studioModel={film.dataset.model} kembali={film.dataset.kembali} key={chapter} chapter={chapter} right={right} variant={variant} go={go} />
   </>;
 }
 

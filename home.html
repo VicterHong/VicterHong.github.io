@@ -609,12 +609,6 @@
     <details class="brief-panel">
       <summary>Siapkan brief proyek atau permintaan akses</summary>
       <form id="briefForm" tabindex="-1" action="mailto:vivastic.id@gmail.com" method="get">
-        <div class="brief-studio" id="briefStudio" hidden>
-          <div>
-            <h3>Studio Plan</h3>
-            <p id="briefGuide"></p>
-          </div>
-        </div>
         <p id="briefPrivacy">Draf ini tetap di perangkat Anda. Pesan belum terkirim sampai Anda mengirimnya lewat aplikasi email.</p>
         <div class="brief-fields">
           <label for="briefNama">Nama atau tim <span class="contact-hint">(opsional)</span></label>
@@ -622,15 +616,13 @@
           <label for="briefTujuan">Topik</label>
           <select id="briefTujuan" name="tujuan">
             <option value="kerja-sama">Penawaran proyek baru</option>
-            <option value="lisensi-studio" data-guide="Kode proyek mana yang ingin Anda pakai? Ceritakan bagaimana tim Anda akan mengintegrasikannya." data-example="Contoh: Kami ingin memakai modul stok Spareparts di dua gudang dan menghubungkannya ke sistem kasir.">Lisensi Studio Plan</option>
-            <option value="demo-studio" data-guide="Bagian mana yang ingin tim Anda coba di ponsel sebelum produksi?" data-example="Contoh: Kami ingin pelanggan bisa melihat produk dari dekat dan membandingkan warna sebelum memesan.">Demo Studio Plan</option>
             <option value="mina">Akses MINA</option>
             <option value="spareparts">Akses Spareparts</option>
             <option value="whatsapp-bot">Akses WhatsApp Assistant</option>
             <option value="bantuan">Bantuan akses</option>
           </select>
           <label for="briefKebutuhan">Kebutuhan atau kendala</label>
-          <textarea id="briefKebutuhan" name="kebutuhan" rows="4" maxlength="2000" placeholder="Contoh: Dua gudang kami masih mencatat stok di file terpisah. Kami ingin satu laporan harian sebelum cabang baru dibuka." required aria-describedby="briefGuide briefPrivacy"></textarea>
+          <textarea id="briefKebutuhan" name="kebutuhan" rows="4" maxlength="2000" placeholder="Contoh: Dua gudang kami masih mencatat stok di file terpisah. Kami ingin satu laporan harian sebelum cabang baru dibuka." required aria-describedby="briefPrivacy"></textarea>
         </div>
         <p class="brief-legal">Jangan sertakan sandi, token, atau data pelanggan. Baca <a href="/syarat#jasa">ketentuan jasa</a> dan <a href="/privasi#brief">cara brief diproses</a>.</p>
         <button class="btn btn-ghost" type="submit">Siapkan email</button>

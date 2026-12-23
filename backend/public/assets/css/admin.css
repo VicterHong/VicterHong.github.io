@@ -42,14 +42,14 @@ body { margin: 0; min-height: 100dvh; background: var(--latar); color: var(--tek
 /* Lambang emas selalu di atas alas gelap, supaya terbaca di kedua tema. */
 .lambang { display: block; border-radius: 28%; background: #0b0f14; box-shadow: 0 0 0 1px var(--garis); }
 
-.ikon { flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: url('/admin-aset/ikon.webp') 0 calc(var(--urut) / 19 * 100%) / 100% 2000% no-repeat; mask: url('/admin-aset/ikon.webp') 0 calc(var(--urut) / 19 * 100%) / 100% 2000% no-repeat; }
+.ikon { flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: url('/admin-aset/ikon.webp') 0 calc(var(--urut) / 20 * 100%) / 100% 2100% no-repeat; mask: url('/admin-aset/ikon.webp') 0 calc(var(--urut) / 20 * 100%) / 100% 2100% no-repeat; }
 .ikon[data-ikon="ringkasan"] { --urut: 0; } .ikon[data-ikon="pengguna"] { --urut: 1; } .ikon[data-ikon="pembayaran"] { --urut: 2; }
 .ikon[data-ikon="permintaan"] { --urut: 3; } .ikon[data-ikon="akun"] { --urut: 4; } .ikon[data-ikon="token"] { --urut: 5; }
 .ikon[data-ikon="sesi"] { --urut: 6; } .ikon[data-ikon="komunitas"] { --urut: 7; } .ikon[data-ikon="galeri"] { --urut: 8; }
 .ikon[data-ikon="koleksi"] { --urut: 9; } .ikon[data-ikon="tinjauan"] { --urut: 10; } .ikon[data-ikon="kunjungan"] { --urut: 11; }
 .ikon[data-ikon="layanan"] { --urut: 12; } .ikon[data-ikon="performa"] { --urut: 13; } .ikon[data-ikon="eksperimen"] { --urut: 14; }
 .ikon[data-ikon="log"] { --urut: 15; } .ikon[data-ikon="rilis"] { --urut: 16; } .ikon[data-ikon="webhook"] { --urut: 17; }
-.ikon[data-ikon="keamanan"] { --urut: 18; } .ikon[data-ikon="menu"] { --urut: 19; }
+.ikon[data-ikon="keamanan"] { --urut: 18; } .ikon[data-ikon="menu"] { --urut: 19; } .ikon[data-ikon="studio"] { --urut: 20; }
 
 .tombol { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--kontrol); color: var(--teks); font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .tombol:hover:not(:disabled) { background: var(--sorot); }
@@ -202,6 +202,9 @@ dialog::backdrop { background: var(--tirai); }
 .dialog-aksi { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .pasangan > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--garis); }
 .pasangan > div:first-child { border-top: 0; } .pasangan dt { color: var(--samar); } .pasangan dd { overflow-wrap: anywhere; white-space: pre-wrap; }
+.surat { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialog-lain { display: flex; flex-wrap: wrap; gap: 10px; }
+.jumlah { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 12px; border-block: 1px solid var(--garis); } .jumlah strong { font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .nilai-rahasia { display: block; padding: 16px; border-radius: 12px; background: var(--latar); font-size: 1.125rem; user-select: all; }
 .kode-pemulihan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 16px; border-radius: 12px; background: var(--latar); }
 .qr { width: 196px; height: 196px; padding: 10px; border-radius: 14px; background: #fff; justify-self: center; }

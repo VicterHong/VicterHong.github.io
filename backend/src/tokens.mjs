@@ -72,7 +72,7 @@ export function issueToken({
   });
 
   return {
-    id, token: plaintext, project_slug: projectSlug, tier,
+    id, token: plaintext, project_slug: projectSlug, tier, issued_to: issuedTo,
     scopes: scopeList, expires_at: expiresAt, max_ips: maxIps, max_devices: maxDevices,
   };
 }

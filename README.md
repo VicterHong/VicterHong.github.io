@@ -15,6 +15,7 @@ otomasi dikerjakan jarak jauh untuk klien di Indonesia dan luar negeri. Dukungan
 | `/home#cckxsk`, `/home#5nfyzw` | Layanan dan proses pengerjaan |
 | `/home#89fk39`, `/home#briefForm` | Kontak dan penyusunan draf email di perangkat |
 | `/pricing`, `/akses/` | Paket akses kode dan harga akses 3D. Harga jasa disepakati melalui brief. |
+| `/studio-plan` | Minta penawaran, buka penawaran dari email, atau ruang pelanggan Studio Plan |
 | `/pricing#international` | Draf permintaan invoice internasional via email |
 | `/sign-in`, `/sign-up` | Email, Google, Microsoft, GitHub, LinkedIn dan SSO sesuai konfigurasi |
 | `/lupa-sandi`, `/reset-sandi` | Permintaan dan penggunaan tautan pemulihan |

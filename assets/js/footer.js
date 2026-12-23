@@ -55,6 +55,7 @@
           { teks: 'Minta penawaran', href: '/home#89fk39' },
           { teks: 'Ketentuan jasa', href: '/syarat#jasa' },
           { teks: 'Harga dan akses', href: '/pricing' },
+          { teks: 'Studio Plan', href: '/studio-plan' },
           { teks: 'International invoices', href: '/pricing#international' },
         ],
       },
