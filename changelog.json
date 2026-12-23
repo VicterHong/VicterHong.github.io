@@ -1,8 +1,36 @@
 {
   "hariPertama": "2026-10-01",
-  "hariTerakhir": "2026-12-22",
-  "totalDicatat": 140,
+  "hariTerakhir": "2026-12-23",
+  "totalDicatat": 143,
   "rilis": [
+    {
+      "tanggal": "2026-12-23",
+      "judul": "Komputer di beranda bisa dinyalakan",
+      "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
+      "jumlah": 3,
+      "kategori": [
+        {
+          "kunci": "baru",
+          "label": "Baru",
+          "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran.",
+              "aksi": "Nyalakan komputer",
+              "href": "/home#cahaya"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh."
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa."
+            }
+          ]
+        }
+      ]
+    },
     {
       "tanggal": "2026-12-22",
       "judul": "Setiap proyek punya halaman sendiri",

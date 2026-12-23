@@ -1,6 +1,6 @@
 import { linkProgram } from './link-program.js';
 
-function buildMonogram() {
+export function buildMonogram() {
   const pieces = [
     [[62, 87], [91, 87], [101, 104], [71, 102]],
     [[76, 110], [104, 110], [113, 123], [100, 149]],
