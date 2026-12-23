@@ -49,6 +49,7 @@ import {
   setSudoUntil, sudoAktif, SUDO_MS,
 } from './sessions.mjs';
 import { recordEvent, recentEvents, recordLead, listLeads } from './audit.mjs';
+import { antreanKomunitas, tinjauKiriman, STATUS_KOMUNITAS } from './komunitas.mjs';
 // ── PENCATATAN PAKET GRATIS SAAT LOGIN ───────────────────────────────────────
 // Rute masuk lewat email+sandi ada DI BERKAS INI, bukan di auth-routes.mjs —
 // dan ia membuat sesinya sendiri dengan createSession(), tidak lewat
@@ -4160,6 +4161,26 @@ export const routes = [
   // ── A8: moderasi komentar ─────────────────────────────────────────────────
   // Komentar publik masuk sebagai 'pending' dan tidak tampil sampai disetujui.
   // Endpoint ini yang menyetujui / menolak.
+  {
+    method: 'GET',
+    pattern: '/api/admin/komunitas',
+    handler: safe(async (req, res, params, url) => {
+      if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+      const status = String(url?.searchParams.get('status') ?? 'menunggu');
+      if (!STATUS_KOMUNITAS.has(status)) return sendJson(res, 400, { ok: false, error: 'status_tidak_sah' });
+      sendJson(res, 200, { ok: true, kiriman: antreanKomunitas(status) });
+    }),
+  },
+  {
+    method: 'POST',
+    pattern: '/api/admin/komunitas/tinjau',
+    handler: safe(async (req, res) => {
+      if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+      const { id, status } = await readJson(req);
+      if (!tinjauKiriman(id, status)) return sendJson(res, 400, { ok: false, error: 'tidak_bisa_ditinjau' });
+      sendJson(res, 200, { ok: true });
+    }),
+  },
   {
     method: 'GET',
     pattern: '/api/admin/comments',

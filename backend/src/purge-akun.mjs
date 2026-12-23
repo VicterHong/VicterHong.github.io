@@ -157,6 +157,8 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM trial_metrik WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM kuota_token WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM bonus_star WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM proyek_tersimpan WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM komunitas WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM paket_akun WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM langganan WHERE user_id = ?').run(uid);
 
