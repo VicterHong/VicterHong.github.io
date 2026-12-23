@@ -102,19 +102,33 @@ function renderPrices() {
     button.classList.toggle('tombol--aktif', current);
     setControlLabel(button, current ? 'Sedang digunakan' : (tier === activeTier ? 'Perpanjang ' : 'Pilih ') + row.querySelector('.edition-name').textContent);
     const saved = annual && monthly ? 12 * monthly.total - annual.total : 0;
-    row.querySelector('[data-price]').textContent = amount
-      ? price(amount.total) + (period === 'tahunan' ? ' per\u00a0tahun' : ' per\u00a0bulan')
-      : 'Belum tersedia';
+    const tag = row.querySelector('[data-price]');
+    const usual = plan?.harga?.sebelum;
+    const was = amount && usual?.[period];
+    tag.textContent = amount ? price(amount.monthly) + ' per\u00a0bulan' : 'Belum tersedia';
+    if (was) {
+      const before = document.createElement('s');
+      const label = document.createElement('span');
+      label.textContent = 'Harga normal ';
+      before.append(label, price(was));
+      tag.prepend(before, ' ');
+    }
+    if (amount && period === 'tahunan') {
+      const note = document.createElement('small');
+      note.textContent = price(annual.total) + ' di muka';
+      tag.append(note);
+    }
     const yearText = annual ? 'Bayar ' + price(annual.total) + ' di muka untuk 12 bulan. Setara '
-      + price(annual.monthly) + ' per bulan.' + (saved > 0 ? ' Hemat ' + price(saved) + ' setahun.' : '') : '';
+      + price(annual.monthly) + ' per bulan.' + (usual?.tahunan ? ' Harga normalnya ' + price(12 * usual.tahunan) + '.' : saved > 0 ? ' Hemat ' + price(saved) + ' setahun.' : '') : '';
     const monthText = monthly ? 'Bayar ' + price(monthly.total) + ' untuk satu bulan akses.'
-      + (saved > 0 ? ' Jika dibayar bulanan, total 12 bulan ' + price(12 * monthly.total) + '.' : '') : '';
+      + (usual?.bulanan ? ' Harga normalnya ' + price(usual.bulanan) + '.' : saved > 0 ? ' Jika dibayar bulanan, total 12 bulan ' + price(12 * monthly.total) + '.' : '') : '';
     const total = row.querySelector('[data-total]');
     total.dataset.alternative = period === 'tahunan' ? monthText : yearText;
     total.querySelector('span').textContent = period === 'tahunan' ? yearText : monthText;
     const quota = plan?.fitur?.find(f => f.termasuk && /token akses per bulan/i.test(f.teks));
     row.querySelector('[data-quota]').textContent = quota?.teks || 'Token akses bulanan';
   }
+  byId('promoNote').hidden = ![...rates.values()].some(plan => plan.harga?.sebelum);
   prefill(currentTier, period);
 }
 
@@ -266,7 +280,7 @@ function start(row) {
   order = { ...selection, idempotency_key: crypto.randomUUID() };
   dialog.dataset.edition = tier;
   byId('dialogBayarJudul').textContent = row.querySelector('.edition-name').textContent;
-  byId('bayarAkses').textContent = tier === 'standar' ? 'Metrik dan struktur repositori' : 'Baca kode dan catatan arsitektur';
+  byId('bayarAkses').textContent = tier === 'standar' ? 'Laporan lengkap, catatan arsitektur dan README' : 'Kode sumber lengkap dan diskusi teknis';
   byId('bayarKuota').textContent = row.querySelector('[data-quota]').textContent;
   byId('bayarHarga').textContent = price(order.total);
   byId('bayarPeriode').textContent = period === 'tahunan' ? 'untuk 12 bulan' : 'untuk satu bulan';

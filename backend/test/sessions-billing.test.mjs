@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPricing } from '../src/pricing.mjs';
+import { PAKET, buildPricing, hargaPeriode } from '../src/pricing.mjs';
 import { cariHarga } from '../src/checkout.mjs';
 import { quote, orderDestination, snapURL, validReceipt } from '../../assets/js/billing.js';
 
@@ -27,6 +27,20 @@ test('Sessions: total yang ditampilkan sama dengan tagihan untuk setiap periode'
     assert.equal(quote(plan, 'mingguan'), null);
   }
   assert.equal(quote({ id: 'standar', harga: { tahunan: Number.MAX_SAFE_INTEGER } }, 'tahunan'), null);
+});
+
+test('harga perkenalan: yang dicoret adalah harga normal, dan menghapusnya mengembalikan harga itu', () => {
+  const normal = { standar: [63200, 59250], profesional: [200000, 187500] };
+  const terbit = buildPricing().paket;
+  for (const [id, [bulanan, tahunan]] of Object.entries(normal)) {
+    const { perkenalan, ...paket } = PAKET.find((p) => p.id === id);
+    assert.equal(hargaPeriode(paket, 'bulanan').perBulan, bulanan);
+    assert.equal(hargaPeriode(paket, 'tahunan').perBulan, tahunan);
+    const { harga } = terbit.find((p) => p.id === id);
+    assert.deepEqual(harga.sebelum, perkenalan ? { bulanan, tahunan } : null, `${id}: harga coret harus harga yang pernah ditagih`);
+    assert.ok(harga.tahunan <= harga.bulanan && harga.bulanan <= bulanan, id);
+  }
+  for (const id of ['gratis', 'enterprise']) assert.equal(terbit.find((p) => p.id === id).harga.sebelum, null, id);
 });
 
 const selection = { tier: 'standar', periode: 'tahunan', total: 711000 };

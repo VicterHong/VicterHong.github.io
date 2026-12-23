@@ -168,25 +168,12 @@ test('paket berbayar mencakup seluruh fitur paket Gratis', () => {
 // 3. TABEL TIDAK BOLEH MENJANJIKAN YANG TIDAK DIMILIKI PAKET
 // ══════════════════════════════════════════════════════════════════════════════
 
-test('paket Gratis tidak dicentang untuk dukungan dan hasil uji semua proyek', () => {
-  // ── KENAPA INI DIPERIKSA KHUSUS ────────────────────────────────────────────
-  // Saat memperbaiki bug panjang array, mudah sekali mencentang SEMUA baris
-  // untuk Gratis "supaya aman". Itu menjanjikan yang tidak bisa dipenuhi:
-  //
-  //   · Paket Gratis tidak punya jalur dukungan sama sekali.
-  //   · "Hasil uji dan metrik SELURUH proyek" bukan milik Gratis — dia hanya
-  //     dapat SATU proyek, dan itu pun lewat bonus star.
-  //
-  // Paket gratis yang menjanjikan terlalu banyak lebih merugikan daripada
-  // paket gratis yang jujur soal batasnya.
+test('paket Gratis tidak dicentang untuk isi yang baru terbuka di Tracklist dan Master', () => {
   const iG = kolom.findIndex((k) => k.id === 'gratis');
-  const harusKosong = ['Hasil uji dan metrik seluruh proyek', 'Dukungan email langsung'];
-
-  for (const nama of harusKosong) {
+  for (const nama of ['Catatan arsitektur', 'README dan daftar berkas', 'Laporan PDF', 'Dukungan email langsung', 'Baca seluruh kode sumber']) {
     const b = barisFitur.find((x) => x.fitur === nama);
     assert.ok(b, `baris "${nama}" harus ada di tabel`);
-    assert.equal(b.nilai[iG], false,
-      `Gratis tidak boleh dicentang untuk "${nama}" — paket itu tidak memilikinya`);
+    assert.equal(b.nilai[iG], false, `Gratis tidak boleh dicentang untuk "${nama}"`);
   }
 });
 
@@ -211,20 +198,12 @@ test('baris yang menjanjikan SELURUH PROYEK tidak dicentang di Gratis', () => {
 });
 
 test('Gratis dicentang hanya untuk fitur yang benar-benar dimilikinya', () => {
-  // Paket Gratis punya tepat tiga hal: daftar proyek, dokumentasi publik, dan
-  // pratinjau metrik satu proyek lewat star. Tabel boleh mencentang LEBIH
-  // SEDIKIT (tidak semua fitur perlu jadi baris), tapi tidak boleh lebih.
-  //
-  // Daftar ini sengaja ditulis eksplisit: kalau seseorang mencentang baris
-  // baru untuk Gratis, dia harus memutuskan dulu apakah paket itu benar-benar
-  // memberikannya — dan keputusan itu terlihat di sini.
+  // Ditulis eksplisit: mencentang baris baru untuk Gratis berarti memutuskan
+  // bahwa paket itu benar-benar memberikannya.
   const iG = kolom.findIndex((k) => k.id === 'gratis');
-  // Daftar ini mengikuti aturan 3+2: paket Gratis membuka 3 proyek langsung
-  // dan 2 lagi setelah star. Keduanya fitur nyata paket Gratis.
   const boleh = [
     'Dokumentasi publik tanpa batas',
-    `${KUOTA_METRIK_GRATIS.login} proyek pertama, langsung setelah masuk`,
-    `Tambah ${KUOTA_METRIK_GRATIS.star} proyek dengan memberi star`,
+    'Demo inventaris',
   ];
   const dicentang = barisFitur.filter((b) => b.nilai[iG] === true).map((b) => b.fitur);
 
@@ -344,29 +323,16 @@ test('aturan sistem: paket Gratis dapat 5 proyek (3 login + 2 star)', () => {
 });
 
 test('bonus star untuk paket berbayar berbeda dari hak paket gratis', () => {
-  // ── BARIS TABEL BONUS STAR SUDAH DIHAPUS ──────────────────────────────────
-  // Versi sebelumnya punya baris terpisah "Tambah 2 proyek dengan memberi
-  // star", ditandai `hakTerpisah` karena hanya Gratis yang dicentang.
-  //
-  // Baris itu dihapus: di tabel perbandingan, baris yang cuma dicentang di
-  // satu kolom membuat tabelnya terlihat tidak konsisten — dan pembaca yang
-  // membandingkan paket tidak sedang mempelajari mekanisme.
-  //
-  // Yang tersisa: baris "Akses data metrik" dengan nilai TEKS — "5 proyek"
-  // untuk Gratis, "Semua proyek" untuk yang berbayar.
-  //
-  // Jadi yang diuji sekarang: perbedaan haknya memang tercermin di baris itu.
   assert.ok(BONUS_STAR >= 1, 'bonus star untuk paket berbayar minimal 1 token');
 
   const iG = kolom.findIndex((k) => k.id === 'gratis');
-  const barisAkses = barisFitur.find((b) => /akses data metrik/i.test(b.fitur));
-  assert.ok(barisAkses, 'harus ada baris "Akses data metrik" di tabel');
+  const barisAkses = barisFitur.find((b) => b.fitur === 'Hasil uji dan alur sistem');
+  assert.ok(barisAkses, 'harus ada baris hasil uji di tabel');
 
   // Nilainya harus TEKS, bukan centang — karena jawabannya berbeda per kolom
   assert.equal(typeof barisAkses.nilai[iG], 'string',
-    'kolom Gratis harus berisi teks ("5 proyek"), bukan centang');
-  assert.ok(barisAkses.nilai[iG].includes(String(TOTAL_METRIK_GRATIS)),
-    `kolom Gratis harus menyebut ${TOTAL_METRIK_GRATIS} proyek`);
+    'kolom Gratis harus berisi teks, bukan centang');
+  assert.equal(barisAkses.nilai[iG], `${KUOTA_METRIK_GRATIS.login} proyek`);
 
   // Paket berbayar: seluruh proyek, bukan angka
   for (let i = 1; i < kolom.length; i++) {

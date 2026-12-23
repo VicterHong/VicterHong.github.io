@@ -140,12 +140,15 @@ Yang diharapkan: `"aktif": true`.
 Angka diambil dari `backend/src/pricing.mjs` — sumber yang **sama** dengan
 yang ditampilkan di halaman harga.
 
-| Paket | Periode | Dibayar | Per bulan |
-|---|---|---|---|
-| Standar | Bulanan | Rp 63.200 | Rp 63.200 |
-| Standar | Tahunan | Rp 711.000 | Rp 59.250 |
-| Profesional | Bulanan | Rp 200.000 | Rp 200.000 |
-| Profesional | Tahunan | Rp 2.250.000 | Rp 187.500 |
+| Paket | Periode | Dibayar sekarang | Per bulan | Harga normal |
+|---|---|---|---|---|
+| Standar | Bulanan | Rp 39.000 | Rp 39.000 | Rp 63.200 |
+| Standar | Tahunan | Rp 438.000 | Rp 36.500 | Rp 711.000 |
+| Profesional | Bulanan | Rp 99.000 | Rp 99.000 | Rp 200.000 |
+| Profesional | Tahunan | Rp 1.110.000 | Rp 92.500 | Rp 2.250.000 |
+
+Harga perkenalan berlaku sejak 2026-12-23. Untuk kembali ke harga normal, hapus
+baris `perkenalan` di kedua paket pada `backend/src/pricing.mjs`.
 
 **IDR itu zero-decimal.** Rp 200.000 dikirim sebagai `200000`, bukan
 `20000000`. Salah satu nol saja berarti 10x salah tagih.

@@ -45,7 +45,7 @@ import { randomUUID } from 'node:crypto';
 
 import { getDb, now } from './db.mjs';
 import { PAKET_BERBAYAR } from './langganan.mjs';
-import { PAKET } from './pricing.mjs';
+import { PAKET, hargaPeriode } from './pricing.mjs';
 
 /** Berapa hari masa aktif per periode. Sama dengan masa berlaku token. */
 const MASA_HARI = {
@@ -77,11 +77,14 @@ function cariPenggunaDariEmail(email) {
 }
 
 /**
- * Harga paket lama dibagi paket baru. Harga Studio Plan datang dari
+ * Harga paket lama dibagi paket baru, memakai harga bulanan yang berlaku. Harga Studio Plan datang dari
  * penawarannya. Paket tanpa harga dinilai setara.
  */
 function bandingHarga(lama, baru, hargaBaru) {
-  const harga = (id) => PAKET.find((p) => p.id === id)?.hargaNormal;
+  const harga = (id) => {
+    const paket = PAKET.find((p) => p.id === id);
+    return paket && hargaPeriode(paket, 'bulanan').perBulan;
+  };
   const bagi = hargaBaru ?? harga(baru);
   return harga(lama) && bagi ? harga(lama) / bagi : 1;
 }

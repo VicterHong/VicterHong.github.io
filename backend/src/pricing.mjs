@@ -184,41 +184,12 @@ export const PAKET = [
     cta: { teks: 'Mulai Sleeve Plan', gaya: 'seragam' },
     urutan: 0,
     fitur: [
-      // ── LIMIT DITULIS EKSPLISIT — POLA SUPABASE ────────────────────────────
-      //
-      // Supabase menulis "500 MB database size", "Limit of 2 active projects".
-      // Bukan "penyimpanan terbatas" — ANGKANYA disebut.
-      //
-      // Alasannya: pengunjung yang tidak tahu batasnya akan menganggap ada
-      // jebakan. Angka yang jelas membuat dia bisa menilai sendiri apakah
-      // paket ini cukup — dan itu justru mempercepat keputusan.
-      { teks: 'Akses daftar lengkap proyek beserta ringkasannya', termasuk: true },
-      // Baris "Baca dokumentasi publik tanpa batas" sudah DIGABUNG ke baris
-      // di atas — keduanya menerangkan hal yang sama.
-      // Bonus star untuk paket gratis: PRATINJAU METRIK, bukan token.
-      // Menuliskan "1 token" di sini akan bohong — sistem tidak memberi token
-      // ke paket gratis (lihat catatan di langganan.mjs).
-      // ── SATU BARIS, ANGKA AKHIRNYA ─────────────────────────────────────────
-      //
-      // ── KENAPA TIDAK DIPISAH "3 DARI LOGIN" + "2 DARI STAR" ────────────────
-      // Versi sebelumnya menulis keduanya terpisah, supaya pengguna tahu bahwa
-      // dua proyek terakhir perlu memberi star.
-      //
-      // Tapi cara itu terbaca seperti ATURAN MAIN, bukan seperti penawaran.
-      // Pembaca yang membandingkan paket tidak sedang mempelajari mekanisme —
-      // dia ingin tahu APA YANG DIA DAPAT. "3 proyek terbuka begitu Anda masuk"
-      // diikuti "Beri star, tambah 2 proyek lagi" memaksa dia menghitung
-      // sendiri totalnya, dan itu pekerjaan yang seharusnya tidak perlu.
-      //
-      // Yang benar: sebut angka akhirnya. Rinciannya tetap ada di kotak bonus
-      // di bawah kartu, dan di FAQ — di tempat orang memang mencari detail.
-      //
-      // ── KENAPA DIGABUNG DENGAN BARIS DOKUMENTASI ──────────────────────────
-      // Keduanya menerangkan hal yang sama dari dua sisi: dokumentasi publik
-      // adalah BENTUK aksesnya, lima proyek adalah JUMLAHNYA. Dua baris
-      // terpisah untuk satu hal membuat daftarnya terlihat lebih panjang tanpa
-      // menambah informasi.
-      { teks: `Dokumentasi publik tanpa batas, ${TOTAL_METRIK_GRATIS} proyek terbuka penuh`, termasuk: true, tebal: true },
+      { teks: 'Studi kasus dan dokumentasi publik tanpa batas', termasuk: true },
+      // Angka yang benar-benar terbuka hari ini. Bonus star menambah dua, tetapi
+      // klaimnya belum dibuka, jadi tidak dijanjikan di kartu.
+      { teks: `Hasil uji dan alur sistem ${KUOTA_METRIK_GRATIS.login} proyek`, termasuk: true, tebal: true },
+      { teks: 'Demo inventaris yang bisa dicoba', termasuk: true },
+      { teks: 'Simpan proyek dan bertanya di Komunitas', termasuk: true },
       { teks: 'Token akses belum termasuk', termasuk: false },
       { teks: 'Kode sumber belum termasuk', termasuk: false },
       { teks: 'Hak pakai ulang kode belum termasuk', termasuk: false },
@@ -227,7 +198,7 @@ export const PAKET = [
   {
     id: 'standar',
     nama: 'Tracklist Plan',
-    deskripsi: 'Untuk yang ingin menilai kode dan metrik dengan data sendiri.',
+    deskripsi: 'Untuk yang ingin memahami cara kerja sistemnya sebelum memilih.',
     // ── HARGA ────────────────────────────────────────────────────────────
       // `hargaNormal` — harga patokan, selalu ditampilkan dicoret.
       // `diskon`     — potongan per periode, dalam persen.
@@ -239,6 +210,10 @@ export const PAKET = [
       // memformat sendiri dan tidak ada kesalahan satuan.
       hargaNormal: 79000,
       diskon: { bulanan: 20, tahunan: 25 },
+      // Harga perkenalan per bulan, sejak 2026-12-23. Halaman harga mencoret
+      // harga di atasnya. Untuk kembali ke harga normal, hapus baris `perkenalan`
+      // di paket ini dan di Master Plan.
+      perkenalan: { bulanan: 39000, tahunan: 36500 },
     catatan: 'Dibayar di muka, tanpa penagihan otomatis',
     unggulan: false,
     lencana: null,
@@ -252,34 +227,14 @@ export const PAKET = [
     cta: { teks: 'Pilih Tracklist Plan', gaya: 'seragam' },
     urutan: 1,
     fitur: [
-      // ── "Dokumentasi publik" DIHAPUS DARI SINI ───────────────────────────
-      //
-      // Fitur itu sudah tercantum di kartu Gratis, dan kartu ini sudah menulis
-      // "Mencakup seluruh fitur paket Gratis" di bawah.
-      //
-      // Mengulanginya membuat baris "Mencakup seluruh fitur paket Gratis"
-      // terlihat tidak bisa dipercaya — kalau fitur paket bawah benar-benar
-      // tercakup, kenapa satu di antaranya ditulis lagi?
-      //
-      // Aturan yang dipakai: fitur yang sudah ada di paket bawah TIDAK diulang
-      // di paket atas. Yang ditulis hanya yang BARU.
-      { teks: 'Pratinjau isi repositori: struktur dan daftar berkas', termasuk: true },
-      { teks: 'Hasil uji dan metrik seluruh proyek', termasuk: true },
-      // ── KUOTA TOKEN: 1 PER BULAN ──────────────────────────────────────────
-      // Angka ini HARUS cocok dengan KUOTA_DASAR di langganan.mjs. Kalau
-      // berbeda, halaman menjanjikan yang tidak bisa dipenuhi sistem.
+      // Fitur paket bawah tidak diulang di sini. Lihat aturan penulisan di atas.
+      { teks: 'Hasil uji semua proyek, dengan rincian setiap langkahnya', termasuk: true, tebal: true },
+      { teks: 'Catatan arsitektur dan alasan di balik setiap keputusan', termasuk: true, tebal: true },
+      { teks: 'README dan daftar berkas, lengkap dengan fungsinya', termasuk: true },
+      { teks: 'Daftar kebutuhan sebelum memasang sistemnya', termasuk: true },
+      { teks: 'Laporan yang bisa disimpan sebagai PDF', termasuk: true },
       fiturKuota('standar'),
       { teks: 'Dukungan email langsung dari pemilik proyek', termasuk: true },
-      // ── POLA "EVERYTHING IN X, AND:" — NOTION & LINEAR ─────────────────────
-      //
-      // Notion menulis "Everything in Free, and:" di paket Plus. Linear menulis
-      // "All Free features +" di paket Basic.
-      //
-      // Fungsinya: pengunjung tidak perlu memeriksa ulang apakah fitur paket
-      // bawah ikut terbawa. Satu baris menjawabnya.
-      //
-      // Tanpa baris ini, paket Standar terlihat seperti MENGGANTI paket
-      // Gratis — padahal ia menambah.
       { teks: 'Mencakup seluruh fitur Sleeve Plan', termasuk: true },
       { teks: 'Kode sumber belum termasuk', termasuk: false },
       { teks: 'Hak pakai ulang kode belum termasuk', termasuk: false },
@@ -291,28 +246,18 @@ export const PAKET = [
     deskripsi: 'Untuk developer yang belajar dari kode produksi nyata.',
     hargaNormal: 250000,
     diskon: { bulanan: 20, tahunan: 25 },
+    perkenalan: { bulanan: 99000, tahunan: 92500 },
     catatan: 'Dibayar di muka, tanpa penagihan otomatis',
     unggulan: true,
     lencana: 'Paling sering dipilih',
     cta: { teks: 'Pilih Master Plan', gaya: 'seragam' },
     urutan: 2,
     fitur: [
-      { teks: 'Baca seluruh kode sumber, termasuk berkas internal', termasuk: true, tebal: true },
+      { teks: 'Baca seluruh kode sumber langsung di situs', termasuk: true, tebal: true },
+      { teks: 'Cari fungsi atau kata di semua berkas', termasuk: true },
+      { teks: 'Alur sistem yang terhubung ke baris kodenya', termasuk: true, tebal: true },
       fiturKuota('profesional'),
-      // ── "TANPA PERANTARA" DIHAPUS ────────────────────────────────────────
-      // Frasa itu menyiratkan hal negatif tentang produk LAIN: seolah yang
-      // lain memakai perantara. Menjelekkan yang lain bukan cara menjual.
-      //
-      // Yang benar: sebut apa yang DIDAPAT, bukan apa yang tidak ada di
-      // tempat lain. "Dengan saya langsung" sudah cukup — dan itu fakta,
-      // karena pemiliknya memang satu orang.
       { teks: 'Diskusi teknis langsung dengan saya, pemilik proyek', termasuk: true, tebal: true },
-      { teks: 'Dokumentasi arsitektur dan alasan di balik setiap keputusan', termasuk: true },
-      // ── "DIDAHULUKAN DARI ANTREAN" DIHAPUS ───────────────────────────────
-      // Frasa itu menyiratkan pengguna paket lain menunggu lebih lama. Itu
-      // menjual dengan cara menakut-nakuti, bukan dengan menjelaskan nilai.
-      //
-      // Yang benar: sebut urutannya sebagai urutan, tanpa membandingkan.
       { teks: 'Balasan prioritas, selalu lebih dulu', termasuk: true },
       { teks: 'Mencakup seluruh fitur Tracklist Plan', termasuk: true },
       { teks: 'Hak pakai ulang kode belum termasuk', termasuk: false },
@@ -332,10 +277,12 @@ export const PAKET = [
     cta: { teks: 'Bicara dulu', gaya: 'seragam' },
     urutan: 3,
     fitur: [
-      { teks: 'Akses penuh repositori privat', termasuk: true, tebal: true },
-      fiturKuota('enterprise'),
-      // Satu baris token per paket. Ubah angkanya di KUOTA_DASAR, bukan di sini.
       { teks: 'Hak pakai ulang kode di produk Anda sendiri', termasuk: true, tebal: true },
+      { teks: 'Akses penuh repositori privat', termasuk: true, tebal: true },
+      { teks: 'Boleh dikerjakan karyawan dan kontraktor Anda', termasuk: true },
+      { teks: 'Pembaruan kode selama paket aktif', termasuk: true },
+      { teks: 'Kode yang sudah terpasang boleh terus dipakai setelah paket berakhir', termasuk: true },
+      fiturKuota('enterprise'),
       { teks: 'Jaminan layanan yang disepakati bersama', termasuk: true },
       { teks: 'Pendampingan integrasi sampai berjalan', termasuk: true },
       { teks: 'Demo web 3D dengan nama dan warna merek Anda', termasuk: true },
@@ -388,84 +335,36 @@ export const PAKET = [
 //      termasuk — itu yang membuat tabelnya berguna.
 // ══════════════════════════════════════════════════════════════════════════════
 export const TABEL = [
-  // ── Urutan nilai: [Gratis, Standar, Profesional, Enterprise] ────────────────
-  // ── KENAPA GRATIS CUMA SATU YANG CENTANG DI SINI ───────────────────────────
-  // Fitur paket Gratis hanya tiga: daftar proyek, dokumentasi publik, dan
-  // pratinjau metrik SATU proyek lewat star.
+  // Urutan nilai: [Gratis, Standar, Profesional, Enterprise].
   //
-  // Baris "Hasil uji dan metrik SELURUH proyek" bukan milik Gratis — dia
-  // hanya dapat satu proyek, dan itu pun lewat bonus star. Mencentangnya di
-  // sini akan menjanjikan seluruh proyek.
-  //
-  // "Dukungan email" juga bukan milik Gratis: paket itu tidak punya jalur
-  // dukungan sama sekali.
-  // ── BARIS INI MENGGANTIKAN "Hasil uji dan metrik seluruh proyek" UNTUK GRATIS
-  //
-  // ── KENAPA DIPISAH DUA BARIS ──────────────────────────────────────────────
-  // Paket Gratis BUKAN tidak punya akses metrik sama sekali — dia punya, lewat
-  // bonus star. Tapi aksesnya BERBEDA SIFAT:
-  //
-  //   Gratis    : 1 proyek, SEKALI per akun, lewat star
-  //   Standar+  : seluruh proyek, selama berlangganan, tanpa star
-  //
-  // Menggabungkannya jadi satu baris "Hasil uji dan metrik" memaksa pilihannya
-  // jadi centang-atau-kosong, dan keduanya salah: centang menjanjikan seluruh
-  // proyek, kosong menyembunyikan bahwa Gratis punya akses sama sekali.
-  //
-  // Dua baris membuat bedanya terbaca apa adanya.
-  // ── `hakTerpisah: true` — BUKAN FITUR BERTINGKAT ──────────────────────────
-  //
-  // Baris ini sengaja hanya dicentang untuk Gratis, dan itu BUKAN kesalahan
-  // urutan. Paket berbayar tidak "mencakup" hak ini karena hak mereka BERBEDA
-  // JENIS, bukan lebih banyak:
-  //
-  //   Gratis   : 1 proyek, SEKALI per akun, harus memberi star
-  //   Berbayar : seluruh proyek, selama berlangganan, tanpa star
-  //
-  // Hak berbayar ditangkap baris "Hasil uji dan metrik seluruh proyek" di
-  // bawahnya. Kalau baris ini ikut dicentang untuk berbayar, tabelnya
-  // menjanjikan dua hal yang saling meniadakan.
-  //
-  // Penandanya dipakai tes: baris `hakTerpisah` dikecualikan dari aturan
-  // "paket atas mencakup paket bawah" — karena aturan itu berlaku untuk fitur
-  // bertingkat, bukan untuk hak yang saling menggantikan.
-  // ── BARIS JATAH PROYEK: NILAI TEKS, BUKAN CENTANG ─────────────────────────
-  //
-  // ── KENAPA NILAI TEKS, BUKAN true/false ───────────────────────────────────
-  // Centang menyatakan "termasuk atau tidak" — dan untuk baris ini keduanya
-  // salah:
-  //
-  //   · Dicentang hanya di Gratis → pembaca mengira paket berbayar TIDAK
-  //     membuka lima proyek, padahal mereka membuka seluruh proyek.
-  //   · Dicentang di semua kolom → pembaca mengira paket berbayar DIBATASI
-  //     lima proyek, padahal tidak ada batasnya.
-  //
-  // Angka yang tepat berbeda di tiap kolom: 5 untuk Gratis, seluruhnya untuk
-  // yang berbayar. Itu memang bukan pertanyaan ya/tidak — jadi jawabannya juga
-  // bukan centang.
-  //
-  // Renderer tabel sudah mendukung nilai teks sejak awal; baris ini yang
-  // pertama memakainya.
-  { fitur: 'Akses data metrik', nilai: [`${TOTAL_METRIK_GRATIS} proyek`, 'Semua proyek', 'Semua proyek', 'Semua proyek'] },
+  // Baris pertama memakai teks, bukan centang, karena jawabannya berbeda di tiap
+  // kolom. Setiap baris lain harus cocok dengan pemeriksaan di laporan.mjs dan
+  // klien-routes.mjs: yang dicentang di sini benar-benar terbuka di sana.
+  { fitur: 'Hasil uji dan alur sistem', nilai: [`${KUOTA_METRIK_GRATIS.login} proyek`, 'Semua proyek', 'Semua proyek', 'Semua proyek'] },
   { fitur: 'Dokumentasi publik tanpa batas', nilai: [true, true, true, true] },
-  { fitur: 'Hasil uji dan metrik seluruh proyek', nilai: [false, true, true, true] },
+  { fitur: 'Demo inventaris', nilai: [true, true, true, true] },
+  { fitur: 'Rincian setiap langkah alur', nilai: [false, true, true, true] },
+  { fitur: 'Catatan arsitektur', nilai: [false, true, true, true] },
+  { fitur: 'README dan daftar berkas', nilai: [false, true, true, true] },
+  { fitur: 'Daftar kebutuhan pemasangan', nilai: [false, true, true, true] },
+  { fitur: 'Laporan PDF', nilai: [false, true, true, true] },
   { fitur: 'Dukungan email langsung', nilai: [false, true, true, true] },
-  { fitur: 'Pratinjau isi repositori', nilai: [false, true, true, true] },
-  // Balasan prioritas hanya di Profesional dan Enterprise — Standar belum
-  // termasuk.
   { fitur: 'Balasan prioritas', nilai: [false, false, true, true] },
 
   { bagian: 'Kode sumber' },
 
   { fitur: 'Baca seluruh kode sumber', nilai: [false, false, true, true] },
+  { fitur: 'Cari di semua berkas', nilai: [false, false, true, true] },
+  { fitur: 'Alur terhubung ke baris kode', nilai: [false, false, true, true] },
   { fitur: 'Diskusi teknis langsung', nilai: [false, false, true, true] },
-  { fitur: 'Dokumentasi arsitektur', nilai: [false, false, true, true] },
   { fitur: 'Akses repositori privat penuh', nilai: [false, false, false, true] },
 
   { bagian: 'Penggunaan' },
 
   { fitur: 'Token akses per bulan', nilai: ['gratis', 'standar', 'profesional', 'enterprise'].map((id) => String(KUOTA_DASAR[id])) },
   { fitur: 'Hak pakai ulang kode', nilai: [false, false, false, true] },
+  { fitur: 'Dikerjakan tim dan kontraktor Anda', nilai: [false, false, false, true] },
+  { fitur: 'Pembaruan kode selama aktif', nilai: [false, false, false, true] },
   { fitur: 'Jaminan layanan disepakati', nilai: [false, false, false, true] },
   { fitur: 'Pendampingan integrasi', nilai: [false, false, false, true] },
   { fitur: 'Demo web 3D bermerek', nilai: [false, false, false, true] },
@@ -499,7 +398,7 @@ export const FAQ = [
   // ══════════════════════════════════════════════════════════════════════════
   {
     tanya: 'Apa bedanya Sleeve Plan dan bonus dari memberi star?',
-    jawab: 'Sleeve Plan memberi kuota metrik tiga proyek setelah masuk. Verifikasi star GitHub membuka dua tambahan sekali per akun. Paket berbayar membuka metrik seluruh proyek selama langganan aktif.',
+    jawab: 'Sleeve Plan membuka hasil uji dan alur sistem tiga proyek setelah masuk. Bonus dari star GitHub belum dibuka. Paket berbayar membuka laporan lengkap seluruh proyek selama langganan aktif.',
   },
   {
     tanya: 'Apakah Sleeve Plan gratis selamanya?',
@@ -523,11 +422,11 @@ export const FAQ = [
   },
   {
     tanya: 'Apakah ada uji coba gratis?',
-    jawab: 'Tidak ada uji coba berbatas waktu, karena Sleeve Plan tidak berakhir. Paket itu membuka lima proyek penuh: tiga setelah masuk dan dua lagi setelah memberi star. Pembelian pertama paket berbayar dilindungi jaminan pengembalian dana 7 hari.',
+    jawab: 'Tidak ada uji coba berbatas waktu, karena Sleeve Plan tidak berakhir. Paket itu membuka hasil uji dan alur sistem tiga proyek setelah Anda masuk. Pembelian pertama paket berbayar dilindungi jaminan pengembalian dana 7 hari.',
   },
   {
     tanya: 'Kode yang saya lihat, apakah boleh saya pakai di proyek saya?',
-    jawab: 'Tracklist Plan hanya memberi pratinjau struktur dan daftar berkas. Master Plan membuka seluruh kode untuk dibaca dan dipelajari, tetapi tidak untuk dipakai ulang di produk Anda. Studio Plan memberi hak pakai ulang di produk Anda sendiri.',
+    jawab: 'Tracklist Plan membuka README dan daftar berkas. Master Plan membuka seluruh kode untuk dibaca dan dipelajari di situs, tetapi tidak untuk dipakai ulang di produk Anda. Studio Plan memberi hak pakai ulang di produk Anda sendiri.',
   },
   {
     tanya: 'Apa itu token akses, dan berapa yang saya dapat?',
@@ -535,7 +434,7 @@ export const FAQ = [
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
-    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Tracklist Plan dan Master Plan sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu. Bonus ini tidak berlaku untuk Studio Plan.',
+    jawab: 'Bonus dari star belum dibuka. Bonus yang sudah pernah diterima tetap berlaku.',
   },
 ];
 
@@ -605,22 +504,36 @@ function hargaSetelahDiskon(hargaNormal, persen) {
   return Math.round(hargaNormal * (100 - persen) / 100);
 }
 
+/**
+ * Harga per bulan yang ditagih untuk satu periode. `sebelum` berisi harga
+ * normalnya selama harga perkenalan berlaku, dan null di luar itu.
+ *
+ * Halaman harga, tagihan dan hitungan naik paket semuanya memakai fungsi ini.
+ */
+export function hargaPeriode(paket, periode) {
+  const normal = hargaSetelahDiskon(paket.hargaNormal, paket.diskon?.[periode] ?? 0);
+  const perkenalan = paket.perkenalan?.[periode];
+  return perkenalan ? { perBulan: perkenalan, sebelum: normal } : { perBulan: normal, sebelum: null };
+}
+
 export function buildPricing() {
   const tunda = listProjects().filter((p) => p.belumRilis).map((p) => p.name).join(' dan ');
   const paket = [...PAKET].sort((a, b) => a.urutan - b.urutan).map((p) => {
     // Sisipkan harga akhir per periode — frontend tidak perlu menghitung.
     // Perhitungan di server berarti satu rumus, satu tempat.
-    const bulanan = p.diskon?.bulanan ?? 0;
-    const tahunan = p.diskon?.tahunan ?? 0;
+    const bulanan = hargaPeriode(p, 'bulanan');
+    const tahunan = hargaPeriode(p, 'tahunan');
+    const persen = (perBulan) => (p.hargaNormal == null ? null : p.hargaNormal && Math.round((1 - perBulan / p.hargaNormal) * 100));
 
     return {
       ...p,
       harga: {
         normal: p.hargaNormal,
-        bulanan: hargaSetelahDiskon(p.hargaNormal, bulanan),
-        tahunan: hargaSetelahDiskon(p.hargaNormal, tahunan),
-        diskonBulananPersen: p.hargaNormal == null ? null : bulanan,
-        diskonTahunanPersen: p.hargaNormal == null ? null : tahunan,
+        bulanan: bulanan.perBulan,
+        tahunan: tahunan.perBulan,
+        sebelum: p.perkenalan ? { bulanan: bulanan.sebelum, tahunan: tahunan.sebelum } : null,
+        diskonBulananPersen: persen(bulanan.perBulan),
+        diskonTahunanPersen: persen(tahunan.perBulan),
       },
     };
   });

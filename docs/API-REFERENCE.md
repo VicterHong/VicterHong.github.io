@@ -26,7 +26,7 @@ Semua jalur tabel relatif terhadap `/api`. Ketersediaan penyedia tergantung konf
 | Passkey | POST `/auth/passkey/{registrasi,masuk}/{mulai,selesai}` |
 | Data akun | GET atau POST `/auth/profil`. GET `/auth/identitas`, `/auth/pembelian`, `/auth/sesi` |
 | Cabut sesi | POST `/auth/sesi/cabut` atau `/auth/sesi/cabut-semua` |
-| Koleksi pribadi | GET `/klien/ringkasan`, `/klien/proyek`, `/klien/proyek/:slug/metrik` |
+| Koleksi pribadi | GET `/klien/ringkasan`, `/klien/proyek`, `/klien/proyek/:slug/metrik`, `/klien/proyek/:slug/berkas?jalur=`, `/klien/proyek/:slug/cari?kata=` |
 | Token dan favorit | GET atau POST `/klien/token` dan `/klien/star` |
 | Paket dan konteks | GET `/pricing`, `/pembayaran/status`, `/checkout/konteks` |
 | Pembayaran | POST `/checkout/2fa` saat diminta, POST `/checkout`, GET `/pesanan/:id` |

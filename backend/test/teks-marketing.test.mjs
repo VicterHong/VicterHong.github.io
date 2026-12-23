@@ -300,9 +300,12 @@ test('label tabel perbandingan cocok dengan nama fitur di kartu', () => {
   // frasa yang mungkin berubah saat teksnya diperbaiki.
   const kataKunci = {
     'Dokumentasi publik tanpa batas': /dokumentasi/i,
-    'Hasil uji dan metrik seluruh proyek': /hasil uji/i,
+    'Hasil uji dan alur sistem': /hasil uji/i,
+    'Catatan arsitektur': /catatan arsitektur/i,
+    'README dan daftar berkas': /README dan daftar berkas/i,
+    'Cari di semua berkas': /cari .*semua berkas/i,
+    'Alur terhubung ke baris kode': /terhubung ke baris kode/i,
     'Dukungan email langsung': /dukungan/i,
-    'Pratinjau isi repositori': /pratinjau/i,
     'Baca seluruh kode sumber': /kode sumber/i,
     'Akses repositori privat penuh': /repositori privat/i,
     'Token akses per bulan': /token akses per bulan/i,
@@ -312,6 +315,7 @@ test('label tabel perbandingan cocok dengan nama fitur di kartu', () => {
 
   const semuaFitur = data.paket.flatMap((p) => p.fitur.map((f) => f.teks));
   for (const [label, pola] of Object.entries(kataKunci)) {
+    assert.ok(data.tabel.some((b) => b.fitur === label), `tabel tidak punya baris "${label}"`);
     assert.ok(semuaFitur.some((t) => pola.test(t)),
       `tabel menulis "${label}" tapi tidak ada fitur kartu yang cocok`);
   }

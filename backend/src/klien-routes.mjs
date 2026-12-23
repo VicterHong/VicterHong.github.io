@@ -35,7 +35,7 @@ import { cariPengguna } from './users.mjs';
 import { bolehMasuk, ringkasanPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { config } from './config.mjs';
 import { projectDetails } from './project-details.mjs';
-import { laporanProyek } from './laporan.mjs';
+import { BERKAS_PEMBUKA, cariKode, isiBerkas, isiLaporan } from './laporan.mjs';
 
 /**
  * Nama cookie sesi. Sama dengan yang dipakai auth-routes.mjs.
@@ -63,7 +63,7 @@ import {
   ringkasanAkun,
 } from './akses-proyek.mjs';
 import { verifikasiStar, usernameSah } from './star-github.mjs';
-import { pesanTolak, PAKET_BERBAYAR } from './langganan.mjs';
+import { pesanTolak, PAKET_BERBAYAR, PAKET_KODE } from './langganan.mjs';
 
 /**
  * Ambil pengguna dari sesi. Mengembalikan `null` kalau belum masuk.
@@ -137,6 +137,11 @@ function proyekPublik() {
     metrics: projectDetails(p.slug)?.metrics ?? [],
   }));
 }
+
+const sudahRilis = (slug) => proyekRilis().some((p) => p.slug === slug);
+
+/** Paket yang menentukan isi laporan. Pemilik melihat semuanya, sama seperti di halaman proyek. */
+const paketBaca = ({ id, email }) => (config.ownerEmails.includes(email.trim().toLowerCase()) ? 'enterprise' : paketPengguna(id));
 
 // ── RUTE ─────────────────────────────────────────────────────────────────────
 
@@ -223,7 +228,7 @@ const ruteMetrikProyek = {
       if (pengguna.dibatasi) {
         return sendJson(res, 403, {
           ok: false, error: 'akun_dibatasi', pembatasan: pengguna.dibatasi,
-          pesan: 'Selama pembatasan, Anda hanya dapat membaca metrik yang sudah dibuka.',
+          pesan: 'Selama pembatasan, Anda hanya dapat membaca laporan yang sudah dibuka.',
         });
       }
       if (req.method === 'GET') return sendJson(res, 403, { ok: false, error: 'proyek_belum_dibuka' });
@@ -246,13 +251,49 @@ const ruteMetrikProyek = {
       slug,
       nama: proyek.name,
       metrik: detail.metrics,
-      highlights: detail.highlights,
-      laporan: laporanProyek(slug),
+      ...isiLaporan(slug, paketBaca(pengguna), sudahRilis(slug)),
       kode: proyek.kode ?? null,
       // Ditandai supaya halaman bisa menampilkan "ini pratinjau gratis" saat
       // dibuka lewat trial — pengguna perlu tahu kenapa dia bisa melihat ini.
       lewat: hasil.alasan,
     });
+  }),
+};
+
+/** Mengembalikan true dan mengirim jawabannya kalau kode proyek ini belum boleh dibaca. */
+function kodeTertutup(res, slug, paket, hanyaPembuka = false) {
+  const tolak = (status, error, pesan) => { sendJson(res, status, { ok: false, error, pesan }); return true; };
+  if (!listProjects().some((p) => p.slug === slug)) return tolak(404, 'proyek_tidak_ditemukan', 'Proyek ini tidak ditemukan.');
+  if (!sudahRilis(slug)) return tolak(403, 'proyek_belum_rilis', 'Kode proyek ini terbuka setelah rilis.');
+  if (hanyaPembuka && !PAKET_BERBAYAR.has(paket)) return tolak(403, 'perlu-tracklist', 'README terbuka mulai Tracklist Plan.');
+  if (!hanyaPembuka && !PAKET_KODE.has(paket)) return tolak(403, 'perlu-master', pesanTolak('perlu-master'));
+  return false;
+}
+
+/** GET /api/klien/proyek/:slug/berkas?jalur= — isi satu berkas. README mulai Tracklist, sisanya mulai Master. */
+const ruteBerkas = {
+  method: 'GET',
+  pattern: '/api/klien/proyek/:slug/berkas',
+  handler: wajibMasuk(async (_req, res, { slug }, url, pengguna) => {
+    if (terlaluSering(res, `berkas:${pengguna.id}`, 90, 600_000)) return;
+    const jalur = String(url?.searchParams.get('jalur') ?? '').slice(0, 200);
+    if (kodeTertutup(res, slug, paketBaca(pengguna), jalur === BERKAS_PEMBUKA)) return;
+    const berkas = isiBerkas(slug, jalur);
+    return berkas ? sendJson(res, 200, { ok: true, ...berkas })
+      : sendJson(res, 404, { ok: false, error: 'berkas_tidak_ditemukan', pesan: 'Berkas itu tidak ada di versi ini.' });
+  }),
+};
+
+/** GET /api/klien/proyek/:slug/cari?kata= — baris yang memuat kata itu, mulai Master. */
+const ruteCariKode = {
+  method: 'GET',
+  pattern: '/api/klien/proyek/:slug/cari',
+  handler: wajibMasuk(async (_req, res, { slug }, url, pengguna) => {
+    if (terlaluSering(res, `cari:${pengguna.id}`, 40, 60_000)) return;
+    if (kodeTertutup(res, slug, paketBaca(pengguna))) return;
+    const kata = String(url?.searchParams.get('kata') ?? '').trim().slice(0, 80);
+    if (kata.length < 2) return sendJson(res, 400, { ok: false, error: 'kata_terlalu_pendek', pesan: 'Ketik minimal dua huruf.' });
+    return sendJson(res, 200, { ok: true, ...cariKode(slug, kata) });
   }),
 };
 
@@ -610,6 +651,8 @@ export function ruteKlien() {
     ruteDaftarProyek,
     ruteMetrikProyek,
     { ...ruteMetrikProyek, method: 'POST' },
+    ruteBerkas,
+    ruteCariKode,
     ruteBuatToken,
     ruteDaftarToken,
     ruteKlaimStar,

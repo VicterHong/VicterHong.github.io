@@ -182,6 +182,16 @@ Berkas per proyek di `~/.portfolio-token/content/<slug>.json`:
 
 Setelah menyimpan berkas, tidak perlu restart — konten dibaca saat diminta.
 
+Isi halaman laporan ada di `laporan.json`, dan salinan kodenya di `kode/<slug>.json`.
+Perbarui salinan kode setelah repo proyeknya berubah, lalu cocokkan `versi`,
+keterangan berkas dan rujukan baris di `laporan.json`:
+
+```bash
+node backend/scripts/salin-kode.mjs mina ~/folder-repo-mina origin/main
+```
+
+Skrip itu hanya membaca isi commit dan berhenti kalau menemukan kunci asli.
+
 Slug hanya boleh huruf kecil, angka, dan tanda hubung. Slug dengan `/` atau `..`
 ditolak.
 

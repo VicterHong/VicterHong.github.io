@@ -205,6 +205,9 @@
   letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
+.price-tag s { display: block; color: #56574f; font-size: .84rem; font-weight: 450; letter-spacing: 0; }
+.price-tag s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.price-tag small { display: block; color: #474940; font-size: .84rem; font-weight: 450; letter-spacing: 0; }
 .edition-handle {
   grid-area: action;
   font: 540 .875rem/1.55 var(--sans);
@@ -263,6 +266,7 @@
 .plan-actions .ink-fill:disabled { padding-inline: 22px; }
 .price-feedback { font-size: .93rem; color: var(--red); }
 .ledger-footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: .88rem; color: var(--soft); }
+.ledger-footer + .ledger-footer { margin-top: 14px; }
 .ledger-footer .ink-link { margin-right: 4px; font-size: inherit; }
 .price-feedback:has(#reloadPricing[hidden]) {
   display: block;
@@ -599,7 +603,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
   .pricing-page:not(.still) details[open] .benefits li { animation: note-in .42s var(--ease-studio) var(--delay, 0ms) backwards; }
   .benefits li:nth-child(2) { --delay: 45ms; }
   .benefits li:nth-child(3) { --delay: 90ms; }
-  .benefits li:nth-child(4) { --delay: 135ms; }
+  .benefits li:nth-child(n+4) { --delay: 135ms; }
   .pricing-page:not(.still) details[open] .benefits svg { animation: draw-mark .6s ease-out var(--delay, 0ms) backwards; }
   .pricing-page:not(.still) :is(.album-stack, .demo-print img, .vinyl) { transition: transform .95s var(--ease-studio); }
   .pricing-page:not(.still) .studio-demo:focus-within .demo-print img { transform: translateY(3%) rotate(-4deg); }

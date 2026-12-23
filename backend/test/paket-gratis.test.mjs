@@ -87,27 +87,15 @@ test('Gratis memberi JATAH PROYEK, BUKAN token', () => {
   // Kalau kartu menjanjikan "1 token", halaman menjanjikan yang tidak bisa
   // dipenuhi sistem — dan itu lebih buruk daripada tidak menjanjikan apa pun.
   //
-  // ── KARTU MENYEBUT ANGKA AKHIRNYA, BUKAN MEKANISMENYA ─────────────────────
-  // Versi sebelumnya memisahkan "3 proyek dari login" dan "tambah 2 dari star",
-  // supaya pengguna tahu bahwa dua proyek terakhir perlu memberi star.
-  //
-  // Tapi cara itu terbaca seperti ATURAN MAIN, bukan seperti penawaran. Pembaca
-  // yang membandingkan paket tidak sedang mempelajari mekanisme — dia ingin
-  // tahu APA YANG DIA DAPAT.
-  //
-  // Sekarang kartunya menulis satu angka: TOTAL_METRIK_GRATIS.
-  // Rincian 3+2 tetap ada di kotak bonus dan FAQ.
+  // Yang ditulis adalah jumlah yang terbuka hari ini. Bonus star belum dibuka,
+  // jadi angka totalnya tidak boleh dijanjikan di kartu.
   const teksFitur = gratis.fitur.map((f) => f.teks).join(' | ');
 
   assert.match(teksFitur, /\d+\s*proyek/i, 'Gratis harus menyebut jumlah proyeknya');
 
-  // Angkanya harus TOTAL, bukan sebagian
-  assert.ok(teksFitur.includes(String(TOTAL_METRIK_GRATIS)),
-    `Gratis harus menyebut angka total ${TOTAL_METRIK_GRATIS}`);
-
-  // Dan TIDAK boleh menyebut mekanisme 3+2 — itu terbaca seperti aturan main
-  assert.doesNotMatch(teksFitur, /tambah 2 proyek|3 proyek terbuka/i,
-    'kartu tidak boleh menuliskan mekanisme 3+2');
+  assert.ok(teksFitur.includes(`${KUOTA_METRIK_GRATIS.login} proyek`), 'jumlahnya harus sama dengan kuota setelah masuk');
+  assert.ok(!teksFitur.includes(`${TOTAL_METRIK_GRATIS} proyek`), 'jumlah setelah star belum bisa dipenuhi');
+  assert.doesNotMatch(teksFitur, /star/i);
 
   assert.doesNotMatch(teksFitur, /\d+\s*token akses per bulan/i,
     'Gratis TIDAK BOLEH menjanjikan token bulanan');

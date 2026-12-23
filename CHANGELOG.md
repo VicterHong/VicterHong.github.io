@@ -15,6 +15,9 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Pembayaran.** Pelanggan Studio Plan mendapat demo web 3D dengan nama dan warna mereknya, undangan repositori, dan kontak WhatsApp langsung. [Studio Plan](https://portfolio-victer.pages.dev/docs#studio-plan)
 - **Baru, Pembayaran.** Lisensi untuk memakai ulang kode proyek bisa dibaca dan diunduh sebelum Anda menyetujui penawaran. [Lisensi Komersial](https://portfolio-victer.pages.dev/lisensi)
 - **Baru, Proyek.** Hasil uji, alur sistem dan batas setiap proyek kini punya halaman laporan sendiri. Buka dari Proyek Saya, sesuai kuota paket Anda. [Proyek Saya](https://portfolio-victer.pages.dev/klien)
+- **Baru, Pembayaran.** Tracklist Plan dan Master Plan memakai harga perkenalan. Harga normalnya tetap tercantum di sebelahnya. [Lihat harga](https://portfolio-victer.pages.dev/pricing#paket)
+- **Baru, Pembayaran.** Tracklist Plan kini membuka catatan arsitektur, README, daftar berkas dan laporan PDF setiap proyek yang sudah rilis. [Bandingkan paket](https://portfolio-victer.pages.dev/docs#tabel-paket)
+- **Baru, Proyek.** Kode MINA dan Spareparts bisa dibaca dan dicari langsung di halaman laporannya mulai Master Plan. [Membaca kode](https://portfolio-victer.pages.dev/docs#baca-kode)
 - **Baru, Proyek.** Demo inventaris bisa dipakai mencatat barang masuk dan keluar. Sisa stok dan riwayatnya langsung berubah. [Buka laporan Spareparts](https://portfolio-victer.pages.dev/klien)
 - **Baru, Akun.** Setelah paket aktif, Anda melihat ringkasan yang terbuka bersama paket itu dan langkah pertamanya.
 - **Baru, Akun.** Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
@@ -27,6 +30,7 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Akun.** Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)
 - **Perbaikan, Pembayaran.** Studio Plan kini mencakup 10 token akses per bulan. Sebelumnya jumlahnya tidak dibatasi. [Bandingkan paket](https://portfolio-victer.pages.dev/docs#tabel-paket)
 - **Perbaikan, Proyek.** WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis. [Studi kasus](https://portfolio-victer.pages.dev/home#case-whatsapp-bot)
+- **Perbaikan, Proyek.** Catatan arsitektur MINA dan Spareparts ditulis ulang supaya sesuai dengan kode versi terbarunya.
 - **Perbaikan, Proyek.** Beranda kini sama untuk semua pengunjung. Monitoring dan EFMS Fintech pindah ke arsip. [Arsip](https://portfolio-victer.pages.dev/arsip)
 - **Perbaikan, Akun.** Masuk dengan passkey kembali berfungsi. Sebelumnya setiap percobaan ditolak meskipun sidik jari atau wajah Anda cocok. [Panduan passkey](https://portfolio-victer.pages.dev/docs#passkey)
 - **Perbaikan, Akun.** Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk.

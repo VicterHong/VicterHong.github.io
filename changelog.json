@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 166,
+  "totalDicatat": 170,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 26,
+      "jumlah": 30,
       "kategori": [
         {
           "kunci": "baru",
@@ -50,6 +50,24 @@
               "teks": "Hasil uji, alur sistem dan batas setiap proyek kini punya halaman laporan sendiri. Buka dari Proyek Saya, sesuai kuota paket Anda.",
               "aksi": "Proyek Saya",
               "href": "/klien"
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Tracklist Plan dan Master Plan memakai harga perkenalan. Harga normalnya tetap tercantum di sebelahnya.",
+              "aksi": "Lihat harga",
+              "href": "/pricing#paket"
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Tracklist Plan kini membuka catatan arsitektur, README, daftar berkas dan laporan PDF setiap proyek yang sudah rilis.",
+              "aksi": "Bandingkan paket",
+              "href": "/docs#tabel-paket"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Kode MINA dan Spareparts bisa dibaca dan dicari langsung di halaman laporannya mulai Master Plan.",
+              "aksi": "Membaca kode",
+              "href": "/docs#baca-kode"
             },
             {
               "topik": "Proyek",
@@ -120,6 +138,10 @@
               "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis.",
               "aksi": "Studi kasus",
               "href": "/home#case-whatsapp-bot"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Catatan arsitektur MINA dan Spareparts ditulis ulang supaya sesuai dengan kode versi terbarunya."
             },
             {
               "topik": "Proyek",

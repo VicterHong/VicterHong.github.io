@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { openDb, closeDb, getDb } from '../src/db.mjs';
 import { siapkanTabelPengguna } from '../src/users.mjs';
 import { config } from '../src/config.mjs';
-import { cocokkanPesanan } from '../src/checkout.mjs';
+import { cariHarga, cocokkanPesanan } from '../src/checkout.mjs';
 import { aktifkanLangganan, langgananPengguna } from '../src/langganan-aktivasi.mjs';
 import { paketPengguna } from '../src/akses-proyek.mjs';
 import { issueToken } from '../src/tokens.mjs';
@@ -116,8 +116,9 @@ test('naik paket berlaku sekarang dan sisa masa dinilai menurut harga', () => {
   aktifkanLangganan({ paymentId: 'p1', email: u.email, paket: 'standar', periode: 'tahunan' });
   const naik = aktifkanLangganan({ paymentId: 'p2', email: u.email, paket: 'profesional', periode: 'bulanan' });
   const hari = (naik.langganan.selesai_at - Date.now()) / HARI;
-  // 370 hari Tracklist (79.000) setara 116,9 hari Master (250.000), ditambah 35.
-  assert.ok(hari > 151 && hari < 153, `masa Master harus sekitar 152 hari, dapat ${hari.toFixed(1)}`);
+  // 370 hari Tracklist dinilai menurut harga bulanan yang sedang berlaku, ditambah 35.
+  const harapan = 370 * cariHarga('standar', 'bulanan').perBulan / cariHarga('profesional', 'bulanan').perBulan + 35;
+  assert.ok(Math.abs(hari - harapan) < 1, `masa Master harus sekitar ${harapan.toFixed(1)} hari, dapat ${hari.toFixed(1)}`);
   assert.equal(paketPengguna(u.id), 'profesional');
 });
 
