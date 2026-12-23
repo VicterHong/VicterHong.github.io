@@ -131,6 +131,9 @@ if (restoreIdx === -1) {
 
   const encPath = join(TMP_DIR, `.verify-${Date.now()}.gz.enc`);
   const dbPath = join(TMP_DIR, `.verify-${Date.now()}.db`);
+  // process.exit() di dalam try melewati finally, sehingga salinan database
+  // yang sudah didekripsi tertinggal di disk. Keluar hanya setelah finally.
+  let kode = 0;
 
   try {
     // 1. Unduh
@@ -179,18 +182,18 @@ if (restoreIdx === -1) {
     restored.close();
     log('');
     log('✅ RESTORE TERVERIFIKASI — backup bisa dipakai kalau diperlukan');
-    process.exit(0);
   } catch (err) {
     log('');
     log(`❌ RESTORE GAGAL: ${err.message}`);
     log('   Ini berarti backup di R2 TIDAK BISA dipakai. Periksa:');
     log('   - Apakah BACKUP_ENCRYPTION_KEY masih sama dengan saat backup dibuat?');
     log('   - Apakah file di R2 terpotong? Coba unduh manual.');
-    process.exit(1);
+    kode = 1;
   } finally {
     try { unlinkSync(encPath); } catch { /* sudah hilang */ }
     try { unlinkSync(dbPath); } catch { /* sudah hilang */ }
   }
+  process.exit(kode);
 }
 
 // ── Mode: --restore <file> (BERBAHAYA) ──────────────────────────────────────
@@ -246,7 +249,7 @@ try {
 } catch (err) {
   log(`❌ RESTORE GAGAL: ${err.message}`);
   log(`   Database asli TIDAK diubah. Salinan pengaman: ${safety}`);
-  process.exit(1);
+  process.exitCode = 1;
 } finally {
   try { unlinkSync(encPath); } catch { /* sudah hilang */ }
 }

@@ -16,7 +16,7 @@ Kredensial ada di `~/.portfolio-token/service.env`: `CLOUDFLARE_API_TOKEN` dan
 | --- | --- | --- |
 | `spotlight/` | Gambar galeri | Ya, `/media/spotlight/` |
 | `avatar/` | Foto profil | Hanya lewat `/api/auth/avatar/:berkas` |
-| `backups/` | Cadangan database terenkripsi | Tidak |
+| `backups/` | Cadangan database terenkripsi, disimpan 30 hari | Tidak |
 | `config/` | Alamat backend | Tidak |
 
 Worker memakai daftar izin. Folder baru tertutup sampai ditambahkan di
