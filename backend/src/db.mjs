@@ -939,6 +939,32 @@ function migrate(handle) {
     CREATE INDEX IF NOT EXISTS idx_metrik_user    ON metrik_terbuka(user_id);
     CREATE INDEX IF NOT EXISTS idx_metrik_proyek  ON metrik_terbuka(project_slug);
 
+    -- Sesi panel admin (admin-sesi.mjs). Yang disimpan hash-nya, bukan nilainya.
+    CREATE TABLE IF NOT EXISTS admin_sesi (
+      id_hash      TEXT PRIMARY KEY,
+      passkey_id   TEXT NOT NULL,
+      -- 0: sudah passkey, belum kode authenticator. 1: masuk penuh.
+      lengkap      INTEGER NOT NULL DEFAULT 0,
+      dibuat_at    INTEGER NOT NULL,
+      terakhir_at  INTEGER NOT NULL,
+      yakin_sampai INTEGER NOT NULL DEFAULT 0,
+      user_agent   TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_passkey (
+      id           TEXT PRIMARY KEY,
+      nama         TEXT NOT NULL,
+      kunci_publik TEXT NOT NULL,
+      alg          TEXT NOT NULL,
+      sign_count   INTEGER NOT NULL DEFAULT 0,
+      dibuat_at    INTEGER NOT NULL,
+      dipakai_at   INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS admin_undangan (
+      kode_hash    TEXT PRIMARY KEY,
+      kedaluwarsa  INTEGER NOT NULL
+    );
+
     -- Proyek yang disimpan pengguna (tersimpan.mjs).
     CREATE TABLE IF NOT EXISTS proyek_tersimpan (
       user_id      TEXT NOT NULL,

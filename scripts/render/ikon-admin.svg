@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="480" viewBox="0 0 24 480" fill="none" stroke="#fff" stroke-width="2">
+  <!-- Ikon panel admin, satu keluarga dengan ikon-akun.svg: kotak 24, garis 2.
+       Satu baris per ikon. Dipakai sebagai mask, jadi warnanya dari CSS. -->
+  <path d="M4 4h6v7H4zM14 4h6v4h-6zM4 15h6v5H4zM14 12h6v8h-6z"/>
+  <g transform="translate(0 24)"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.2 3.4-7 8-7s8 2.8 8 7"/></g>
+  <g transform="translate(0 48)"><path d="M3 5h18v14H3zM3 10h18M7 15h4"/></g>
+  <g transform="translate(0 72)"><path d="M3 5h18v14H3zM3.5 6 12 13l8.5-7"/></g>
+  <g transform="translate(0 96)"><circle cx="10" cy="7.5" r="4"/><path d="M2 21c0-4.2 3.4-7 8-7 1.5 0 2.8.3 4 .8M15 19h7"/></g>
+  <g transform="translate(0 120)"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12H21v4M17 12v3"/></g>
+  <g transform="translate(0 144)"><path d="M20 8.5V4H3v12h9M7 20h5M15 11h6v10h-6z"/></g>
+  <g transform="translate(0 168)"><path d="M8 14H5l-2 2.5V3h13v3M10 8.5h11V22l-2.5-3H10z"/></g>
+  <g transform="translate(0 192)"><path d="M3 4h18v16H3zM3 17l5.5-5.5L13 16l3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></g>
+  <g transform="translate(0 216)"><path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6"/></g>
+  <g transform="translate(0 240)"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="8.5" r="2.5"/><path d="M6 8v8M18 11c0 4-6 3-10.5 5.5"/></g>
+  <g transform="translate(0 264)"><path d="M4 20V11h4v9zM10 20V4h4v16zM16 20v-6h4v6z"/></g>
+  <g transform="translate(0 288)"><path d="M2 12h5l3-8 4 16 3-8h5"/></g>
+  <g transform="translate(0 312)"><path d="M4.5 19a9 9 0 1 1 15 0M12 14l4-5"/></g>
+  <g transform="translate(0 336)"><path d="M9 3h6M10 3v6L4.5 20h15L14 9V3M7.5 15h9"/></g>
+  <g transform="translate(0 360)"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></g>
+  <g transform="translate(0 384)"><path d="M4 7.5v9l8 4.5 8-4.5v-9L12 3zM4 7.5 12 12l8-4.5M12 12v9"/></g>
+  <g transform="translate(0 408)"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="M9 17h6M10.5 8.6 7.5 14.4M13.5 8.6l3 5.8"/></g>
+  <g transform="translate(0 432)"><path d="M12 3 4 6v6c0 4.6 3.2 7.6 8 9 4.8-1.4 8-4.4 8-9V6zM8.5 12l2.5 2.5 4.5-5"/></g>
+  <g transform="translate(0 456)"><path d="M3 7h18M3 12h18M3 17h18"/></g>
+</svg>

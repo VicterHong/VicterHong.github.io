@@ -160,31 +160,23 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Ekstrak & cek sintaks JS panel admin
+      - name: Periksa sintaks JS panel admin
         run: |
-          node -e "
-          const { readFileSync, writeFileSync } = require('node:fs');
-          const html = readFileSync('backend/public/admin.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-          if (!scripts.length) { console.error('tidak ada <script> di admin.html'); process.exit(1); }
-          writeFileSync('/tmp/admin.js', scripts[scripts.length - 1][1]);
-          console.log('✓ JS panel admin diekstrak (' + scripts[scripts.length-1][1].length + ' karakter)');
-          "
-          node --check /tmp/admin.js
+          for f in backend/public/assets/js/*.js; do
+            node --check "$f"
+          done
           echo "✓ sintaks JS panel admin valid"
 
-      - name: Periksa fitur wajib panel admin
+      - name: Pasang dependency backend
+        run: cd backend && npm ci --no-audit --no-fund
+
+      # Panel hanya boleh terbuka lewat passkey lalu authenticator.
+      - name: Uji panel admin
         run: |
-          missing=0
-          for marker in 'id="refreshBtn"' 'id="issueBtn"' 'data-tab="tokens"' \
-                        'data-tab="perf"' 'data-tab="publish"' 'tokenStatusFilter' \
-                        'openRevokeModal' 'data-label'; do
-            if ! grep -q "$marker" backend/public/admin.html; then
-              echo "::error::panel admin kehilangan: $marker"
-              missing=1
-            fi
-          done
-          [ "$missing" -eq 0 ] && echo "✓ fitur panel admin lengkap"
+          node --test backend/test/admin-masuk.test.mjs backend/test/admin-ui.test.mjs
+          node backend/scripts/audit-admin-guard.mjs
+          node backend/test/sentinel-http.mjs
+          node backend/test/sentinel-masuk-http.mjs
 
   # ── 5. Konsistensi dokumentasi ─────────────────────────────────────────────
   docs:

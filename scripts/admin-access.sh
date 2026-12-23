@@ -3,7 +3,7 @@
 # Akses panel admin dengan aman.
 #
 # Panel admin HANYA bisa dibuka dari loopback server (bukan internet).
-# Skrip ini membuat SSH tunnel lokal → server, lalu memberi URL + kunci.
+# Skrip ini membuat SSH tunnel lokal → server, lalu memberi URL.
 #
 # Pemakaian (dari komputer Anda):
 #   bash scripts/admin-access.sh user@ip-vps
@@ -22,7 +22,7 @@ if [ "$MODE" = "--local" ]; then
   echo ""
   echo "Buka di browser server, atau lewat port-forward editor/VS Code:"
   echo ""
-  echo "  URL   : http://127.0.0.1:${REMOTE_PORT}/admin"
+  echo "  URL   : http://localhost:${REMOTE_PORT}/admin"
   echo ""
   echo "Kalau Anda di komputer lain, buat SSH tunnel:"
   echo ""
@@ -42,16 +42,10 @@ else
 fi
 
 echo ""
-echo "── Kunci admin ──"
-ENV_FILE="${TOKEN_SERVICE_ENV:-$HOME/.portfolio-token/service.env}"
-if [ -f "$ENV_FILE" ]; then
-  echo "Kunci admin tersimpan di: $ENV_FILE"
-  echo "Ambil dengan: grep ^ADMIN_KEY= $ENV_FILE | cut -d= -f2-"
-  echo ""
-  echo "(Sengaja tidak ditampilkan di sini — kunci tidak boleh masuk log/riwayat.)"
-else
-  echo "Berkas env tidak ditemukan: $ENV_FILE"
-fi
+echo "── Masuk ──"
+echo "Panel hanya terbuka dengan passkey dan kode authenticator."
+echo "Perangkat pertama atau perangkat baru, jalankan di server:"
+echo "  cd ~/portfolio-victer/backend && npm run admin -- panel --aksi undang"
 echo ""
 echo "── CLI (tanpa browser) ──"
 echo "  cd ~/portfolio-victer/backend"

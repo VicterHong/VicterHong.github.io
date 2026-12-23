@@ -150,7 +150,7 @@ masih melindungi di kedua kasus.
 cd backend && node idp-tiruan.mjs 9911
 
 # Terminal 2: server dengan SSO dikonfigurasi ke IdP tiruan
-cd backend && SERVICE_SECRET=... ADMIN_KEY=... DB_PATH=/tmp/uji.db PORT=8799 \
+cd backend && SERVICE_SECRET=... DB_PATH=/tmp/uji.db PORT=8799 \
   SITE_URL=http://localhost:8900 \
   SSO_ISSUER=http://127.0.0.1:9911 \
   SSO_CLIENT_ID=klien-uji \

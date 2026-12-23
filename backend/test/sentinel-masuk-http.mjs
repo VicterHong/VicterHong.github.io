@@ -18,6 +18,8 @@ import { spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { setTimeout as tunggu } from 'node:timers/promises';
 import { rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { masukPanelUji } from './bantu-passkey.mjs';
 
 const PORT = 8799;
 const DB = '/tmp/uji-gerbang.db';
@@ -46,18 +48,20 @@ for (const akhiran of ['', '-wal', '-shm']) {
   try { rmSync(DB + akhiran); } catch { /* belum ada */ }
 }
 
+const cwd = fileURLToPath(new URL('..', import.meta.url));
+const env = {
+  ...process.env,
+  PORT: String(PORT),
+  DB_PATH: DB,
+  TOKEN_SERVICE_ENV: '/tmp/uji-gerbang-kosong.env',
+  SERVICE_SECRET: 'secret-uji-panjang-1234567890',
+  SENTINEL_STRIPE_SECRET: SECRET,
+  SENTINEL_TUJUAN_URL: 'https://tujuan-uji.example.com/hook',
+  SENTINEL_INTERVAL_MS: '600000', // jangan ganggu tes dengan putaran otomatis
+};
 const server = spawn('node', ['src/server.mjs'], {
-  env: {
-    ...process.env,
-    PORT: String(PORT),
-    DB_PATH: DB,
-    TOKEN_SERVICE_ENV: '/tmp/uji-gerbang-kosong.env',
-    SERVICE_SECRET: 'secret-uji-panjang-1234567890',
-    ADMIN_KEY: 'admin-uji-panjang-1234567890',
-    SENTINEL_STRIPE_SECRET: SECRET,
-    SENTINEL_TUJUAN_URL: 'https://tujuan-uji.example.com/hook',
-    SENTINEL_INTERVAL_MS: '600000', // jangan ganggu tes dengan putaran otomatis
-  },
+  cwd,
+  env,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 
@@ -98,7 +102,7 @@ if (!siap) {
 
 console.log('Server uji siap.\n');
 
-/* ══ 1. RUTE PUBLIK — TIDAK BUTUH ADMIN_KEY ═══════════════════════════════ */
+/* ══ 1. RUTE PUBLIK — TIDAK BUTUH SESI PANEL ══════════════════════════════ */
 
 bagian('1. PINTU MASUK PUBLIK (bukan rute admin)');
 
@@ -113,7 +117,7 @@ bagian('1. PINTU MASUK PUBLIK (bukan rute admin)');
     headers: { 'content-type': 'application/json', 'stripe-signature': tanda },
   });
 
-  periksa('webhook sah diterima TANPA admin key', r.status === 200, `dapat ${r.status}`);
+  periksa('webhook sah diterima TANPA sesi panel', r.status === 200, `dapat ${r.status}`);
   periksa('mengembalikan id pesan', typeof r.data?.id === 'string', JSON.stringify(r.data));
 }
 
@@ -196,18 +200,19 @@ bagian('4. WEBHOOK DIKIRIM ULANG');
 
 /* ══ 5. RUTE ADMIN TETAP TERKUNCI ═════════════════════════════════════════ */
 
-bagian('5. RUTE INSPECTOR TETAP BUTUH KUNCI');
+bagian('5. RUTE INSPECTOR BUTUH SESI PANEL');
+const SESI = { cookie: await masukPanelUji({ port: PORT, env, cwd }) };
 
 {
   const r = await minta('/api/sentinel/ringkasan');
-  periksa('ringkasan tanpa kunci → 401', r.status === 401, `dapat ${r.status}`);
+  periksa('ringkasan tanpa sesi → 401', r.status === 401, `dapat ${r.status}`);
 }
 
 {
   const r = await minta('/api/sentinel/ringkasan', {
-    headers: { 'x-admin-key': 'admin-uji-panjang-1234567890' },
+    headers: SESI,
   });
-  periksa('ringkasan dengan kunci → 200', r.status === 200, `dapat ${r.status}`);
+  periksa('ringkasan dengan sesi → 200', r.status === 200, `dapat ${r.status}`);
   periksa(
     'antrean berisi pesan yang baru masuk',
     (r.data?.antrean?.total ?? 0) >= 2,
@@ -221,7 +226,7 @@ bagian('6. DAFTAR SUMBER UNTUK INSPECTOR');
 
 {
   const r = await minta('/api/sentinel/sumber', {
-    headers: { 'x-admin-key': 'admin-uji-panjang-1234567890' },
+    headers: SESI,
   });
 
   periksa('daftar sumber → 200', r.status === 200, `dapat ${r.status}`);
@@ -266,10 +271,8 @@ bagian('8. JALUR MIDTRANS LAMA TIDAK TERGANGGU');
 
 bagian('9. MODE KEAMANAN — UBAH & KEMBALIKAN');
 
-const KUNCI = { 'x-admin-key': 'admin-uji-panjang-1234567890' };
-
 {
-  const r = await minta('/api/sentinel/mode', { headers: KUNCI });
+  const r = await minta('/api/sentinel/mode', { headers: SESI });
   periksa('mode awal = normal', r.data?.mode === 'normal', `dapat ${r.data?.mode}`);
   periksa('kedua mode tersedia', r.data?.tersedia?.length === 2, `dapat ${r.data?.tersedia?.length}`);
   periksa('nilai kedua mode dikirim', !!r.data?.semuaNilai?.normal && !!r.data?.semuaNilai?.pro);
@@ -279,7 +282,7 @@ const KUNCI = { 'x-admin-key': 'admin-uji-panjang-1234567890' };
   const r = await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'pro' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
   periksa('ubah ke pro → 200', r.status === 200, `dapat ${r.status}`);
   periksa('mode jadi pro', r.data?.mode === 'pro', `dapat ${r.data?.mode}`);
@@ -290,7 +293,7 @@ const KUNCI = { 'x-admin-key': 'admin-uji-panjang-1234567890' };
   const r = await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'normal' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
   periksa('KEMBALIKAN ke normal → 200', r.status === 200, `dapat ${r.status}`);
   periksa('mode kembali normal', r.data?.mode === 'normal', `dapat ${r.data?.mode}`);
@@ -300,14 +303,14 @@ const KUNCI = { 'x-admin-key': 'admin-uji-panjang-1234567890' };
   const r = await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'mode-ngawur' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
   periksa('mode tidak dikenal → 400', r.status === 400, `dapat ${r.status}`);
 }
 
 {
   const r = await minta('/api/sentinel/mode');
-  periksa('mode tanpa kunci admin → 401', r.status === 401, `dapat ${r.status}`);
+  periksa('mode tanpa sesi panel → 401', r.status === 401, `dapat ${r.status}`);
 }
 
 /* ══ 10. MODE PRO BENAR-BENAR MEMPERKETAT ═════════════════════════════════ */
@@ -329,7 +332,7 @@ bagian('10. MODE PRO BENAR-BENAR MEMPERKETAT VERIFIKASI');
   await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'normal' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
 
   const diNormal = await minta('/api/sentinel/masuk/stripe', { metode: 'POST', body, headers });
@@ -339,7 +342,7 @@ bagian('10. MODE PRO BENAR-BENAR MEMPERKETAT VERIFIKASI');
   await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'pro' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
 
   const body2 = JSON.stringify({ id: 'evt_umur_120s_kedua', type: 'charge' });
@@ -357,7 +360,7 @@ bagian('10. MODE PRO BENAR-BENAR MEMPERKETAT VERIFIKASI');
   await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'normal' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
 }
 
@@ -368,7 +371,7 @@ bagian('10. MODE PRO BENAR-BENAR MEMPERKETAT VERIFIKASI');
   await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'pro' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
 
   const body = JSON.stringify({ id: 'evt_pro_sah', type: 'charge' });
@@ -386,7 +389,7 @@ bagian('10. MODE PRO BENAR-BENAR MEMPERKETAT VERIFIKASI');
   await minta('/api/sentinel/mode', {
     metode: 'POST',
     body: JSON.stringify({ mode: 'normal' }),
-    headers: { ...KUNCI, 'content-type': 'application/json' },
+    headers: { ...SESI, 'content-type': 'application/json' },
   });
 }
 

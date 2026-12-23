@@ -49,6 +49,8 @@ import {
   setSudoUntil, sudoAktif, SUDO_MS,
 } from './sessions.mjs';
 import { recordEvent, recentEvents, recordLead, listLeads } from './audit.mjs';
+import { isAdmin, sudahYakin } from './admin-sesi.mjs';
+import { ruteAdmin } from './admin-rute.mjs';
 import { antreanKomunitas, tinjauKiriman, STATUS_KOMUNITAS } from './komunitas.mjs';
 // ── PENCATATAN PAKET GRATIS SAAT LOGIN ───────────────────────────────────────
 // Rute masuk lewat email+sandi ada DI BERKAS INI, bukan di auth-routes.mjs —
@@ -152,7 +154,7 @@ import { siapkanTabelSirkuit } from './sentinel/sirkuit.mjs';
 import { siapkanTabelPengaturan } from './sentinel/mode.mjs';
 // ── PINTU MASUK WEBHOOK ─────────────────────────────────────────────────────
 // Rute ini TIDAK dikunci admin: yang memanggilnya layanan luar (Stripe,
-// GitHub, Telegram), dan mereka tidak punya ADMIN_KEY kita.
+// GitHub, Telegram), dan mereka tidak punya sesi admin.
 //
 // Pengganti kuncinya adalah TANDA TANGAN — dan verifikasinya wajib berhasil
 // sebelum apa pun disimpan. Tanpa secret yang benar, endpoint ini tidak bisa
@@ -628,15 +630,6 @@ function deteksiDariBody(body) {
     platform,
     model,
   };
-}
-
-function isAdmin(req) {
-  const key = req.headers['x-admin-key'];
-  if (typeof key !== 'string' || key.length === 0) return false;
-  const expected = config.adminKey;
-  if (!expected) return false;
-  const h = (s) => createHash('sha256').update(String(s), 'utf8').digest();
-  return timingSafeEqual(h(key), h(expected));
 }
 
 function bolehEksperimen(req, res) {
@@ -3252,6 +3245,7 @@ export const routes = [
     pattern: '/api/admin/token/issue',
     handler: safe(async (req, res) => {
       if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+      if (!sudahYakin(req, res)) return;
       const body = await readJson(req);
       const slug = String(body.project ?? '').trim();
       if (!isValidSlug(slug)) return sendJson(res, 400, { ok: false, error: 'proyek_tidak_valid' });
@@ -3383,10 +3377,6 @@ export const routes = [
   // Masking yang tidak bisa ditembus sama sekali akan memaksa admin menggali
   // database langsung — dan pekerjaan rutin kehilangan jejak audit di API.
   //
-  // ── DIKUNCI DENGAN ADMIN_KEY ──────────────────────────────────────────────
-  // Sama seperti endpoint admin lain: header `x-admin-key`, dibandingkan
-  // dengan timingSafeEqual. Tanpa kunci yang benar, endpoint ini menjawab 401
-  // tanpa membocorkan apakah ada data atau tidak.
   {
     method: 'GET',
     pattern: '/api/admin/sesi',
@@ -3589,6 +3579,7 @@ export const routes = [
       pattern: '/api/admin/akun/setujui-hapus',
       handler: safe(async (req, res) => {
         if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+        if (!sudahYakin(req, res)) return;
 
         const body = await readJson(req).catch(() => ({}));
         const id = String(body.id || '').trim();
@@ -3676,6 +3667,7 @@ export const routes = [
       pattern: '/api/admin/akun/bersihkan',
       handler: safe(async (req, res) => {
         if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+        if (!sudahYakin(req, res)) return;
 
         const hasil = await bersihkanAkunKedaluwarsa();
 
@@ -3755,12 +3747,11 @@ export const routes = [
 
       if (format === 'csv') {
         const header = 'id,token_id,project_slug,action,outcome,ip,country,detail,at\n';
+        // Tanda kutip di depan mencegah teks pengunjung jadi rumus di spreadsheet.
+        const sel = (v) => `"${String(v ?? '').replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
         const rows = events.map((e) => [
-          e.id, e.token_id ?? '', e.project_slug, e.action, e.outcome,
-          e.ip, e.country,
-          `"${String(e.detail ?? '').replace(/"/g, '""')}"`,
-          new Date(Number(e.at)).toISOString(),
-        ].join(',')).join('\n');
+          e.id, e.token_id, e.project_slug, e.action, e.outcome, e.ip, e.country, e.detail, new Date(Number(e.at)).toISOString(),
+        ].map(sel).join(',')).join('\n');
         const body = header + rows;
         res.writeHead(200, {
           'content-type': 'text/csv; charset=utf-8',
@@ -4688,6 +4679,7 @@ export const routes = [
   //   GET  /api/auth/identitas                  → daftar cara masuk
   //   POST /api/auth/identitas/hapus            → cabut satu cara masuk
   ...ruteAuth(),
+  ...ruteAdmin(),
 
   // ── AREA KLIEN ────────────────────────────────────────────────────────────
   // Semua rute ini BUTUH LOGIN. Isinya: daftar proyek dengan status akses,
@@ -4744,7 +4736,7 @@ export const routes = [
    * ── KENAPA RUTE INI TERPISAH DARI ruteSentinel() ─────────────────────────
    * `ruteSentinel()` membungkus SEMUA rutenya dengan kunciAdmin. Rute ini
    * harus publik — yang memanggilnya layanan luar, dan mereka tidak punya
-   * ADMIN_KEY kita.
+   * sesi admin.
    *
    * Karena itu ia didefinisikan DI SINI, bukan di dalam ruteSentinel().
    * Menambahkannya ke sana akan membuatnya butuh kunci admin, dan setiap

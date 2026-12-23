@@ -292,35 +292,52 @@ import('node:sqlite').then(({ DatabaseSync }) => {
 | `portfolio-token` | Layanan token + session | `sudo systemctl status portfolio-token` |
 | `portfolio-tunnel` | Tunnel Cloudflare + publikasi URL | `sudo systemctl status portfolio-tunnel` |
 
-### Dashboard admin (panel web)
+### Panel admin
 
-Panel web untuk mengelola token, melihat lead, funnel, SLA, dan audit log —
-tanpa perlu hafal perintah CLI.
-
-**Akses lewat SSH tunnel** (panel hanya menerima koneksi dari server):
+Panel hanya menjawab permintaan dari server ini, jadi dibuka lewat SSH tunnel:
 
 ```bash
-# Dari komputer Anda:
+# Di komputer Anda
 ssh -L 8789:127.0.0.1:8788 ubuntu@<IP-VPS>
-
-# Lalu buka di browser:
-http://localhost:8789/admin
+# Lalu buka http://localhost:8789/admin
 ```
 
-Masukkan `ADMIN_KEY` (dari `~/.portfolio-token/service.env`) saat diminta.
-Kunci disimpan di `sessionStorage` — hilang saat tab ditutup.
+Alamatnya harus `localhost`. Passkey tidak mengenal alamat berupa angka, jadi
+`http://127.0.0.1:8789` dialihkan ke sana.
 
-Fitur panel:
-- **Ringkasan** — token aktif, lead baru, uptime 24 jam
-- **Token** — daftar, filter status/tier, terbitkan token baru (dengan reveal + copy), cabut
-- **Leads** — semua permintaan akses dengan detail lengkap
-- **Funnel** — grafik konversi visual per proyek
-- **SLA** — uptime, latency, error rate (harian/mingguan/bulanan)
-- **Audit** — log aktivitas + ekspor CSV sekali klik
+**Mendaftarkan perangkat pertama.** Tidak ada sandi atau kunci admin. Buat
+undangan dari terminal server, di folder `backend/`:
 
-**Keamanan:** panel menolak semua request yang membawa header Cloudflare
-(`CF-Connecting-IP`, `CF-Ray`) atau `X-Forwarded-For` — jadi tidak bisa diakses
-dari internet meskipun port 8788 terekspos lewat tunnel.
+```bash
+npm run admin -- panel --aksi undang   # tautan sekali pakai, 15 menit
+```
+
+Buka tautannya, buat passkey, lalu pindai kode QR dengan aplikasi authenticator.
+Panel baru terbuka setelah keduanya terpasang. Simpan delapan kode pemulihannya.
+Setelah itu daftarkan perangkat kedua di halaman **Keamanan**.
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run admin -- panel` | Lihat passkey dan status authenticator |
+| `npm run admin -- panel --aksi undang` | Daftarkan perangkat saat tidak bisa masuk |
+| `npm run admin -- panel --aksi reset --yakin` | Hapus semua passkey, authenticator dan sesi |
+
+**Yang menjaganya**
+
+- Passkey terikat ke `localhost`, jadi halaman tiruan tidak mendapat apa pun.
+  Perangkat wajib memeriksa sidik jari, wajah atau PIN.
+- Kode authenticator diminta setiap kali masuk. Lima kali salah, masuk ditahan
+  15 menit.
+- Sesi disimpan di cookie yang tidak terbaca JavaScript. Berakhir setelah 30
+  menit tanpa kegiatan, paling lama 8 jam.
+- Passkey diminta lagi sebelum menerbitkan token, menghapus akun atau mengubah
+  keamanan, kecuali baru dipakai 10 menit terakhir.
+- Permintaan yang membawa header Cloudflare atau nama host lain dijawab 404.
+- Skrip dan gaya sebaris ditolak, dan teks dari pengunjung tidak bisa menjadi
+  markup (Content-Security-Policy dengan Trusted Types).
+- Setiap tindakan tercatat di **Log kejadian**.
+
+`ADMIN_KEY` di `service.env` tidak dipakai lagi dan boleh dihapus.
 
 ### Kalau ada masalah
 
@@ -382,7 +399,7 @@ Pengiriman yang gagal bisa dicoba lagi. Kampanye baru didaftarkan di
 - Dynamic watermark: nama perusahaan + tier ditampilkan di konten terbuka.
 - **Rate limiting per-IP** di endpoint publik (validate 20/menit, session 10/menit,
   sales 5/menit) — menutup brute force token tak dikenal.
-- **Kunci admin dibandingkan timing-safe** (`timingSafeEqual`) — mencegah timing attack.
+- **Panel admin tanpa sandi**: passkey, lalu kode authenticator.
 - Audit keamanan lengkap: [`docs/AUDIT-KEAMANAN.md`](AUDIT-KEAMANAN.md).
 
 ### Kalau ada token yang bocor
@@ -420,7 +437,7 @@ curl -s http://127.0.0.1:8788/api/health
 | `disk_write` | Tulis + hapus file probe | Disk read-only |
 | `disk_space` | Sisa ruang | < 50 MB tersisa |
 | `content_dir` | Bisa dibaca | Izin salah |
-| `config` | Secret & admin key ada | Env hilang |
+| `config` | SERVICE_SECRET ada | Env hilang |
 
 ```bash
 curl -s http://127.0.0.1:8788/api/ready

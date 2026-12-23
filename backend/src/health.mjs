@@ -193,11 +193,11 @@ export function readiness() {
     });
   }
 
-  // 5. KONFIGURASI KRITIS — secret & kunci admin ada.
+  // 5. KONFIGURASI KRITIS — SERVICE_SECRET ada.
   checks.push({
     name: 'config',
-    ok: Boolean(config.secret && config.adminKey),
-    detail: config.secret && config.adminKey ? 'secret & admin key ada' : 'secret/admin key HILANG',
+    ok: Boolean(config.secret),
+    detail: config.secret ? 'SERVICE_SECRET ada' : 'SERVICE_SECRET hilang',
   });
 
   return {

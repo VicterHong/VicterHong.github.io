@@ -93,8 +93,7 @@ https://<domain>/api/sentinel/masuk/<sumber>
 | HMAC | `/api/sentinel/masuk/hmac` | `X-Signature` |
 | Midtrans | `/api/midtrans/webhook` | (di dalam body) |
 
-**Bentuk URL ini bisa dilihat di inspector** — halaman `/sentinel` menampilkan
-URL lengkap tiap sumber yang aktif. Tidak perlu menebak.
+**Bentuk URL ini bisa dilihat di panel admin**, halaman Webhook, bagian Sumber.
 
 ---
 
@@ -116,13 +115,13 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
 
 ## Inspector
 
-Halaman `/sentinel` — **hanya dari loopback**, sama seperti `/admin`.
+Halaman **Webhook** di panel admin, **hanya dari loopback**.
 
 ```bash
 ssh -L 8789:127.0.0.1:8788 ubuntu@vps
 ```
 
-Lalu buka `http://localhost:8789/sentinel` dan masukkan `ADMIN_KEY`.
+Buka `http://localhost:8789/admin#webhook`.
 
 Yang bisa dilakukan:
 
