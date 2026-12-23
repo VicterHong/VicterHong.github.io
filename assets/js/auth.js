@@ -2049,7 +2049,7 @@
     akun_nonaktif:
       'Akun Anda dinonaktifkan sementara. Login diblokir. Hubungi dukungan untuk meninjau status akun.',
     akun_menunggu_hapus:
-      'Akun Anda sedang menunggu penghapusan. Login diblokir. Hubungi dukungan untuk meminta pembatalan.',
+      'Akun Anda sedang menunggu penghapusan. Pulihkan dulu lewat halaman Masuk.',
     akun_dibatasi:
       'Akun Anda sedang dibatasi. Masuk tetap bisa, tetapi sebagian kemampuan ditahan.',
     akun_ditangguhkan:
@@ -2081,7 +2081,10 @@
     // URL-nya TETAP dibersihkan di bawah.
     const teks = PESAN_GALAT_OAUTH[kode];
     const areaPesan = msgMasuk || msgDaftar;
-    if (!tampilkanBatas({ error: kode }) && typeof teks === 'string' && teks) pesan(areaPesan, teks, 'galat');
+    // Akun Google dan penyedia lain tidak punya sandi, jadi pemulihannya
+    // dibuka dari sini.
+    if (kode === 'akun_menunggu_hapus' && window.__bukaPulih) window.__bukaPulih('');
+    else if (!tampilkanBatas({ error: kode }) && typeof teks === 'string' && teks) pesan(areaPesan, teks, 'galat');
 
     // ── KENAPA URL SELALU DIBERSIHKAN ──
     // Tanpa ini, memuat ulang halaman menampilkan galat yang sama selamanya,
@@ -2289,6 +2292,9 @@
     const form = $('#formPulih');
     const inpKode = $('#inpPulihKode');
     const msg = $('#msgPulih');
+    const kolomEmail = $('#pulihEmail');
+    const inpEmail = $('#inpPulihEmail');
+    const keterangan = $('#pulihKeterangan');
 
     // ── EMAIL DISIMPAN SAAT PANEL DIBUKA ──────────────────────────────────────
     //
@@ -2316,12 +2322,18 @@
       if (l1) l1.hidden = false;
       if (form) form.hidden = true;
       if (inpKode) inpKode.value = '';
+      if (kolomEmail) kolomEmail.hidden = Boolean(emailPulih);
+      if (keterangan) {
+        keterangan.textContent = emailPulih
+          ? 'Akun ini sedang menunggu penghapusan. Anda masih bisa memulihkannya.'
+          : 'Masukkan email akun yang sedang menunggu penghapusan.';
+      }
 
       // Tampilkan sisa waktu — angka konkret lebih meyakinkan daripada
       // "segera". Pengguna perlu tahu ia masih punya waktu.
       const kotak = $('#pulihWaktu');
       const angka = $('#pulihSisaHari');
-      if (kotak && angka && Number.isFinite(Number(sisaHari))) {
+      if (kotak && angka && Number(sisaHari) > 0) {
         angka.textContent = String(sisaHari);
         kotak.hidden = false;
       } else if (kotak) {
@@ -2329,11 +2341,19 @@
       }
 
       pindahPanel('pulih');
-      setTimeout(() => $('#btnPulihMinta')?.focus(), 50);
+      setTimeout(() => (emailPulih ? $('#btnPulihMinta') : inpEmail)?.focus(), 50);
     };
 
     // ── LANGKAH 1: MINTA KODE ─────────────────────────────────────────────────
     async function mintaKode() {
+      if (kolomEmail && !kolomEmail.hidden) {
+        emailPulih = (inpEmail?.value || '').trim();
+        if (!inpEmail?.checkValidity() || !emailPulih) {
+          pesanPulih('Masukkan alamat email akun Anda.', 'galat');
+          inpEmail?.focus();
+          return;
+        }
+      }
       const btn = $('#btnPulihMinta');
       if (btn) btn.disabled = true;
       pesanPulih('Mengirim kode…');
@@ -2352,8 +2372,9 @@
         // dikenal. Itu disengaja: jawaban yang berbeda akan membocorkan email
         // mana yang terdaftar.
         //
-        // Yang menentukan langkah berikutnya adalah `terkirim`.
-        if (d.terkirim) {
+        // Kolom kodenya juga dibuka untuk jawaban seragam itu (tanpa
+        // `kedaluwarsa`). Hanya email yang gagal terkirim yang berhenti di sini.
+        if (d.terkirim || (d.ok && !d.kedaluwarsa)) {
           if (l1) l1.hidden = true;
           if (form) form.hidden = false;
           pesanPulih(d.pesan || 'Kode terkirim. Periksa email Anda.', 'sukses');
@@ -2369,6 +2390,9 @@
     }
 
     $('#btnPulihMinta')?.addEventListener('click', mintaKode);
+    inpEmail?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); mintaKode(); }
+    });
 
     // ── LANGKAH 2: KONFIRMASI ─────────────────────────────────────────────────
     async function konfirmasi(e) {
@@ -2433,6 +2457,7 @@
     // ── BATAL ─────────────────────────────────────────────────────────────────
     $('#btnPulihBatal')?.addEventListener('click', () => {
       pesanPulih('');
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
       pindahPanel('masuk');
       setTimeout(() => $('#inpEmailMasuk')?.focus(), 50);
     });
@@ -2444,9 +2469,9 @@
     pasangOtp();
     pasangEnrollment2fa();
     siapkanPasskey();
+    initPulih();
     tanganiGalatOauth();
     pasangIngatEmail();
-    initPulih();
 
     // ── DUKUNGAN location.hash UNTUK PILIH PANEL ─────────────────────────────
     //
@@ -2478,6 +2503,7 @@
     };
 
     const hash = location.hash.slice(1).toLowerCase();
+    if (hash === 'pulih') window.__bukaPulih?.('');
     if (PANEL_DARI_HASH[hash]) {
       // Panel-nya harus ada di halaman ini — di /sign-up, misalnya, panel
       // setup2fa tidak ada. Tanpa pemeriksaan ini, `pindahPanel` menyembunyikan
@@ -2507,6 +2533,7 @@
     window.addEventListener('hashchange', () => {
       const h = location.hash.slice(1).toLowerCase();
       const tujuan = PANEL_DARI_HASH[h];
+      if (h === 'pulih' && window.__bukaPulih) { window.__bukaPulih(''); return; }
 
       if (tujuan && document.querySelector(`[data-panel="${tujuan}"]`)) {
         pindahPanel(tujuan);

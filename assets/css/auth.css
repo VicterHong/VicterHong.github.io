@@ -2308,6 +2308,9 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   color: var(--teks-redup, #b8b8b8);
 }
 
+#pulihEmail { margin-bottom: 14px; }
+#msgPulih:not(:empty) { margin-top: 12px; }
+
 .auth-pulih-batal {
   margin-top: 20px;
   width: 100%;

@@ -63,7 +63,9 @@ import { getDb, transaction } from './db.mjs';
 // Dua salinan aturan berarti keduanya bisa menyimpang — dan yang menyimpang
 // baru ketahuan saat ada pengguna yang akunnya terhapus padahal masih
 // berlangganan.
-import { adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan } from './purge-akun.mjs';
+import {
+  adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan, batasHapus, sisaHariHapus, HARI_TENGGANG,
+} from './purge-akun.mjs';
 import { sendJson, setCookie, clientIp, clientCountry, clientGeo, ipSamar, readJson, bacaBodyBiner, safe } from './http-util.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { createSession, validateAccountSession as validateSession, destroySession, hashSession } from './sessions.mjs';
@@ -2819,7 +2821,7 @@ function ruteSso() {
             kode,
             nama: pengguna.nama,
             berlakuMenit: 15,
-            sisaHari: 30,
+            sisaHari: HARI_TENGGANG,
             asal: { ...clientGeo(req), ip: clientIp(req) },
           });
           terkirim = Boolean(r?.ok);
@@ -2966,10 +2968,7 @@ function ruteSso() {
         //
         //   1. Admin menyetujui  → dihapus pada pembersihan berikutnya
         //   2. Admin menolak     → akun kembali aktif
-        //   3. Lewat 12 bulan    → otomatis, kalau tidak ada yang meninjau
-        //
-        // Jalur 3 wajib ada: tanpa itu, akun yang tidak pernah ditinjau
-        // menumpuk selamanya — melanggar penyimpanan terbatas GDPR.
+        //   3. Lewat 30 hari     → otomatis, tanpa menunggu tinjauan
         const hasilNonaktif = nonaktifkanAkun(
           pengguna.id,
           String(body.alasan || 'permintaan pengguna').slice(0, 200),
@@ -3009,26 +3008,22 @@ function ruteSso() {
           outcome: 'ok',
           ip: clientIp(req), userAgent: req.headers['user-agent'] || '',
           country: clientCountry(req),
-          detail: 'menunggu tinjauan admin; otomatis terhapus setelah 12 bulan',
+          detail: `otomatis terhapus setelah ${HARI_TENGGANG} hari`,
         });
 
         // Cookie dibersihkan — sesi sudah tidak valid.
         setCookie(res, COOKIE_SESI, '', { maxAge: 0, path: '/' });
 
+        // Bukti tertulis berisi sisa waktu dan jalan pulihnya. Akunnya sudah
+        // nonaktif, jadi email yang gagal tidak menggagalkan permintaannya.
+        import('./email.mjs')
+          .then((m) => m.kirimAkunDinonaktifkan({ ke: pengguna.email, nama: pengguna.nama, sisaHari: HARI_TENGGANG }))
+          .catch((err) => console.warn('[hapus-akun] email konfirmasi gagal:', err?.message ?? err));
+
         sendJson(res, 200, {
           ok: true,
-          pesan: 'Akun Anda dinonaktifkan. Permintaan penghapusan akan ditinjau oleh tim kami. '
-            + 'Anda masih bisa memulihkan akun dengan masuk kembali.',
+          pesan: `Akun dinonaktifkan. Dalam ${HARI_TENGGANG} hari Anda masih bisa memulihkannya dari halaman Masuk.`,
           nonaktif: true,
-          // ── KENAPA TIDAK MENJANJIKAN TANGGAL ────────────────────────────────
-          //
-          // Penghapusan tergantung tinjauan admin. Menjanjikan "terhapus dalam
-          // 30 hari" akan salah kalau admin butuh waktu lebih — dan pengguna
-          // yang sudah dijanjikan sesuatu lalu tidak ditepati akan menghubungi
-          // dukungan, atau lebih buruk, mengeluh publik.
-          //
-          // Yang bisa dijanjikan: ada tinjauan, dan ada pemulihan.
-          batas_otomatis_bulan: 12,
         });
       },
     },
@@ -3251,21 +3246,13 @@ function ruteSso() {
           return sendJson(res, 200, { ok: true, menunggu_hapus: false });
         }
 
-        const HARI = 24 * 60 * 60 * 1000;
-        const batasMs = Number(pengguna.dihapus_pada) + 30 * HARI;
-        const sisaMs = batasMs - Date.now();
-
-        // ── KENAPA `Math.ceil` ─────────────────────────────────────────────────
-        // `floor` akan menampilkan "29 hari" untuk permintaan yang baru dibuat
-        // 1 jam lalu — lebih kecil dari kenyataan, dan membuat pengguna merasa
-        // lebih terburu-buru daripada yang sebenarnya.
-        const sisaHari = sisaMs <= 0 ? 0 : Math.ceil(sisaMs / HARI);
+        const sisaHari = sisaHariHapus(pengguna.dihapus_pada);
 
         sendJson(res, 200, {
           ok: true,
           menunggu_hapus: true,
           dihapus_pada: pengguna.dihapus_pada,
-          batas_hapus: batasMs,
+          batas_hapus: batasHapus(pengguna.dihapus_pada),
           sisa_hari: sisaHari,
           bisa_dibatalkan: sisaHari > 0,
         });

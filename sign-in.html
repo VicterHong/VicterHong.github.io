@@ -442,6 +442,12 @@
 
           <!-- ── LANGKAH 1: MINTA KODE ──────────────────────────────────────────── -->
           <div id="pulihLangkah1">
+          <!-- Terisi sendiri kalau pengguna datang dari form masuk. Muncul untuk
+               yang datang dari email atau dari Google dan penyedia lain. -->
+          <div class="auth-field" id="pulihEmail" hidden>
+            <label class="auth-label" for="inpPulihEmail">Email akun</label>
+            <input class="auth-input" id="inpPulihEmail" type="email" autocomplete="email">
+          </div>
           <p class="auth-panel-desc">
             Kami akan mengirim kode 6 digit ke email Anda untuk memastikan
             ini benar-benar Anda.

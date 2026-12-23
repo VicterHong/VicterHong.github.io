@@ -24,9 +24,21 @@
 
 import { getDb, transaction, now } from './db.mjs';
 import { recordEvent } from './audit.mjs';
+import { avatarAktif, hapusAvatar } from './avatar.mjs';
 
-/** Masa tenggang dalam hari. */
+/**
+ * Masa pemulihan dalam hari. Setelah lewat, akun dihapus permanen tanpa
+ * menunggu admin. Angka yang sama dijanjikan di email, panduan, halaman masuk
+ * dan kebijakan privasi.
+ */
 export const HARI_TENGGANG = 30;
+
+/**
+ * Permintaan yang masuk sebelum aturan ini berlaku tidak dihapus sebelum
+ * tanggal ini (30 Desember 2026, 07.00 WIB). Tanpa jeda ini, akun yang sudah
+ * lama menunggu langsung hilang begitu server dimulai ulang.
+ */
+export const AWAL_HAPUS_OTOMATIS = Date.UTC(2026, 11, 30);
 
 const HARI_MS = 24 * 60 * 60 * 1000;
 
@@ -44,15 +56,9 @@ const HARI_MS = 24 * 60 * 60 * 1000;
  */
 export const EMAIL_ANON = 'dihapus@erased.invalid';
 
-/** Akun yang sudah lewat masa tenggang. */
-export function akunSiapHapus(batas = now() - HARI_TENGGANG * HARI_MS) {
-  return getDb().prepare(`
-    SELECT id, email, token_id, nama, dihapus_pada
-    FROM users
-    WHERE status = 'menunggu_hapus'
-      AND dihapus_pada IS NOT NULL
-      AND dihapus_pada <= ?
-  `).all(batas);
+/** Waktu (ms) akun mulai boleh dihapus permanen. */
+export function batasHapus(dihapusPada) {
+  return Math.max(Number(dihapusPada) + HARI_TENGGANG * HARI_MS, AWAL_HAPUS_OTOMATIS);
 }
 
 /**
@@ -98,8 +104,13 @@ export function hapusAkunPermanen(userId) {
     //
     // Yang dihapus: identitas pembeli (email, nama).
     // Yang disimpan: jumlah, tanggal, tier — untuk pembukuan.
+    // Tautan dan token halaman bayar ikut dihapus: halaman Midtrans itu masih
+    // menampilkan nama dan email pembelinya.
     const bayarDiubah = db.prepare(`
-      UPDATE payments SET email = ?, nama = '' WHERE email = ?
+      UPDATE payments
+      SET email = ?, nama = '', token_id = NULL, payment_url = NULL, snap_token = NULL,
+          midtrans_customer_id = NULL
+      WHERE email = ?
     `).run(EMAIL_ANON, email).changes;
 
     // ── 3. AUDIT — IP DAN USER-AGENT JUGA DATA PRIBADI ─────────────────────
@@ -118,9 +129,15 @@ export function hapusAkunPermanen(userId) {
       `).run(t).changes;
 
       db.prepare(`
-        UPDATE analytics_events SET token_id = NULL WHERE token_id = ?
+        UPDATE analytics_events SET token_id = NULL, ip = '', user_agent = '' WHERE token_id = ?
       `).run(t);
     }
+
+    // Formulir kontak dicatat tanpa token, tetapi metadatanya memuat email.
+    db.prepare(`
+      UPDATE analytics_events SET metadata = '{}', ip = '', user_agent = ''
+      WHERE CASE WHEN json_valid(metadata) THEN lower(json_extract(metadata, '$.email')) END = ?
+    `).run(email);
 
     // ── 4. DATA PRIBADI — ANAK DULU, INDUK TERAKHIR ────────────────────────
     db.prepare('DELETE FROM auth_identities WHERE user_id = ?').run(uid);
@@ -128,6 +145,13 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM webauthn_challenges WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM kiriman_promosi WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM peramban_dikenal WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM token_requests WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM metrik_terbuka WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM trial_metrik WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM kuota_token WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM bonus_star WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM paket_akun WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM langganan WHERE user_id = ?').run(uid);
 
     for (const t of semuaToken) {
       db.prepare('DELETE FROM device_fingerprints WHERE token_id = ?').run(t);
@@ -146,7 +170,7 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM totp_attempts WHERE identity = ?').run(email);
 
     // ── 6. SALES LEADS ─────────────────────────────────────────────────────
-    db.prepare('DELETE FROM sales_leads WHERE email = ?').run(email);
+    db.prepare('DELETE FROM sales_leads WHERE lower(email) = ?').run(email);
 
     // ── 7. TOKEN AKSES ─────────────────────────────────────────────────────
     //
@@ -176,25 +200,27 @@ export function hapusAkunPermanen(userId) {
  * ringkasan, log hanya bisa bilang "selesai" — dan operator tidak tahu
  * berapa akun yang diproses atau apakah ada yang gagal.
  */
-export function bersihkanAkunKedaluwarsa() {
-  // ── MEMAKAI akunSiapHapusOtomatis(), BUKAN akunSiapHapus() ─────────────────
-  //
-  // `akunSiapHapus()` hanya melihat akun `menunggu_hapus` yang lewat 30 hari.
-  // Itu model LAMA (langsung hapus dengan masa tenggang pendek).
-  //
-  // Model korporat punya DUA jalur:
-  //   1. Admin sudah menyetujui (status `siap_hapus`) → hapus segera
-  //   2. Lewat 12 bulan nonaktif → hapus otomatis
-  //
-  // Memakai fungsi lama berarti akun yang sudah disetujui admin TIDAK PERNAH
-  // terhapus — dan itu membuat tombol "Setujui" di panel admin tidak
-  // berpengaruh apa pun.
+export async function bersihkanAkunKedaluwarsa() {
   const siap = akunSiapHapusOtomatis();
   const hasil = { total: siap.length, berhasil: 0, gagal: 0, rincian: [] };
 
   for (const akun of siap) {
     try {
+      // Dikunci dulu supaya tidak bisa dipulihkan di tengah penghapusan fotonya.
+      // Kalau ada yang gagal, statusnya tetap `siap_hapus` dan dicoba lagi pada
+      // putaran berikutnya.
+      const dikunci = getDb().prepare(`
+        UPDATE users SET status = 'siap_hapus' WHERE id = ? AND status IN ('menunggu_hapus', 'siap_hapus')
+      `).run(akun.id);
+      if (!dikunci.changes) continue;
+
+      if (akun.avatar_key) {
+        if (avatarAktif()) await hapusAvatar(akun.avatar_key);
+        else console.warn(`[purge] penyimpanan foto tidak aktif, ${akun.avatar_key} belum terhapus`);
+      }
+
       const r = hapusAkunPermanen(akun.id);
+      if (!r.dihapus) continue;   // sudah dihapus putaran lain yang berjalan bersamaan
 
       // ── CATAT KE AUDIT SETELAH PENGHAPUSAN ───────────────────────────────
       //
@@ -207,7 +233,7 @@ export function bersihkanAkunKedaluwarsa() {
         tokenId: null,
         action: 'akun_dihapus_permanen',
         outcome: 'ok',
-        detail: `${akun.disetujui_oleh ? 'disetujui ' + akun.disetujui_oleh : 'otomatis ' + BULAN_OTOMATIS + ' bulan'}; `
+        detail: `${akun.disetujui_oleh ? 'disetujui ' + akun.disetujui_oleh : `otomatis ${HARI_TENGGANG} hari`}; `
           + `${r.pembayaranDiAnonymize} pembayaran di-anonymize, ${r.auditDibersihkan} audit dibersihkan`,
       });
 
@@ -259,15 +285,8 @@ export function batalkanHapus(userId) {
 /** Sisa hari sampai penghapusan permanen. `null` kalau tidak menunggu hapus. */
 export function sisaHariHapus(dihapusPada) {
   if (!dihapusPada) return null;
-  const batasMs = Number(dihapusPada) + HARI_TENGGANG * HARI_MS;
-  const sisaMs = batasMs - now();
-
-  // ── KENAPA `Math.ceil` ───────────────────────────────────────────────────
-  // `floor` menampilkan "29 hari" untuk permintaan yang baru dibuat 1 jam
-  // lalu — lebih kecil dari kenyataan, dan membuat pengguna merasa lebih
-  // terburu-buru daripada yang sebenarnya.
-  if (sisaMs <= 0) return 0;
-  return Math.ceil(sisaMs / HARI_MS);
+  // Dibulatkan ke atas: permintaan yang baru dibuat satu jam lalu masih 30 hari.
+  return Math.max(0, Math.ceil((batasHapus(dihapusPada) - now()) / HARI_MS));
 }
 
 // ══ PEMERIKSAAN LANGGANAN ══════════════════════════════════════════════════════
@@ -360,32 +379,10 @@ export function adaLanggananAktif(email, { sekarang = now() } = {}) {
 //
 //   1. Admin menyetujui  → cepat, untuk permintaan yang jelas
 //   2. Admin menolak     → akun kembali aktif, pengguna diberi tahu alasannya
-//   3. Lewat 12 bulan    → otomatis, untuk akun yang benar-benar ditinggalkan
+//   3. Lewat 30 hari     → otomatis, tanpa menunggu tinjauan
 //
-// Jalur 3 wajib ada: tanpa itu, akun yang tidak pernah ditinjau menumpuk
-// selamanya — melanggar prinsip penyimpanan terbatas GDPR (Pasal 5(1)(e)).
-
-/**
- * Masa tenggang otomatis, dalam bulan.
- *
- * ── KENAPA 12 BULAN ───────────────────────────────────────────────────────────
- *
- * Cukup lama untuk:
- *   • Pengguna berubah pikiran dan memulihkan akunnya
- *   • Admin meninjau tanpa terburu-buru
- *   • Siklus penagihan tahunan selesai
- *
- * Cukup pendek untuk:
- *   • Tidak melanggar prinsip penyimpanan terbatas
- *   • Tidak menyimpan data orang yang sudah lama pergi
- *
- * Korporat besar memakai 30 hari (Google) sampai 12 bulan (layanan enterprise).
- * Untuk layanan dengan langganan tahunan, 12 bulan mencegah penghapusan di
- * tengah periode berbayar.
- */
-export const BULAN_OTOMATIS = 12;
-
-const BULAN_MS = 30 * HARI_MS;
+// Jalur 3 menepati janji yang tertulis di email dan kebijakan privasi. Kalau
+// ada sengketa atau penyelidikan, admin menolaknya sebelum 30 hari habis.
 
 /**
  * TAHAP 1 — Nonaktifkan akun (bukan hapus).
@@ -519,35 +516,17 @@ export function tolakPenghapusan(userId, { oleh = '', alasan = '' } = {}) {
 }
 
 /**
- * Akun yang siap dihapus permanen — dua jalur.
- *
- * ── JALUR 1: DISETUJUI ADMIN ──────────────────────────────────────────────────
- *
- * Begitu admin menyetujui, penghapusan bisa langsung jalan. Tidak perlu
- * menunggu 12 bulan — persetujuan manusia sudah menggantikan masa tunggu.
- *
- * ── JALUR 2: LEWAT 12 BULAN ───────────────────────────────────────────────────
- *
- * Tanpa persetujuan, akun dihapus otomatis setelah 12 bulan nonaktif.
- * Ini yang mencegah penumpukan akun yang tidak pernah ditinjau.
- *
- * ── KENAPA DUA JALUR, BUKAN SATU ──────────────────────────────────────────────
- *
- * Kalau hanya jalur 1: akun tanpa tinjauan menumpuk selamanya.
- * Kalau hanya jalur 2: permintaan yang jelas harus menunggu 12 bulan —
- * dan itu melanggar hak penghapusan GDPR (batas 1 bulan).
+ * Akun yang boleh dihapus permanen: disetujui admin, atau masa pemulihannya
+ * habis dan tidak ada pembayaran yang masih diproses untuk emailnya.
  */
 export function akunSiapHapusOtomatis() {
-  const batasOtomatis = now() - BULAN_OTOMATIS * BULAN_MS;
-
   return getDb().prepare(`
-    SELECT id, email, token_id, nama, status, dihapus_pada, disetujui_oleh
+    SELECT id, email, token_id, nama, status, dihapus_pada, disetujui_oleh, avatar_key
     FROM users
     WHERE status = 'siap_hapus'
-       OR (status = 'menunggu_hapus'
-           AND dihapus_pada IS NOT NULL
-           AND dihapus_pada <= ?)
-  `).all(batasOtomatis);
+       OR (status = 'menunggu_hapus' AND dihapus_pada IS NOT NULL)
+  `).all().filter((a) => a.status === 'siap_hapus'
+    || (batasHapus(a.dihapus_pada) <= now() && !adaLanggananAktif(a.email).ada));
 }
 
 /**

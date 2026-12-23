@@ -3121,7 +3121,7 @@
 
       const btn = $('#kamHapusKonfirmasi');
       if (btn) { btn.disabled = true; btn.classList.add('is-memuat'); }
-      pesanDanger('Menghapus akun…');
+      pesanDanger('Menonaktifkan akun…');
 
       // ── KODE 2FA DIKIRIM ULANG DI SINI ────────────────────────────────────
       // Server memeriksa 2FA di SETIAP endpoint yang mengubah keadaan — bukan
@@ -3177,10 +3177,10 @@
         }
 
         // ── BERHASIL ──────────────────────────────────────────────────────────
-        // Akun sudah tidak ada. Tampilkan pesan sukses singkat, lalu alihkan
-        // ke beranda. Tidak perlu menutup dialog — halaman akan berganti.
-        pesanDanger('Akun Anda sudah dihapus. Mengalihkan…', 'sukses');
-        setTimeout(() => { location.href = '/'; }, 1500);
+        // Akun nonaktif dan masih bisa dipulihkan. Pesannya memuat jalan
+        // pulihnya, jadi beri waktu membaca sebelum pindah ke beranda.
+        pesanDanger(d.pesan || 'Akun dinonaktifkan.', 'sukses');
+        setTimeout(() => { location.href = '/'; }, 4000);
 
       } catch {
         pesanDanger('Tidak bisa menghubungi server. Coba lagi.', 'galat');

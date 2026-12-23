@@ -58,7 +58,7 @@ migrateUlang();
 const { siapkanTabelIdentitas } = await import(join(AKAR, 'backend', 'src', 'auth-identities.mjs'));
 siapkanTabelIdentitas();
 
-const { nonaktifkanAkun, batalkanHapus, sisaHariHapus } = await import(join(AKAR, 'backend', 'src', 'purge-akun.mjs'));
+const { nonaktifkanAkun, batalkanHapus, sisaHariHapus, AWAL_HAPUS_OTOMATIS } = await import(join(AKAR, 'backend', 'src', 'purge-akun.mjs'));
 
 let lulus = 0, gagal = 0;
 const cek = (nama, dapat, harap) => {
@@ -68,8 +68,10 @@ const cek = (nama, dapat, harap) => {
 };
 
 const db = getDb();
-const sekarang = Date.now();
 const HARI = 86400000;
+// Di luar masa peralihan, supaya hasilnya tidak bergantung pada tanggal tes.
+const sekarang = AWAL_HAPUS_OTOMATIS + 60 * HARI;
+Date.now = () => sekarang;
 
 function buatAkun(id, email, status = 'aktif', dihapusPada = null) {
   db.prepare(`INSERT INTO users (id, email, nama, password_hash, token_id, status, dibuat_at, dihapus_pada)

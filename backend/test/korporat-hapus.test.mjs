@@ -19,7 +19,7 @@
  *
  *   TAHAP 2b — OTOMATIS (lewat masa tidak aktif)
  *     Tanpa persetujuan admin, akun dihapus otomatis setelah masa tertentu
- *     (korporat: biasanya 12 bulan sejak nonaktif).
+ *     (30 hari sejak nonaktif, sama dengan yang dijanjikan ke pengguna).
  *
  * ── KENAPA MODEL INI LEBIH BAIK DARI "HAPUS LANGSUNG" ──────────────────────
  *
@@ -85,7 +85,7 @@ if (typeof siapkanTabelIdentitas === 'function') siapkanTabelIdentitas();
 const {
   nonaktifkanAkun, setujuiPenghapusan, tolakPenghapusan,
   akunSiapHapusOtomatis, bersihkanAkunKedaluwarsa,
-  hapusAkunPermanen, BULAN_OTOMATIS,
+  hapusAkunPermanen, HARI_TENGGANG, AWAL_HAPUS_OTOMATIS, sisaHariHapus,
 } = await import(join(AKAR, 'backend', 'src', 'purge-akun.mjs'));
 
 let lulus = 0, gagal = 0;
@@ -96,9 +96,11 @@ const cek = (nama, dapat, harap) => {
 };
 
 const db = getDb();
-const sekarang = Date.now();
 const HARI = 86400000;
-const BULAN = 30 * HARI;
+// Jam dimajukan melewati masa peralihan, supaya hasilnya tidak bergantung pada
+// tanggal tes dijalankan. Bagian 9 memundurkannya lagi.
+const sekarang = AWAL_HAPUS_OTOMATIS + 60 * HARI;
+Date.now = () => sekarang;
 
 function buatAkun(id, email, status = 'aktif', nonaktifSejak = null) {
   db.prepare(`INSERT INTO users (id, email, nama, password_hash, token_id, status, dibuat_at, dihapus_pada)
@@ -110,7 +112,7 @@ function buatAkun(id, email, status = 'aktif', nonaktifSejak = null) {
 // 1. KONSTANTA
 // ══════════════════════════════════════════════════════════════════════════════
 console.log('\n  ══ 1. MASA TENGGANG OTOMATIS ══');
-cek('BULAN_OTOMATIS = 12 (standar korporat)', BULAN_OTOMATIS, 12);
+cek('masa pemulihan 30 hari', HARI_TENGGANG, 30);
 
 // ══════════════════════════════════════════════════════════════════════════════
 // 2. TAHAP 1 — NONAKTIF
@@ -175,31 +177,38 @@ cek('tanggal nonaktif dikosongkan', a2?.dihapus_pada, null);
 cek('alasan penolakan tercatat di audit', typeof tolak.alasan, 'string');
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 5. TAHAP 2b — OTOMATIS SETELAH 12 BULAN
+// 5. TAHAP 2b — OTOMATIS SETELAH 30 HARI
 // ══════════════════════════════════════════════════════════════════════════════
-console.log('\n  ══ 5. TAHAP 2b: OTOMATIS SETELAH 12 BULAN ══');
+console.log('\n  ══ 5. TAHAP 2b: OTOMATIS SETELAH 30 HARI ══');
 
-// Akun A: nonaktif 13 bulan lalu → HARUS masuk daftar otomatis
-buatAkun('uA', 'lama@contoh.test', 'menunggu_hapus', sekarang - 13 * BULAN);
+// Akun A: nonaktif 45 hari lalu → HARUS masuk daftar otomatis
+buatAkun('uA', 'lama@contoh.test', 'menunggu_hapus', sekarang - 45 * HARI);
 
-// Akun B: nonaktif 6 bulan lalu → BELUM
-buatAkun('uB', 'enam@contoh.test', 'menunggu_hapus', sekarang - 6 * BULAN);
+// Akun B: nonaktif 29 hari lalu → BELUM
+buatAkun('uB', 'enam@contoh.test', 'menunggu_hapus', sekarang - 29 * HARI);
 
-// Akun C: nonaktif 12 bulan + 1 hari → HARUS masuk (batas tepat)
-buatAkun('uC', 'tepat@contoh.test', 'menunggu_hapus', sekarang - (12 * BULAN + HARI));
+// Akun C: tepat 30 hari → HARUS masuk (batas tepat)
+buatAkun('uC', 'tepat@contoh.test', 'menunggu_hapus', sekarang - 30 * HARI);
 
 // Akun D: aktif, tidak pernah minta hapus → TIDAK
 buatAkun('uD', 'aktif@contoh.test', 'aktif');
 
-// Akun E: disetujui admin 1 bulan lalu → HARUS masuk (jalur cepat)
-buatAkun('uE', 'disetujui@contoh.test', 'siap_hapus', sekarang - 1 * BULAN);
+// Akun E: disetujui admin sehari setelah diminta → HARUS masuk (jalur cepat)
+buatAkun('uE', 'disetujui@contoh.test', 'siap_hapus', sekarang - 1 * HARI);
+
+// Akun G: lewat 30 hari, tapi ada pembayaran yang baru dibuat → tunggu dulu
+buatAkun('uG', 'sedang-bayar@contoh.test', 'menunggu_hapus', sekarang - 40 * HARI);
+db.prepare(`INSERT INTO payments (id, idempotency_key, tier, periode, jumlah, email, nama, status, dibuat_pada, kedaluwarsa_pada)
+            VALUES ('p-g', 'idem-g', 'pro', 'bulanan', 500000, 'sedang-bayar@contoh.test', 'Uji', 'pending', ?, ?)`)
+  .run(sekarang, sekarang + HARI);
 
 const otomatis = akunSiapHapusOtomatis().map((r) => r.id);
 
-cek('13 bulan → masuk daftar otomatis', otomatis.includes('uA'), true);
-cek('6 bulan → BELUM masuk', otomatis.includes('uB'), false);
-cek('12 bulan + 1 hari → masuk', otomatis.includes('uC'), true);
+cek('45 hari → masuk daftar otomatis', otomatis.includes('uA'), true);
+cek('29 hari → BELUM masuk', otomatis.includes('uB'), false);
+cek('tepat 30 hari → masuk', otomatis.includes('uC'), true);
 cek('akun aktif → TIDAK masuk', otomatis.includes('uD'), false);
+cek('ada pembayaran berjalan → ditunda', otomatis.includes('uG'), false);
 cek('disetujui admin → masuk (jalur cepat)', otomatis.includes('uE'), true);
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -224,10 +233,10 @@ cek('alasan penolakan disebutkan', /langganan/i.test(String(tolakBayar.alasan)),
 // ══════════════════════════════════════════════════════════════════════════════
 console.log('\n  ══ 7. PEMBERSIHAN AKHIR ══');
 
-const hasil = bersihkanAkunKedaluwarsa();
+const hasil = await bersihkanAkunKedaluwarsa();
 
 cek('ada yang dibersihkan', hasil.berhasil > 0, true);
-cek('akun 6 bulan TIDAK dibersihkan', !!db.prepare('SELECT id FROM users WHERE id = ?').get('uB'), true);
+cek('akun 29 hari TIDAK dibersihkan', !!db.prepare('SELECT id FROM users WHERE id = ?').get('uB'), true);
 cek('akun aktif TIDAK dibersihkan', !!db.prepare('SELECT id FROM users WHERE id = ?').get('uD'), true);
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -244,6 +253,58 @@ const audit = db.prepare(`SELECT * FROM access_events WHERE action LIKE 'akun_%'
 
 cek('ada catatan audit penghapusan', audit.length > 0, true);
 cek('catatan menyebut persetujuan', audit.some((a) => /setujui|siap_hapus/.test(String(a.detail))), true);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 9. MASA PERALIHAN — PERMINTAAN LAMA TIDAK HILANG MENDADAK
+// ══════════════════════════════════════════════════════════════════════════════
+console.log('\n  ══ 9. MASA PERALIHAN ══');
+
+const HARI_RILIS = Date.UTC(2026, 11, 23);
+buatAkun('uH', 'lama-sekali@contoh.test', 'menunggu_hapus', HARI_RILIS - 49 * HARI);
+Date.now = () => HARI_RILIS;
+cek('sudah 49 hari saat aturan berlaku → belum dihapus', akunSiapHapusOtomatis().some((a) => a.id === 'uH'), false);
+cek('masih diberi tujuh hari', sisaHariHapus(HARI_RILIS - 49 * HARI), 7);
+cek('permintaan baru tetap 30 hari', sisaHariHapus(HARI_RILIS), 30);
+Date.now = () => AWAL_HAPUS_OTOMATIS;
+cek('dihapus setelah masa peralihan', akunSiapHapusOtomatis().some((a) => a.id === 'uH'), true);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 10. TIDAK ADA JEJAK YANG TERTINGGAL
+// ══════════════════════════════════════════════════════════════════════════════
+console.log('\n  ══ 10. JEJAK DI SEMUA TABEL ══');
+
+const JEJAK = { id: 'uJejak', email: 'jejak@contoh.test', token: 'tok-uJejak' };
+buatAkun(JEJAK.id, JEJAK.email, 'siap_hapus', HARI_RILIS);
+// Isi SETIAP tabel yang punya kolom pengguna, token atau email. Tabel baru yang
+// lupa dibersihkan akan membuat tes ini gagal.
+const tabel = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((t) => t.name);
+const nilai = (k) => {
+  if (k.name === 'user_id') return JEJAK.id;
+  if (k.name === 'token_id') return JEJAK.token;
+  if (/^(email|identity|issued_to)$/.test(k.name)) return JEJAK.email;
+  if (k.name === 'metadata') return JSON.stringify({ company: 'Uji', email: 'Jejak@Contoh.test' });
+  return null;
+};
+const terisi = [];
+const LEWATI = new Set(['users', 'access_keys']);   // access_keys diterbitkan admin untuk nama perusahaan
+for (const t of ['tokens', ...tabel.filter((n) => n !== 'tokens')]) {
+  if (LEWATI.has(t)) continue;
+  const kolom = db.prepare(`PRAGMA table_info(${t})`).all();
+  if (!kolom.some((k) => nilai(k))) continue;
+  const isi = kolom.filter((k) => nilai(k) || k.notnull || k.pk).filter((k) => !(k.pk && k.type === 'INTEGER'));
+  db.prepare(`INSERT INTO ${t} (${isi.map((k) => k.name)}) VALUES (${isi.map(() => '?')})`)
+    .run(...isi.map((k) => (t === 'tokens' && k.name === 'id' ? JEJAK.token : nilai(k) ?? (/INT|REAL/.test(k.type) ? 1 : `x-${t}`))));
+  terisi.push(t);
+}
+cek('banyak tabel ikut diuji', terisi.length >= 18, true);
+const bersih = await bersihkanAkunKedaluwarsa();
+cek('tanpa kegagalan', JSON.stringify(bersih.rincian.filter((r) => r.status !== 'ok')), '[]');
+const sisa = [];
+for (const t of tabel) for (const k of db.prepare(`PRAGMA table_info(${t})`).all()) {
+  const n = db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE lower(CAST(${k.name} AS TEXT)) LIKE '%jejak%'`).get().n;
+  if (n) sisa.push(`${t}.${k.name}`);
+}
+cek('tidak ada id, token atau email yang tersisa', sisa.join(','), '');
 
 console.log('\n  ══════════════════════════════════════════════════════════════');
 console.log(`    LULUS: ${lulus}   GAGAL: ${gagal}`);

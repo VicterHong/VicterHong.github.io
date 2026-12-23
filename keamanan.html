@@ -432,7 +432,7 @@
                   </span>
                   <div>
                     <h3 class="kam-danger-judul">Tutup akun</h3>
-                    <p class="kam-danger-ket">Tindakan ini tidak bisa dibatalkan setelah masa pemulihan berakhir.</p>
+                    <p class="kam-danger-ket">Anda keluar dari semua perangkat begitu permintaannya dikonfirmasi.</p>
                   </div>
                 </div>
 
@@ -440,9 +440,8 @@
                   <div class="kam-danger-teks">
                     <p class="kam-danger-nama">Hapus akun</p>
                     <p class="kam-danger-detail">
-                      Menghapus akun dan seluruh data pribadi Anda secara permanen.
-                      Riwayat pembelian, cara masuk, dan pengaturan akan hilang dan
-                      <strong>tidak bisa dikembalikan</strong>.
+                      Akun langsung dinonaktifkan dan bisa dipulihkan selama 30 hari.
+                      Setelah itu data pribadi Anda <strong>dihapus permanen</strong>.
                     </p>
                   </div>
                   <button class="btn btn-bahaya" type="button" id="kamHapusAkun">
@@ -873,11 +872,12 @@
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak" role="dialog" aria-modal="true"
        aria-labelledby="kamHapusJudul" aria-describedby="kamHapusPeringatan">
-    <h3 class="kam-dialog-judul" id="kamHapusJudul">Hapus akun permanen?</h3>
+    <h3 class="kam-dialog-judul" id="kamHapusJudul">Hapus akun Anda?</h3>
 
     <p class="kam-dialog-teks" id="kamHapusPeringatan">
-      Tindakan ini <strong>tidak bisa dibatalkan</strong>. Seluruh data pribadi
-      Anda, termasuk riwayat pembelian, cara masuk, dan pengaturan, akan dihapus permanen.
+      Akun dinonaktifkan sekarang dan bisa dipulihkan selama 30 hari dari halaman
+      Masuk. Setelah itu profil, cara masuk, dan akses proyek Anda dihapus permanen,
+      termasuk sisa masa akses yang sudah dibayar.
     </p>
 
     <!-- Langkah 1: kirim kode -->
@@ -966,7 +966,7 @@
       <div class="kam-dialog-aksi">
         <button class="auth-oauth" type="button" id="kamHapusBatal2">Batal</button>
         <button class="auth-oauth auth-oauth-bahaya" type="button" id="kamHapusKonfirmasi">
-          Hapus permanen
+          Hapus akun
         </button>
       </div>
     </div>

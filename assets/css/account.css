@@ -184,3 +184,4 @@ body.account {
   .account .kam-item :is(.kam-hapus), .account .kam-item > .kam-lencana { grid-column: 1; }
   .account .kam-baris-setting > .auth-oauth { width: auto; }
 }
+#kamHapusPesan:not(:empty) { margin-top: 14px; }

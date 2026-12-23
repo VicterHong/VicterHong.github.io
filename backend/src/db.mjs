@@ -1184,7 +1184,7 @@ function migrate(handle) {
   //   1. Pengguna minta hapus → akun NONAKTIF (data utuh)
   //   2. Admin/CS meninjau → SETUJU atau TOLAK
   //   3. Kalau disetujui → dihapus permanen
-  //      Kalau tidak ada yang meninjau → otomatis setelah 12 bulan
+  //      Kalau tidak ada yang meninjau → otomatis setelah 30 hari
   //
   // ── KENAPA ADMIN HARUS MENYETUJUI ────────────────────────────────────────────
   //
@@ -1202,8 +1202,8 @@ function migrate(handle) {
   //
   // Kalau hanya admin yang bisa menghapus, akun yang benar-benar ditinggalkan
   // akan menumpuk selamanya — dan itu melanggar prinsip penyimpanan terbatas
-  // GDPR (Pasal 5(1)(e)). 12 bulan adalah masa yang cukup untuk meninjau,
-  // dan cukup lama sehingga tidak ada pengguna aktif yang terkena.
+  // GDPR (Pasal 5(1)(e)). Masanya 30 hari, sama dengan yang dijanjikan ke
+  // pengguna di email dan kebijakan privasi (HARI_TENGGANG di purge-akun.mjs).
   addColumn('users', 'disetujui_oleh', "TEXT NOT NULL DEFAULT ''");
   addColumn('users', 'disetujui_pada', 'INTEGER');
   addColumn('users', 'catatan_admin', "TEXT NOT NULL DEFAULT ''");
