@@ -280,8 +280,8 @@ export const TEMPLATE = {
     blok: [
       p('{{sapaan}}'),
       p('Permintaan penghapusan akun sudah kami terima. Akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu seluruh datanya dihapus permanen.'),
-      p('Berubah pikiran? Masuk dengan email dan sandi yang sama, lalu ikuti langkah pemulihan.'),
-      tombol('Pulihkan akun', '{{situs}}/sign-in'),
+      p('Berubah pikiran? Buka halaman pemulihan dan masukkan email ini. Kami kirim kodenya ke sini.'),
+      tombol('Pulihkan akun', '{{situs}}/sign-in#pulih'),
     ],
     alasan: 'Email ini dikirim karena penghapusan akun sudah dikonfirmasi.',
   }),

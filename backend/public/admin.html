@@ -1081,15 +1081,12 @@ button:disabled {
 
     <!-- ══ AKUN — ANTREAN PENGHAPUSAN ══════════════════════════════════════
          ── KENAPA TAB INI ADA ────────────────────────────────────────────────
-         Akun yang dinonaktifkan TIDAK terhapus sendiri. Ia menunggu tinjauan
-         admin, dan kalau tidak ada yang meninjau, baru terhapus otomatis
-         setelah 12 bulan.
-
-         Tanpa tab ini, tidak ada cara meninjau — dan pemilik akun yang
-         berubah pikiran harus menunggu setahun untuk mendapat kejelasan.
+         Akun yang dinonaktifkan masih bisa dipulihkan selama 30 hari. Setelah
+         itu ia terhapus otomatis. Tab ini tempat admin mempercepatnya, atau
+         menahannya kalau ada sengketa atau penyelidikan.
 
          ── URUTAN: PALING LAMA DI ATAS ───────────────────────────────────────
-         Yang paling lama menunggu adalah yang paling mendekati batas 12 bulan.
+         Yang paling lama menunggu adalah yang paling mendekati batas 30 hari.
          Server sudah mengurutkannya; tab ini hanya menampilkan. -->
     <div class="panel" id="panel-akun">
       <!-- ── KENAPA MEMAKAI .label/.value, BUKAN .stat-num/.stat-lbl ──────────
@@ -1112,8 +1109,9 @@ button:disabled {
 
         <p class="hint muted">
           Akun di sini sudah <strong>dinonaktifkan</strong> — pemiliknya tidak bisa masuk,
-          tapi datanya masih utuh. <strong>Setujui</strong> untuk menghapus permanen,
-          atau <strong>Tolak</strong> untuk mengembalikannya aktif.
+          tapi datanya masih utuh. Setelah 30 hari akun <strong>terhapus otomatis</strong>.
+          <strong>Setujui</strong> untuk menghapus lebih cepat, atau <strong>Tolak</strong>
+          untuk mengembalikannya aktif, misalnya saat ada sengketa.
         </p>
 
         <div id="akunTable"></div>
@@ -1513,7 +1511,7 @@ $('#refreshBtn').addEventListener('click', async () => {
   $('#akunBersihkan')?.addEventListener('click', async () => {
     const konfirmasi = prompt(
       'Jalankan pembersihan permanen?\n\n'
-      + 'Semua akun yang SUDAH DISETUJUI atau SUDAH LEWAT 12 BULAN akan dihapus permanen.\n'
+      + 'Semua akun yang SUDAH DISETUJUI atau SUDAH LEWAT 30 HARI akan dihapus permanen.\n'
       + 'Tindakan ini tidak bisa dibatalkan.\n\n'
       + 'Ketik "bersihkan" untuk melanjutkan:'
     );
@@ -2207,7 +2205,7 @@ async function checkHealth() {
   //
   //   Setujui → dihapus permanen pada pembersihan berikutnya
   //   Tolak   → kembali aktif, pemiliknya bisa masuk lagi
-  //   Diam    → terhapus otomatis setelah 12 bulan
+  //   Diam    → terhapus otomatis setelah 30 hari
   //
   // ── KENAPA MANUSIA, BUKAN OTOMATIS ─────────────────────────────────────────
   //
@@ -2378,7 +2376,7 @@ async function loadAll() {
     ['token', loadTokens],
     // ── KENAPA AKUN IKUT DIMUAT DI AWAL ────────────────────────────────────
     // Tab ini punya TENGGAT: akun yang tidak ditinjau terhapus otomatis
-    // setelah 12 bulan. Yang lain bisa menunggu; ini tidak.
+    // setelah 30 hari. Yang lain bisa menunggu; ini tidak.
     //
     // Memuatnya bersama yang lain berarti lencana jumlah di tab langsung
     // terisi — admin tahu ada pekerjaan menunggu tanpa harus membuka tabnya.

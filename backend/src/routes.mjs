@@ -273,6 +273,10 @@ const PUBLIC_LIMITS = {
   '/api/auth/reset-sandi': { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
   '/api/auth/2fa':         { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
   '/api/checkout/2fa':     { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/hapus-mulai':      { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/hapus':            { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/minta-kode-batal': { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/batal-hapus':      { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
 
   // ── Endpoint baca yang di-cache (batas bisa longgar) ─────────────────────
   // /api/ready melakukan query DB + tulis disk + statfs tiap panggilan.
@@ -2191,10 +2195,7 @@ export const routes = [
           return sendJson(res, 403, dibatasi);
         }
         if (user.status === 'menunggu_hapus') {
-          const HARI = 24 * 60 * 60 * 1000;
-          const batasMs = Number(user.dihapus_pada || 0) + 30 * HARI;
-          const sisaMs = batasMs - Date.now();
-          const sisaHari = sisaMs <= 0 ? 0 : Math.ceil(sisaMs / HARI);
+          const sisaHari = sisaHariHapus(user.dihapus_pada) ?? 0;
 
           return sendJson(res, 403, {
             ok: false,
@@ -2353,9 +2354,7 @@ export const routes = [
         const dibatasi = responsPembatasan(segarkanStatusAkun(user));
         if (dibatasi) return sendJson(res, 403, dibatasi);
         if (user.status === 'menunggu_hapus') {
-          const HARI = 24 * 60 * 60 * 1000;
-          const sisaMs = Number(user.dihapus_pada || 0) + 30 * HARI - Date.now();
-          const sisaHari = sisaMs <= 0 ? 0 : Math.ceil(sisaMs / HARI);
+          const sisaHari = sisaHariHapus(user.dihapus_pada) ?? 0;
           return sendJson(res, 403, {
             ok: false, error: 'menunggu_hapus',
             message: sisaHari > 0
@@ -3517,7 +3516,7 @@ export const routes = [
         // ── AKUN YANG MENUNGGU TINJAUAN ────────────────────────────────────────
         //
         // Diurutkan dari yang PALING LAMA menunggu. Yang paling lama adalah
-        // yang paling mendekati batas 12 bulan — dan yang paling mendesak.
+        // yang paling mendekati batas 30 hari — dan yang paling mendesak.
         const menunggu = getDb().prepare(`
           SELECT id, email, nama, status, dihapus_pada, alasan_hapus,
                  disetujui_oleh, disetujui_pada, catatan_admin
@@ -3626,7 +3625,7 @@ export const routes = [
     //   • Kewajiban kontrak yang belum selesai
     //
     // Tanpa jalur penolakan, admin hanya punya pilihan "hapus" atau "diam" —
-    // dan diam berarti akun menunggu sampai 12 bulan lalu terhapus otomatis,
+    // dan diam berarti akun menunggu sampai 30 hari lalu terhapus otomatis,
     // termasuk yang seharusnya diselamatkan.
     {
       method: 'POST',
@@ -3676,7 +3675,7 @@ export const routes = [
       handler: safe(async (req, res) => {
         if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
 
-        const hasil = bersihkanAkunKedaluwarsa();
+        const hasil = await bersihkanAkunKedaluwarsa();
 
         sendJson(res, 200, {
           ok: true,

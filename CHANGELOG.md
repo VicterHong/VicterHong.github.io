@@ -13,6 +13,7 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
 - **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
 - **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
+- **Keamanan, Akun.** Akun yang diminta dihapus benar-benar hilang setelah 30 hari, termasuk foto dan riwayat aksesnya. Sebelum itu Anda bisa memulihkannya dengan kode dari email. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)
 
 ## 22 Desember 2026: Setiap proyek punya halaman sendiri
 
