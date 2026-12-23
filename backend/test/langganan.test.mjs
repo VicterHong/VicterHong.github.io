@@ -27,17 +27,18 @@ import {
 
 // ── 1. KUOTA DASAR PER PAKET ─────────────────────────────────────────────────
 
-test('kuota dasar: gratis 0, standar 1, profesional 5, enterprise tanpa batas', () => {
+test('kuota dasar: gratis 0, standar 1, profesional 5, enterprise 10', () => {
   assert.equal(KUOTA_DASAR.gratis, 0);
   assert.equal(KUOTA_DASAR.standar, 1);
   assert.equal(KUOTA_DASAR.profesional, 5);
-  assert.equal(KUOTA_DASAR.enterprise, null, 'null = tanpa batas');
+  assert.equal(KUOTA_DASAR.enterprise, 10);
 });
 
 test('kuota 12 bulan sesuai yang diminta pemilik proyek', () => {
-  // Standar 1/bulan × 12 = 12 · Profesional 5/bulan × 12 = 60
+  // Standar 1/bulan × 12 = 12 · Profesional 5/bulan × 12 = 60 · Enterprise 10/bulan × 12 = 120
   assert.equal(KUOTA_DASAR.standar * 12, 12);
   assert.equal(KUOTA_DASAR.profesional * 12, 60);
+  assert.equal(KUOTA_DASAR.enterprise * 12, 120);
 });
 
 test('paket sah: empat paket, tiga berbayar', () => {
@@ -117,12 +118,13 @@ test('profesional: habis tepat di token ke-5', () => {
   assert.equal(hitungKuota({ paket: 'profesional', terpakai: 5 }).bolehBuat, false);
 });
 
-test('enterprise: tanpa batas, terpakai berapa pun tetap boleh', () => {
-  const k = hitungKuota({ paket: 'enterprise', terpakai: 9999 });
-  assert.equal(k.tanpaBatas, true);
-  assert.equal(k.total, null);
-  assert.equal(k.sisa, null);
-  assert.equal(k.bolehBuat, true);
+test('enterprise: habis tepat di token ke-10, dan 11 setelah bonus star', () => {
+  assert.equal(hitungKuota({ paket: 'enterprise', terpakai: 9 }).bolehBuat, true);
+  const habis = hitungKuota({ paket: 'enterprise', terpakai: 10 });
+  assert.equal(habis.total, 10);
+  assert.equal(habis.sisa, 0);
+  assert.equal(habis.bolehBuat, false);
+  assert.equal(hitungKuota({ paket: 'enterprise', terpakai: 10, bonusStar: true }).sisa, 1);
 });
 
 test('paket tidak dikenal diperlakukan sebagai gratis (aman, bukan permisif)', () => {

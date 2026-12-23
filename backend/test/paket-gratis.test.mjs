@@ -20,6 +20,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildPricing } from '../src/pricing.mjs';
 import { KUOTA_DASAR, BONUS_STAR, KUOTA_METRIK_GRATIS, TOTAL_METRIK_GRATIS } from '../src/langganan.mjs';
 
@@ -304,22 +305,15 @@ test('bonus star di halaman IKUT berubah saat bonus sistem diubah', () => {
   }
 });
 
-test('kuota Enterprise yang null ditulis "tanpa batas", bukan "0"', () => {
-  // null berarti tanpa batas. Kalau ditampilkan sebagai angka, halaman akan
-  // menulis "0 token" — kebalikan dari artinya.
-  assert.equal(KUOTA_DASAR.enterprise, null, 'prasyarat: enterprise harus null');
-  const f = data.paket.find((p) => p.id === 'enterprise').fitur.find((x) => /token/i.test(x.teks));
-  assert.ok(f, 'Enterprise harus punya baris token');
-
-  // ── TES INI PERNAH TERIKAT PADA SATU KALIMAT ─────────────────────────────
-  // Versi pertama memeriksa f.teks === 'Token akses tanpa batas' persis. Setelah
-  // teksnya diperbaiki jadi 'Token tanpa batas, jadi seluruh proyek selalu
-  // terbuka' (karena menyebut MEKANISME saja tidak menjawab "lalu apa artinya
-  // buat saya?"), tesnya gagal meski halamannya BENAR.
-  //
-  // Yang benar-benar penting: ada kata "tanpa batas", dan TIDAK ada angka.
-  assert.match(f.teks, /tanpa batas/i, `harus menyebut "tanpa batas", sekarang "${f.teks}"`);
-  assert.doesNotMatch(f.teks, /\d/, 'tidak boleh ada angka di baris kuota enterprise');
+test('halaman yang menulis angka token Studio cocok dengan KUOTA_DASAR', () => {
+  // Kalimat ini ada di HTML dan JS statis, jadi tidak ikut berubah sendiri.
+  for (const berkas of ['pricing.html', 'studio-plan.html', 'assets/js/studio-plan.js']) {
+    const isi = readFileSync(new URL(`../../${berkas}`, import.meta.url), 'utf8');
+    const angka = [...isi.matchAll(/(\d+) token(?: akses)? per bulan/g)].map((m) => Number(m[1]));
+    assert.ok(angka.length, `${berkas} harus menyebut jumlah token Studio`);
+    assert.deepEqual([...new Set(angka)], [KUOTA_DASAR.enterprise], berkas);
+    assert.doesNotMatch(isi, /token tanpa batas/i, berkas);
+  }
 });
 
 test('hanya SATU baris token di tiap paket', () => {
@@ -343,7 +337,7 @@ test('paket Gratis TIDAK menampilkan baris kuota token', () => {
 });
 
 test('paket berbayar menampilkan kuota yang cocok dengan KUOTA_DASAR', () => {
-  for (const id of ['standar', 'profesional']) {
+  for (const id of ['standar', 'profesional', 'enterprise']) {
     const f = data.paket.find((p) => p.id === id).fitur.find((x) => /token akses per bulan/.test(x.teks));
     assert.ok(f, `${id} harus punya baris kuota`);
     assert.equal(f.teks, `${KUOTA_DASAR[id]} token akses per bulan`,

@@ -74,8 +74,6 @@ function plan(account) {
     caption = meter.sisa > 0
       ? 'Anda masih bisa membuka metrik ' + meter.sisa + ' proyek. Membaca ulang tidak mengurangi kuota.'
       : 'Kuota gratis habis. Metrik yang sudah dibuka tetap bisa dibaca.';
-  } else if (meter.tanpaBatas) {
-    caption += ' Token tanpa batas.';
   } else if (Number.isInteger(meter.sisa) && Number.isInteger(meter.total)) {
     caption += ' Sisa token bulan ini: ' + meter.sisa + ' dari ' + meter.total + '.';
   }

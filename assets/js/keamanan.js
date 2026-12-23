@@ -1641,19 +1641,16 @@
   let namaProyek = new Map();
 
   function isiJatah(kuota) {
-    const buka = kuota.tanpaBatas || kuota.total > 0;
+    const buka = kuota.total > 0;
     const paket = NAMA_PAKET[kuota.paket];
-    $('#kamJatahAngka').textContent = kuota.tanpaBatas ? 'Token tanpa batas'
-      : buka ? `${kuota.sisa} dari ${kuota.total} token tersisa` : 'Belum termasuk token';
-    $('#kamJatahKet').textContent = kuota.tanpaBatas ? `Termasuk dalam ${paket}.`
-      : buka ? `${paket}. Jatah baru tersedia ${tanggalPanjang(kuota.resetPada)}.`
-        : `${paket} belum termasuk token akses. Token tersedia mulai ${NAMA_PAKET.standar}.`;
-    $('#kamTokenJatah').textContent = kuota.tanpaBatas ? 'Paket Anda tidak membatasi jumlah token.'
-      : `Memakai 1 dari ${kuota.sisa} jatah yang tersisa bulan ini.`;
+    $('#kamJatahAngka').textContent = buka ? `${kuota.sisa} dari ${kuota.total} token tersisa` : 'Belum termasuk token';
+    $('#kamJatahKet').textContent = buka ? `${paket}. Jatah baru tersedia ${tanggalPanjang(kuota.resetPada)}.`
+      : `${paket} belum termasuk token akses. Token tersedia mulai ${NAMA_PAKET.standar}.`;
+    $('#kamTokenJatah').textContent = `Memakai 1 dari ${kuota.sisa} jatah yang tersisa bulan ini.`;
     $('#kamBuatToken').hidden = !kuota.bolehBuat;
-    $('#kamNaikPaket').hidden = kuota.bolehBuat;
+    $('#kamNaikPaket').hidden = kuota.bolehBuat || kuota.paket === 'enterprise';
     const garis = $('#kamJatahGaris');
-    garis.hidden = kuota.tanpaBatas || !buka;
+    garis.hidden = !buka;
     if (!garis.hidden) garis.style.setProperty('--sisa', String(kuota.sisa / kuota.total));
     $('#kamJatah').removeAttribute('aria-busy');
   }

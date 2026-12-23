@@ -29,7 +29,7 @@ Tiga hal yang dibangun:
 2. **Sistem star → trial** — pengunjung yang memberi star di repo GitHub
    portofolio mendapat akses 1× melihat data metrik.
 3. **Kuota token akses per paket** — Standar dan Profesional bisa membuat token
-   sendiri dengan batas bulanan; Enterprise tanpa batas praktis.
+   sendiri dengan batas bulanan; Enterprise 10 per bulan.
 
 ---
 
@@ -85,14 +85,14 @@ Contoh: pelanggan Standar (yang sudah bisa lihat metrik) memberi star — bonus
 |---|---|---|
 | Standar | 1× | 12 |
 | Profesional | 5× | 60 |
-| Enterprise | [PERLU KONFIRMASI] | — |
+| Enterprise | 10× | 120 |
 | Gratis | **0** | 0 |
 
 **[PERLU KONFIRMASI]** — tiga hal:
 
 **D. Enterprise berapa?**
 Penjelasan menyebut "buat profesional" untuk yang Enterprise, tapi tidak
-menyebut angkanya. Pilihan: 10×/bulan, tanpa batas, atau sesuai kesepakatan.
+menyebut angkanya. Diputuskan pemilik proyek pada 2026-12-23: 10×/bulan.
 
 **E. Bonus star menambah kuota — bagaimana hitungannya?**
 Penjelasan: *"kalo standar ngestar itu 1x jadi dapat 1 lagi jadi 2"*.

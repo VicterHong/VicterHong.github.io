@@ -57,26 +57,8 @@ import { KUOTA_DASAR, BONUS_STAR, KUOTA_METRIK_GRATIS, TOTAL_METRIK_GRATIS } fro
  * di langganan.mjs otomatis mengubah halaman harga.
  */
 function fiturKuota(paketId) {
-  const kuota = KUOTA_DASAR[paketId];
-
-  // null berarti tanpa batas — bukan nol.
-  //   null → sebut MEKANISME sekaligus HASILNYA
-  //   0    → tidak ditampilkan sama sekali (paket Gratis tidak punya token)
-  //
-  // ── KENAPA MENYEBUT HASILNYA, BUKAN CUMA "TANPA BATAS" ─────────────────────
-  // "Token akses tanpa batas" benar, tapi tidak menjawab pertanyaan berikutnya
-  // yang muncul di kepala pembaca: "lalu apa artinya buat saya?". Menambahkan
-  // "jadi seluruh proyek selalu terbuka" menjawabnya di baris yang sama.
-  //
-  // ── KENAPA DITULIS DI SINI, BUKAN DI DAFTAR FITUR ENTERPRISE ───────────────
-  // Baris ini DIHASILKAN dari KUOTA_DASAR, jadi angkanya tidak bisa berbohong
-  // kalau kuota sistemnya berubah. Menuliskannya terpisah di daftar fitur
-  // Enterprise akan membuat dua tempat yang bisa berbeda.
-  if (kuota === null) {
-    return { teks: 'Token tanpa batas, jadi seluruh proyek selalu terbuka', termasuk: true, tebal: true };
-  }
   return {
-    teks: `${kuota} token akses per bulan`,
+    teks: `${KUOTA_DASAR[paketId]} token akses per bulan`,
     termasuk: true,
     tebal: true,
   };
@@ -105,7 +87,6 @@ function hasilBonusStar(paketId) {
   //
   // Jadi barisnya sejajar bentuknya: semuanya menyebut hasil akhir.
   if (kuota === 0) return `Terbuka ${TOTAL_METRIK_GRATIS} proyek`;
-  if (kuota === null) return 'Sudah tanpa batas';
 
   // Frasa harus menyebut satuan ("jadi 2 token") — versi lama "jadi 2 bulan
   // itu" bisa dibaca sebagai durasi, bukan jumlah.
@@ -353,15 +334,7 @@ export const PAKET = [
     fitur: [
       { teks: 'Akses penuh repositori privat', termasuk: true, tebal: true },
       fiturKuota('enterprise'),
-      // ── TIDAK ADA BARIS TOKEN DI SINI ────────────────────────────────────
-      // Baris kuota token dihasilkan oleh fiturKuota('enterprise') di atas.
-      //
-      // Versi sebelumnya punya baris kedua di sini, dan hasilnya dua baris
-      // yang artinya sama: "Token akses tanpa batas" dan "Token tanpa batas,
-      // jadi seluruh proyek selalu terbuka". Pengunjung membacanya sebagai dua
-      // fitur berbeda dan mulai bertanya apa bedanya.
-      //
-      // Satu baris per fitur. Kalau butuh diubah, ubah di fiturKuota().
+      // Satu baris token per paket. Ubah angkanya di KUOTA_DASAR, bukan di sini.
       { teks: 'Hak pakai ulang kode di produk Anda sendiri', termasuk: true, tebal: true },
       { teks: 'Jaminan layanan yang disepakati bersama', termasuk: true },
       { teks: 'Pendampingan integrasi sampai berjalan', termasuk: true },
@@ -491,7 +464,7 @@ export const TABEL = [
 
   { bagian: 'Penggunaan' },
 
-  { fitur: 'Token tanpa batas, semua proyek terbuka', nilai: [false, false, false, true] },
+  { fitur: 'Token akses per bulan', nilai: ['gratis', 'standar', 'profesional', 'enterprise'].map((id) => String(KUOTA_DASAR[id])) },
   { fitur: 'Hak pakai ulang kode', nilai: [false, false, false, true] },
   { fitur: 'Jaminan layanan disepakati', nilai: [false, false, false, true] },
   { fitur: 'Pendampingan integrasi', nilai: [false, false, false, true] },
@@ -558,11 +531,11 @@ export const FAQ = [
   },
   {
     tanya: 'Apa itu token akses, dan berapa yang saya dapat?',
-    jawab: 'Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi 1 token per bulan, Master Plan 5 per bulan, Studio Plan tanpa batas. Buat dan cabut token sendiri di Pengaturan, tab Token akses. Tanpa langganan, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.',
+    jawab: `Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi ${KUOTA_DASAR.standar} token per bulan, Master Plan ${KUOTA_DASAR.profesional}, dan Studio Plan ${KUOTA_DASAR.enterprise}. Buat dan cabut token sendiri di Pengaturan, tab Token akses. Tanpa langganan, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.`,
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
-    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Tracklist Plan dan Master Plan sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu.',
+    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Paket berbayar sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu.',
   },
 ];
 
@@ -669,7 +642,7 @@ export function buildPricing() {
     // dan yang membuat pengunjung mau mencoba.
     //
     // ── KENAPA ISINYA DI SINI, BUKAN DI HTML ───────────────────────────────
-    // Angka kuotanya (1, 5, tanpa batas) HARUS cocok dengan KUOTA_DASAR di
+    // Angka kuotanya (1, 5, 10) HARUS cocok dengan KUOTA_DASAR di
     // langganan.mjs. Kalau ditulis di HTML, ada dua tempat yang bisa berbeda —
     // dan halaman akan menjanjikan yang tidak bisa dipenuhi sistem.
     langkahToken: [

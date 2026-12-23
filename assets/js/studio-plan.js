@@ -18,7 +18,7 @@ const BAGIAN = ['spMuat', 'spMinta', 'spTawaran', 'spRuang', 'spGagal'];
 const MANFAAT = [
   'Hak memakai kode proyek di atas di produk Anda sendiri',
   'Akses repositori privat berisi kodenya',
-  'Token tanpa batas untuk seluruh tim',
+  '10 token akses per bulan untuk tim Anda',
   'Pendampingan integrasi dan jaminan layanan tertulis',
   'Satu demo web 3D dengan nama dan warna merek Anda',
   'Kontak langsung ke WhatsApp saya',

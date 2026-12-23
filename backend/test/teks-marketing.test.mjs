@@ -175,15 +175,6 @@ test('kuota token ditulis sebagai angka, bukan "terbatas"', () => {
   }
 });
 
-test('batas proyek Enterprise ditulis eksplisit', () => {
-  // "Proyek tanpa batas" lebih baik dari "proyek banyak". Kata "tanpa batas"
-  // adalah klaim yang bisa diperiksa; "banyak" tidak berarti apa-apa.
-  const ent = data.paket.find((p) => p.id === 'enterprise');
-  const proyek = ent.fitur.find((f) => /proyek/i.test(f.teks) && f.termasuk);
-  assert.ok(proyek, 'Enterprise harus menyebut batas proyek');
-  assert.match(proyek.teks, /tanpa batas/i, `tulis "tanpa batas", bukan "${proyek.teks}"`);
-});
-
 // ══════════════════════════════════════════════════════════════════════════════
 // 5. HASIL DULU, BUKAN FITUR
 // ══════════════════════════════════════════════════════════════════════════════
@@ -314,8 +305,7 @@ test('label tabel perbandingan cocok dengan nama fitur di kartu', () => {
     'Pratinjau isi repositori': /pratinjau/i,
     'Baca seluruh kode sumber': /kode sumber/i,
     'Akses repositori privat penuh': /repositori privat/i,
-    // Enterprise: inti pesannya "token tanpa batas" DAN "proyek terbuka"
-    'Token tanpa batas': /token tanpa batas/i,
+    'Token akses per bulan': /token akses per bulan/i,
     'Hak pakai ulang kode': /pakai ulang/i,
     'Jaminan layanan disepakati': /jaminan layanan/i,
   };
