@@ -65,6 +65,7 @@
           { teks: 'Proyek', href: '/home#utqvwf' },
           { teks: 'Cara kerja', href: '/home#5nfyzw' },
           { teks: 'Visi dan misi', href: '/home#prinsip-kerja' },
+          { teks: 'Komunitas', href: '/komunitas' },
           { teks: 'Arsip', href: '/arsip' },
         ],
       },

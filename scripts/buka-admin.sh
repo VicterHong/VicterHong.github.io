@@ -6,7 +6,7 @@
 #   1. Membuka SSH tunnel (bind ke SEMUA alamat loopback — IPv4 + IPv6)
 #   2. Menunggu sampai tunnel benar-benar siap
 #   3. Memverifikasi dengan HTTP request sungguhan
-#   4. Membuka browser ke URL yang BENAR (angka, bukan 'localhost')
+#   4. Membuka browser ke localhost (passkey tidak mengenal alamat angka)
 #
 # Pemakaian:
 #   bash buka-admin.sh                       # default: ubuntu@129.225.15.88
@@ -73,7 +73,7 @@ for i in $(seq 1 20); do
     echo "   Periksa: kunci benar? alamat server benar? jaringan OK?"
     exit 1
   fi
-  CODE=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://127.0.0.1:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
+  CODE=$(curl -s -m 3 -o /dev/null -L -w "%{http_code}" "http://127.0.0.1:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
   if [ "$CODE" = "200" ]; then READY=1; break; fi
   printf "."
 done
@@ -88,18 +88,18 @@ if [ "$READY" -ne 1 ]; then
 fi
 
 # ── Verifikasi IPv4 + IPv6 ──────────────────────────────────────────────────
-CODE4=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://127.0.0.1:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
-CODE6=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://[::1]:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
+CODE4=$(curl -s -m 3 -o /dev/null -L -w "%{http_code}" "http://127.0.0.1:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
+CODE6=$(curl -s -m 3 -o /dev/null -L -w "%{http_code}" "http://[::1]:${LOCAL_PORT}/admin" 2>/dev/null || echo "000")
 
 echo "✅ Tunnel siap!"
 echo "   IPv4 127.0.0.1 → HTTP ${CODE4}"
 echo "   IPv6 [::1]     → HTTP ${CODE6}"
 if [ "$CODE6" = "000" ]; then
-  echo "   (IPv6 belum jalan — PAKAI URL ANGKA di bawah, jangan 'localhost')"
+  echo "   (IPv6 belum jalan. Tidak masalah selama localhost terbuka lewat IPv4.)"
 fi
 echo ""
 
-URL="http://127.0.0.1:${LOCAL_PORT}/admin"
+URL="http://localhost:${LOCAL_PORT}/admin"
 
 # ── Buka browser ────────────────────────────────────────────────────────────
 echo "Membuka browser: ${URL}"
@@ -119,8 +119,8 @@ echo " SIAP DIPAKAI"
 echo "════════════════════════════════════════════════════════"
 echo ""
 echo " URL    : ${URL}"
-echo " Kunci  : tempelkan kunci admin dari server"
-echo "          (di server: grep ^ADMIN_KEY= ~/.portfolio-token/service.env | cut -d= -f2-)"
+echo " Masuk  : passkey, lalu kode authenticator"
+echo "          (perangkat baru: npm run admin -- panel --aksi undang, di server)"
 echo ""
 echo " Tunnel berjalan di latar belakang (PID ${TUNNEL_PID})."
 echo " Tutup dengan:  kill ${TUNNEL_PID}"

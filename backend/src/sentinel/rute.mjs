@@ -1,46 +1,11 @@
 /**
- * SENTINEL — RUTE API UNTUK INSPECTOR
- *
- * ══════════════════════════════════════════════════════════════════════════════
- * SEMUA RUTE DI SINI DIKUNCI ADMIN_KEY
- * ══════════════════════════════════════════════════════════════════════════════
- * Isi inspector bukan data publik:
- *
- *   · BODY webhook — bisa memuat data pembayaran, email pelanggan, ID pesanan
- *   · URL tujuan — membuka struktur layanan internal
- *   · Pesan galat — bisa memuat potongan balasan dari server internal
- *   · Tombol KIRIM ULANG — bisa memicu pengiriman ke layanan luar
- *
- * Satu rute yang lupa dikunci berarti semua itu terbuka. Karena itu penguncian
- * dilakukan lewat PEMBUNGKUS (`kunciAdmin`), bukan diperiksa di tiap handler —
- * dengan begitu tidak ada rute yang bisa lupa.
- *
- * ── KENAPA PEMBUNGKUS, BUKAN PEMERIKSAAN DI TIAP HANDLER ─────────────────────
- * Pola "periksa kunci di awal setiap handler" punya satu cara gagal yang sudah
- * terbukti: satu handler baru ditambahkan tanpa pemeriksaan. Tidak ada yang
- * error, tidak ada tes yang gagal — rutenya cuma terbuka.
- *
- * Dengan pembungkus, rute yang tidak dibungkus TIDAK BISA terdaftar: daftar
- * rutenya dibangun dengan `.map(kunciAdmin)`, jadi semua rute lewat situ.
- *
- * ══════════════════════════════════════════════════════════════════════════════
- * KENAPA INSPECTOR INI HALAMAN TERPISAH, BUKAN BAGIAN HALAMAN LAIN
- * ══════════════════════════════════════════════════════════════════════════════
- * Halaman lain di situs ini adalah halaman PUBLIK — di-cache CDN, dibuka
- * pengunjung biasa, dan ikut terindeks mesin pencari.
- *
- * Inspector ini memuat body webhook dan tombol kirim ulang. Menaruhnya di
- * halaman publik berarti:
- *   · Isinya bisa ikut ter-cache dan terlihat orang lain
- *   · Ukuran halaman publik bertambah untuk fitur yang 99% pengunjung tidak
- *     pakai
- *
- * Jadi ia berdiri sendiri, di /sentinel, dan hanya berguna dengan kunci admin.
+ * Rute inspector webhook. Semuanya dibungkus `kunciAdmin`, jadi rute baru tidak
+ * bisa terdaftar tanpa penjaga: dari server ini, dengan sesi panel admin.
  */
 
 import { sendJson } from '../http-util.mjs';
+import { dariLokal, isAdmin } from '../admin-sesi.mjs';
 import { config } from '../config.mjs';
-import { bandingAman } from './tanda-tangan.mjs';
 import {
   statistikAntrean,
   bersihkanSelesai,
@@ -73,40 +38,14 @@ import { ringkasMode, setMode } from './mode.mjs';
 
 /* ── Penguncian ─────────────────────────────────────────────────────────── */
 
-/**
- * Bungkus handler dengan pemeriksaan kunci admin.
- *
- * ── KENAPA `bandingAman`, BUKAN `===` ────────────────────────────────────────
- * Perbandingan `===` pada kunci berhenti di karakter pertama yang berbeda.
- * Waktu eksekusinya membocorkan berapa banyak karakter awal yang sudah benar —
- * dan dengan cukup banyak percobaan, kuncinya bisa direka.
- *
- * Fungsi yang sama yang dipakai membandingkan tanda tangan webhook.
- */
 export function kunciAdmin(rute) {
   return {
     ...rute,
     handler: async (req, res, params, url, ...sisa) => {
-      const dikirim = req.headers['x-admin-key'];
-
-      if (!config.adminKey) {
-        // Kunci belum dikonfigurasi → TOLAK SEMUA. Membiarkan lewat berarti
-        // inspector terbuka untuk siapa pun yang tahu URL-nya.
-        return sendJson(res, 503, {
-          ok: false,
-          error: 'admin_belum_dikonfigurasi',
-          message: 'ADMIN_KEY belum diset di server.',
-        });
+      if (!dariLokal(req)) return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan' });
+      if (!isAdmin(req)) {
+        return sendJson(res, 401, { ok: false, error: 'kunci_admin_salah', message: 'Masuk dulu di panel admin.' });
       }
-
-      if (!dikirim || !bandingAman(config.adminKey, dikirim)) {
-        return sendJson(res, 401, {
-          ok: false,
-          error: 'kunci_admin_salah',
-          message: 'Header x-admin-key tidak ada atau tidak cocok.',
-        });
-      }
-
       return rute.handler(req, res, params, url, ...sisa);
     },
   };
@@ -262,7 +201,7 @@ export function ruteSentinel() {
           ok: true,
           dihapus: hasil.dihapus,
           // Disebut supaya jelas apa yang TIDAK dihapus.
-          catatan: 'Pesan DLQ tidak dihapus — itu bukti ada yang salah.',
+          catatan: 'Pesan DLQ tidak dihapus, karena itu bukti ada yang salah.',
         });
       },
     },

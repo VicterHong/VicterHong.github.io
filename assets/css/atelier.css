@@ -16,6 +16,32 @@
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --display: 'Instrument Serif', Georgia, serif;
   --ease-studio: cubic-bezier(.22, 1, .36, 1);
+
+  /* Nilai mentah untuk halaman pengaturan akun dan menu akun. */
+  --raw-neutral-950: #121212;
+  --raw-neutral-900: #1b1b1b;
+  --raw-neutral-850: #242424;
+  --raw-neutral-800: #2f2f2f;
+  --raw-neutral-700: #3d3d3d;
+  --raw-neutral-600: #5c5c5c;
+  --raw-neutral-500: #757575;
+  --raw-neutral-400: #a3a3a3;
+  --raw-neutral-200: #d6d6d6;
+  --raw-neutral-150: #e2e2e2;
+  --raw-neutral-100: #ededed;
+  --raw-neutral-50: #fafafa;
+  --raw-neutral-25: #f6f6f6;
+  --raw-neutral-0: #ffffff;
+  --raw-red-300: #ff9d8a;
+  --raw-red-700: #b3261e;
+  --raw-red-800: #96201a;
+  --raw-orange-700: #c2410c;
+  --raw-green-300: #8fdcab;
+  --raw-green-700: #17693a;
+  --raw-amber-300: #f2c67a;
+  --raw-amber-700: #7d5200;
+  --raw-duration-fast: 160ms;
+  --raw-duration-normal: 260ms;
 }
 
 body { font-family: var(--sans); }
@@ -72,14 +98,11 @@ body { font-family: var(--sans); }
   gap: 12px;
   justify-content: center;
 }
-.portfolio-header :is(.nav-more-links, .nav-akun-menu) {
+.portfolio-header .nav-more-links {
   background: var(--surface-1);
   border-color: var(--line);
   box-shadow: 0 12px 28px rgb(47 39 21 / 12%);
 }
-.portfolio-header .nav-akun-avatar { color: #332411; background: #ebdfca; }
-.portfolio-header :is(.nav-akun-tautan, .nav-akun-keluar):hover { background: var(--surface-3); }
-.portfolio-header .nav-akun-keluar { color: #a43229; }
 
 .footer-legal .cookie-fab {
   position: static;
@@ -195,7 +218,6 @@ body { font-family: var(--sans); }
   .hero-actions .btn-ghost:is(:hover, :focus-visible) svg { translate: 0 3px; }
   .site-nav > a::after { transition: transform .32s var(--ease-studio); }
   .nav-more[open] .nav-more-links,
-  .nav-akun-menu:not([hidden]),
   .site-nav.is-open {
     animation: open-menu .28s var(--ease-studio);
   }

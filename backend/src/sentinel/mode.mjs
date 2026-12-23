@@ -47,7 +47,7 @@ import { getDb } from '../db.mjs';
 export const PROFIL = {
   normal: {
     label: 'Normal',
-    keterangan: 'Pengaturan seimbang — aman, dan menerima semua webhook yang sah.',
+    keterangan: 'Pengaturan seimbang dan menerima semua webhook yang sah.',
 
     /** Toleransi selisih jam pada tanda tangan Stripe. */
     toleransiTandaTanganDetik: 300,
@@ -67,7 +67,7 @@ export const PROFIL = {
 
   pro: {
     label: 'Sentinel Pro',
-    keterangan: 'Lebih ketat — jendela serangan dipersempit, kiriman ulang ditangkap lebih lama.',
+    keterangan: 'Jendela serangan dipersempit dan kiriman ulang dikenali lebih lama.',
 
     /**
      * 60 detik, bukan 30.

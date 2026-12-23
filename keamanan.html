@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pengaturan akun | VIVASTIC</title>
-<meta name="description" content="Profil, cara masuk, perangkat dan pembayaran akun Anda.">
+<meta name="description" content="Profil, token akses, cara masuk, perangkat dan pembayaran akun Anda.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#121212" data-tema-ikut>
+<script src="/assets/js/tema.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
@@ -28,22 +29,7 @@
     <span class="auth-nav-mark" aria-hidden="true"></span>
     <span>VIVASTIC</span>
   </div>
-  <div id="kamKaki" hidden>
-    <button class="kam-avatar kam-menu-tombol" type="button" popovertarget="kamMenu" aria-label="Menu akun">
-      <span class="kam-avatar-inisial" data-inisial></span>
-    </button>
-    <nav class="kam-menu" id="kamMenu" popover aria-label="Menu akun">
-      <a href="/klien">Proyek saya</a>
-      <a href="/pesanan">Cek pesanan</a>
-      <a href="/pricing">Paket dan harga</a>
-      <hr>
-      <a href="/docs">Panduan</a>
-      <a href="/changelog">Catatan rilis</a>
-      <a href="/home">Beranda</a>
-      <hr>
-      <button type="button" id="kamKeluar">Keluar</button>
-    </nav>
-  </div>
+  <a class="nav-signin" href="/sign-in">Masuk</a>
 </header>
 
 <main id="konten-utama" tabindex="-1">
@@ -68,6 +54,10 @@
     <div class="kam-sisi" role="tablist" aria-label="Bagian pengaturan">
       <button class="kam-sisi-item is-aktif" type="button" role="tab" id="tabProfil"
               aria-selected="true" aria-controls="panelProfil" data-panel="panelProfil">Profil</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabToken"
+              aria-selected="false" aria-controls="panelToken" data-panel="panelToken">Token akses</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabSimpan"
+              aria-selected="false" aria-controls="panelSimpan" data-panel="panelSimpan">Tersimpan</button>
       <button class="kam-sisi-item" type="button" role="tab" id="tabMasuk"
               aria-selected="false" aria-controls="panelMasuk" data-panel="panelMasuk">Keamanan</button>
       <button class="kam-sisi-item" type="button" role="tab" id="tabSesi"
@@ -118,15 +108,15 @@
 
       <div class="kam-ringkasan" id="kamRingkasan" hidden>
         <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
-          <span class="kam-petak-nilai" id="kamRingkasanMasuk">0</span>
+          <span class="kam-petak-nilai" id="kamRingkasanMasuk"></span>
           <span class="kam-petak-label">Cara masuk</span>
         </button>
         <button type="button" class="kam-petak" data-panel-tujuan="panelSesi">
-          <span class="kam-petak-nilai" id="kamRingkasanSesi">0</span>
+          <span class="kam-petak-nilai" id="kamRingkasanSesi"></span>
           <span class="kam-petak-label">Perangkat aktif</span>
         </button>
         <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
-          <span class="kam-petak-nilai" id="kamRingkasan2fa">Memuat</span>
+          <span class="kam-petak-nilai" id="kamRingkasan2fa"></span>
           <span class="kam-petak-label">Verifikasi dua langkah</span>
         </button>
       </div>
@@ -173,6 +163,92 @@
             </div>
             <p class="auth-msg" id="kamPesanProfil" role="status" aria-live="polite"></p>
           </form>
+        </div>
+      </section>
+
+      <section class="kam-bagian" aria-labelledby="judulTema">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulTema">Tampilan</h2>
+          <p>Berlaku di pengaturan, menu akun dan komunitas pada perangkat ini.</p>
+        </div>
+        <fieldset class="kam-tema">
+          <legend class="kam-sr">Tema</legend>
+          <label class="kam-tema-pilihan" data-contoh="terang"><input type="radio" name="tema" value="terang" data-tema-pilihan><span>Terang</span></label>
+          <label class="kam-tema-pilihan" data-contoh="gelap"><input type="radio" name="tema" value="gelap" data-tema-pilihan><span>Gelap</span></label>
+          <label class="kam-tema-pilihan" data-contoh="perangkat"><input type="radio" name="tema" value="perangkat" data-tema-pilihan><span>Ikuti perangkat</span></label>
+        </fieldset>
+      </section>
+
+      <section class="kam-bagian" aria-labelledby="judulUnduh">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulUnduh">Salinan data</h2>
+          <p>Semua yang tercatat di akun ini dalam satu berkas.</p>
+        </div>
+        <div class="kam-kartu">
+          <div class="kam-item">
+            <div class="kam-item-isi">
+              <p class="kam-item-judul">Unduh data saya</p>
+              <p class="kam-item-ket">Profil, cara masuk, perangkat, pembelian, aktivitas, daftar token, proyek tersimpan dan kiriman komunitas. Nilai token tidak ikut.</p>
+            </div>
+            <button class="kam-tombol-kecil" type="button" id="kamUnduhData">Unduh</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="kam-panel-isi" id="panelToken" role="tabpanel" aria-labelledby="tabToken" hidden>
+      <section class="kam-bagian" aria-labelledby="judulToken">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulToken">Token akses</h2>
+          <p>Membuka materi privat proyek di situs atau lewat API. <a href="/docs#sesi">Batas pemakaiannya</a> berlaku untuk setiap token.</p>
+        </div>
+        <div class="kam-tumpuk">
+          <div class="kam-kartu kam-jatah" id="kamJatah" aria-busy="true">
+            <div class="kam-jatah-teks">
+              <p class="kam-jatah-angka" id="kamJatahAngka"><span class="kam-garis-tulang"></span></p>
+              <p class="kam-item-ket" id="kamJatahKet"><span class="kam-garis-tulang"></span></p>
+            </div>
+            <button type="button" class="kam-tombol" id="kamBuatToken" hidden>Buat token</button>
+            <a class="kam-tombol" id="kamNaikPaket" href="/pricing" hidden>Lihat paket</a>
+            <div class="kam-jatah-garis" id="kamJatahGaris" aria-hidden="true" hidden><i></i></div>
+          </div>
+          <div class="kam-kartu">
+            <ul class="kam-senarai" id="kamToken"></ul>
+            <div class="kam-kosong" id="kamTokenKosong" hidden>
+              <p class="kam-kosong-judul">Belum ada token</p>
+              <p class="kam-kosong-teks">Token yang Anda buat muncul di sini bersama masa berlakunya.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kam-bagian" aria-labelledby="judulPaketToken">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulPaketToken">Jatah tiap paket</h2>
+          <p>Jatah kembali penuh setiap awal bulan. Mencabut token tidak mengembalikan jatah bulan itu.</p>
+        </div>
+        <div class="kam-kartu"><ul class="kam-senarai" id="kamPaketToken"></ul></div>
+      </section>
+    </section>
+
+    <section class="kam-panel-isi" id="panelSimpan" role="tabpanel" aria-labelledby="tabSimpan" hidden>
+      <section class="kam-bagian" aria-labelledby="judulSimpan">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulSimpan">Proyek tersimpan</h2>
+          <p>Tekan Simpan di halaman proyek untuk menaruhnya di sini.</p>
+        </div>
+        <div class="kam-kartu">
+          <ul class="kam-senarai" id="kamSimpan"></ul>
+          <div class="kam-kosong" id="kamSimpanKosong" hidden>
+            <div class="kam-kipas" aria-hidden="true">
+              <img src="/assets/img/thumb-spareparts.webp" alt="" width="168" height="168" loading="lazy">
+              <img src="/assets/img/thumb-whatsapp-bot.webp" alt="" width="168" height="168" loading="lazy">
+              <img src="/assets/img/thumb-mina.webp" alt="" width="168" height="168" loading="lazy">
+            </div>
+            <p class="kam-kosong-judul">Belum ada yang disimpan</p>
+            <p class="kam-kosong-teks">Simpan proyek yang ingin Anda baca lagi nanti.</p>
+            <a class="kam-tombol" href="/home#utqvwf">Lihat proyek</a>
+          </div>
         </div>
       </section>
     </section>
@@ -338,6 +414,39 @@
     </div>
   </div>
 </div>
+<div class="kam-dialog" id="kamDialogToken" hidden>
+  <div class="kam-dialog-latar" data-tutup-token></div>
+  <div class="kam-dialog-kotak" role="dialog" aria-modal="true" aria-labelledby="kamJudulTokenBaru">
+    <h3 class="kam-dialog-judul" id="kamJudulTokenBaru" tabindex="-1">Buat token</h3>
+    <form class="kam-form-dialog" id="kamFormToken" novalidate>
+      <p class="kam-dialog-teks" id="kamTokenJatah"></p>
+      <div class="kam-field">
+        <label for="kamTokenLabel">Nama token</label>
+        <input class="kam-input" id="kamTokenLabel" maxlength="80" autocomplete="off" aria-describedby="kamTokenLabelKet">
+        <p class="kam-field-catatan" id="kamTokenLabelKet">Supaya mudah dikenali, misalnya Laptop kantor.</p>
+      </div>
+      <div class="kam-field">
+        <label for="kamTokenProyek">Membuka</label>
+        <select class="kam-input" id="kamTokenProyek"><option value="">Semua proyek</option></select>
+      </div>
+      <p class="auth-msg" id="kamPesanTokenBaru" role="status" aria-live="polite"></p>
+      <div class="kam-dialog-aksi">
+        <button class="auth-oauth" type="button" data-tutup-token>Batal</button>
+        <button class="auth-oauth auth-oauth-utama" type="submit" id="kamKirimToken">Buat token</button>
+      </div>
+    </form>
+    <div id="kamTokenJadi" hidden>
+      <p class="kam-dialog-teks">Salin dan simpan sekarang. Setelah ditutup, nilainya tidak bisa ditampilkan lagi.</p>
+      <output class="kam-manual-kode kam-token-nilai" id="kamTokenNilai"></output>
+      <p class="auth-msg" id="kamPesanSalin" role="status" aria-live="polite"></p>
+      <div class="kam-dialog-aksi">
+        <button class="auth-oauth" type="button" data-tutup-token>Selesai</button>
+        <button class="auth-oauth auth-oauth-utama" type="button" id="kamSalinToken">Salin token</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="kam-dialog" id="kamDialog2fa" hidden>
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak" role="dialog" aria-modal="true"
@@ -575,6 +684,7 @@
 <script src="/assets/js/cf-gate-i18n.js" defer></script>
 <script src="/assets/js/cf-gate.js" defer></script>
 <script src="/assets/js/keamanan.js" defer></script>
+<script src="/assets/js/nav-akun.js" defer></script>
 <script type="module" src="/assets/js/logo-mount.js"></script>
 </body>
 </html>

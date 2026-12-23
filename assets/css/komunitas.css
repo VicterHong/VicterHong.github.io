@@ -1,0 +1,32 @@
+/* Halaman komunitas. Warna, kartu dan tombolnya dari account.css. */
+.account main.kom { max-width: 720px; margin: 0 auto; padding-inline: 16px; }
+.kom .kam-judul-halaman { padding-bottom: 8px; }
+.kom-ket { max-width: 52ch; color: var(--teks-samar); text-wrap: pretty; }
+.kom > section { margin-top: 32px; }
+.kom > section + section { margin-top: 48px; }
+.kom .kam-kartu > .kam-item { min-height: 0; }
+.kom textarea.kam-input { padding-block: 12px; line-height: 1.5; resize: vertical; field-sizing: content; min-height: 120px; max-height: 50svh; }
+.kom .kam-form .kam-tombol { justify-self: start; }
+.kom-bawah-isi { display: flex; justify-content: space-between; gap: 16px; }
+#komHitung { flex: none; font-variant-numeric: tabular-nums; }
+#komHitung.is-galat { color: var(--galat); }
+.kom .auth-msg:empty { margin-top: -20px; }
+.kom-judul { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+.kom-kepala { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.kom-kepala .kom-judul { flex: none; }
+.kom-kepala .kam-input { width: auto; min-width: 0; }
+
+.kom-daftar { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 8px !important; }
+.kom-kiriman { padding: 20px 0; border-top: 1px solid var(--garis); }
+.kom-kiriman-kepala { display: flex; align-items: center; gap: 12px; }
+.kom-huruf { display: grid; place-items: center; flex: none; width: 40px; aspect-ratio: 1; border-radius: 50%; background: var(--kontrol); font-weight: 600; }
+.kom-siapa { flex: 1; min-width: 0; }
+.kom-siapa strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.kom-siapa span { color: var(--teks-samar); font-size: .9375rem; }
+/* Teks dari orang lain: baris barunya dijaga, kata yang sangat panjang dipatahkan. */
+.kom-isi { margin-top: 12px !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kom-lagi { margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .kom .kam-form .kam-tombol { justify-self: stretch; }
+}

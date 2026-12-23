@@ -939,6 +939,53 @@ function migrate(handle) {
     CREATE INDEX IF NOT EXISTS idx_metrik_user    ON metrik_terbuka(user_id);
     CREATE INDEX IF NOT EXISTS idx_metrik_proyek  ON metrik_terbuka(project_slug);
 
+    -- Sesi panel admin (admin-sesi.mjs). Yang disimpan hash-nya, bukan nilainya.
+    CREATE TABLE IF NOT EXISTS admin_sesi (
+      id_hash      TEXT PRIMARY KEY,
+      passkey_id   TEXT NOT NULL,
+      -- 0: sudah passkey, belum kode authenticator. 1: masuk penuh.
+      lengkap      INTEGER NOT NULL DEFAULT 0,
+      dibuat_at    INTEGER NOT NULL,
+      terakhir_at  INTEGER NOT NULL,
+      yakin_sampai INTEGER NOT NULL DEFAULT 0,
+      user_agent   TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_passkey (
+      id           TEXT PRIMARY KEY,
+      nama         TEXT NOT NULL,
+      kunci_publik TEXT NOT NULL,
+      alg          TEXT NOT NULL,
+      sign_count   INTEGER NOT NULL DEFAULT 0,
+      dibuat_at    INTEGER NOT NULL,
+      dipakai_at   INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS admin_undangan (
+      kode_hash    TEXT PRIMARY KEY,
+      kedaluwarsa  INTEGER NOT NULL
+    );
+
+    -- Proyek yang disimpan pengguna (tersimpan.mjs).
+    CREATE TABLE IF NOT EXISTS proyek_tersimpan (
+      user_id      TEXT NOT NULL,
+      project_slug TEXT NOT NULL,
+      disimpan_at  INTEGER NOT NULL,
+      PRIMARY KEY (user_id, project_slug)
+    );
+
+    -- Kiriman komunitas, tampil setelah disetujui admin (komunitas.mjs).
+    CREATE TABLE IF NOT EXISTS komunitas (
+      id          TEXT PRIMARY KEY,
+      user_id     TEXT NOT NULL,
+      topik       TEXT NOT NULL DEFAULT 'umum',
+      isi         TEXT NOT NULL,
+      status      TEXT NOT NULL DEFAULT 'menunggu',
+      dibuat_at   INTEGER NOT NULL,
+      ditinjau_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_komunitas_status ON komunitas(status, dibuat_at);
+    CREATE INDEX IF NOT EXISTS idx_komunitas_user   ON komunitas(user_id, dibuat_at);
+
     -- Tabel LAMA dibiarkan ada. Isinya dipindahkan ke metrik_terbuka oleh
     -- migrasi di bawah, dan membiarkan tabelnya tidak merugikan apa pun —
     -- sementara menghapusnya berarti kehilangan data kalau migrasinya perlu

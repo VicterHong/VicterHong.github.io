@@ -241,6 +241,15 @@ export function slaReport({ windowMs = 24 * 3_600_000, targetUptime = 99.0 } = {
  * Jauh lebih murah daripada versi lama: jumlah baris dibatasi jumlah MENIT
  * (1.440/hari), bukan jumlah request. Menghapus 30 hari = 43.200 baris.
  */
+/** Jumlah galat server per hari kalender WIB, sebagai [{ hari, n }]. */
+export function slaHarian(hari = 30) {
+  flushHeartbeats();
+  return getDb().prepare(`
+    SELECT CAST((minute + 420) / 1440 AS INTEGER) hari, SUM(errors) n FROM sla_minutes
+    WHERE minute > ? GROUP BY 1
+  `).all(Math.floor(now() / 60_000) - (hari + 1) * 1440);
+}
+
 export function cleanupHeartbeats(olderThanMs) {
   const cutoffMinute = Math.floor((now() - olderThanMs) / 60_000);
   const info = getDb().prepare('DELETE FROM sla_minutes WHERE minute < ?').run(cutoffMinute);

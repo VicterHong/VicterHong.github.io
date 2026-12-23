@@ -13,11 +13,24 @@ test('setiap elemen yang dipakai skrip ada di halaman', () => {
   assert.deepEqual([...dipakai].filter((id) => !ada.has(id)), []);
 });
 
-test('Keluar mengakhiri sesi di server, bukan hanya pindah halaman', () => {
-  assert.match(html, /<button[^>]*id="kamKeluar"/);
+test('Keluar ada di menu akun dan mengakhiri sesi di server', () => {
+  assert.match(html, /src="\/assets\/js\/nav-akun\.js"/);
+  assert.match(html, /class="nav-signin"/);
   assert.doesNotMatch(html, /sign-in\?keluar=1/);
-  assert.match(js, /#kamKeluar'\)\?\.addEventListener\('click', keluar\)/);
-  assert.match(js, /fetch\('\/api\/token\/logout'/);
+  assert.match(baca('assets/js/nav-akun.js'), /fetch\('\/api\/token\/logout'/);
+});
+
+test('tema dipasang sebelum gaya, supaya tidak sempat salah warna', () => {
+  for (const f of ['keamanan.html', 'komunitas.html']) {
+    const isi = baca(f);
+    assert.ok(isi.indexOf('/assets/js/tema.js') < isi.indexOf('rel="stylesheet"'), f);
+    assert.doesNotMatch(isi, /tema\.js"[^>]*(defer|async|module)/, f);
+  }
+});
+
+test('setiap panel yang diunduh menunjukkan kerangka, isi atau pesan gagal', () => {
+  const wadah = [...js.matchAll(/daftarPemuat\('(\w+)', \w+, '#(\w+)'\)/g), ...js.matchAll(/\}, '#(\w+)'\);/g)];
+  assert.ok(wadah.length >= 6, `hanya ${wadah.length} pemuat yang punya wadah`);
 });
 
 test('setiap paket punya sampul kecil dan nama', () => {

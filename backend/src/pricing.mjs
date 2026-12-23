@@ -553,7 +553,7 @@ export const FAQ = [
   },
   {
     tanya: 'Apa itu token akses, dan berapa yang saya dapat?',
-    jawab: 'Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi 1 token per bulan, Master Plan 5 per bulan, Studio Plan tanpa batas. Periksa kuota di Proyek Saya. Untuk bagian privat, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.',
+    jawab: 'Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi 1 token per bulan, Master Plan 5 per bulan, Studio Plan tanpa batas. Buat dan cabut token sendiri di Pengaturan, tab Token akses. Tanpa langganan, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.',
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
@@ -674,8 +674,8 @@ export function buildPricing() {
       },
       {
         nomor: '02',
-        judul: 'Minta akses di halaman proyek',
-        teks: 'Periksa kuota di Proyek Saya. Pilih Minta akses di halaman proyek. Jika disetujui, token dikirim lewat email.',
+        judul: 'Buat token di Pengaturan',
+        teks: 'Buka tab Token akses, beri nama, lalu pilih proyeknya. Salin nilainya saat itu juga, karena hanya tampil sekali.',
       },
       {
         nomor: '03',

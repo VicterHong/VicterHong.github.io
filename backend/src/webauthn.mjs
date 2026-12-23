@@ -229,6 +229,11 @@ export function periksaUserPresent(flags) {
   if (!(flags & FLAG_UP)) throw new Error('flag User Present tidak diset');
 }
 
+/** Perangkat memastikan pemiliknya lewat sidik jari, wajah atau PIN. */
+export function periksaUserVerified(flags) {
+  if (!(flags & FLAG_UV)) throw new Error('flag User Verified tidak diset');
+}
+
 // ── Registrasi ────────────────────────────────────────────────────────────────
 
 /**
@@ -243,7 +248,7 @@ export function periksaUserPresent(flags) {
  * dipercaya, bukan yang diketik ulang klien.
  */
 export function verifikasiRegistrasi({
-  attestationObject, clientDataJSON, challenge, originDiizinkan, rpId,
+  attestationObject, clientDataJSON, challenge, originDiizinkan, rpId, wajibVerifikasi = false,
 }) {
   let att;
   try {
@@ -263,6 +268,7 @@ export function verifikasiRegistrasi({
 
   periksaRpId(rpIdHash, rpId);
   periksaUserPresent(flags);
+  if (wajibVerifikasi) periksaUserVerified(flags);
 
   if (!(flags & FLAG_AT)) {
     throw new Error('authData: tidak memuat kredensial (flag AT tidak diset)');
@@ -303,13 +309,14 @@ export function verifikasiRegistrasi({
  */
 export function verifikasiAutentikasi({
   authenticatorData, clientDataJSON, signature, kunciPublik, alg,
-  challenge, originDiizinkan, rpId, signCountTersimpan = 0,
+  challenge, originDiizinkan, rpId, signCountTersimpan = 0, wajibVerifikasi = false,
 }) {
   const authData = Buffer.from(authenticatorData, 'base64url');
   const { rpIdHash, flags, signCount } = bacaAuthData(authData);
 
   periksaRpId(rpIdHash, rpId);
   periksaUserPresent(flags);
+  if (wajibVerifikasi) periksaUserVerified(flags);
 
   periksaClientData({
     clientDataJSON,
@@ -335,12 +342,9 @@ export function verifikasiAutentikasi({
     type: 'spki',
   });
 
-  const opsi = alg === 'ES256'
-    ? { key: kunci, dsaEncoding: 'ieee-p1363' } // WebAuthn memakai r||s, bukan DER
-    : { key: kunci };
-
-  const hash = alg === 'ES256' ? 'sha256' : 'sha256';
-  const sah = verifKripto(hash, pesan, opsi, sig);
+  // Tanda tangan ES256 dari WebAuthn berformat ASN.1 DER, sama dengan bawaan
+  // Node. Dulu dibaca sebagai r||s, dan setiap percobaan masuk ditolak.
+  const sah = verifKripto('sha256', pesan, kunci, sig);
   if (!sah) throw new Error('tanda tangan tidak sah');
 
   // ── Deteksi kredensial tersalin ────────────────────────────────────────────

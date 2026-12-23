@@ -65,7 +65,6 @@ export const config = {
    * Kunci admin untuk endpoint penerbitan/pencabutan token.
    * WAJIB ada di service.env saat produksi.
    */
-  adminKey: pick('ADMIN_KEY', ''),
 
   /** Email sales untuk notifikasi permintaan akses. */
   salesEmail: pick('SALES_EMAIL', ''),
@@ -456,10 +455,6 @@ export function validateConfig() {
     // SERVICE_SECRET adalah pondasi semua tanda tangan (session, gate, HMAC).
     // Tanpa ini, server TIDAK BOLEH jalan — bukan sekadar peringatan.
     problems.push('SERVICE_SECRET wajib diisi (minimal 24 karakter) di ' + ENV_FILE);
-  }
-  if (!config.adminKey || config.adminKey.length < 24) {
-    // ADMIN_KEY melindungi semua endpoint admin. Sama kritisnya.
-    problems.push('ADMIN_KEY wajib diisi (minimal 24 karakter) di ' + ENV_FILE);
   }
 
   // Turnstile — konsistensi konfigurasi.

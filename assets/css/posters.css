@@ -84,6 +84,8 @@
   background: linear-gradient(currentColor, currentColor) var(--ink-end, left) calc(50% + .84em) / 100% 1px no-repeat;
 }
 .portfolio .project-entry .text-link:hover { text-decoration: none; }
+.portfolio .project-entry button.text-link { border: 0; background-color: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
+.project-links [role="status"]:not(:empty) { flex-basis: 100%; }
 .portfolio .project-entry :focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 4px; }
 .portfolio .project-copy details { max-width: 44em; margin-top: clamp(16px, 1.6vw, 28px); border: 0; }
 .portfolio .project-copy summary { display: inline-flex; width: auto; min-height: 44px; padding: 0; font-size: 1rem; background-size: 100% 1px; background-position: left calc(50% + .84em); background-image: linear-gradient(currentColor, currentColor); }

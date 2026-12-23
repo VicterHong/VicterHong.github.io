@@ -25,6 +25,8 @@ import { jalankanPutaran } from './sentinel/pengirim.mjs';
 // tinjauan. Logikanya di modul terpisah supaya bisa diuji tanpa server HTTP.
 import { bersihkanAkunKedaluwarsa } from './purge-akun.mjs';
 import { sweepRateLimit } from './rate-limit.mjs';
+import { dariLokal } from './admin-sesi.mjs';
+import { recordEvent } from './audit.mjs';
 import { cocokkanPesanan } from './checkout.mjs';
 import { kirimPengingatLangganan } from './pengingat-langganan.mjs';
 import { readFileSync, existsSync } from 'node:fs';
@@ -32,29 +34,38 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ADMIN_HTML = join(__dirname, '..', 'public', 'admin.html');
+const AKAR_REPO = join(__dirname, '..', '..');
 
-/** Halaman inspector Sentinel — hanya disajikan dari loopback. */
-const SENTINEL_HTML = join(__dirname, '..', 'public', 'sentinel.html');
+/** Daftar tetap, bukan gabungan path: `../` di alamat tidak punya jalan masuk. */
+const ASET_ADMIN = {
+  '/admin': ['text/html; charset=utf-8', 'backend/public/admin.html'],
+  '/admin-aset/admin.css': ['text/css; charset=utf-8', 'backend/public/assets/css/admin.css'],
+  '/admin-aset/admin.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin.js'],
+  '/admin-aset/admin-inti.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin-inti.js'],
+  '/admin-aset/admin-halaman.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin-halaman.js'],
+  '/admin-aset/tema.js': ['text/javascript; charset=utf-8', 'assets/js/tema.js'],
+  '/admin-aset/ikon.webp': ['image/webp', 'backend/public/assets/img/ikon-admin.webp'],
+  '/admin-aset/lambang.svg': ['image/svg+xml', 'assets/img/vivastic-lambang.svg'],
+  '/admin-aset/huruf.woff2': ['font/woff2', 'assets/fonts/instrument-sans-latin-wght-normal.woff2'],
+};
 
-/** Direktori aset yang TIDAK ikut ter-deploy publik. */
-const PUBLIC_DIR = join(__dirname, '..', 'public');
-
-/** Apakah permintaan datang dari loopback TANPA melalui tunnel.
- *  cloudflared terhubung dari 127.0.0.1 juga, jadi alamat saja tidak cukup —
- *  request lewat tunnel selalu membawa header CF-Connecting-IP / CF-Ray. */
-function isLoopback(req) {
-  const addr = req.socket?.remoteAddress ?? '';
-  const fromLoopback = addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
-  if (!fromLoopback) return false;
-  // Header Cloudflare = permintaan datang dari internet lewat tunnel.
-  if (req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['cf-ipcountry']) {
-    return false;
-  }
-  // X-Forwarded-For juga menandakan perantara.
-  if (req.headers['x-forwarded-for']) return false;
-  return true;
-}
+/**
+ * Hanya berkas sendiri yang boleh jalan. Trusted Types menolak innerHTML, jadi
+ * teks dari pengunjung tidak bisa berubah menjadi markup di panel.
+ */
+const HEADER_ADMIN = {
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'content-security-policy': [
+    "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "connect-src 'self'",
+    `img-src 'self' data: ${new URL(config.siteUrl).origin}`,
+    "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+    "require-trusted-types-for 'script'", "trusted-types 'none'",
+  ].join('; '),
+};
 
 const problems = validateConfig();
 if (problems.length) {
@@ -62,7 +73,6 @@ if (problems.length) {
   for (const p of problems) console.error('  -', p);
   console.error('\nBuat berkas ' + ENV_FILE + ' berisi:');
   console.error('  SERVICE_SECRET=<string acak minimal 24 karakter>');
-  console.error('  ADMIN_KEY=<string acak minimal 24 karakter>');
   console.error('  SALES_EMAIL=<email sales>');
   process.exit(1);
 }
@@ -162,102 +172,43 @@ async function handleRequest(req, res) {
   // itu ADA, sehingga penyerang tahu harus mencoba kunci. 404 tidak memberi
   // petunjuk apa pun — dari luar, seolah endpoint itu memang tidak ada.
   if (pathname.startsWith('/api/admin/') || pathname === '/api/admin') {
-    if (!isLoopback(req)) {
+    if (!dariLokal(req)) {
       return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan' });
     }
   }
 
-  // Admin panel: HANYA dari loopback. Akses lewat SSH tunnel:
-  //   ssh -L 8789:127.0.0.1:8788 user@vps
-  //   lalu buka http://localhost:8789/admin
-  if (pathname === '/admin' || pathname === '/admin/') {
-    if (!isLoopback(req)) {
-      return sendJson(res, 403, {
-        ok: false,
-        error: 'akses_ditolak',
-        message: 'Panel admin hanya bisa dibuka dari server (SSH tunnel).',
-      });
-    }
-    try {
-      const html = readFileSync(ADMIN_HTML, 'utf8');
-      res.writeHead(200, {
-        'content-type': 'text/html; charset=utf-8',
-        'content-length': Buffer.byteLength(html),
-        'cache-control': 'no-store',
-        'x-frame-options': 'DENY',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'",
-      });
-      return res.end(html);
-    } catch {
-      return sendJson(res, 500, { ok: false, error: 'admin_html_tidak_ada' });
-    }
+  // Setiap tindakan di panel tercatat, termasuk yang ditolak.
+  if (!['GET', 'HEAD'].includes(req.method) && dariLokal(req) && /^\/api\/(admin\/(?!masuk|daftar|keluar|yakin)|sentinel\/(?!masuk))/.test(pathname)) {
+    res.on('finish', () => {
+      try {
+        recordEvent({
+          action: 'admin_aksi', outcome: res.statusCode < 400 ? 'ok' : 'gagal', ip: '127.0.0.1',
+          detail: `${req.method} ${pathname.replace(/^\/api\/(admin\/)?/, '')}`,
+        });
+      } catch { /* catatan gagal tidak boleh mengganggu jawabannya */ }
+    });
   }
 
-  // ══ SENTINEL INSPECTOR: HANYA DARI LOOPBACK ═══════════════════════════════
-  //
-  // ── KENAPA DIBATASI LOOPBACK, SAMA SEPERTI /admin ─────────────────────────
-  // Halaman ini memuat body webhook — data pembayaran, email pelanggan, ID
-  // pesanan — dan tombol yang bisa memicu pengiriman ke layanan luar.
-  //
-  // Aksesnya lewat SSH tunnel:
-  //   ssh -L 8789:127.0.0.1:8788 user@vps
-  //   lalu buka http://localhost:8789/sentinel
-  //
-  // ── KENAPA TIDAK DI dist/ ═════════════════════════════════════════════════
-  // dist/ adalah aset publik Cloudflare Pages. Apa pun yang ada di sana bisa
-  // diunduh siapa pun yang tahu URL-nya — dan kunci admin di halaman ini tidak
-  // mencegah halamannya sendiri terunduh.
-  if (pathname === '/sentinel' || pathname === '/sentinel/') {
-    if (!isLoopback(req)) {
-      return sendJson(res, 403, {
-        ok: false,
-        error: 'akses_ditolak',
-        message: 'Inspector hanya bisa dibuka dari server (SSH tunnel).',
-      });
+  // Halaman dan aset admin hanya untuk permintaan dari server ini:
+  //   ssh -L 8789:127.0.0.1:8788 user@vps, lalu buka http://localhost:8789/admin
+  // Dari luar jawabannya 404, sama seperti alamat yang tidak ada.
+  const aset = ASET_ADMIN[pathname.replace(/\/$/, '')];
+  if (aset) {
+    if (!dariLokal(req)) return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan' });
+    const [jenis, berkas] = aset;
+    // Passkey tidak mengenal alamat berupa angka, jadi panel selalu di localhost.
+    if (jenis.startsWith('text/html') && !/^localhost/i.test(req.headers.host)) {
+      res.writeHead(302, { location: `http://localhost:${req.headers.host.split(':').at(-1)}${pathname}`, 'cache-control': 'no-store' });
+      return res.end();
     }
     try {
-      const html = readFileSync(SENTINEL_HTML, 'utf8');
+      const isi = readFileSync(join(AKAR_REPO, berkas));
       res.writeHead(200, {
-        'content-type': 'text/html; charset=utf-8',
-        'content-length': Buffer.byteLength(html),
-        'cache-control': 'no-store',
-        'x-frame-options': 'DENY',
-        // ── CSP: HANYA SUMBER SENDIRI ────────────────────────────────────────
-        // `connect-src 'self'` membatasi fetch ke origin yang sama. Kalau ada
-        // payload yang berhasil menyuntikkan skrip, ia tidak bisa mengirim data
-        // ke server lain.
-        'content-security-policy': "default-src 'none'; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://api.fontshare.com https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; img-src 'self' data:",
-      });
-      return res.end(html);
-    } catch {
-      return sendJson(res, 500, { ok: false, error: 'sentinel_html_tidak_ada' });
-    }
-  }
-
-  // Aset inspector: CSS dan JS. Loopback saja, sama seperti halamannya.
-  if (pathname.startsWith('/sentinel-assets/')) {
-    if (!isLoopback(req)) {
-      return sendJson(res, 403, { ok: false, error: 'akses_ditolak' });
-    }
-
-    // ── DAFTAR PUTIH, BUKAN GABUNG PATH ═════════════════════════════════════
-    // `join(PUBLIC_DIR, pathname)` dengan pathname yang berisi `../` bisa
-    // membaca berkas mana pun di server. Daftar putih membuat itu tidak mungkin
-    // — hanya dua berkas ini yang bisa diambil.
-    const diizinkan = {
-      '/sentinel-assets/css/sentinel.css': ['text/css; charset=utf-8', 'assets/css/sentinel.css'],
-      '/sentinel-assets/js/sentinel.js': ['text/javascript; charset=utf-8', 'assets/js/sentinel.js'],
-    };
-
-    const entri = diizinkan[pathname];
-    if (!entri) return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan' });
-
-    try {
-      const isi = readFileSync(join(PUBLIC_DIR, entri[1]));
-      res.writeHead(200, {
-        'content-type': entri[0],
+        'content-type': jenis,
         'content-length': isi.length,
         'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        ...(jenis.startsWith('text/html') && HEADER_ADMIN),
       });
       return res.end(isi);
     } catch {

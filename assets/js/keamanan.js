@@ -213,9 +213,12 @@
     const huruf = kata.length >= 2
       ? Array.from(kata[0])[0] + Array.from(kata[1])[0]
       : Array.from(sumber).slice(0, 2).join('');
-    for (const el of document.querySelectorAll('.kam-avatar-inisial')) el.textContent = huruf.toUpperCase();
+    $('#kamAvatarInisial').textContent = huruf.toUpperCase();
     pasangGambarAvatar(urlPratinjau || urlFoto);
   }
+
+  /** Menu akun di kepala halaman membaca ulang nama dan fotonya. */
+  const kabariMenu = () => document.dispatchEvent(new Event('vivastic:profil'));
 
   // ── Paket yang sedang dipakai ──────────────────────────────────────────────
 
@@ -346,6 +349,7 @@
       tutupPratinjau();
 
       pesanFoto(d.message || 'Foto profil diperbarui.', 'sukses');
+      kabariMenu();
     } catch {
       pesanFoto('Tidak bisa menghubungi server.', 'galat');
     } finally {
@@ -369,6 +373,7 @@
       avatarTersimpan = '';
       tutupPratinjau();
       pesanFoto(d.message || 'Foto profil dihapus.', 'sukses');
+      kabariMenu();
     } catch {
       pesanFoto('Tidak bisa menghubungi server.', 'galat');
     } finally {
@@ -402,19 +407,6 @@
 
   // ══ RIWAYAT PEMBELIAN ═══════════════════════════════════════════════════════
   //
-  // ── KENAPA DIMUAT TERPISAH, BUKAN BERSAMA PROFIL ──────────────────────────
-  // Profil dipakai di SETIAP kunjungan halaman ini. Riwayat pembelian hanya
-  // dilihat sesekali. Memuat keduanya bersamaan berarti setiap pengunjung
-  // menunggu permintaan yang jawabannya jarang dibutuhkan.
-  //
-  // Dimuat saat tab Pembayaran DIBUKA pertama kali — pola "lazy load" yang
-  // dipakai GitHub untuk tab kontribusi dan Stripe untuk riwayat invoice.
-  //
-  // ── KENAPA HANYA SEKALI ───────────────────────────────────────────────────
-  // Setelah dimuat, hasilnya disimpan. Membuka-tutup tab tidak memicu
-  // permintaan baru — data pembelian tidak berubah selama halaman terbuka.
-  let pembelianDimuat = false;
-
   function rupiah(n) {
     return new Intl.NumberFormat('id-ID', {
       style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
@@ -443,76 +435,60 @@
     const kosong = $('#kamBayarKosong');
     if (!daftar) return;
 
-    // Sudah pernah dimuat → tidak perlu minta lagi.
-    if (pembelianDimuat) return;
+    const data = await ambil('/api/auth/pembelian');
+    const beli = Array.isArray(data.pembelian) ? data.pembelian : [];
 
-    try {
-      const res = await fetch('/api/auth/pembelian', { credentials: 'same-origin' });
+    daftar.innerHTML = '';
 
-      // 401 di sini tidak mungkin terjadi kalau halaman sudah menampilkan
-      // profil — tapi kalau sesi kedaluwarsa di antara dua permintaan,
-      // jangan tampilkan galat merah: cukup biarkan panel kosong.
-      if (!res.ok) return;
+    if (!beli.length) {
+      if (kosong) kosong.hidden = false;
+      return;
+    }
 
-      const data = await res.json().catch(() => ({}));
-      const beli = Array.isArray(data.pembelian) ? data.pembelian : [];
-      pembelianDimuat = true;
+    if (kosong) kosong.hidden = true;
 
-      daftar.innerHTML = '';
+    for (const b of beli) {
+      const li = document.createElement('li');
+      li.className = 'kam-item';
 
-      if (!beli.length) {
-        if (kosong) kosong.hidden = false;
-        return;
+      const st = STATUS_BAYAR[b.status] || { teks: '', kelas: '' };
+
+      const sampul = document.createElement('span');
+      sampul.className = 'kam-ikon';
+      const gambar = document.createElement('img');
+      gambar.src = `/assets/img/edition-${SAMPUL_PAKET.has(b.tier) ? b.tier : 'gratis'}-small.webp`;
+      gambar.alt = '';
+      gambar.width = 56;
+      gambar.height = 56;
+      sampul.append(gambar);
+
+      const isi = document.createElement('div');
+      isi.className = 'kam-item-isi';
+      const judul = document.createElement('p');
+      judul.className = 'kam-item-judul';
+      judul.textContent = NAMA_PAKET[b.tier] || 'Paket';
+      const lencana = document.createElement('span');
+      lencana.className = 'kam-lencana ' + st.kelas;
+      lencana.textContent = st.teks;
+      judul.append(' ', lencana);
+      const ket = document.createElement('p');
+      ket.className = 'kam-item-ket';
+      ket.textContent = [rupiah(b.jumlah), b.periode].filter(Boolean).join(', ');
+      const kapan = document.createElement('p');
+      kapan.className = 'kam-item-ket';
+      kapan.textContent = waktuRingkas(b.dibayar_pada || b.dibuat_pada, { jam: false });
+      isi.append(judul, ket, kapan);
+      li.append(sampul, isi);
+
+      if (b.id) {
+        const rincian = document.createElement('a');
+        rincian.className = 'kam-tombol-kecil';
+        rincian.href = '/pesanan?order_id=' + encodeURIComponent(b.id);
+        rincian.textContent = b.status === 'pending' ? 'Lanjutkan' : 'Rincian';
+        rincian.setAttribute('aria-label', `${rincian.textContent} pesanan ${NAMA_PAKET[b.tier] || ''} ${kapan.textContent}`);
+        li.append(rincian);
       }
-
-      if (kosong) kosong.hidden = true;
-
-      for (const b of beli) {
-        const li = document.createElement('li');
-        li.className = 'kam-item';
-
-        const st = STATUS_BAYAR[b.status] || { teks: '', kelas: '' };
-
-        const sampul = document.createElement('span');
-        sampul.className = 'kam-ikon';
-        const gambar = document.createElement('img');
-        gambar.src = `/assets/img/edition-${SAMPUL_PAKET.has(b.tier) ? b.tier : 'gratis'}-small.webp`;
-        gambar.alt = '';
-        gambar.width = 56;
-        gambar.height = 56;
-        sampul.append(gambar);
-
-        const isi = document.createElement('div');
-        isi.className = 'kam-item-isi';
-        const judul = document.createElement('p');
-        judul.className = 'kam-item-judul';
-        judul.textContent = NAMA_PAKET[b.tier] || 'Paket';
-        const lencana = document.createElement('span');
-        lencana.className = 'kam-lencana ' + st.kelas;
-        lencana.textContent = st.teks;
-        judul.append(' ', lencana);
-        const ket = document.createElement('p');
-        ket.className = 'kam-item-ket';
-        ket.textContent = [rupiah(b.jumlah), b.periode].filter(Boolean).join(', ');
-        const kapan = document.createElement('p');
-        kapan.className = 'kam-item-ket';
-        kapan.textContent = waktuRingkas(b.dibayar_pada || b.dibuat_pada, { jam: false });
-        isi.append(judul, ket, kapan);
-        li.append(sampul, isi);
-
-        if (b.id) {
-          const rincian = document.createElement('a');
-          rincian.className = 'kam-tombol-kecil';
-          rincian.href = '/pesanan?order_id=' + encodeURIComponent(b.id);
-          rincian.textContent = b.status === 'pending' ? 'Lanjutkan' : 'Rincian';
-          rincian.setAttribute('aria-label', `${rincian.textContent} pesanan ${NAMA_PAKET[b.tier] || ''} ${kapan.textContent}`);
-          li.append(rincian);
-        }
-        daftar.appendChild(li);
-      }
-    } catch {
-      // Gagal memuat bukan keadaan darurat — panel tetap menampilkan
-      // penjelasan kosong. Tidak ada pesan galat yang perlu ditakuti.
+      daftar.appendChild(li);
     }
   }
 
@@ -525,38 +501,81 @@
   // sering dibuka.
   const pemuat = {};
 
-  // ── KENAPA SATU PANEL BOLEH PUNYA BANYAK PEMUAT ──────────────────────────
-  //
-  // Sebelumnya `pemuat[panelId]` menyimpan SATU fungsi. Itu cukup selama
-  // setiap panel hanya memuat satu hal.
-  //
-  // Setelah 2FA dipindah jadi baris di dalam tab Keamanan, panel itu punya
-  // DUA sumber data: daftar cara masuk DAN status 2FA. Kalau tetap satu slot,
-  // pendaftaran kedua menimpa yang pertama — dan daftar cara masuk tidak
-  // pernah dimuat.
-  //
-  // Bug seperti ini diam: tidak ada galat, hanya bagian yang tidak muncul.
-  // Sekarang tiap panel menyimpan DAFTAR pemuat.
-  function daftarPemuat(panelId, fn) {
+  // Satu panel boleh punya beberapa pemuat, misalnya cara masuk dan status 2FA.
+  function daftarPemuat(panelId, fn, wadah = '') {
     let sudah = false;
-    // ── KENAPA ADA PARAMETER `paksa` ────────────────────────────────────────
-    // Pemuatan malas menyimpan penanda "sudah pernah dimuat" supaya berpindah
-    // tab tidak memicu permintaan jaringan berulang. Tapi setelah aksi yang
-    // MENGUBAH data di server — mis. mencabut semua sesi lain — memuat ulang
-    // justru yang diinginkan: daftar di layar harus mencerminkan keadaan
-    // server, bukan salinan lama.
-    //
-    // Tanpa `paksa`, satu-satunya cara menyegarkan adalah memuat ulang
-    // halaman — dan pengguna yang baru merasa aman karena mencabut semua
-    // perangkat lain tidak boleh dipaksa memuat ulang untuk melihat hasilnya.
+    // `paksa` memuat ulang setelah aksi yang mengubah data di server.
     const muat = async (paksa = false) => {
       if (sudah && !paksa) return;
       sudah = true;
-      try { await fn(); } catch { sudah = false; }   // gagal → boleh coba lagi
+      const tempat = wadah && $(wadah);
+      if (tempat && !tempat.children.length) pasangKerangka(tempat);
+      try {
+        await fn();
+        tempat?.removeAttribute?.('aria-busy');
+      } catch {
+        sudah = false;   // gagal, boleh coba lagi
+        if (tempat?.getAttribute('aria-busy')) pasangGagal(tempat, muat);
+      }
     };
 
     if (!pemuat[panelId]) pemuat[panelId] = [];
     pemuat[panelId].push(muat);
+  }
+
+  /** Ambil JSON dan lempar galat kalau gagal, supaya pemuatnya tahu. */
+  async function ambil(url) {
+    const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(`${url} ${res.status}`);
+    return data;
+  }
+
+  async function kirim(url, isi) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(isi),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok && data.ok !== false, data };
+  }
+
+  function buat(tag, kelas, teks) {
+    const el = document.createElement(tag);
+    if (kelas) el.className = kelas;
+    if (teks != null) el.textContent = teks;
+    return el;
+  }
+
+  /** Tiga baris tulang dengan bentuk yang sama seperti baris aslinya. */
+  function pasangKerangka(tempat) {
+    const senarai = tempat.matches('ul') ? tempat : buat('ul', 'kam-senarai kam-kartu');
+    for (let i = 0; i < 3; i++) {
+      const li = buat('li', 'kam-item kam-kerangka');
+      li.setAttribute('aria-hidden', 'true');
+      const isi = buat('div', 'kam-item-isi');
+      isi.append(buat('span', 'kam-garis-tulang'), buat('span', 'kam-garis-tulang'));
+      li.append(buat('span', 'kam-ikon'), isi);
+      senarai.append(li);
+    }
+    if (senarai !== tempat) tempat.append(senarai);
+    tempat.setAttribute('aria-busy', 'true');
+  }
+
+  function pasangGagal(tempat, muat) {
+    const baris = buat(tempat.matches('ul') ? 'li' : 'div', 'kam-kosong');
+    baris.setAttribute('role', 'alert');
+    const ulang = buat('button', 'kam-tombol-kecil', 'Coba lagi');
+    ulang.type = 'button';
+    ulang.addEventListener('click', () => {
+      tempat.replaceChildren();
+      muat();
+    });
+    baris.append(buat('p', 'kam-kosong-judul', 'Belum bisa dimuat'), buat('p', 'kam-kosong-teks', 'Periksa koneksi Anda, lalu coba lagi.'), ulang);
+    tempat.replaceChildren(baris);
+    tempat.removeAttribute('aria-busy');
   }
 
   /** Format tanggal + jam ringkas. */
@@ -664,9 +683,7 @@
   }
 
   daftarPemuat('panelSesi', async () => {
-    const res = await fetch('/api/auth/sesi', { credentials: 'same-origin' });
-    if (!res.ok) return;
-    const d = await res.json().catch(() => ({}));
+    const d = await ambil('/api/auth/sesi');
     if (!Array.isArray(d.sesi)) return;
     const sesi = d.sesi;
     $('#kamRingkasanSesi').textContent = String(sesi.length);
@@ -752,7 +769,7 @@
       }
       daftar.appendChild(li);
     }
-  });
+  }, '#kamSesi');
 
   /**
    * Konfirmasi sebelum mencabut sesi.
@@ -834,20 +851,6 @@
     }
   }
 
-  // ── TOKEN AKSES: DIHAPUS DARI UI ───────────────────────────────────────────
-  //
-  // Panel ini dulu menampilkan metadata token (paket, proyek, cakupan,
-  // terbit, kedaluwarsa, status) dengan memanggil /api/auth/token-saya.
-  //
-  // ── KENAPA DIHAPUS ─────────────────────────────────────────────────────────
-  // Token akses adalah kredensial INTEGRASI untuk skrip/API — bukan identitas
-  // akun. Menampilkannya di halaman profil membuat pemegang akun melihat
-  // metadata yang bukan urusannya, dan memberi kesan bahwa token itu "milik"
-  // akun tersebut padahal ia diterbitkan layanan untuk keperluan akses.
-  //
-  // Endpoint /api/auth/token-saya tetap ada (dipakai admin & integrasi) dan
-  // tetap menolak permintaan tanpa sesi. Yang dihapus hanya permukaan UI-nya.
-
   /** Kejadian yang menyebut nama penyedianya. */
   const LEWAT = {
     auth_oauth_masuk: 'Masuk lewat ',
@@ -867,9 +870,7 @@
 
   // ── AKTIVITAS ──────────────────────────────────────────────────────────────
   daftarPemuat('panelAktivitas', async () => {
-    const res = await fetch('/api/auth/aktivitas', { credentials: 'same-origin' });
-    if (!res.ok) return;
-    const d = await res.json().catch(() => ({}));
+    const d = await ambil('/api/auth/aktivitas');
     const akt = Array.isArray(d.aktivitas) ? d.aktivitas : [];
 
     const daftar = $('#kamAktivitas');
@@ -990,7 +991,7 @@
       li.append(isi, jam);
       senarai.append(li);
     }
-  });
+  }, '#kamAktivitas');
 
   // ── PREFERENSI NOTIFIKASI ──────────────────────────────────────────────────
   //
@@ -1143,7 +1144,6 @@
     const memuat = $('#kamMemuat');
     const belumMasuk = $('#kamBelumMasuk');
     const isi = $('#kamIsi');
-    const kaki = $('#kamKaki');
 
     try {
       const [resProfil, resIdentitas] = await Promise.all([
@@ -1234,7 +1234,6 @@
       memuat.hidden = true;
       isi.hidden = false;
       tengahkanTab($('.kam-sisi-item.is-aktif'));
-      kaki.hidden = false;
       $('#kamRingkasan').hidden = false;
       if ($('#panelMasuk').hidden) segarkanStatus2fa();
       if ($('#panelSesi').hidden) muatRingkasanSesi();
@@ -1257,7 +1256,7 @@
       const res = await fetch('/api/auth/sesi', { credentials: 'same-origin' });
       if (!res.ok) return;
       const data = await res.json();
-      if (Array.isArray(data.sesi) && jumlah.textContent === '0') {
+      if (Array.isArray(data.sesi) && !jumlah.textContent) {
         jumlah.textContent = String(data.sesi.length);
       }
     } catch {
@@ -1418,7 +1417,7 @@
     if (e.key !== 'Tab') return;
     const dialog = $('.kam-dialog:not([hidden])');
     if (!dialog) return;
-    const elemen = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, summary, a[href]'))
+    const elemen = Array.from(dialog.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, a[href]'))
       .filter((el) => el.tabIndex >= 0 && el.getClientRects().length);
     const awal = elemen[0];
     const akhir = elemen.at(-1);
@@ -1631,6 +1630,263 @@
 
   // ── Ikat ───────────────────────────────────────────────────────────────────
 
+  // ── Token akses ────────────────────────────────────────────────────────────
+
+  const STATUS_TOKEN = {
+    aktif: ['Aktif', 'is-sukses'],
+    kedaluwarsa: ['Kedaluwarsa', 'is-gagal'],
+    dicabut: ['Dicabut', 'is-gagal'],
+    ditangguhkan: ['Ditangguhkan', 'is-menunggu'],
+  };
+  let namaProyek = new Map();
+
+  function isiJatah(kuota) {
+    const buka = kuota.tanpaBatas || kuota.total > 0;
+    const paket = NAMA_PAKET[kuota.paket];
+    $('#kamJatahAngka').textContent = kuota.tanpaBatas ? 'Token tanpa batas'
+      : buka ? `${kuota.sisa} dari ${kuota.total} token tersisa` : 'Belum termasuk token';
+    $('#kamJatahKet').textContent = kuota.tanpaBatas ? `Termasuk dalam ${paket}.`
+      : buka ? `${paket}. Jatah baru tersedia ${tanggalPanjang(kuota.resetPada)}.`
+        : `${paket} belum termasuk token akses. Token tersedia mulai ${NAMA_PAKET.standar}.`;
+    $('#kamTokenJatah').textContent = kuota.tanpaBatas ? 'Paket Anda tidak membatasi jumlah token.'
+      : `Memakai 1 dari ${kuota.sisa} jatah yang tersisa bulan ini.`;
+    $('#kamBuatToken').hidden = !kuota.bolehBuat;
+    $('#kamNaikPaket').hidden = kuota.bolehBuat;
+    const garis = $('#kamJatahGaris');
+    garis.hidden = kuota.tanpaBatas || !buka;
+    if (!garis.hidden) garis.style.setProperty('--sisa', String(kuota.sisa / kuota.total));
+    $('#kamJatah').removeAttribute('aria-busy');
+  }
+
+  function barisToken(t) {
+    const nama = t.label || 'Token tanpa nama';
+    const proyek = t.proyek === 'semua' ? 'Semua proyek' : namaProyek.get(t.proyek) || t.proyek;
+    const [status, kelas] = STATUS_TOKEN[t.status] || ['', ''];
+    const masa = t.status === 'dicabut' ? `dicabut ${tanggalPanjang(t.dicabutPada)}`
+      : !t.berakhirPada ? 'tanpa batas waktu'
+        : `${t.status === 'kedaluwarsa' ? 'berakhir' : 'berlaku sampai'} ${tanggalPanjang(t.berakhirPada)}`;
+    const li = buat('li', 'kam-item');
+    const isi = buat('div', 'kam-item-isi');
+    const judul = buat('p', 'kam-item-judul', nama);
+    judul.append(' ', buat('span', `kam-lencana ${kelas}`, status));
+    isi.append(judul, buat('p', 'kam-item-ket', `${proyek}, ${masa}`));
+    li.append(isi);
+    if (t.bisaDicabut) {
+      const cabut = buat('button', 'kam-tombol-kecil', 'Cabut');
+      cabut.type = 'button';
+      cabut.setAttribute('aria-label', `Cabut token ${nama}`);
+      cabut.addEventListener('click', () => konfirmasiCabutToken(t.id, nama));
+      li.append(cabut);
+    }
+    return li;
+  }
+
+  async function muatToken() {
+    const d = await ambil('/api/klien/token');
+    namaProyek = new Map(d.proyek.map((p) => [p.slug, p.nama]));
+    isiJatah(d.kuota);
+    $('#kamTokenProyek').replaceChildren(new Option('Semua proyek', ''), ...d.proyek.map((p) => new Option(p.nama, p.slug)));
+    $('#kamToken').replaceChildren(...d.token.map(barisToken));
+    $('#kamTokenKosong').hidden = d.token.length > 0;
+  }
+  const muatUlangToken = () => Promise.all(pemuat.panelToken.map((m) => m(true)));
+
+  function konfirmasiCabutToken(id, nama) {
+    bukaDialog(
+      `Skrip atau perangkat yang memakai ${nama} langsung kehilangan akses. Token yang dicabut tidak bisa diaktifkan lagi.`,
+      async () => {
+        const tombol = $('#kamDialogHapus');
+        tombol.disabled = true;
+        tombol.textContent = 'Mencabut…';
+        const { ok, data } = await kirim('/api/klien/token/cabut', { id }).catch(() => ({ data: {} }));
+        tombol.disabled = false;
+        tutupDialog();
+        toast(ok ? 'Token dicabut.' : data.pesan || 'Token belum bisa dicabut. Coba lagi.', ok ? 'sukses' : 'galat');
+        if (ok) await muatUlangToken();
+      },
+      { judul: 'Cabut token ini?', labelTombol: 'Cabut token' },
+    );
+  }
+
+  function initToken() {
+    const dialog = $('#kamDialogToken');
+    const form = $('#kamFormToken');
+    const nilai = $('#kamTokenNilai');
+    const jadi = $('#kamTokenJadi');
+    const judul = $('#kamJudulTokenBaru');
+    let kunci = '';
+
+    const tutup = () => {
+      dialog.hidden = true;
+      nilai.textContent = '';
+      ($('#kamBuatToken').hidden ? $('#tabToken') : $('#kamBuatToken')).focus();
+    };
+    $('#kamBuatToken').addEventListener('click', () => {
+      // Kunci yang sama dipakai selama dialog terbuka: mengirim ulang setelah
+      // koneksi putus tidak membuat token kedua.
+      kunci = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      form.reset();
+      form.hidden = false;
+      jadi.hidden = true;
+      judul.textContent = 'Buat token';
+      pesanPanel('#kamPesanTokenBaru', '');
+      pesanPanel('#kamPesanSalin', '');
+      dialog.hidden = false;
+      $('#kamTokenLabel').focus();
+    });
+    for (const el of dialog.querySelectorAll('[data-tutup-token]')) {
+      // Latar tidak menutup dialog selama nilai token belum disalin.
+      el.addEventListener('click', () => { if (el.matches('button') || jadi.hidden) tutup(); });
+    }
+    dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape' && jadi.hidden) tutup(); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tombol = $('#kamKirimToken');
+      if (tombol.disabled) return;
+      tombol.disabled = true;
+      tombol.textContent = 'Membuat…';
+      pesanPanel('#kamPesanTokenBaru', '');
+      try {
+        const { ok, data } = await kirim('/api/klien/token', {
+          label: $('#kamTokenLabel').value.trim(), proyek: $('#kamTokenProyek').value, idempotencyKey: kunci,
+        });
+        if (ok) {
+          nilai.textContent = data.token;
+          form.hidden = true;
+          jadi.hidden = false;
+          judul.textContent = 'Token Anda sudah jadi';
+          judul.focus();
+          muatUlangToken();
+        } else {
+          pesanPanel('#kamPesanTokenBaru', data.pesan || 'Token belum bisa dibuat. Coba lagi.', 'galat');
+          if (data.error === 'token_sudah_dibuat') muatUlangToken();
+        }
+      } catch {
+        pesanPanel('#kamPesanTokenBaru', 'Koneksi terputus. Coba lagi.', 'galat');
+      } finally {
+        tombol.disabled = false;
+        tombol.textContent = 'Buat token';
+      }
+    });
+
+    $('#kamSalinToken').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(nilai.textContent);
+        pesanPanel('#kamPesanSalin', 'Token disalin.', 'sukses');
+      } catch {
+        getSelection().selectAllChildren(nilai);
+        pesanPanel('#kamPesanSalin', 'Belum tersalin. Teksnya sudah dipilih, tinggal disalin.', 'galat');
+      }
+    });
+  }
+
+  /** Harga dan jatah dari server, supaya selalu sama dengan halaman harga. */
+  async function muatPaketToken() {
+    const { paket } = await ambil('/api/pricing');
+    const kini = paketAktif?.paket || 'gratis';
+    $('#kamPaketToken').replaceChildren(...paket.map((p) => {
+      const li = buat('li', 'kam-item');
+      const sampul = buat('span', 'kam-ikon');
+      const gambar = new Image(56, 56);
+      gambar.alt = '';
+      gambar.src = `/assets/img/edition-${p.id}-small.webp`;
+      sampul.append(gambar);
+      const isi = buat('div', 'kam-item-isi');
+      const judul = buat('p', 'kam-item-judul', p.nama);
+      if (p.id === kini) judul.append(' ', buat('span', 'kam-lencana is-sukses', 'Paket Anda'));
+      const harga = p.harga.bulanan == null ? p.teksHarga : p.harga.bulanan ? `${rupiah(p.harga.bulanan)} per bulan` : 'Gratis';
+      isi.append(judul, buat('p', 'kam-item-ket', p.fitur.find((f) => /token/i.test(f.teks))?.teks ?? ''), buat('p', 'kam-item-ket', harga));
+      li.append(sampul, isi);
+      if (p.id !== kini && p.id !== 'gratis') {
+        const pilih = buat('a', 'kam-tombol-kecil', p.id === 'enterprise' ? 'Hubungi' : 'Pilih');
+        pilih.href = p.id === 'enterprise' ? '/home#89fk39' : `/pricing?paket=${p.id}&periode=bulanan`;
+        pilih.setAttribute('aria-label', `${pilih.textContent} ${p.nama}`);
+        li.append(pilih);
+      }
+      return li;
+    }));
+  }
+
+  daftarPemuat('panelBayar', muatPembelian, '#kamPembelian');
+  daftarPemuat('panelToken', muatToken, '#kamToken');
+  daftarPemuat('panelToken', muatPaketToken, '#kamPaketToken');
+
+  // ── Proyek tersimpan ───────────────────────────────────────────────────────
+
+  async function muatSimpan() {
+    const { tersimpan } = await ambil('/api/klien/tersimpan');
+    gambarSimpan(tersimpan);
+  }
+
+  function gambarSimpan(tersimpan) {
+    $('#kamSimpanKosong').hidden = tersimpan.length > 0;
+    $('#kamSimpan').replaceChildren(...tersimpan.map((p) => {
+      const li = buat('li', 'kam-item');
+      const sampul = buat('span', 'kam-ikon');
+      const gambar = new Image(56, 56);
+      gambar.alt = '';
+      gambar.addEventListener('error', () => { gambar.src = '/assets/img/edition-gratis-small.webp'; }, { once: true });
+      gambar.src = `/assets/img/thumb-${p.slug}.webp`;
+      sampul.append(gambar);
+      const isi = buat('div', 'kam-item-isi');
+      const judul = buat('p', 'kam-item-judul');
+      const tautan = buat('a', 'kam-item-tautan', p.nama);
+      tautan.href = p.slug === 'aura' ? '/home#aura' : `/home#case-${p.slug}`;
+      judul.append(tautan);
+      isi.append(judul, buat('p', 'kam-item-ket', `Disimpan ${tanggalPanjang(p.disimpanPada)}`));
+      const lepas = buat('button', 'kam-tombol-kecil', 'Hapus');
+      lepas.type = 'button';
+      lepas.setAttribute('aria-label', `Hapus ${p.nama} dari tersimpan`);
+      lepas.addEventListener('click', async () => {
+        lepas.disabled = true;
+        const { ok, data } = await kirim('/api/klien/tersimpan', { slug: p.slug, simpan: false }).catch(() => ({}));
+        if (!ok) {
+          lepas.disabled = false;
+          toast('Belum bisa dihapus. Coba lagi.', 'galat');
+          return;
+        }
+        gambarSimpan(data.tersimpan);
+        toast(`${p.nama} dihapus dari tersimpan.`, 'sukses');
+        ($('#kamSimpan button') || $('#tabSimpan')).focus();
+      });
+      li.append(sampul, isi, lepas);
+      return li;
+    }));
+  }
+  daftarPemuat('panelSimpan', muatSimpan, '#kamSimpan');
+
+  // ── Salinan data ───────────────────────────────────────────────────────────
+
+  async function unduhData() {
+    const tombol = $('#kamUnduhData');
+    tombol.disabled = true;
+    tombol.textContent = 'Menyiapkan…';
+    const sumber = {
+      profil: '/api/auth/profil', cara_masuk: '/api/auth/identitas', perangkat: '/api/auth/sesi',
+      preferensi_email: '/api/auth/preferensi-notifikasi', pembelian: '/api/auth/pembelian', aktivitas: '/api/auth/aktivitas',
+      token: '/api/klien/token', tersimpan: '/api/klien/tersimpan', komunitas: '/api/klien/komunitas',
+    };
+    try {
+      const isi = await Promise.all(Object.entries(sumber).map(async ([nama, url]) => {
+        const { ok, ...data } = await ambil(url);
+        return [nama, data];
+      }));
+      const berkas = new Blob([JSON.stringify({ diunduh_pada: new Date().toISOString(), ...Object.fromEntries(isi) }, null, 2)], { type: 'application/json' });
+      const tautan = buat('a');
+      tautan.href = URL.createObjectURL(berkas);
+      tautan.download = 'data-akun-vivastic.json';
+      tautan.click();
+      setTimeout(() => URL.revokeObjectURL(tautan.href), 10_000);
+      toast('Data akun diunduh.', 'sukses');
+    } catch {
+      toast('Data belum bisa disiapkan. Coba lagi.', 'galat');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Unduh';
+    }
+  }
+
   function init() {
     document.addEventListener('keydown', jagaFokusDialog);
     $('#btnTambahPasskey')?.addEventListener('click', tambahPasskey);
@@ -1838,6 +2094,7 @@
 
       keluarModeEdit();
       toast('Profil diperbarui.', 'sukses');
+      kabariMenu();
 
     } catch {
       pesanProfil('Tidak bisa menghubungi server. Coba lagi.', 'galat');
@@ -1855,22 +2112,8 @@
   $('#kamBatalProfil')?.addEventListener('click', keluarModeEdit);
   $('#kamProfilEdit')?.addEventListener('submit', simpanProfil);
 
-    // Sesi diakhiri di server dulu, baru pindah halaman.
-    async function keluar() {
-      const tombol = $('#kamKeluar');
-      tombol.disabled = true;
-      try {
-        const res = await fetch('/api/token/logout', { method: 'POST', credentials: 'same-origin' });
-        if (!res.ok) throw new Error();
-        location.replace('/sign-in');
-      } catch {
-        tombol.disabled = false;
-        toast('Belum bisa keluar. Periksa koneksi Anda, lalu coba lagi.', 'galat');
-      }
-    }
-    $('#kamKeluar')?.addEventListener('click', keluar);
-    if (new URLSearchParams(location.search).get('keluar') === '1') keluar();
-
+    initToken();
+    $('#kamUnduhData').addEventListener('click', unduhData);
     muat();
 
     init2fa();
@@ -1922,7 +2165,7 @@
       // menghentikan sisanya — tiap `muat` sudah menangani galatnya sendiri.
       if (pemuat[id]) {
         for (const muat of pemuat[id]) muat();
-      } else if (id === 'panelBayar') muatPembelian();
+      }
 
       if (history.replaceState) history.replaceState(null, '', '#' + id);
     }

@@ -1,0 +1,198 @@
+/* Menu akun di kepala halaman. Warnanya sama dengan halaman pengaturan akun,
+   nilai mentahnya ada di atelier.css. Dimuat oleh nav-akun.js setelah masuk. */
+.nav-akun-dropdown {
+  --panel: var(--raw-neutral-850);
+  --panel-naik: var(--raw-neutral-800);
+  --panel-garis: var(--raw-neutral-700);
+  --panel-teks: var(--raw-neutral-50);
+  --panel-samar: var(--raw-neutral-400);
+  --panel-galat: var(--raw-red-300);
+  --panel-tombol: var(--raw-neutral-50);
+  --panel-tombol-teks: var(--raw-neutral-950);
+  --panel-tombol-sorot: var(--raw-neutral-200);
+  --panel-pegangan: var(--raw-neutral-700);
+  --foto: var(--raw-orange-700);
+  --sudut-panel: 20px;
+  --tepi-panel: 12px;
+  flex: none;
+}
+
+[data-tema="terang"] .nav-akun-dropdown {
+  --panel: var(--raw-neutral-0);
+  --panel-naik: var(--raw-neutral-100);
+  --panel-garis: var(--raw-neutral-150);
+  --panel-teks: var(--raw-neutral-950);
+  --panel-samar: var(--raw-neutral-600);
+  --panel-galat: var(--raw-red-700);
+  --panel-tombol: var(--raw-neutral-950);
+  --panel-tombol-teks: var(--raw-neutral-50);
+  --panel-tombol-sorot: var(--raw-neutral-800);
+  --panel-pegangan: var(--raw-neutral-200);
+}
+[data-tema="terang"] .akun-panel { color-scheme: light; }
+
+.akun-tombol { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.akun-tombol:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.akun-foto {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 38px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: var(--foto); color: var(--raw-neutral-50);
+  font: 600 1rem/1 var(--sans); letter-spacing: -.01em;
+}
+.akun-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.akun-foto-besar { width: 48px; font-size: 1.1875rem; }
+
+.akun-panel {
+  position: fixed; inset: var(--atas, 72px) var(--kanan, 16px) auto auto;
+  width: 356px; max-width: none; max-height: calc(100dvh - var(--atas, 72px) - 16px);
+  margin: 0; padding: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  border: 1px solid var(--panel-garis); border-radius: var(--sudut-panel);
+  background: var(--panel); color: var(--panel-teks); color-scheme: dark;
+  font: 400 1rem/1.4 var(--sans); letter-spacing: 0; text-align: start;
+  box-shadow: 0 32px 64px -20px rgb(0 0 0 / 55%);
+}
+.akun-panel::backdrop { background: none; }
+.nav-akun-dropdown .akun-panel :is(a, button):focus-visible { outline: 2px solid var(--panel-teks); outline-offset: -2px; }
+/* Beranda mengecilkan semua tombol saat ditekan. Di sini yang mengecil fotonya. */
+.nav-akun-dropdown button:enabled:active { scale: 1; }
+
+.akun-kepala { display: flex; align-items: center; gap: 14px; padding: 20px 24px 18px; }
+.akun-identitas { flex: 1; min-width: 0; }
+.akun-identitas > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akun-identitas strong { font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; }
+.akun-identitas span { color: var(--panel-samar); font-size: .9375rem; }
+.akun-tutup { display: none; position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--panel-naik); cursor: pointer; }
+.akun-tutup::before, .akun-tutup::after { content: ''; position: absolute; inset: 21px 14px; border-radius: 2px; background: var(--panel-teks); rotate: 45deg; }
+.akun-tutup::after { rotate: -45deg; }
+
+/* Paket: satu baris biasa dengan tombol putih. */
+.akun-paket { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--panel-garis); }
+.akun-paket-teks { flex: 1; min-width: 0; }
+.akun-paket-teks > * { display: block; }
+.akun-paket strong { font-weight: 500; }
+.akun-paket span { margin-top: 1px; color: var(--panel-samar); font-size: .9375rem; line-height: 1.35; text-wrap: balance; }
+.akun-paket-aksi { display: flex; align-items: center; flex: none; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--panel-tombol); color: var(--panel-tombol-teks); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+.nav-akun-dropdown .akun-panel .akun-paket-aksi:focus-visible { outline-offset: 2px; }
+
+.akun-daftar { position: relative; padding: 8px var(--tepi-panel) 0; border-top: 1px solid var(--panel-garis); }
+.akun-daftar ul { position: relative; margin: 0; padding: 0; list-style: none; }
+.akun-daftar ul + ul { margin: 8px calc(-1 * var(--tepi-panel)) 0; padding: 8px var(--tepi-panel) 0; border-top: 1px solid var(--panel-garis); }
+.akun-baris {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 12px; background: none; color: inherit;
+  font: 500 1rem/1.3 var(--sans); text-align: start; text-decoration: none; cursor: pointer;
+}
+.akun-baris:active { background: var(--panel-naik); }
+.akun-baris:disabled { color: var(--panel-samar); cursor: progress; }
+.akun-nilai { margin-inline-start: auto; color: var(--panel-samar); font-size: .9375rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.akun-sorot { position: absolute; inset: 0 var(--tepi-panel) auto; border-radius: 12px; background: var(--panel-naik); opacity: 0; pointer-events: none; }
+.akun-sorot.is-tampil { opacity: 1; }
+.akun-pesan { margin: 0; padding: 0 12px; color: var(--panel-galat); font-size: .9375rem; }
+.akun-pesan:not(:empty) { padding-block: 4px 8px; }
+
+/* Ikon gambar sendiri, sumbernya scripts/render/ikon-akun.svg. Tiap ikon punya
+   lapisan belakang dan depan. --belakang dan --depan: geserannya saat disorot. */
+.akun-ikon { --belakang: 0 0; --depan: 0 0; position: relative; flex: none; width: 24px; height: 24px; opacity: .66; }
+.akun-ikon::before, .akun-ikon::after { --lembar: url('../img/ikon-akun.webp') 0 calc(var(--urut) * 10%) / 200% 1100% no-repeat; content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--lembar); mask: var(--lembar); }
+.akun-ikon::after { --lembar: url('../img/ikon-akun.webp') 100% calc(var(--urut) * 10%) / 200% 1100% no-repeat; }
+.akun-baris:is(:focus-visible, :active) .akun-ikon { opacity: 1; }
+.akun-ikon[data-ikon="pengaturan"] { --urut: 0; --depan: 0 0; }
+.akun-ikon[data-ikon="token"] { --urut: 1; --belakang: -1.5px 0; }
+.akun-ikon[data-ikon="perangkat"] { --urut: 2; --depan: 0 -2px; }
+.akun-ikon[data-ikon="pembayaran"] { --urut: 3; --depan: 0 1.5px; }
+.akun-ikon[data-ikon="tersimpan"] { --urut: 4; --depan: 0 2px; }
+.akun-ikon[data-ikon="komunitas"] { --urut: 5; --belakang: 0 -1.5px; --depan: 0 1px; }
+.akun-ikon[data-ikon="proyek"] { --urut: 6; --belakang: 1.5px 0; }
+.akun-ikon[data-ikon="keluar"] { --urut: 7; --depan: 0 1.5px; }
+.akun-ikon[data-ikon="terang"] { --urut: 8; }
+.akun-ikon[data-ikon="gelap"] { --urut: 9; }
+.akun-tema .akun-ikon[data-ikon="perangkat"] { --urut: 10; --depan: 0 0; }
+
+/* Tema: tiga pilihan dalam satu wadah. */
+.akun-tema { position: relative; display: flex; align-items: center; min-width: 0; margin: 8px calc(-1 * var(--tepi-panel)) 0; padding: 8px 24px 0; border: 0; border-top: 1px solid var(--panel-garis); }
+.akun-tema legend { float: left; flex: 1; padding: 0; font: 500 1rem/44px var(--sans); }
+.akun-tema-pilihan { display: flex; margin-inline-start: auto; border-radius: 99px; background: var(--panel-naik); }
+.akun-tema label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+.akun-tema input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.akun-tema .akun-ikon { width: 20px; height: 20px; }
+.akun-tema label:has(:checked)::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--panel); }
+.akun-tema label:is(:hover, :has(:checked)) .akun-ikon { opacity: 1; }
+.akun-tema label:has(:focus-visible) { outline: 2px solid var(--panel-teks); outline-offset: -2px; }
+
+.akun-kaki { display: flex; gap: 6px; margin: 8px 0 0; padding: 4px var(--tepi-panel); border-top: 1px solid var(--panel-garis); }
+.akun-kaki a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--panel-samar); font-size: .9375rem; text-decoration: none; }
+.akun-kaki a:hover { color: var(--panel-teks); }
+
+/* Ponsel: lembar dari bawah layar dengan pegangan untuk ditarik. */
+@media (max-width: 640px) {
+  .akun-panel {
+    inset: auto 0 0; width: 100%; max-height: 94dvh;
+    border-width: 1px 0 0; border-radius: var(--sudut-panel) var(--sudut-panel) 0 0;
+    box-shadow: none;
+  }
+  .akun-panel::backdrop { background: rgb(0 0 0 / 62%); }
+  .akun-kepala { position: relative; padding: 28px 16px 16px 24px; touch-action: none; user-select: none; }
+  .akun-kepala::before { content: ''; position: absolute; inset: 9px auto auto 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--panel-pegangan); }
+  .akun-tutup { display: block; }
+  .akun-kaki { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  html:has(.akun-panel[open]) { overflow: hidden; }
+}
+
+@media (hover: hover) {
+  .akun-baris:not(:disabled):hover .akun-ikon { opacity: 1; }
+  .akun-paket-aksi:hover { background: var(--panel-tombol-sorot); }
+}
+
+/* Gerak. Kurvanya rekaman pegas: --pegas sedikit melewati tujuan, --redam tidak.
+   Semuanya transisi, jadi menutup di tengah jalan berbalik dari posisi terakhir. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-akun-dropdown {
+    --pegas: linear(0, .07, .233, .431, .625, .791, .918, 1.006, 1.059, 1.083, 1.087, 1.078, 1.063, 1.045, 1.029, 1.015, 1.005, .998, .994, .992, .992, .993, .995, .996, 1);
+    --redam: linear(0, .063, .194, .342, .481, .6, .697, .774, .833, .878, .912, .936, .954, .967, .977, .984, .988, .992, 1);
+    --masuk: 520ms;
+    --tutup: 260ms;
+  }
+  .akun-tombol .akun-foto { transition: scale var(--masuk) var(--pegas), opacity var(--raw-duration-normal); }
+  .akun-tombol:hover .akun-foto { scale: 1.06; }
+  .akun-tombol:active .akun-foto { scale: .9; }
+
+  .akun-panel {
+    transform-origin: calc(100% - 22px) 0; opacity: 0; scale: .94; translate: 0 -8px;
+    transition: opacity 160ms, scale var(--tutup) var(--redam), translate var(--tutup) var(--redam), overlay var(--tutup) allow-discrete, display var(--tutup) allow-discrete;
+  }
+  .akun-panel[open] { opacity: 1; scale: 1; translate: 0 0; transition-duration: 160ms, var(--masuk), var(--masuk), var(--masuk), var(--masuk); }
+  .akun-panel::backdrop { opacity: 0; transition: opacity var(--tutup), overlay var(--tutup) allow-discrete, display var(--tutup) allow-discrete; }
+  .akun-panel[open]::backdrop { opacity: 1; }
+  .akun-panel.is-ditarik { transition: none; }
+
+  .akun-panel :is(.akun-kepala, .akun-paket, li, .akun-tema, .akun-kaki) { transition: opacity 240ms calc(60ms + var(--i) * 26ms), translate var(--masuk) var(--redam) calc(60ms + var(--i) * 26ms); }
+  .akun-nilai { transition: opacity 240ms; }
+  .akun-ikon { transition: opacity 160ms; }
+  .akun-nilai:empty { opacity: 0; }
+  .akun-sorot { transition: translate 320ms var(--redam), height 320ms var(--redam), opacity 160ms; }
+  .akun-sorot.is-diam { transition: opacity 160ms; }
+  /* Saat menu dibuka lapisan depannya menyusul, seperti dirangkai. */
+  .akun-ikon::before, .akun-ikon::after { transition: translate var(--masuk) var(--pegas), scale var(--masuk) var(--pegas) calc(180ms + var(--i) * 30ms), opacity 160ms calc(180ms + var(--i) * 30ms); }
+  .akun-baris:is(:focus-visible, :active) .akun-ikon::before { translate: var(--belakang); }
+  .akun-baris:is(:focus-visible, :active) .akun-ikon::after { translate: var(--depan); }
+
+  @media (hover: hover) {
+    .akun-baris:not(:disabled):hover .akun-ikon::before { translate: var(--belakang); }
+    .akun-baris:not(:disabled):hover .akun-ikon::after { translate: var(--depan); }
+  }
+
+  @starting-style {
+    .akun-tombol .akun-foto { scale: .5; opacity: 0; }
+    .akun-panel[open] { opacity: 0; scale: .94; translate: 0 -8px; }
+    .akun-panel[open]::backdrop { opacity: 0; }
+    .akun-panel[open] :is(.akun-kepala, .akun-paket, li, .akun-tema, .akun-kaki) { opacity: 0; translate: 0 14px; }
+    .akun-panel[open] .akun-ikon::after { scale: .3; opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .akun-panel { opacity: 1; scale: 1; translate: 0 100%; }
+    @starting-style {
+      .akun-panel[open] { opacity: 1; scale: 1; translate: 0 100%; }
+    }
+  }
+}

@@ -241,7 +241,9 @@ for (const src of jsFiles) {
 
 // Lintasan kedua: tulis ulang import, lalu tulis berkasnya.
 for (const { relMin, hasil } of hasilJs) {
-  const akhir = tulisUlangImportJs(hasil.toString('utf8'));
+  // Skrip juga bisa memuat gaya sendiri, misalnya nav-akun.js.
+  let akhir = tulisUlangImportJs(hasil.toString('utf8'));
+  for (const [asli, min] of peta) akhir = akhir.replaceAll(asli, min);
   const tujuan = join(DIST, relMin);
   mkdirSync(dirname(tujuan), { recursive: true });
   writeFileSync(tujuan, akhir);

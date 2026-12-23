@@ -199,16 +199,16 @@ ke komponen vanilla yang sudah ada di `assets/js/nav-akun.js`.
 
 | Pola dari `profile-dropdown.tsx` | Diterapkan di vanilla |
 |---|---|
-| Ikon di kiri setiap item | SVG inline 16px, stroke 1.7 seragam |
-| Badge nilai di kanan item | Badge paket token + sisa masa berlaku |
+| Ikon di kiri setiap item | Gambar dua lapis, `assets/img/ikon-akun.webp` |
+| Badge nilai di kanan item | Jumlah perangkat yang masuk |
 | Avatar bulat di tombol | Foto dari R2 (sudah ada) |
-| Pemisah sebelum "Sign Out" | `.nav-akun-garis` sebelum "Keluar" |
+| Pemisah sebelum "Sign Out" | Garis antar-kelompok di `assets/css/menu-akun.css` |
 
 **Yang sengaja TIDAK ditiru:** contoh aslinya menampilkan `"PRO"` dan
 `"Gemini 2.0 Flash"`. Keduanya tidak ada di backend ini. Menampilkannya berarti
 mengarang data di menu yang muncul di **setiap halaman** — kalau angkanya
 salah, pengguna salah paham tentang masa berlaku aksesnya. Yang dipakai adalah
-data nyata dari `/api/auth/token-saya`.
+data nyata dari `/api/auth/profil` dan `/api/auth/sesi`.
 
 **Biaya: 0 KB tambahan, 0 risiko CI.**
 

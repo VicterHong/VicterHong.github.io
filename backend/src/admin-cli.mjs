@@ -26,6 +26,7 @@ import {
   segarkanStatusAkun, terapkanPembatasan,
 } from './akun-status.mjs';
 import { recordEvent } from './audit.mjs';
+import { aturUlangPanel, buatUndangan, daftarPasskey, duaLangkahAktif, UMUR_UNDANGAN } from './admin-sesi.mjs';
 import { writeFileSync } from 'node:fs';
 
 /** Urai argumen sederhana: --key value atau --flag. */
@@ -90,6 +91,7 @@ Contoh:
   node src/admin-cli.mjs issue --project mina --to "PT Contoh" --days 30
   node src/admin-cli.mjs issue --project mina --tier enterprise --scopes mina,spareparts --company "PT Besar" --days 90
   node src/admin-cli.mjs list --project mina
+  node src/admin-cli.mjs panel --aksi undang        # daftarkan passkey panel admin
   node src/admin-cli.mjs revoke --id tok_1a2b3c4d --reason "kontrak selesai"
 `);
 }
@@ -459,6 +461,31 @@ async function main() {
 
       console.error('  --aksi harus: lihat | aktifkan');
       return 1;
+    }
+
+    // Panel web hanya bisa dibuka dengan passkey dan kode authenticator.
+    case 'panel': {
+      const aksi = String(args.aksi ?? 'status');
+      if (aksi === 'undang') {
+        const port = Number(args.port) || 8789;
+        console.log(`\n  Buka tautan ini di browser, lewat SSH tunnel. Berlaku ${UMUR_UNDANGAN / 60_000} menit, sekali pakai.\n`);
+        console.log(`  http://localhost:${port}/admin#undangan=${buatUndangan()}\n`);
+        return 0;
+      }
+      if (aksi === 'reset') {
+        if (!args.yakin) {
+          console.error('  Ini menghapus semua passkey, authenticator dan sesi panel. Tambahkan --yakin untuk melanjutkan.');
+          return 1;
+        }
+        aturUlangPanel();
+        recordEvent({ action: 'admin_passkey', outcome: 'ok', detail: 'diatur ulang dari terminal' });
+        console.log('  Akses panel dikosongkan. Buat undangan baru dengan --aksi undang.');
+        return 0;
+      }
+      const p = daftarPasskey();
+      console.log(`  Passkey       : ${p.length ? p.map((x) => x.nama).join(', ') : 'belum ada'}`);
+      console.log(`  Authenticator : ${duaLangkahAktif() ? 'aktif' : 'belum dipasang'}`);
+      return 0;
     }
 
     case 'notify-test': {

@@ -1,23 +1,12 @@
 /**
- * Tes: metadata token akses tidak boleh tampil di halaman profil pengguna.
+ * Tes: token masuk akun tidak boleh tampil sebagai token akses.
  *
- * ── MASALAH YANG DITUTUP ────────────────────────────────────────────────────
- * Halaman profil (/keamanan) punya tab "Token akses" yang menampilkan paket,
- * proyek, cakupan, tanggal terbit, masa berlaku, dan status token.
+ * Setiap akun punya token internal untuk sesinya. Dulu halaman profil
+ * menampilkan metadata token itu, dan pengguna mengira itu token miliknya untuk
+ * API. Sejak Desember 2026 pengaturan akun punya tab Token akses atas permintaan
+ * pemilik. Isinya hanya token buatan pengguna, dari /api/klien/token.
  *
- * Token akses adalah kredensial INTEGRASI untuk skrip/API — bukan identitas
- * akun. Menampilkannya di halaman profil membuat pemegang akun melihat
- * metadata yang bukan urusannya, dan memberi kesan bahwa token itu milik
- * pribadi akun tersebut.
- *
- * Tab, panel, dan pemuat datanya sudah dihapus. Tes ini memastikan tidak ada
- * yang mengembalikannya tanpa sengaja — misalnya saat menyalin markup dari
- * versi lama.
- *
- * ── YANG TIDAK DIUJI DI SINI ────────────────────────────────────────────────
- * Endpoint /api/auth/token-saya TETAP ada (dipakai admin & integrasi) dan
- * tetap menolak permintaan tanpa sesi. Tes untuk itu ada di
- * `nav-akun-privasi.test.mjs`.
+ * Penyaringan di server diuji di `akun-lengkap.test.mjs`.
  */
 
 import { test } from 'node:test';
@@ -32,36 +21,10 @@ const keamananJs = baca('../../assets/js/keamanan.js');
 const klienHtml = baca('../../klien.html');
 const klienJs = baca('../../assets/js/klien.js');
 
-test('halaman profil tidak punya tab atau panel Token akses', () => {
-  assert.doesNotMatch(keamananHtml, /id="tabToken"/, 'tab Token akses harus sudah dihapus');
-  assert.doesNotMatch(keamananHtml, /id="panelToken"/, 'panel Token akses harus sudah dihapus');
-  assert.doesNotMatch(keamananHtml, /data-panel="panelToken"/, 'navigasi ke panel token harus dihapus');
-});
-
-test('halaman profil tidak memuat wadah data token', () => {
-  for (const id of ['kamTokenDaftar', 'kamTokenKosong', 'kamPesanToken']) {
-    assert.doesNotMatch(keamananHtml, new RegExp(`id="${id}"`), `wadah #${id} tidak boleh ada`);
-  }
-});
-
-test('skrip profil tidak memanggil /api/auth/token-saya', () => {
-  // Komentar boleh menyebut nama endpoint (dokumentasi alasan penghapusan);
-  // yang dilarang adalah PEMANGGILAN-nya.
-  const tanpaKomentar = keamananJs
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
-
-  assert.doesNotMatch(
-    tanpaKomentar,
-    /fetch\(\s*['"`]\/api\/auth\/token-saya/,
-    'halaman profil tidak boleh mengambil metadata token',
-  );
-});
-
-test('skrip profil tidak merender baris paket/cakupan token', () => {
-  // Penanda isi panel lama. Kalau salah satunya kembali, panelnya ikut kembali.
-  assert.doesNotMatch(keamananJs, /kamTokenDaftar|kamTokenKosong/);
-  assert.doesNotMatch(keamananJs, /daftarPemuat\('panelToken'/);
+test('pengaturan mengambil daftar token dari endpoint yang menyaring token masuk', () => {
+  assert.match(keamananHtml, /id="panelToken"/);
+  assert.match(keamananJs, /ambil\('\/api\/klien\/token'\)/);
+  assert.doesNotMatch(keamananJs, /\/api\/auth\/token-saya/);
 });
 
 test('endpoint token-saya tetap terdaftar di backend (untuk admin & integrasi)', () => {

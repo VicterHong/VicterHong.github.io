@@ -43,6 +43,7 @@ function buildSitemap() {
     { loc: `${ORIGIN}/home`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
     { loc: `${ORIGIN}/docs`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
     { loc: `${ORIGIN}/changelog`, lastmod: today, changefreq: 'weekly', priority: '0.6' },
+    { loc: `${ORIGIN}/komunitas`, lastmod: today, changefreq: 'weekly', priority: '0.5' },
     { loc: `${ORIGIN}/privasi`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
     { loc: `${ORIGIN}/syarat`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
   ];
@@ -145,6 +146,7 @@ function buildLlmsTxt({ profile, projects, services }) {
   lines.push(`- [Beranda](${ORIGIN}/home): portofolio lengkap.`);
   lines.push(`- [Visi dan misi](${ORIGIN}/home#prinsip-kerja): tujuan, cara menguji sistem, dan serah terima.`);
   lines.push(`- [Panduan Penggunaan](${ORIGIN}/docs): cara mengakses proyek, menggunakan token, sistem keamanan.`);
+  lines.push(`- [Komunitas](${ORIGIN}/komunitas): pertanyaan dan catatan pengguna tentang proyek.`);
   lines.push(`- [Catatan rilis](${ORIGIN}/changelog) dan [RSS](${ORIGIN}/feed.xml).`);
   lines.push(`- [Pembayaran](${ORIGIN}/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.`);
   lines.push(`- [Privasi](${ORIGIN}/privasi) dan [Ketentuan jasa](${ORIGIN}/syarat#jasa).`);

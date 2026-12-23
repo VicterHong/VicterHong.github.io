@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 150,
+  "totalDicatat": 157,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 10,
+      "jumlah": 17,
       "kategori": [
         {
           "kunci": "baru",
@@ -35,6 +35,36 @@
             },
             {
               "topik": "Akun",
+              "teks": "Token akses bisa dibuat dan dicabut sendiri di pengaturan akun. Jatah tiap paket dan sisanya bulan ini terlihat di tempat yang sama.",
+              "aksi": "Token akses",
+              "href": "/keamanan#panelToken"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Komunitas dibuka untuk bertanya dan berbagi catatan tentang proyek. Kiriman tampil setelah ditinjau.",
+              "aksi": "Komunitas",
+              "href": "/komunitas"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Simpan proyek dari beranda dan buka lagi dari perangkat mana pun.",
+              "aksi": "Proyek tersimpan",
+              "href": "/keamanan#panelSimpan"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Pengaturan, menu akun dan Komunitas punya tema terang dan gelap, atau mengikuti perangkat Anda."
+            },
+            {
+              "topik": "Akun",
+              "teks": "Menu akun di semua halaman menampilkan paket, perangkat yang masuk dan proyek tersimpan. Di ponsel, menunya naik dari bawah dan bisa ditarik turun untuk menutup."
+            },
+            {
+              "topik": "Akun",
+              "teks": "Salinan data akun bisa diunduh dalam satu berkas dari tab Profil."
+            },
+            {
+              "topik": "Akun",
               "teks": "Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan.",
               "aksi": "Menghapus akun",
               "href": "/docs#hapus-akun"
@@ -45,6 +75,12 @@
           "kunci": "perbaikan",
           "label": "Perbaikan",
           "item": [
+            {
+              "topik": "Akun",
+              "teks": "Masuk dengan passkey kembali berfungsi. Sebelumnya setiap percobaan ditolak meskipun sidik jari atau wajah Anda cocok.",
+              "aksi": "Panduan passkey",
+              "href": "/docs#passkey"
+            },
             {
               "topik": "Akun",
               "teks": "Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk."

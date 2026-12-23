@@ -10,15 +10,12 @@
  *   1. LAB   — buka halaman produksi di Chromium, ukur LCP/FCP/CLS/TTFB
  *              langsung dari PerformanceObserver. Ini angka lab, bukan field,
  *              dan disebut apa adanya.
- *   2. FIELD — baca agregat /api/admin/performance (butuh ADMIN_KEY) untuk
- *              melihat apakah pengunjung nyata sudah mengirim metrik.
  *
  * Keluar dengan kode 1 kalau ada anggaran yang dilanggar, supaya bisa dipakai
  * di CI.
  *
  * ── CARA MENJALANKAN ────────────────────────────────────────────────────────
  *   node scripts/ukur-vitals.mjs
- *   ADMIN_KEY=... node scripts/ukur-vitals.mjs     (sekalian baca field data)
  */
 
 import { chromium } from '/home/ubuntu/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs';
@@ -136,36 +133,6 @@ for (const jalur of HALAMAN) {
     console.log(`  ${lulus ? 'ok' : 'X '} ${k.toUpperCase().padEnd(4)} ${tampil.padEnd(10)} (anggaran ${k === 'cls' ? batas : batas + ' ms'})`);
   }
   console.log('');
-}
-
-// ── Field data (opsional) ───────────────────────────────────────────────────
-const kunci = process.env.ADMIN_KEY;
-if (kunci) {
-  try {
-    const r = await fetch(`${ASAL}/api/admin/performance?days=7`, {
-      headers: { 'x-admin-key': kunci },
-    });
-    const d = await r.json();
-    if (!r.ok || !d.ok) {
-      console.log(`Field data: tidak bisa dibaca (HTTP ${r.status})`);
-    } else {
-      console.log('── Field data 7 hari terakhir ──');
-      const v = d.vitals ?? {};
-      const kosong = Object.values(v).every((x) => !x || x.count === 0);
-      if (kosong) {
-        console.log('  (belum ada metrik dari pengunjung nyata)');
-      } else {
-        for (const [nama, s] of Object.entries(v)) {
-          if (!s || !s.count) continue;
-          console.log(`  ${nama.toUpperCase().padEnd(4)} p75=${s.p75} · n=${s.count} · ${s.rating ?? ''}`);
-        }
-      }
-    }
-  } catch (e) {
-    console.log(`Field data: gagal (${e.message})`);
-  }
-} else {
-  console.log('Field data: dilewati (set ADMIN_KEY untuk membaca /api/admin/performance)');
 }
 
 console.log(langgar === 0

@@ -27,7 +27,10 @@
 import { getDb, now } from './db.mjs';
 import { sendJson, readBody, clientIp, parseCookies } from './http-util.mjs';
 import { validateAccountSession as validateSession } from './sessions.mjs';
-import { tokenProblem, issueToken } from './tokens.mjs';
+import { tokenProblem, issueToken, revokeToken } from './tokens.mjs';
+import { checkRateLimit } from './rate-limit.mjs';
+import { daftarTersimpan, aturTersimpan, proyekBisaDisimpan } from './tersimpan.mjs';
+import { kirimKomunitas, daftarKomunitas, kirimanSaya, hapusKiriman, PANJANG_ISI } from './komunitas.mjs';
 import { cariPengguna } from './users.mjs';
 import { bolehMasuk, ringkasanPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { config } from './config.mjs';
@@ -376,12 +379,12 @@ const ruteDaftarToken = {
   pattern: '/api/klien/token',
   handler: wajibMasuk(async (req, res, _params, _url, pengguna) => {
     const baris = getDb().prepare(`
-      SELECT id, label, project_slug, tier, issued_at, expires_at, revoked_at, status
+      SELECT id, label, project_slug, tier, issued_at, expires_at, revoked_at, status, issued_by
       FROM tokens
-      WHERE issued_to = ?
+      WHERE issued_to = ? AND id NOT IN (SELECT token_id FROM users WHERE id = ? AND token_id IS NOT NULL)
       ORDER BY issued_at DESC
       LIMIT 50
-    `).all(pengguna.email);
+    `).all(pengguna.email, pengguna.id);
 
     return sendJson(res, 200, {
       ok: true,
@@ -393,8 +396,11 @@ const ruteDaftarToken = {
         dibuatPada: t.issued_at,
         berakhirPada: t.expires_at,
         dicabutPada: t.revoked_at,
-        status: t.revoked_at ? 'dicabut' : (t.expires_at && t.expires_at < now() ? 'kedaluwarsa' : 'aktif'),
+        status: statusToken(t),
+        // Token dari admin dicabut admin. Pemiliknya hanya mencabut buatannya.
+        bisaDicabut: t.issued_by === 'klien' && statusToken(t) === 'aktif',
       })),
+      proyek: proyekPublik().map(({ slug, name }) => ({ slug, nama: name })),
       kuota: keadaanKuota(pengguna.id),
     });
   }),
@@ -476,9 +482,127 @@ const ruteCekStar = {
   }),
 };
 
+function statusToken(t) {
+  if (t.revoked_at) return 'dicabut';
+  if (t.expires_at && t.expires_at < now()) return 'kedaluwarsa';
+  return t.status === 'suspended' ? 'ditangguhkan' : 'aktif';
+}
+
+async function bacaBody(req) {
+  try {
+    const isi = JSON.parse(await readBody(req) || '{}');
+    return isi && typeof isi === 'object' ? isi : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Menolak kalau satu akun terlalu sering menulis. */
+function terlaluSering(res, kunci, limit, windowMs) {
+  if (checkRateLimit(kunci, { limit, windowMs }).allowed) return false;
+  sendJson(res, 429, { ok: false, error: 'terlalu_sering', pesan: 'Terlalu sering. Coba lagi nanti.' });
+  return true;
+}
+
+const ruteCabutToken = {
+  method: 'POST',
+  pattern: '/api/klien/token/cabut',
+  handler: wajibMasuk(async (req, res, _params, _url, pengguna) => {
+    const { id } = await bacaBody(req);
+    // Token masuk akun juga memakai email yang sama. Syarat issued_by menjaga
+    // supaya pengguna tidak mencabut sesinya sendiri lewat sini.
+    const milik = getDb().prepare("SELECT id FROM tokens WHERE id = ? AND issued_to = ? AND issued_by = 'klien'")
+      .get(String(id ?? ''), pengguna.email);
+    if (!milik) return sendJson(res, 404, { ok: false, error: 'token_tidak_ditemukan', pesan: 'Token itu tidak ada di akun Anda.' });
+    const { revoked } = revokeToken(milik.id, 'dicabut pemilik');
+    if (revoked) {
+      recordEvent({ action: 'token_dicabut', outcome: 'sukses', tokenId: milik.id, userId: pengguna.id, ip: clientIp(req) });
+    }
+    return sendJson(res, 200, { ok: true });
+  }),
+};
+
+const ruteTersimpan = {
+  method: 'GET',
+  pattern: '/api/klien/tersimpan',
+  handler: wajibMasuk(async (_req, res, _params, _url, pengguna) => sendJson(res, 200, {
+    ok: true, tersimpan: daftarTersimpan(pengguna.id),
+  })),
+};
+
+const ruteAturTersimpan = {
+  method: 'POST',
+  pattern: '/api/klien/tersimpan',
+  handler: wajibMasuk(async (req, res, _params, _url, pengguna) => {
+    if (terlaluSering(res, `simpan:${pengguna.id}`, 60, 60_000)) return;
+    const { slug, simpan } = await bacaBody(req);
+    if (typeof simpan !== 'boolean' || !aturTersimpan(pengguna.id, String(slug ?? ''), simpan)) {
+      return sendJson(res, 400, { ok: false, error: 'proyek_tidak_dikenal' });
+    }
+    return sendJson(res, 200, { ok: true, tersimpan: daftarTersimpan(pengguna.id) });
+  }),
+};
+
+/** Publik: siapa pun boleh membaca kiriman yang sudah disetujui. */
+const ruteKomunitas = {
+  method: 'GET',
+  pattern: '/api/komunitas',
+  handler: async (_req, res, _params, url) => {
+    const sebelum = Number(url?.searchParams.get('sebelum'));
+    return sendJson(res, 200, {
+      ok: true,
+      ...daftarKomunitas({
+        topik: String(url?.searchParams.get('topik') ?? '').slice(0, 60),
+        sebelum: Number.isFinite(sebelum) && sebelum > 0 ? sebelum : null,
+      }),
+      topik: proyekBisaDisimpan().map(({ slug, name }) => ({ slug, nama: name })),
+      panjang: PANJANG_ISI,
+    });
+  },
+};
+
+const ruteKirimanSaya = {
+  method: 'GET',
+  pattern: '/api/klien/komunitas',
+  handler: wajibMasuk(async (_req, res, _params, _url, pengguna) => sendJson(res, 200, {
+    ok: true, nama: pengguna.nama || 'Anggota', kiriman: kirimanSaya(pengguna.id),
+  })),
+};
+
+const ruteKirimKomunitas = {
+  method: 'POST',
+  pattern: '/api/klien/komunitas',
+  handler: wajibMasuk(async (req, res, _params, _url, pengguna) => {
+    if (pengguna.dibatasi) {
+      return sendJson(res, 403, { ok: false, error: 'akun_dibatasi', pesan: 'Akun Anda sedang dibatasi, jadi belum bisa mengirim.' });
+    }
+    if (terlaluSering(res, `komunitas:${pengguna.id}`, 5, 86_400_000)) return;
+    const hasil = kirimKomunitas(pengguna.id, await bacaBody(req));
+    return sendJson(res, hasil.ok ? 201 : 400, hasil);
+  }),
+};
+
+const ruteHapusKiriman = {
+  method: 'POST',
+  pattern: '/api/klien/komunitas/hapus',
+  handler: wajibMasuk(async (req, res, _params, _url, pengguna) => {
+    const { id } = await bacaBody(req);
+    return hapusKiriman(pengguna.id, id)
+      ? sendJson(res, 200, { ok: true })
+      : sendJson(res, 404, { ok: false, error: 'kiriman_tidak_ditemukan' });
+  }),
+};
+
 /** Semua rute area klien, siap didaftarkan. */
 export function ruteKlien() {
   return [
+    ruteCabutToken,
+    ruteTersimpan,
+    ruteAturTersimpan,
+    ruteKomunitas,
+    ruteKirimanSaya,
+    ruteKirimKomunitas,
+    ruteHapusKiriman,
     {
       method: 'GET', pattern: '/api/klien/evidence',
       handler: wajibMasuk(async (_req, res, _params, _url, pengguna) => {

@@ -301,7 +301,7 @@ lintas perangkat.
 
 ```bash
 cd backend
-SERVICE_SECRET=... ADMIN_KEY=... DB_PATH=/tmp/uji.db PORT=8799 NODE_ENV=development node src/server.mjs &
+SERVICE_SECRET=... DB_PATH=/tmp/uji.db PORT=8799 NODE_ENV=development node src/server.mjs &
 node uji-auth.mjs
 ```
 
