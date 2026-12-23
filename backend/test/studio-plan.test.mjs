@@ -149,6 +149,38 @@ test('isian penawaran yang keliru ditolak dengan alasan', async () => {
   assert.equal(surat.length, 0);
 });
 
+test('proyek yang belum rilis tetap tampil, tetapi tidak bisa ditawarkan, dipilih atau diberi token', async () => {
+  const ditolak = await panggil(panel, '/api/admin/jawab/penawaran', isian('a@example.invalid', { lisensi: [{ slug: 'whatsapp-bot', harga: 5_000_000 }] }));
+  assert.equal(ditolak.status, 400);
+  assert.match(ditolak.pesan, /belum rilis/);
+  assert.equal(surat.length, 0);
+
+  const isi = { name: 'Rina Wijaya', company: 'PT Contoh', email: 'rilis@example.invalid', message: 'Dua gudang, satu kasir.', budget_range: 'Belum ditentukan', urgency: 'Bulan ini', project: 'studio', projects: ['whatsapp-bot', 'mina'], elapsed_ms: 20_000 };
+  assert.equal((await panggil('', '/api/contact/sales', isi)).status, 200);
+  assert.equal((await panggil(panel, '/api/admin/leads')).leads.find((l) => l.email === isi.email).minat, 'mina');
+
+  for (const token of [{ project: 'whatsapp-bot' }, { project: 'mina', scopes: ['mina', 'whatsapp-bot'] }]) {
+    assert.equal((await panggil(panel, '/api/admin/token/issue', { ...token, issued_to: 'a@example.invalid' })).error, 'proyek_belum_rilis');
+  }
+  const a = akun();
+  await langganan(a);
+  const milikKlien = await panggil(a.cookie, '/api/klien/token', { label: 'Tim', idempotencyKey: 'kunci-uji-belum-rilis-1' });
+  assert.equal(milikKlien.status, 201);
+  const { scopes } = getDb().prepare('SELECT scopes FROM tokens WHERE id = ?').get(milikKlien.id);
+  assert.ok(scopes.includes('mina') && !scopes.includes('whatsapp-bot'), scopes);
+  assert.equal((await panggil(a.cookie, '/api/klien/token', { proyek: 'whatsapp-bot', idempotencyKey: 'kunci-uji-belum-rilis-2' })).status, 400);
+  assert.equal((await panggil(a.cookie, '/api/project/whatsapp-bot/locked')).error, 'proyek_belum_rilis');
+  assert.equal((await panggil(a.cookie, '/api/project/mina/locked')).status, 200);
+
+  const { proyek } = await panggil(a.cookie, '/api/klien/proyek');
+  assert.ok(proyek.some((p) => p.slug === 'whatsapp-bot'), 'tetap tampil di Proyek Saya');
+  const beranda = readFileSync(new URL('../../home.html', import.meta.url), 'utf8');
+  const kasus = beranda.match(/id="case-whatsapp-bot"[\s\S]*?<\/article>/)[0];
+  assert.match(kasus, /Segera hadir/);
+  assert.doesNotMatch(kasus, /belum (dijual|rilis)|service-quote/i);
+  assert.doesNotMatch(beranda, /<option value="whatsapp-bot">/);
+});
+
 test('nomor penawaran berurutan dan pratinjau tidak menyimpan apa pun', async () => {
   const jumlah = () => getDb().prepare('SELECT COUNT(*) n FROM penawaran').get().n;
   const sebelum = jumlah();

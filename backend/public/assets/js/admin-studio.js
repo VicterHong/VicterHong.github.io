@@ -43,7 +43,8 @@ const JENIS_TOKEN = {
 };
 
 /** `lead` mengisi formulirnya dari permintaan yang disetujui. */
-export function terbitkanToken({ proyek, segarkan, lead }) {
+export function terbitkanToken({ proyek: semua, segarkan, lead }) {
+  const proyek = semua.filter((p) => !p.belumRilis);
   const awal = proyek.some((p) => p.slug === lead?.project_slug) ? lead.project_slug : proyek[0]?.slug;
   const kotak = proyek.map((p) => el('input', { type: 'checkbox', value: p.slug, checked: p.slug === awal }));
   const jenis = pilihan(Object.entries(TIER), 'standard');
@@ -121,7 +122,8 @@ function kotakRupiah(nilai = 0) {
   return k;
 }
 
-export async function kirimPenawaran({ proyek, segarkan, lead }) {
+export async function kirimPenawaran({ proyek: semua, segarkan, lead }) {
+  const proyek = semua.filter((p) => !p.belumRilis);
   const { pengaturan } = await ambil('/api/admin/studio');
   const minat = (lead?.minat ?? '').split(',').filter(Boolean);
   const baris = proyek.map((p) => ({ ...p, pakai: el('input', { type: 'checkbox', checked: minat.includes(p.slug) }), harga: kotakRupiah(pengaturan.harga[p.slug]) }));
@@ -172,7 +174,8 @@ export async function kirimPenawaran({ proyek, segarkan, lead }) {
 const STATUS = { terkirim: ['Menunggu klien', 'awas'], dibayar: ['Dibayar', 'baik'], kedaluwarsa: ['Kedaluwarsa', ''], dibatalkan: ['Ditarik', ''], dikembalikan: ['Dikembalikan', ''] };
 const lisensi = (p) => p.item.filter((i) => i.slug).map((i) => i.nama.replace(/^Lisensi /, '')).join(', ');
 
-export async function studio({ proyek, segarkan }) {
+export async function studio({ proyek: semua, segarkan }) {
+  const proyek = semua.filter((p) => !p.belumRilis);
   const { pengaturan, penawaran, pelanggan, email_siap: emailSiap } = await ambil('/api/admin/studio');
   const ubah = (id, isi) => kirim('/api/admin/studio/penawaran', { id, ...isi });
 

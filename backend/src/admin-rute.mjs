@@ -76,7 +76,7 @@ export function ruteAdmin() {
       ok: true,
       batas_diam: BATAS_DIAM,
       situs: config.siteUrl,
-      proyek: listProjects().map(({ slug, name, kode }) => ({ slug, nama: name, halaman: Boolean(kode) })),
+      proyek: listProjects().map(({ slug, name, kode, belumRilis }) => ({ slug, nama: name, halaman: Boolean(kode), belumRilis: Boolean(belumRilis) })),
       antrean: antrean(),
     })),
 

@@ -128,6 +128,9 @@ export const projects = [
   },
   {
     slug: 'whatsapp-bot',
+    // Tampil di situs, tetapi kodenya belum dijual dan tokennya belum diterbitkan.
+    // Server ikut membaca tanda ini (backend/src/projects.mjs).
+    belumRilis: true,
     name: 'WhatsApp Family Assistant',
     subtitle: 'Asisten percakapan untuk keluarga',
     summary: 'Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun.',

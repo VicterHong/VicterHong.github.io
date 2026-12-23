@@ -533,7 +533,7 @@ export const FAQ = [
   },
   {
     tanya: 'Apa bedanya Master Plan dan Studio Plan?',
-    jawab: 'Master Plan membuka seluruh kode sumber untuk dibaca, dipelajari, dan didiskusikan. Studio Plan menambahkan hak memakai ulang kode di produk Anda sendiri, jaminan layanan, dan pendampingan langsung.',
+    jawab: 'Master Plan membuka seluruh kode sumber untuk dibaca, dipelajari, dan didiskusikan. Studio Plan menambahkan hak memakai ulang kode di produk Anda sendiri, jaminan layanan, dan pendampingan langsung. WhatsApp Family Assistant segera hadir dan belum termasuk di paket mana pun.',
   },
   {
     tanya: 'Kenapa Studio Plan tidak mencantumkan harga?',

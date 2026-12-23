@@ -52,7 +52,7 @@ import {
  * sama — lihat test/klien-routes.test.mjs.
  */
 const COOKIE_SESI = 'portfolio_session';
-import { listProjects } from './projects.mjs';
+import { listProjects, proyekRilis } from './projects.mjs';
 import { recordEvent } from './audit.mjs';
 import {
   paketPengguna,
@@ -304,7 +304,7 @@ const ruteBuatToken = {
       return sendJson(res, 400, { ok: false, error: 'idempotency_wajib' });
     }
 
-    if (proyek && !proyekPublik().some((p) => p.slug === proyek)) {
+    if (proyek && !proyekRilis().some((p) => p.slug === proyek)) {
       return sendJson(res, 400, { ok: false, error: 'proyek_tidak_dikenal' });
     }
 
@@ -333,7 +333,7 @@ const ruteBuatToken = {
         ? Math.min(35, (subscription.selesai_at - now()) / 86_400_000) : 35;
       minted = issueToken({ secret: config.secret, projectSlug: proyek || 'semua',
         tier: paket === 'profesional' ? 'professional' : paket === 'enterprise' ? 'enterprise' : 'standard',
-        scopes: proyek ? [proyek] : listProjects().map(p => p.slug),
+        scopes: proyek ? [proyek] : proyekRilis().map(p => p.slug),
         label, issuedTo: pengguna.email, issuedBy: 'klien', expiresInDays: days });
       kuotaBaru = pakaiKuota(pengguna.id);
       db.prepare('INSERT INTO token_requests (user_id,request_key,token_id) VALUES (?,?,?)')
@@ -400,7 +400,7 @@ const ruteDaftarToken = {
         // Token dari admin dicabut admin. Pemiliknya hanya mencabut buatannya.
         bisaDicabut: t.issued_by === 'klien' && statusToken(t) === 'aktif',
       })),
-      proyek: proyekPublik().map(({ slug, name }) => ({ slug, nama: name })),
+      proyek: proyekRilis().map(({ slug, name }) => ({ slug, nama: name })),
       kuota: keadaanKuota(pengguna.id),
     });
   }),

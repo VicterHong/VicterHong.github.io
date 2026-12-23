@@ -85,6 +85,7 @@
 }
 .portfolio .project-entry .text-link:hover { text-decoration: none; }
 .portfolio .project-entry button.text-link { border: 0; background-color: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
+.portfolio .project-entry .project-soon { margin: 0; color: inherit; font: 550 clamp(1rem, 1.12vw, 1.16rem)/1.42 var(--sans); }
 .project-links [role="status"]:not(:empty) { flex-basis: 100%; }
 .portfolio .project-entry :focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 4px; }
 .portfolio .project-copy details { max-width: 44em; margin-top: clamp(16px, 1.6vw, 28px); border: 0; }

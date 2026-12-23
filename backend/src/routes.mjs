@@ -95,7 +95,7 @@ import { verifyTurnstile, turnstileMessage } from './turnstile.mjs';
 import { slaSummary, slaReport } from './sla.mjs';
 import { liveness, readiness } from './health.mjs';
 import { isValidSlug, loadLockedContent, sampleLockedContent, loadOwnerDemo } from './content.mjs';
-import { listProjects, isKnownProject } from './projects.mjs';
+import { listProjects, isKnownProject, proyekRilis } from './projects.mjs';
 import { PAKET, buildPricing } from './pricing.mjs';
 import { langgananPengguna } from './langganan-aktivasi.mjs';
 import {
@@ -2937,6 +2937,9 @@ export const routes = [
       if (!isValidSlug(slug)) {
         return sendJson(res, 400, { ok: false, error: 'proyek_tidak_valid', message: 'Slug proyek tidak valid.' });
       }
+      if (listProjects().some((p) => p.slug === slug && p.belumRilis)) {
+        return sendJson(res, 403, { ok: false, error: 'proyek_belum_rilis', message: 'Proyek ini belum rilis.' });
+      }
 
       // Coba session dulu, kalau tidak ada coba token di header
       let tokenRow = null;
@@ -3168,7 +3171,7 @@ export const routes = [
         ip,
         userAgent,
         status,
-        minat: (Array.isArray(body.projects) ? body.projects : []).filter((s) => isKnownProject(s)).slice(0, 20).join(','),
+        minat: (Array.isArray(body.projects) ? body.projects : []).filter((s) => proyekRilis().some((p) => p.slug === s)).slice(0, 20).join(','),
       });
       recordEvent({
         projectSlug: String(body.project ?? ''), action: 'lead',
@@ -3273,6 +3276,9 @@ export const routes = [
           message: `Proyek "${slug}" tidak ada dalam daftar. Pilihan: ${known.map(p => p.slug).join(', ')}`,
           projects: known,
         });
+      }
+      if (known.some((p) => p.belumRilis && [slug, ...(Array.isArray(body.scopes) ? body.scopes : [])].includes(p.slug))) {
+        return sendJson(res, 400, { ok: false, error: 'proyek_belum_rilis', pesan: 'Proyek ini belum rilis, jadi tokennya belum bisa diterbitkan.' });
       }
 
       // Parse scopes array

@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 161,
+  "totalDicatat": 162,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 21,
+      "jumlah": 22,
       "kategori": [
         {
           "kunci": "baru",
@@ -97,6 +97,12 @@
           "kunci": "perbaikan",
           "label": "Perbaikan",
           "item": [
+            {
+              "topik": "Proyek",
+              "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca.",
+              "aksi": "Studi kasus",
+              "href": "/home#case-whatsapp-bot"
+            },
             {
               "topik": "Akun",
               "teks": "Masuk dengan passkey kembali berfungsi. Sebelumnya setiap percobaan ditolak meskipun sidik jari atau wajah Anda cocok.",

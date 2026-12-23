@@ -39,10 +39,12 @@
 .sp-isian [aria-invalid=true] { border-color: #913817; box-shadow: 0 1px #913817; }
 .sp-umpan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sp-proyek { width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
-.sp-proyek label { display: grid; grid-template-columns: 22px 52px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 68px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.sp-proyek label { display: grid; grid-template-columns: 22px 52px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 68px; padding-block: 8px; border-bottom: 1px solid var(--rule); cursor: pointer; }
 .sp-proyek img { width: 52px; height: 52px; box-shadow: -1px 2px 5px #26200f42; }
 .sp-proyek strong { display: block; font-weight: 600; }
 .sp-proyek span { color: var(--soft); font-size: .96rem; }
+.sp-proyek label:has(:disabled) { cursor: default; }
+.sp-proyek label:has(:disabled) :is(img, input) { opacity: .45; }
 .sp-proyek strong { color: var(--ink); font-size: 1.0625rem; }
 .sp input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .sp .paper-error:empty, .sp [role=status]:empty { display: none; }
