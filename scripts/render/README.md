@@ -127,7 +127,7 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
   (`assets/img/email-ubin-{kode,masuk,hapus,pulih}.gif`, 720 × 180). Animasinya diputar sekali.
   Jaga setiap berkas di bawah 600 KB, dan pastikan frame pertamanya layak dilihat sendiri.
 - `ikon-akun.svg` adalah gambar sumber ikon menu akun: kolom kiri lapisan belakang, kolom kanan
-  lapisan depan. Setelah mengubahnya, ekspor ulang `assets/img/ikon-akun.webp` (144 × 504) dari
+  lapisan depan. Setelah mengubahnya, ekspor ulang `assets/img/ikon-akun.webp` (144 × 792) dari
   folder `backend`:
   `node -e "require('sharp')('../scripts/render/ikon-akun.svg',{density:216}).webp({lossless:true}).toFile('../assets/img/ikon-akun.webp')"`
 - `tonearm.py` merender lengan piringan untuk panduan. Porosnya ada di 79% lebar gambar,

@@ -21,16 +21,18 @@
   // Alamat setelah # adalah id panel di keamanan.html. Nama ikon ada di menu-akun.css.
   const GRUP = [
     [
-      { teks: 'Profil', href: '/keamanan#panelProfil', ikon: 'profil' },
-      { teks: 'Keamanan', href: '/keamanan#panelMasuk', ikon: 'keamanan' },
+      { teks: 'Pengaturan', href: '/keamanan#panelProfil', ikon: 'pengaturan' },
+      { teks: 'Token akses', href: '/keamanan#panelToken', ikon: 'token' },
       { teks: 'Perangkat', href: '/keamanan#panelSesi', ikon: 'perangkat', nilai: 'perangkat' },
       { teks: 'Pembayaran', href: '/keamanan#panelBayar', ikon: 'pembayaran' },
     ],
     [
+      { teks: 'Tersimpan', href: '/keamanan#panelSimpan', ikon: 'tersimpan', nilai: 'tersimpan' },
+      { teks: 'Komunitas', href: '/komunitas', ikon: 'komunitas' },
       { teks: 'Proyek saya', href: '/klien', ikon: 'proyek' },
-      { teks: 'Cek pesanan', href: '/pesanan', ikon: 'pesanan' },
     ],
   ];
+  const TEMA = [['terang', 'Terang'], ['gelap', 'Gelap'], ['perangkat', 'Ikuti perangkat']];
 
   const lembar = window.matchMedia('(max-width: 640px)');
   const gambarIkon = (nama) => `<span class="akun-ikon" data-ikon="${nama}" aria-hidden="true"></span>`;
@@ -55,6 +57,10 @@
         <nav class="akun-daftar" aria-label="Akun saya">
           <span class="akun-sorot" aria-hidden="true"></span>
           ${GRUP.map((grup) => `<ul>${grup.map(baris).join('')}</ul>`).join('')}
+          <fieldset class="akun-tema">
+            <legend>Tema</legend>
+            <span class="akun-tema-pilihan">${TEMA.map(([nilai, teks]) => `<label title="${teks}"><input type="radio" name="akun-tema" value="${nilai}" data-tema-pilihan aria-label="${teks}">${gambarIkon(nilai)}</label>`).join('')}</span>
+          </fieldset>
           <ul><li><button class="akun-baris" type="button" data-keluar>${gambarIkon('keluar')}<span>Keluar</span></button></li></ul>
           <p class="akun-pesan" role="status"></p>
         </nav>
@@ -62,8 +68,8 @@
       </div>
     </dialog>`;
 
-  function isiIdentitas(akar, { nama, email, avatar_url: foto }) {
-    const label = nama || email.split('@')[0];
+  function isiIdentitas(akar, { nama = '', email = '', avatar_url: foto }) {
+    const label = nama.trim() || email.split('@')[0];
     const inisial = label.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((k) => Array.from(k)[0]).join('').toUpperCase();
     akar.querySelector('.akun-identitas strong').textContent = label;
     akar.querySelector('.akun-identitas span').textContent = email;
@@ -95,13 +101,20 @@
     akar.querySelector('.akun-paket-aksi').textContent = sisaHari != null && sisaHari <= 14 ? 'Perpanjang' : 'Lihat paket';
   }
 
-  /** Jumlah perangkat hanya diminta saat menu pertama kali dibuka. */
-  async function isiPerangkat(akar) {
-    try {
-      const res = await fetch('/api/auth/sesi', { cache: 'no-store', credentials: 'same-origin' });
-      const d = await res.json();
-      if (d.ok && d.sesi?.length) akar.querySelector('[data-nilai="perangkat"]').textContent = `${d.sesi.length} aktif`;
-    } catch { /* angkanya pelengkap, barisnya tetap berguna tanpa itu */ }
+  /** Angka di kanan baris hanya diminta saat menu pertama kali dibuka. */
+  async function isiNilai(akar) {
+    const ambil = async (url) => {
+      try {
+        const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+        return res.ok ? await res.json() : null;
+      } catch {
+        return null; // angkanya pelengkap, barisnya tetap berguna tanpa itu
+      }
+    };
+    const tulis = (nama, teks) => { akar.querySelector(`[data-nilai="${nama}"]`).textContent = teks; };
+    const [sesi, simpan] = await Promise.all([ambil('/api/auth/sesi'), ambil('/api/klien/tersimpan')]);
+    if (sesi?.sesi?.length) tulis('perangkat', `${sesi.sesi.length} aktif`);
+    if (simpan?.tersimpan?.length) tulis('tersimpan', String(simpan.tersimpan.length));
   }
 
   /** Lembar di ponsel bisa ditarik turun dari bagian kepalanya. */
@@ -180,13 +193,13 @@
     const akar = document.createElement('div');
     akar.className = 'nav-akun-dropdown';
     akar.innerHTML = MARKUP;
-    isiIdentitas(akar, { ...profil, nama: (profil.nama || '').trim(), email: profil.email || '' });
+    isiIdentitas(akar, profil);
     isiPaket(akar, profil.paket);
 
     const tombol = akar.querySelector('.akun-tombol');
     const panel = akar.querySelector('dialog');
     const daftar = akar.querySelector('.akun-daftar');
-    panel.querySelectorAll('.akun-kepala, .akun-paket, li, .akun-kaki')
+    panel.querySelectorAll('.akun-kepala, .akun-paket, li, .akun-tema, .akun-kaki')
       .forEach((el, i) => el.style.setProperty('--i', String(i)));
     // Ikon diunduh sekarang supaya sudah siap saat menu dibuka.
     new Image().src = '/assets/img/ikon-akun.webp';
@@ -204,7 +217,7 @@
       panel.showModal();
       panel.scrollTop = 0;
       tombol.setAttribute('aria-expanded', 'true');
-      if (!pernahDibuka) isiPerangkat(akar);
+      if (!pernahDibuka) isiNilai(akar);
       pernahDibuka = true;
     });
     panel.addEventListener('close', () => tombol.setAttribute('aria-expanded', 'false'));
@@ -215,7 +228,7 @@
     window.addEventListener('resize', () => { if (panel.open) tempatkan(); });
 
     panel.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.target.matches('input')) return;
       e.preventDefault();
       const pilihan = [...daftar.querySelectorAll('.akun-baris:not(:disabled)')];
       const kini = pilihan.indexOf(document.activeElement);
@@ -226,6 +239,12 @@
     pasangTarikan(panel);
     pasangSorotan(daftar);
     pasangKeluar(daftar);
+
+    // Dikirim halaman pengaturan setelah nama atau foto diganti.
+    document.addEventListener('vivastic:profil', async () => {
+      const baru = await ambilProfil();
+      if (baru) isiIdentitas(akar, baru);
+    });
 
     // Halaman dari tombol kembali tampil seperti saat ditinggalkan. Kalau
     // sesinya sudah berakhir, nama dan email tidak boleh ikut tampil lagi.
@@ -248,19 +267,24 @@
     }
   }
 
-  /** Menu baru dipasang setelah gayanya siap, supaya tidak sempat tampil polos. */
-  function muatGaya() {
+  /** Menu baru dipasang setelah gaya dan temanya siap, supaya tidak sempat tampil polos. */
+  function muat(tag, atribut) {
     return new Promise((selesai) => {
-      const gaya = document.createElement('link');
-      gaya.rel = 'stylesheet';
-      gaya.href = '/assets/css/menu-akun.css';
-      gaya.addEventListener('load', () => selesai(true));
-      gaya.addEventListener('error', () => selesai(false));
-      document.head.append(gaya);
+      const el = Object.assign(document.createElement(tag), atribut);
+      el.addEventListener('load', () => selesai(true));
+      el.addEventListener('error', () => selesai(false));
+      document.head.append(el);
     });
   }
 
   ambilProfil().then(async (profil) => {
-    if (profil && await muatGaya()) bangunMenu(profil);
+    if (!profil) return;
+    const [adaGaya] = await Promise.all([
+      muat('link', { rel: 'stylesheet', href: '/assets/css/menu-akun.css' }),
+      window.vivasticTema ? true : muat('script', { src: '/assets/js/tema.js' }),
+    ]);
+    if (!adaGaya) return;
+    bangunMenu(profil);
+    window.vivasticTema?.segarkan();
   });
 })();

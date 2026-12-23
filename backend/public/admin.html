@@ -916,6 +916,7 @@ td, th { word-break: break-word; }
 /* ══ TAB AKUN — gaya yang belum ada di panel ═══════════════════════════════ */
 
 /* Lencana jumlah di tab — penanda ada pekerjaan menunggu. */
+.tab-lencana[hidden] { display: none; }
 .tab-lencana {
   display: inline-grid;
   place-items: center;
@@ -1030,6 +1031,7 @@ button:disabled {
     <button class="tab active" data-tab="overview">Ringkasan</button>
     <button class="tab" data-tab="tokens">Token</button>
     <button class="tab" data-tab="akun">Akun <span id="tabAkunLencana" class="tab-lencana" hidden>0</span></button>
+    <button class="tab" data-tab="komunitas">Komunitas <span id="tabKomunitasLencana" class="tab-lencana" hidden>0</span></button>
     <button class="tab" data-tab="leads">Leads</button>
     <button class="tab" data-tab="funnel">Funnel</button>
     <button class="tab" data-tab="sla">SLA</button>
@@ -1123,6 +1125,18 @@ button:disabled {
       <div class="table-wrap">
         <div class="table-head"><h2>Permintaan akses</h2></div>
         <div id="leadsTable"></div>
+      </div>
+    </div>
+
+    <!-- Komunitas -->
+    <div class="panel" id="panel-komunitas">
+      <div class="table-wrap">
+        <div class="table-head"><h2>Menunggu ditinjau</h2></div>
+        <div id="komunitasMenunggu"></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><h2>Sudah tampil</h2></div>
+        <div id="komunitasTampil"></div>
       </div>
     </div>
 
@@ -2019,6 +2033,47 @@ $('#issueBtn').addEventListener('click', async () => {
 });
 
 // ── Leads ────────────────────────────────────────────────────────
+/** Kiriman komunitas: disetujui dulu sebelum terlihat umum. */
+async function loadKomunitas() {
+  const kepala = ['Tanggal', 'Nama', 'Email', 'Topik', 'Isi', 'Aksi'];
+  for (const [status, host, aksi] of [
+    ['menunggu', $('#komunitasMenunggu'), [['tampil', 'Tampilkan'], ['ditolak', 'Tolak']]],
+    ['tampil', $('#komunitasTampil'), [['ditolak', 'Tarik']]],
+  ]) {
+    skeletonIfEmpty(host, skTable(kepala, 3), 'sk-hold');
+    const { kiriman = [] } = await api(`/api/admin/komunitas?status=${status}`);
+    if (status === 'menunggu') {
+      const lencana = $('#tabKomunitasLencana');
+      lencana.textContent = String(kiriman.length);
+      lencana.hidden = kiriman.length === 0;
+    }
+    host.innerHTML = kiriman.length === 0 ? '<div class="empty">Tidak ada kiriman.</div>' : `<table><thead><tr>${
+      kepala.map((k) => `<th>${k}</th>`).join('')
+    }</tr></thead><tbody>${kiriman.map((k) => `<tr>
+      <td class="mono" data-label="Tanggal">${fmtDate(k.dibuatPada)}</td>
+      <td data-label="Nama">${escapeHtml(k.nama || '')}</td>
+      <td class="mono" data-label="Email">${escapeHtml(k.email)}</td>
+      <td data-label="Topik">${escapeHtml(k.topik)}</td>
+      <td style="max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere" data-label="Isi">${escapeHtml(k.isi)}</td>
+      <td data-label="Aksi">${aksi.map(([ke, teks]) => `<button class="btn-sm" data-kiriman="${escapeHtml(k.id)}" data-ke="${ke}">${teks}</button>`).join(' ')}</td>
+    </tr>`).join('')}</tbody></table>`;
+    clearSkeleton(host);
+  }
+}
+
+$('#panel-komunitas').addEventListener('click', async (e) => {
+  const tombol = e.target.closest('[data-kiriman]');
+  if (!tombol) return;
+  tombol.disabled = true;
+  const res = await fetch('/api/admin/komunitas/tinjau', {
+    method: 'POST',
+    headers: { 'x-admin-key': adminKey, 'content-type': 'application/json' },
+    body: JSON.stringify({ id: tombol.dataset.kiriman, status: tombol.dataset.ke }),
+  }).catch(() => null);
+  if (res?.ok) await loadKomunitas();
+  else { tombol.disabled = false; tombol.textContent = 'Gagal, coba lagi'; }
+});
+
 async function loadLeads() {
   skeletonIfEmpty($('#leadsTable'),
     skTable(['Tanggal', 'Perusahaan', 'Nama', 'Email', 'Peran', 'Proyek', 'Budget', 'Urgensi', 'Pesan'], 5),
@@ -2381,6 +2436,7 @@ async function loadAll() {
     // Memuatnya bersama yang lain berarti lencana jumlah di tab langsung
     // terisi — admin tahu ada pekerjaan menunggu tanpa harus membuka tabnya.
     ['akun', loadAkun],
+    ['komunitas', loadKomunitas],
     ['leads', loadLeads],
     ['funnel', loadFunnel],
     ['SLA', loadSla],

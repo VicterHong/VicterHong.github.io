@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komunitas | VIVASTIC</title>
+<meta name="description" content="Pertanyaan dan catatan pengguna tentang MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1.">
+<meta name="theme-color" content="#121212" data-tema-ikut>
+<script src="/assets/js/tema.js"></script>
+<link rel="canonical" href="https://portfolio-victer.pages.dev/komunitas">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="/assets/css/logo.css">
+<link rel="stylesheet" href="/assets/css/skip-link.css">
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/account.css">
+<link rel="stylesheet" href="/assets/css/komunitas.css">
+</head>
+<body class="account">
+<a class="skip-link" href="#konten-utama">Lompat ke konten</a>
+
+<header class="auth-nav">
+  <a class="auth-nav-brand" href="/home">
+    <span class="auth-nav-mark" aria-hidden="true"></span>
+    <span>VIVASTIC</span>
+  </a>
+  <a class="nav-signin" href="/sign-in?lanjut=%2Fkomunitas">Masuk</a>
+</header>
+
+<main id="konten-utama" class="kom" tabindex="-1">
+  <h1 class="kam-judul-halaman">Komunitas</h1>
+  <p class="kom-ket">Tanyakan cara kerja sebuah proyek, atau ceritakan bagaimana Anda memakainya. Kiriman tampil setelah ditinjau.</p>
+
+  <section class="kom-tulis" aria-labelledby="judulTulis">
+    <h2 class="kam-sr" id="judulTulis">Tulis kiriman</h2>
+    <div class="kam-kartu kam-kerangka" id="komTulisMemuat" aria-hidden="true">
+      <div class="kam-item"><div class="kam-item-isi"><span class="kam-garis-tulang"></span><span class="kam-garis-tulang"></span></div></div>
+    </div>
+    <div class="kam-kartu" id="komMasuk" hidden>
+      <div class="kam-item">
+        <p class="kam-item-isi">Masuk untuk ikut menulis.</p>
+        <a class="kam-tombol-kecil is-utama" href="/sign-in?lanjut=%2Fkomunitas">Masuk</a>
+      </div>
+    </div>
+    <form class="kam-kartu kam-form" id="komForm" hidden novalidate>
+      <div class="kam-field">
+        <label for="komTopik">Topik</label>
+        <select class="kam-input" id="komTopik"><option value="umum">Umum</option></select>
+      </div>
+      <div class="kam-field">
+        <label for="komIsi">Isi</label>
+        <textarea class="kam-input" id="komIsi" rows="4" aria-describedby="komNama komHitung"></textarea>
+        <div class="kom-bawah-isi">
+          <p class="kam-field-catatan" id="komNama"></p>
+          <p class="kam-field-catatan" id="komHitung"></p>
+        </div>
+      </div>
+      <button class="kam-tombol" type="submit" id="komKirim">Kirim</button>
+      <p class="auth-msg" id="komPesan" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="komSayaBagian" aria-labelledby="judulSaya" hidden>
+    <h2 class="kom-judul" id="judulSaya">Kiriman Anda</h2>
+    <ul class="kom-daftar" id="komSaya"></ul>
+  </section>
+
+  <section aria-labelledby="judulSemua">
+    <div class="kom-kepala">
+      <h2 class="kom-judul" id="judulSemua">Semua kiriman</h2>
+      <label class="kam-sr" for="komSaring">Saring topik</label>
+      <select class="kam-input" id="komSaring"><option value="">Semua topik</option></select>
+    </div>
+    <ul class="kom-daftar" id="komDaftar" aria-busy="true"></ul>
+    <div class="kam-kartu kam-kosong" id="komKosong" hidden>
+      <p class="kam-kosong-judul">Belum ada kiriman</p>
+      <p class="kam-kosong-teks">Jadilah yang pertama bertanya tentang proyek di sini.</p>
+    </div>
+    <div class="kam-kartu kam-kosong" id="komGagal" role="alert" hidden>
+      <p class="kam-kosong-judul">Kiriman belum bisa dimuat</p>
+      <p class="kam-kosong-teks">Periksa koneksi Anda, lalu coba lagi.</p>
+      <button class="kam-tombol-kecil" type="button" id="komUlang">Coba lagi</button>
+    </div>
+    <button class="kam-tombol is-kedua kom-lagi" type="button" id="komLagi" hidden>Tampilkan lagi</button>
+  </section>
+  <noscript><p>Halaman ini memerlukan JavaScript untuk memuat kiriman.</p></noscript>
+</main>
+
+<script src="/assets/js/nav-akun.js" defer></script>
+<script type="module" src="/assets/js/komunitas.js"></script>
+<script type="module" src="/assets/js/logo-mount.js"></script>
+</body>
+</html>

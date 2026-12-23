@@ -23,16 +23,23 @@
   --raw-neutral-850: #242424;
   --raw-neutral-800: #2f2f2f;
   --raw-neutral-700: #3d3d3d;
+  --raw-neutral-600: #5c5c5c;
   --raw-neutral-500: #757575;
   --raw-neutral-400: #a3a3a3;
   --raw-neutral-200: #d6d6d6;
+  --raw-neutral-150: #e2e2e2;
+  --raw-neutral-100: #ededed;
   --raw-neutral-50: #fafafa;
+  --raw-neutral-25: #f6f6f6;
+  --raw-neutral-0: #ffffff;
   --raw-red-300: #ff9d8a;
   --raw-red-700: #b3261e;
   --raw-red-800: #96201a;
   --raw-orange-700: #c2410c;
   --raw-green-300: #8fdcab;
+  --raw-green-700: #17693a;
   --raw-amber-300: #f2c67a;
+  --raw-amber-700: #7d5200;
   --raw-duration-fast: 160ms;
   --raw-duration-normal: 260ms;
 }

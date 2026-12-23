@@ -147,10 +147,9 @@ try {
     cek('riwayat tampil di halaman', await page.locator('#kamAktivitas .kam-item').count() >= 2, true);
     if (shots) await page.screenshot({ path: `${shots}-aktivitas.png` });
 
-    await page.click('.kam-menu-tombol');
-    await page.click('#kamKeluar');
-    await page.waitForURL('**/sign-in');
-    cek('Keluar membuka halaman masuk', new URL(page.url()).pathname, '/sign-in');
+    await page.click('.akun-tombol');
+    await page.click('[data-keluar]');
+    await page.waitForURL(`${BASE}/`);
     cek('sesi berakhir di server', await page.evaluate(async () => (await fetch('/api/auth/profil')).status), 401);
     await ctx.close();
   }
