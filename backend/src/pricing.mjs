@@ -47,7 +47,7 @@
 // tempat yang bisa berbeda.
 // ══════════════════════════════════════════════════════════════════════════════
 import { listProjects } from './projects.mjs';
-import { KUOTA_DASAR, BONUS_STAR, KUOTA_METRIK_GRATIS, TOTAL_METRIK_GRATIS } from './langganan.mjs';
+import { KUOTA_DASAR, BONUS_STAR, PAKET_BONUS_STAR, KUOTA_METRIK_GRATIS, TOTAL_METRIK_GRATIS } from './langganan.mjs';
 
 /**
  * Baris fitur kuota token untuk sebuah paket — dihitung dari KUOTA_DASAR.
@@ -535,7 +535,7 @@ export const FAQ = [
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
-    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Paket berbayar sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu.',
+    jawab: 'Beri star di repositori GitHub portofolio, lalu ikuti petunjuk verifikasi identitas GitHub di halaman Proyek Saya sebelum mengklaim bonus. Nama pengguna saja tidak cukup untuk membuktikan kepemilikan akun. Untuk Sleeve Plan, bonusnya melengkapi akses menjadi lima proyek penuh, sekali per akun. Tracklist Plan dan Master Plan sudah membuka seluruh proyek, jadi bonusnya 1 token akses tambahan di bulan itu. Bonus ini tidak berlaku untuk Studio Plan.',
   },
 ];
 
@@ -664,7 +664,7 @@ export function buildPricing() {
     ],
 
     // ── BONUS STAR ─────────────────────────────────────────────────────────
-    // Ditampilkan terpisah karena ia berlaku untuk SEMUA paket, termasuk yang
+    // Ditampilkan terpisah karena berlaku sampai Master Plan, termasuk yang
     // gratis — dan itulah yang membuat pengunjung mau mencoba lebih dulu.
     bonusStar: {
       judul: 'Beri star, dapat tambahan',
@@ -673,8 +673,9 @@ export function buildPricing() {
       // pengguna gratis akan mengira dia juga dapat token — padahal
       // bonusnya untuk dia adalah pratinjau metrik.
       // Hasil per paket DIHITUNG dari KUOTA_DASAR + BONUS_STAR — bukan diketik.
-      // Kalau bonusnya diubah jadi 2, keempat baris ini ikut berubah sendiri.
-      hasil: paket.map((p) => ({ paket: p.nama, dapat: hasilBonusStar(p.id) })),
+      // Kalau bonusnya diubah jadi 2, baris ini ikut berubah sendiri. Studio
+      // Plan tidak ikut karena tokennya tidak bertambah.
+      hasil: paket.filter((p) => p.id === 'gratis' || PAKET_BONUS_STAR.has(p.id)).map((p) => ({ paket: p.nama, dapat: hasilBonusStar(p.id) })),
     },
     // Nama kolom tabel diambil dari paket — supaya tidak ada daftar kedua
     // yang harus dijaga sinkron.

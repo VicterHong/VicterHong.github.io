@@ -99,6 +99,15 @@ test('new username-only star claim fails closed before contacting GitHub', async
   } finally { globalThis.fetch = previous; }
 });
 
+test('Studio Plan cannot claim the star bonus', async () => {
+  const a = account();
+  getDb().prepare("UPDATE langganan SET paket='enterprise' WHERE user_id=?").run(a.id);
+  const result = await call(a, '/api/klien/star', { username: 'somebody' });
+  assert.equal(result.status, 403);
+  assert.equal(result.data.error, 'bonus_tidak_berlaku');
+  assert.equal(getDb().prepare('SELECT COUNT(*) n FROM bonus_star WHERE user_id=?').get(a.id).n, 0);
+});
+
 test('a shareable project token does not impersonate the issuing account', async () => {
   const a = account();
   const shared = issueToken({ secret: config.secret, projectSlug: 'mina', issuedTo: a.email, issuedBy: 'klien' });

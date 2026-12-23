@@ -113,6 +113,12 @@ test('bonus star menambah kuota paket berbayar', () => {
   assert.equal(akses.keadaanKuota(USER).total, 2, 'standar + bonus = 2');
 });
 
+test('Studio Plan tetap 10 token walau bonus star sudah diklaim di paket lama', () => {
+  beriLangganan(USER, 'enterprise');
+  akses.catatBonusStar(USER, { paket: 'profesional' });
+  assert.equal(akses.keadaanKuota(USER).total, 10);
+});
+
 test('bonus star TIDAK memberi token ke pengguna gratis', () => {
   akses.catatBonusStar(USER, { paket: 'gratis' });
   const k = akses.keadaanKuota(USER);

@@ -427,6 +427,9 @@ const ruteKlaimStar = {
         pesan: 'Bonus dari star sudah pernah diklaim untuk akun ini.',
       });
     }
+    if (paketPengguna(pengguna.id) === 'enterprise') {
+      return sendJson(res, 403, { ok: false, error: 'bonus_tidak_berlaku', pesan: 'Bonus star tidak berlaku untuk Studio Plan.' });
+    }
 
     let body = {};
     try {

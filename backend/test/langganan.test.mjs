@@ -118,13 +118,14 @@ test('profesional: habis tepat di token ke-5', () => {
   assert.equal(hitungKuota({ paket: 'profesional', terpakai: 5 }).bolehBuat, false);
 });
 
-test('enterprise: habis tepat di token ke-10, dan 11 setelah bonus star', () => {
+test('enterprise: habis tepat di token ke-10, dan star tidak menambahnya', () => {
   assert.equal(hitungKuota({ paket: 'enterprise', terpakai: 9 }).bolehBuat, true);
   const habis = hitungKuota({ paket: 'enterprise', terpakai: 10 });
   assert.equal(habis.total, 10);
   assert.equal(habis.sisa, 0);
   assert.equal(habis.bolehBuat, false);
-  assert.equal(hitungKuota({ paket: 'enterprise', terpakai: 10, bonusStar: true }).sisa, 1);
+  const star = hitungKuota({ paket: 'enterprise', terpakai: 10, bonusStar: true });
+  assert.deepEqual([star.total, star.bonus, star.bolehBuat], [10, 0, false]);
 });
 
 test('paket tidak dikenal diperlakukan sebagai gratis (aman, bukan permisif)', () => {
