@@ -305,6 +305,10 @@ test('bonus star di halaman IKUT berubah saat bonus sistem diubah', () => {
   }
 });
 
+test('bonus star tidak dijanjikan untuk Studio Plan', () => {
+  assert.deepEqual(data.bonusStar.hasil.map((h) => h.paket), ['Sleeve Plan', 'Tracklist Plan', 'Master Plan']);
+});
+
 test('halaman yang menulis angka token Studio cocok dengan KUOTA_DASAR', () => {
   // Kalimat ini ada di HTML dan JS statis, jadi tidak ikut berubah sendiri.
   for (const berkas of ['pricing.html', 'studio-plan.html', 'assets/js/studio-plan.js']) {

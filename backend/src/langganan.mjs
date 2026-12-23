@@ -27,10 +27,10 @@
  *   gratis        0             0           +1 lihat metrik (sekali)
  *   standar       1/bulan       12          +1 token (sekali)
  *   profesional   5/bulan       60          +1 token (sekali)
- *   enterprise    10/bulan      120         +1 token (sekali)
+ *   enterprise    10/bulan      120         tidak ada
  *
- * Enterprise dulu tanpa batas. Pemilik proyek menetapkan 10 pada 2026-12-23,
- * sebelum ada pelanggan Studio Plan.
+ * Enterprise dulu tanpa batas. Pemilik proyek menetapkan 10 tanpa bonus pada
+ * 2026-12-23, sebelum ada pelanggan Studio Plan.
  *
  * ── KENAPA BONUS STAR HANYA SEKALI ────────────────────────────────────────
  * Pemilik proyek: "hanya bisa terbaca 1". Dibaca sebagai: bonus diklaim SEKALI
@@ -46,8 +46,11 @@ export const KUOTA_DASAR = {
   enterprise: 10,
 };
 
-/** Bonus token dari klaim star. Sekali seumur akun, untuk semua paket berbayar. */
+/** Bonus token dari klaim star. Sekali seumur akun. */
 export const BONUS_STAR = 1;
+
+/** Paket yang tokennya bertambah karena star. */
+export const PAKET_BONUS_STAR = new Set(['standar', 'profesional']);
 
 /**
  * Berapa proyek yang boleh dibuka dengan trial, per akun.
@@ -161,9 +164,9 @@ export function hitungKuota({ paket, terpakai = 0, bonusStar = false, sekarang =
   const paketBersih = PAKET_SAH.has(paket) ? paket : 'gratis';
   const dasar = KUOTA_DASAR[paketBersih];
 
-  // Bonus star hanya berlaku untuk paket berbayar. Pengguna gratis yang
-  // memberi star mendapat TRIAL METRIK, bukan token — lihat catatan di atas.
-  const bonus = bonusStar && PAKET_BERBAYAR.has(paketBersih) ? BONUS_STAR : 0;
+  // Pengguna gratis yang memberi star mendapat TRIAL METRIK, bukan token —
+  // lihat catatan di atas.
+  const bonus = bonusStar && PAKET_BONUS_STAR.has(paketBersih) ? BONUS_STAR : 0;
 
   const total = dasar + bonus;
   const sisa = Math.max(0, total - terpakai);
