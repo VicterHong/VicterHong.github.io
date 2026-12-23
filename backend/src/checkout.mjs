@@ -30,7 +30,7 @@ import {
 } from './midtrans.mjs';
 import { issueToken, revokeToken } from './tokens.mjs';
 import { aktifkanLangganan, batalkanLangganan } from './langganan-aktivasi.mjs';
-import { listProjects } from './projects.mjs';
+import { proyekRilis } from './projects.mjs';
 import { catatHasilBayar } from './studio.mjs';
 
 const MS_SEHARI = 86_400_000;
@@ -548,7 +548,7 @@ function terapkanTransaksi(payload) {
   const token = issueToken({
     secret: config.secret,
     projectSlug: 'semua',
-    scopes: listProjects().map(p => p.slug),
+    scopes: proyekRilis().map(p => p.slug),
     tier: TIER_TOKEN[bayar.tier] ?? 'standard',
     label: `${bayar.nama || bayar.email}, ${bayar.tier} ${bayar.periode}`,
     issuedTo: bayar.email,

@@ -23,6 +23,7 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Akun.** Menu akun di semua halaman menampilkan paket, perangkat yang masuk dan proyek tersimpan. Di ponsel, menunya naik dari bawah dan bisa ditarik turun untuk menutup.
 - **Baru, Akun.** Salinan data akun bisa diunduh dalam satu berkas dari tab Profil.
 - **Baru, Akun.** Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)
+- **Perbaikan, Proyek.** WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca. [Studi kasus](https://portfolio-victer.pages.dev/home#case-whatsapp-bot)
 - **Perbaikan, Akun.** Masuk dengan passkey kembali berfungsi. Sebelumnya setiap percobaan ditolak meskipun sidik jari atau wajah Anda cocok. [Panduan passkey](https://portfolio-victer.pages.dev/docs#passkey)
 - **Perbaikan, Akun.** Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk.
 - **Perbaikan, Akun.** Riwayat aktivitas mencatat setiap kali akun dipakai masuk, termasuk percobaan yang gagal. [Riwayat aktivitas](https://portfolio-victer.pages.dev/keamanan#panelAktivitas)

@@ -79,7 +79,7 @@ function siapkanForm() {
   if ($('spProyek').children.length) return;
   $('spProyek').append(...editions.filter((e) => e.id !== 'aura').map((e) => {
     const label = buat('label');
-    const kotak = Object.assign(buat('input'), { type: 'checkbox', name: 'projects', value: e.id });
+    const kotak = Object.assign(buat('input'), { type: 'checkbox', name: 'projects', value: e.id, disabled: Boolean(e.belumRilis) });
     const sampul = Object.assign(new Image(84, 84), { src: `/assets/img/thumb-${e.id}.webp`, alt: '' });
     const isi = buat('span');
     isi.append(buat('strong', e.title), e.category);

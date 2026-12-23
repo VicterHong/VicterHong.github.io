@@ -129,6 +129,7 @@ function buildLlmsTxt({ profile, projects, services }) {
     // lihat /docs. Mencantumkan URL repo di sini akan mengarahkan AI dan
     // mesin pencari ke halaman 404.
     if (p.gated) parts.push('Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).');
+    else if (p.belumRilis) parts.push('Segera hadir. Studi kasusnya sudah bisa dibaca.');
     else parts.push('Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.');
     lines.push(parts.join(' '));
     lines.push('');

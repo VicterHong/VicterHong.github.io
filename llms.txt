@@ -16,7 +16,7 @@ Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1Ã
 
 ### Spareparts Inventory System Inventory dan logistik untuk suku cadang alat berat. Tim mencatat barang masuk dan keluar, menelusuri selisih stok, dan menerima pembaruan lewat Telegram. Teknologi: FastAPI, PostgreSQL, Docker, n8n, Telegram. Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).
 
-### WhatsApp Family Assistant Asisten percakapan untuk keluarga. Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun. Teknologi: Node.js, Baileys, faster-whisper, systemd. Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.
+### WhatsApp Family Assistant Asisten percakapan untuk keluarga. Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun. Teknologi: Node.js, Baileys, faster-whisper, systemd. Segera hadir. Studi kasusnya sudah bisa dibaca.
 
 ### [AURA X1](https://portfolio-victer.pages.dev/home#aura) Demo produk headphone 3D. Bisa dicoba tanpa akun atau token.
 

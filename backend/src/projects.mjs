@@ -62,7 +62,7 @@ export function listProjects() {
     // Kode pertama adalah alamat halaman proyeknya: /s/<kode>/.
     const kode = m[0].match(/access_codes:\s*\[['"]([a-z0-9]+)['"]/)?.[1];
     if (!projects.some(p => p.slug === slug)) {
-      projects.push({ slug, name, ...(kode && { kode }) });
+      projects.push({ slug, name, ...(kode && { kode }), ...(/belumRilis:\s*true/.test(m[0]) && { belumRilis: true }) });
     }
   }
 
@@ -88,6 +88,9 @@ export function clearProjectsCache() {
   cache = null;
   cachedAt = 0;
 }
+
+/** Proyek yang kodenya boleh dijual dan tokennya boleh diterbitkan. */
+export const proyekRilis = () => listProjects().filter((p) => !p.belumRilis);
 
 /**
  * Apakah slug proyek valid (ada di daftar).

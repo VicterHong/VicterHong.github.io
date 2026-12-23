@@ -9,7 +9,7 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { config } from './config.mjs';
 import { getDb, now, transaction } from './db.mjs';
 import { paketPengguna } from './akses-proyek.mjs';
-import { listProjects } from './projects.mjs';
+import { listProjects, proyekRilis } from './projects.mjs';
 import { usernameSah } from './star-github.mjs';
 
 const HARI = 86_400_000;
@@ -40,7 +40,7 @@ export function simpanPengaturanStudio({ whatsapp, harga } = {}) {
   const nomor = nomorWhatsapp(whatsapp);
   if (String(whatsapp ?? '').trim() && !nomor) return tolak('Nomor WhatsApp tidak dikenali. Tulis seperti 0812 3456 7890.');
   const daftar = {};
-  for (const { slug } of listProjects()) {
+  for (const { slug } of proyekRilis()) {
     const n = harga?.[slug];
     if (n == null || n === '') continue;
     if (!bulat(n) || n > TOTAL_MAKS) return tolak('Harga harus berupa angka rupiah.');
@@ -75,9 +75,11 @@ export function susunPenawaran({ email, nama, perusahaan, lisensi, pendampingan 
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ke)) return tolak('Alamat email klien belum benar.');
   if (!Number.isInteger(hari) || hari < 1 || hari > 90) return tolak('Masa berlaku penawaran 1 sampai 90 hari.');
   if (!bulat(pendampingan) || !bulat(potongan)) return tolak('Harga harus berupa angka rupiah.');
-  const proyek = new Map(listProjects().map((p) => [p.slug, p.name]));
+  const proyek = new Map(proyekRilis().map((p) => [p.slug, p.name]));
   const item = [];
   for (const { slug, harga } of Array.isArray(lisensi) ? lisensi : []) {
+    const tertunda = listProjects().find((p) => p.slug === slug && p.belumRilis);
+    if (tertunda) return tolak(`${tertunda.name} belum rilis, jadi belum bisa ditawarkan.`);
     if (!proyek.has(slug) || item.some((i) => i.slug === slug)) return tolak('Ada proyek yang tidak dikenal.');
     if (!bulat(harga) || harga === 0) return tolak(`Isi harga lisensi ${proyek.get(slug)}.`);
     item.push({ slug, nama: `Lisensi ${proyek.get(slug)}`, harga });
