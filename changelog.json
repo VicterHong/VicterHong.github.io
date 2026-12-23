@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 163,
+  "totalDicatat": 166,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 23,
+      "jumlah": 26,
       "kategori": [
         {
           "kunci": "baru",
@@ -44,6 +44,18 @@
               "teks": "Lisensi untuk memakai ulang kode proyek bisa dibaca dan diunduh sebelum Anda menyetujui penawaran.",
               "aksi": "Lisensi Komersial",
               "href": "/lisensi"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Hasil uji, alur sistem dan batas setiap proyek kini punya halaman laporan sendiri. Buka dari Proyek Saya, sesuai kuota paket Anda.",
+              "aksi": "Proyek Saya",
+              "href": "/klien"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Demo inventaris bisa dipakai mencatat barang masuk dan keluar. Sisa stok dan riwayatnya langsung berubah.",
+              "aksi": "Buka laporan Spareparts",
+              "href": "/klien"
             },
             {
               "topik": "Akun",
@@ -108,6 +120,12 @@
               "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis.",
               "aksi": "Studi kasus",
               "href": "/home#case-whatsapp-bot"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Beranda kini sama untuk semua pengunjung. Monitoring dan EFMS Fintech pindah ke arsip.",
+              "aksi": "Arsip",
+              "href": "/arsip"
             },
             {
               "topik": "Akun",

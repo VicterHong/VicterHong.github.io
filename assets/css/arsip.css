@@ -1,4 +1,6 @@
-/* Daftar latihan dibaca seperti indeks buku: nama, isi, lalu alat yang dipakai. */
+/* Arsip dibaca seperti indeks buku: nama, isi, lalu alat yang dipakai. */
+.archive .archive-group { padding-block: clamp(36px, 4.4vw, 76px) clamp(8px, 1vw, 18px); font-size: clamp(1.7rem, 2.2vw, 2.3rem); color: var(--red); }
+.archive-lead { max-width: 58ch; padding-bottom: 8px; color: var(--faint); text-wrap: pretty; }
 .archive-item {
   display: grid;
   grid-template-columns: var(--indent) minmax(0, 1fr) minmax(120px, 16%);
@@ -7,11 +9,11 @@
   padding-block: clamp(26px, 3vw, 56px);
   border-bottom: 1px solid var(--rule);
 }
-.archive-item h2 { padding-inline-end: 24px; }
+.archive .archive-item h3 { padding-inline-end: 24px; font: 400 clamp(2.4rem, 4vw, 4.65rem)/1.03 var(--display); letter-spacing: -.033em; }
 .archive-item > p { max-width: 58ch; text-wrap: pretty; }
 .archive-item .archive-tools { justify-self: end; color: var(--faint); text-align: end; }
-.archive-item h2 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
-.archive-item h2 a:is(:hover, :focus-visible) { color: var(--red); }
+.archive-item h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.archive-item h3 a:is(:hover, :focus-visible) { color: var(--red); }
 .archive-note { max-width: 62ch; margin: clamp(28px, 3vw, 52px) 0 0 var(--indent); text-wrap: pretty; }
 @media (max-width: 960px) {
   .archive-item { grid-template-columns: var(--indent) minmax(0, 1fr); }
@@ -19,7 +21,7 @@
 }
 @media (max-width: 760px) {
   .archive-item { display: block; padding-block: 24px; }
-  .archive-item h2 { font-size: clamp(2.2rem, 9.4vw, 3.2rem); }
+  .archive .archive-item h3 { font-size: clamp(2.2rem, 9.4vw, 3.2rem); }
   .archive-item > p { margin-top: 10px; }
   .archive-note { margin-inline-start: 0; }
 }

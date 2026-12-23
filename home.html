@@ -98,7 +98,6 @@
 <link rel="stylesheet" href="assets/css/cookies.css">
 <link rel="stylesheet" href="assets/css/interactions.css">
 <link rel="stylesheet" href="assets/css/showcase.css">
-<link rel="stylesheet" href="assets/css/gerbang-akses.css">
 <link rel="stylesheet" href="assets/css/skip-link.css">
 <link rel="stylesheet" href="assets/css/uploaded-projects.css">
 <link rel="stylesheet" href="assets/css/cinematic.css">
@@ -365,7 +364,6 @@
         <a class="play-record" aria-live="polite"></a>
       </div>
     </div>
-    <dl class="hero-stats" id="heroStats" hidden></dl>
     <div id="featuredProjects">
       <article class="case-panel project-entry" id="case-mina">
         <figure class="device" aria-hidden="true">
@@ -503,7 +501,7 @@
           <h3 class="display-title">Kapan perlu token?</h3>
         </div>
         <div>
-          <p>Studi kasus dan demo AURA terbuka untuk semua orang. Masuk dengan email untuk melihat proyek dan sisa kuota di <a href="/klien">Proyek Saya</a>.</p>
+          <p>Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, buka laporan tiap proyek di <a href="/klien">Proyek Saya</a> untuk membaca hasil uji, mengikuti alur sistemnya dan mencoba demo inventaris.</p>
           <p>Pelanggan membuat token untuk bagian privat di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Izin membaca dan memakai ulang kode mengikuti paket Anda.</p>
           <div class="access-links">
             <a class="text-link" href="/docs#menggunakan-token">Gunakan token</a>
@@ -511,24 +509,8 @@
           </div>
         </div>
       </div>
-      <section class="metrik-bagian" aria-label="Hasil uji" hidden>
-        <h3>Hasil uji dan sumber</h3>
-        <div id="metrikHost"></div>
-      </section>
-      <section class="diagram-bagian" aria-labelledby="judulDiagram" hidden>
-        <h3 id="judulDiagram">Arsitektur sistem</h3>
-        <p>Pilih langkah untuk melihat alur data dan pengamanannya.</p>
-        <div id="diagramHost"></div>
-      </section>
-      <section class="sandbox-bagian" aria-labelledby="judulSandbox" hidden>
-        <h3 id="judulSandbox">Coba sistem inventaris</h3>
-        <p>Jelajahi antarmuka Spareparts dengan data contoh. Perubahan tidak disimpan.</p>
-        <div id="sandboxHost"></div>
-      </section>
     </div>
-    <div id="eksperimenHost" hidden></div>
     <div id="spotlightHost" data-style="assets/css/spotlight.css"></div>
-    <div class="side-projects" id="sideProjects" role="region" aria-label="Proyek pendukung"></div>
   </section>
 
   <section class="section portfolio-services" id="cckxsk" aria-labelledby="services-title">
@@ -666,74 +648,6 @@
 <script type="module" src="assets/js/showcase.js"></script>
 <script type="module" src="assets/js/kontak.js"></script>
 <script type="module" src="assets/js/simpan.js"></script>
-<!-- Metrik terverifikasi: modul terpisah. Ia membaca dari data/metrik.js dan
-     tidak bergantung pada app.js — kegagalannya tidak boleh mengosongkan
-     halaman utama. -->
-<script type="module">
-  // ── METRIK / DIAGRAM / SANDBOX: HANYA SETELAH LOGIN ───────────────────────
-  // Modul-modul ini mengambil data dari backend dan merendernya. Untuk
-  // pengunjung anonim, modul TIDAK DIPANGGIL SAMA SEKALI — bukan dipanggil
-  // lalu hasilnya disembunyikan. Alasannya: kalau dipanggil, datanya tetap
-  // melintas di jaringan dan tetap bisa dibaca dari panel Network, walaupun
-  // tidak terlihat di layar.
-  //
-  // Statusnya dibaca dari /api/akses yang sama dengan yang dipakai app.js,
-  // jadi tidak ada dua sumber kebenaran.
-  import { ambilAkses } from '/assets/js/akses.js';
-  const akses = await ambilAkses();
-
-  // Unduh gaya modul privat bersamaan dengan kode yang memakainya.
-  function muatGaya(href) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    document.head.append(link);
-  }
-
-  if (akses?.masuk) {
-    muatGaya('/assets/css/metrik.css');
-    muatGaya('/assets/css/diagram.css');
-    muatGaya('/assets/css/sandbox.css');
-    const { pasangMetrik } = await import('/assets/js/metrik-view.js');
-    pasangMetrik('metrikHost');
-
-    const { pasangDiagram } = await import('/assets/js/diagram-view.js');
-    pasangDiagram('diagramHost');
-
-    const { pasangSandbox } = await import('/assets/js/sandbox-view.js');
-    pasangSandbox('sandboxHost');
-  }
-
-
-  // ── EKSPERIMEN 3D: HANYA UNTUK OWNER ──────────────────────────────────────
-  // Markup seksi TIDAK ada di HTML ini (lihat #eksperimenHost). Server yang
-  // memutuskan: 401/403 → tidak ada yang dirender, dan pengunjung biasa tidak
-  // pernah tahu seksi ini ada. Gagal jaringan juga gagal-diam — eksperimen
-  // bukan konten yang boleh merusak halaman kalau backend sedang mati.
-  try {
-    const res = await fetch('/api/eksperimen', {
-      credentials: 'include',
-      headers: { accept: 'application/json' },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const host = document.getElementById('eksperimenHost');
-      if (host && data?.ok && data.konten) {
-        muatGaya('/assets/css/orb-3d.css');
-        host.innerHTML = data.konten;
-        host.hidden = false;
-        // Wadah render dicari dari markup yang BARU disuntik, bukan nama
-        // tetap: id-nya bagian dari konten server, bukan kontrak di sini.
-        const kanvas = host.querySelector('[id^="lab3d"]');
-        if (kanvas) {
-          const { pasangLab3d } = await import('/assets/js/orb-3d.js');
-          pasangLab3d(kanvas.id);
-        }
-      }
-    }
-  } catch { /* diam: bukan konten wajib */ }
-</script>
-
 <!-- Gerbang verifikasi: setiap halaman memeriksa clearance (30 menit).
      Kalau belum ada, overlay Cloudflare-style muncul sebelum konten. -->
 <script>

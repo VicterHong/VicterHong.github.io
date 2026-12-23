@@ -281,7 +281,6 @@ body.portfolio {
   .computer-bar { width: calc(100% - 10px); gap: 8px; }
 }
 .portfolio .display-title { letter-spacing: -.045em; }
-.portfolio .hero-stats { flex-wrap: wrap; row-gap: 15px; }
 .portfolio .hero-lede { margin: 0; line-height: 1.6; font-size: var(--reading); text-wrap: pretty; }
 .aura-art { display: block; }
 .aura-art img { display: block; width: 100%; height: auto; }

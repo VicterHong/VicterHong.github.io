@@ -103,9 +103,6 @@
 /* ── ANGKA TABULAR (Stripe) ────────────────────────────────────────────────────
    Statistik dan metrik memakai angka lebar-tetap supaya kolom angka tidak
    bergoyang saat nilainya berubah (mis. saat counter beranimasi). */
-.hero-stats dd,
-.project-metrics dd,
-[data-count],
 .tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;

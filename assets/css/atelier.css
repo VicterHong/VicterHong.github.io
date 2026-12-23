@@ -164,8 +164,6 @@ body { font-family: var(--sans); }
   .portfolio-header .nav-signin span:not(.type-reel) { display: none; }
 }
 
-.portfolio .hero-stats dt { text-transform: none; letter-spacing: 0; }
-.portfolio .hero-stats dd { font-family: inherit; font-variant-numeric: tabular-nums; }
 
 :is(.portfolio .hero, .portfolio-header) :focus-visible {
   outline: 2px solid var(--accent);

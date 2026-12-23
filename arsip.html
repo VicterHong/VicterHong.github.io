@@ -3,20 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arsip Latihan | VIVASTIC</title>
-<meta name="description" content="Proyek latihan dasar: perulangan, struktur data, dan aplikasi absensi. Dipisahkan dari proyek produksi supaya jelas mana yang dipakai sungguhan.">
+<title>Arsip proyek | VIVASTIC</title>
+<meta name="description" content="Pemantauan jaringan, sistem keuangan perusahaan dan latihan awal, di luar proyek utama VIVASTIC.">
 <meta name="author" content="VIVASTIC">
 <meta name="theme-color" content="#f3f0e9">
 <link rel="canonical" href="https://portfolio-victer.pages.dev/arsip">
 
-<!-- ── TIDAK DIINDEKS ──────────────────────────────────────────────────────────
-     Halaman ini sengaja tidak muncul di hasil pencarian.
-
-     Alasannya bukan karena isinya buruk, tapi karena tujuannya berbeda:
-     halaman ini untuk yang SUDAH tertarik dan ingin melihat riwayat belajar.
-     Pengunjung yang mencari lewat mesin pencari sebaiknya mendarat di proyek
-     produksi dulu, bukan di latihan dasar.
-     ─────────────────────────────────────────────────────────────────────────── -->
+<!-- Tidak diindeks: pengunjung dari mesin pencari sebaiknya mendarat di proyek utama. -->
 <meta name="robots" content="noindex, follow">
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -78,8 +71,8 @@
 <main id="konten-utama" class="paper archive" tabindex="-1">
   <header class="paper-head">
     <div class="paper-title">
-      <h1>Buku <em>latihan</em></h1>
-      <p>Tiga latihan yang saya buat sebelum mengerjakan sistem untuk dipakai sehari-hari. Ketiganya tidak berjalan di produksi.</p>
+      <h1>Arsip <em>proyek</em></h1>
+      <p>Pekerjaan di luar proyek utama, dan latihan yang saya buat sebelum mengerjakan sistem untuk dipakai sehari-hari.</p>
       <nav aria-label="Bacaan terkait">
         <a href="/home#utqvwf">Proyek pilihan</a>
         <a href="/docs">Panduan</a>
@@ -87,12 +80,20 @@
     </div>
   </header>
 
-  <!-- Diisi arsip.js dari proyekLatihan di data/projects.js supaya nama, uraian
-       dan tautan repo hanya punya satu sumber. -->
-  <div class="archive-list" id="arsipDaftar"></div>
-  <noscript><p class="archive-note">Daftar latihan memerlukan JavaScript. Studi kasus proyek yang dipakai tersedia di <a href="/home#utqvwf">beranda</a>.</p></noscript>
+  <!-- Kedua daftar diisi arsip.js dari data/projects.js supaya nama, uraian dan
+       tautan repo hanya punya satu sumber. -->
+  <section aria-labelledby="arsipProyek">
+    <h2 class="archive-group" id="arsipProyek">Proyek pendukung</h2>
+    <div id="arsipPendukung"></div>
+  </section>
+  <section aria-labelledby="arsipLatihan">
+    <h2 class="archive-group" id="arsipLatihan">Latihan</h2>
+    <p class="archive-lead">Tiga latihan ini tidak berjalan di produksi. Saya menyimpannya supaya Anda bisa melihat dari mana saya mulai.</p>
+    <div id="arsipDaftar"></div>
+  </section>
+  <noscript><p class="archive-note">Daftar arsip memerlukan JavaScript. Studi kasus proyek yang dipakai tersedia di <a href="/home#utqvwf">beranda</a>.</p></noscript>
 
-  <p class="archive-note">Saya menyimpannya supaya Anda bisa melihat dari mana saya mulai. Untuk menilai sistem yang benar-benar dipakai, baca studi kasus <a href="/s/e7kz4swubfvg/">MINA</a> atau <a href="/s/zsvjp554dkt4/">Spareparts Inventory</a>.</p>
+  <p class="archive-note">Untuk menilai proyek utama saya, baca studi kasus <a href="/s/e7kz4swubfvg/">MINA</a> atau <a href="/s/zsvjp554dkt4/">Spareparts Inventory</a>.</p>
 </main>
 
 <footer class="site-footer">

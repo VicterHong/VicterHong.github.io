@@ -94,11 +94,6 @@
 .case-story { padding-top: 18px; }
 .case-story p { margin: 0 0 14px; }
 .portfolio .case-stack { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
-.portfolio .project-copy .project-metrics { gap: 12px clamp(24px, 3vw, 52px); margin: 24px 0 0; }
-.portfolio .project-metrics dd { font: 400 clamp(1.9rem, 2.6vw, 2.9rem)/1 var(--display); color: inherit; letter-spacing: -.02em; }
-.portfolio .project-metrics dt { margin-top: 6px; color: var(--text-dim); font: 500 .9375rem/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
-.portfolio .project-highlights { margin-top: 18px; }
-.portfolio .project-highlights .highlight { padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
 
 /* Perangkat lebih besar dari kolomnya dan boleh terpotong tepi poster. */
 .portfolio .device { width: 128%; max-width: none; margin-inline-start: -2%; pointer-events: none; }

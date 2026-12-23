@@ -150,35 +150,15 @@ for (const p of uploadedProjects) {
 }
 
 /**
- * Proyek pendukung — disebut singkat, tanpa halaman detail.
- *
- * Semuanya sudah melewati tahap latihan: Monitoring dan EFMS Fintech dipakai
- * sungguhan. Proyek yang masih berupa latihan ada di `proyekLatihan`.
+ * Proyek di luar empat proyek utama. Keduanya hanya tampil di /arsip supaya
+ * beranda berisi karya yang ditawarkan. Repo keduanya privat, jadi tanpa tautan.
  */
 export const sideProjects = [
   { name: 'Monitoring', description: 'Pemantauan bandwidth yang mengalirkan statistik jaringan ke Firebase.', stack: ['Python'] },
-  // Repo privat — tanpa tautan. Kartu dirender sebagai <div>, bukan <a>,
-  // supaya tidak ada tautan yang mendarat di 404 (lihat renderSideProjects).
   { name: 'EFMS Fintech', description: 'Sistem manajemen keuangan perusahaan. Kode privat.', stack: ['TypeScript'] },
 ];
 
-/**
- * Proyek latihan — TIDAK ditampilkan di halaman utama.
- *
- * ── KENAPA DIPISAH DARI sideProjects ────────────────────────────────────────
- * Halaman utama sekarang menampilkan tiga sistem kelas produksi (MINA,
- * Spareparts, WhatsApp Assistant). Mencampur proyek latihan di sebelahnya
- * membuat pengunjung harus memilah sendiri mana yang serius — dan yang
- * pertama terlihat justru yang paling sederhana.
- *
- * ── KENAPA TIDAK DIHAPUS ────────────────────────────────────────────────────
- * Menghapusnya berarti menyembunyikan jejak belajar. Untuk rekruter teknis,
- * riwayat belajar itu bernilai — ia menunjukkan seseorang benar-benar
- * mengerjakan dasarnya, bukan melompat langsung ke framework.
- *
- * Jadi: dipindah, bukan dihapus. Ada di halaman Arsip, dengan catatan jujur
- * bahwa ini latihan — bukan sistem produksi.
- */
+/** Latihan dari masa belajar. Tampil di /arsip, terpisah dari proyek pendukung. */
 export const proyekLatihan = [
   {
     name: 'Daftar Hadir',
@@ -196,20 +176,3 @@ export const proyekLatihan = [
     stack: ['JavaScript'],
   },
 ];
-
-/**
- * Angka ringkas untuk bagian pembuka. Dihitung dari data di atas — bukan diketik manual.
- */
-export function stats() {
-  const all = [...projects, ...sideProjects];
-  const testTotal = projects
-    .flatMap((p) => p.metrics)
-    .filter((m) => m.label.includes('tes'))
-    .reduce((sum, m) => sum + Number(m.value.replace(/\./g, '')), 0);
-  return {
-    projects: all.length,
-    featured: projects.filter((p) => p.featured).length,
-    tests: testTotal,
-    stacks: new Set(all.flatMap((p) => p.stack)).size,
-  };
-}

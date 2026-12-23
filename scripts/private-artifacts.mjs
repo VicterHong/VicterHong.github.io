@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 
 export function auditPrivateArtifacts(root) {
   const violations = [];
-  const forbiddenFiles = new Set(['presentation.json', 'project-details.seed.json', 'preview-email.html', 'demo-how-it-works.html', 'demo-animasi-blackray.html']);
+  const forbiddenFiles = new Set(['presentation.json', 'laporan.json', 'evidence.json', 'project-details.seed.json', 'preview-email.html', 'demo-how-it-works.html', 'demo-animasi-blackray.html']);
   // ── PENANDA HARUS UNIK PADA KONTEN PRIVAT ─────────────────────────────────
   // Versi pertama memakai "Token bearer + HMAC-SHA256 di setiap permintaan",
   // yang juga merupakan kalimat RINGKASAN PUBLIK di s/halaman proyek (sudah
@@ -15,8 +15,7 @@ export function auditPrivateArtifacts(root) {
   const markers = [
     '5.042',
     'Tidak ada eksekusi shell bebas',
-    'const contohParts = [',
-    'export const metrikProyek = {',
+    'BRG-1001',
   ];
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

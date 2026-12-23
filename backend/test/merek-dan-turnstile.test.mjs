@@ -93,7 +93,7 @@ test('setiap halaman publik & privat menampilkan logo VIVASTIC', () => {
   // situs yang benar, dan keraguan itu paling merugikan di halaman yang
   // menampilkan data pribadi atau pesan error.
   const halaman = [
-    'home.html', 'pricing.html', 'docs.html', 'keamanan.html', 'klien.html',
+    'home.html', 'pricing.html', 'docs.html', 'keamanan.html', 'klien.html', 'laporan.html',
     'pesanan.html', 'privasi.html', 'syarat.html', 'lisensi.html', 'arsip.html', 'changelog.html',
     'sign-in.html', 'sign-up.html', 'lupa-sandi.html', 'reset-sandi.html', '404.html',
   ];
@@ -109,7 +109,7 @@ test('setiap halaman publik & privat menampilkan logo VIVASTIC', () => {
 });
 
 test('logo di halaman privat & error memakai SVG inline, bukan gambar eksternal', () => {
-  for (const [nama, kelas] of [['klien.html', 'klien-merek-mark'], ['404.html', 'err-merek-mark']]) {
+  for (const [nama, kelas] of [['klien.html', 'klien-merek-mark'], ['laporan.html', 'klien-merek-mark'], ['404.html', 'err-merek-mark']]) {
     const isi = baca(`../../${nama}`);
 
     // Cari kemunculan class di MARKUP (class="..."), bukan di blok <style>.
