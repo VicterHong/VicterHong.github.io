@@ -27,7 +27,6 @@ import { resolve, dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { transformSync } from 'esbuild';
-import { privateModule } from './private-modules.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -219,8 +218,7 @@ function tulisUlangImportJs(isi) {
 const hasilJs = [];
 for (const src of jsFiles) {
   const relative = src.slice(jsDir.length + 1).replace(/\\/g, '/');
-  const adapter = privateModule(relative);
-  const isi = adapter === null ? readFileSync(src) : Buffer.from(adapter);
+  const isi = readFileSync(src);
   totalJsAsli += isi.length;
 
   let hasil;

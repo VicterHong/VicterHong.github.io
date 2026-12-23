@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan proyek | VIVASTIC</title>
+<meta name="description" content="Hasil uji, alur sistem dan batas proyek yang terbuka untuk akun Anda.">
+<!-- Halaman privat: tidak diindeks, dan tidak masuk sitemap. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f5ee">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/logo.css">
+
+<link rel="stylesheet" href="assets/css/cf-gate.css">
+<link rel="stylesheet" href="assets/css/skip-link.css">
+<script>
+  // Anti-FOUC: sembunyikan konten sampai gate memutuskan.
+  // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
+  // tampil — pengunjung tidak pernah terjebak di layar kosong.
+  try {
+    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+      document.documentElement.classList.add('cf-gating');
+      setTimeout(function () {
+        document.documentElement.classList.remove('cf-gating');
+      }, 8000);
+    }
+  } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
+</script>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/controls.css">
+<link rel="stylesheet" href="/assets/css/session.css">
+<link rel="stylesheet" href="/assets/css/klien.css">
+<link rel="stylesheet" href="/assets/css/laporan.css">
+</head>
+<body class="public-page">
+<a class="skip-link" href="#konten-utama">Lompat ke konten</a>
+<div class="session-page session-sheet library laporan">
+  <header class="library-head">
+    <a class="klien-merek" href="/home" aria-label="Beranda VIVASTIC">
+      <span class="klien-merek-mark" aria-hidden="true">
+        <svg viewBox="0 0 128 128" width="30" height="30" focusable="false" aria-hidden="true">
+          <path d="M64 92 30 40h18l16 27 16-27h18L64 92Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="klien-merek-teks">VIVASTIC</span>
+    </a>
+
+    <nav aria-label="Akun">
+      <a class="ink-link" href="/klien">Proyek saya</a>
+      <a class="ink-link" href="/keamanan">Profil saya</a>
+    </nav>
+  </header>
+  <main id="konten-utama" tabindex="-1">
+    <h1 id="laporanJudul" tabindex="-1">Laporan proyek</h1>
+    <p id="laporanStatus" role="status">Memuat laporan…</p>
+    <a class="ink-link" id="laporanLanjut" href="/klien" hidden>Kembali ke Proyek saya</a>
+    <noscript>Aktifkan JavaScript untuk membuka laporan proyek.</noscript>
+    <div id="laporanIsi" hidden></div>
+  </main>
+</div>
+
+<!-- Gerbang verifikasi: halaman privat pun melewatinya. -->
+<script>
+  window.CF_GATE_CONFIG = {
+    siteKey: '0x4AAAAAAFMyWUdxNriDmfym',
+    verifyEndpoint: '/api/verify-turnstile'
+  };
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/assets/js/cf-gate-i18n.js"></script>
+<script src="/assets/js/cf-gate.js"></script>
+
+<script type="module" src="/assets/js/laporan.js"></script>
+<script src="/assets/js/footer.js" defer></script>
+</body>
+</html>

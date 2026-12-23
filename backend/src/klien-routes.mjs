@@ -35,10 +35,7 @@ import { cariPengguna } from './users.mjs';
 import { bolehMasuk, ringkasanPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { config } from './config.mjs';
 import { projectDetails } from './project-details.mjs';
-import {
-  metrikProyek, catatanMetrik, alurProyek, jenisLangkah,
-  sandboxData,
-} from './evidence.mjs';
+import { laporanProyek } from './laporan.mjs';
 
 /**
  * Nama cookie sesi. Sama dengan yang dipakai auth-routes.mjs.
@@ -136,6 +133,7 @@ function proyekPublik() {
     subtitle: p.subtitle || '',
     summary: p.summary || '',
     stack: Array.isArray(p.stack) ? p.stack : [],
+    kode: p.kode,
     metrics: projectDetails(p.slug)?.metrics ?? [],
   }));
 }
@@ -249,6 +247,8 @@ const ruteMetrikProyek = {
       nama: proyek.name,
       metrik: detail.metrics,
       highlights: detail.highlights,
+      laporan: laporanProyek(slug),
+      kode: proyek.kode ?? null,
       // Ditandai supaya halaman bisa menampilkan "ini pratinjau gratis" saat
       // dibuka lewat trial — pengguna perlu tahu kenapa dia bisa melihat ini.
       lewat: hasil.alasan,
@@ -606,21 +606,6 @@ export function ruteKlien() {
     ruteKirimanSaya,
     ruteKirimKomunitas,
     ruteHapusKiriman,
-    {
-      method: 'GET', pattern: '/api/klien/evidence',
-      handler: wajibMasuk(async (_req, res, _params, _url, pengguna) => {
-        const access = keadaanMetrik(pengguna.id);
-        const owner = config.ownerEmails.includes(pengguna.email.trim().toLowerCase());
-        const allowed = new Set(access.berbayar || owner ? listProjects().map(p => p.slug) : access.proyek);
-        const filter = source => Object.fromEntries(Object.entries(source).filter(([slug]) => allowed.has(slug)));
-        const sandbox = sandboxData();
-        return sendJson(res, 200, { ok: true,
-          metrikProyek: filter(metrikProyek()), alurProyek: filter(alurProyek()),
-          catatanMetrik: catatanMetrik(), jenisLangkah: jenisLangkah(),
-          sandbox: allowed.has('spareparts') ? { parts: sandbox.parts, movements: sandbox.movements } : null,
-        });
-      }),
-    },
     ruteRingkasan,
     ruteDaftarProyek,
     ruteMetrikProyek,

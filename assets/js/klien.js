@@ -10,16 +10,15 @@ const list = $('#klienDaftar');
 const note = $('#klienStatus');
 const retry = $('#klienUlang');
 const projectsURL = '/api/klien/proyek';
+const reportURL = slug => '/laporan?proyek=' + encodeURIComponent(slug);
 const covers = new Map(editions.map(edition => [edition.id, edition]));
 const readable = new Set(['terbuka', 'sudah-dibuka']);
 let projects = [];
 let view = 'list';
 let index = 0;
-let openSlug = null;
 let busy = false;
 let stale = false;
 let restricted = false;
-const details = new Map();
 
 function make(tag, className, text) {
   const item = document.createElement(tag);
@@ -69,15 +68,15 @@ function plan(account) {
   $('#klienPaket').dataset.edition = account.paket;
   $('#klienPaket').hidden = false;
   $('#klienStudio').hidden = account.paket !== 'enterprise';
-  let caption = 'Metrik semua proyek terbuka.';
+  let caption = 'Laporan semua proyek terbuka.';
   if (!account.berbayar) {
     caption = meter.sisa > 0
-      ? 'Anda masih bisa membuka metrik ' + meter.sisa + ' proyek. Membaca ulang tidak mengurangi kuota.'
-      : 'Kuota gratis habis. Metrik yang sudah dibuka tetap bisa dibaca.';
+      ? 'Anda masih bisa membuka laporan ' + meter.sisa + ' proyek. Membaca ulang tidak mengurangi kuota.'
+      : 'Kuota gratis habis. Laporan yang sudah dibuka tetap bisa dibaca.';
   } else if (Number.isInteger(meter.sisa) && Number.isInteger(meter.total)) {
     caption += ' Sisa token bulan ini: ' + meter.sisa + ' dari ' + meter.total + '.';
   }
-  if (restricted) caption = account.berbayar ? 'Metrik semua proyek terbuka.' : 'Kuota tersimpan selama pembatasan.';
+  if (restricted) caption = account.berbayar ? 'Laporan semua proyek terbuka.' : 'Kuota tersimpan selama pembatasan.';
   $('#klienPaketInfo').textContent = caption;
 }
 
@@ -98,22 +97,6 @@ function artwork(position) {
   return box;
 }
 
-function report(data) {
-  const section = make('div', 'library-report');
-  const scores = make('dl');
-  for (const metric of data.metrik) {
-    const row = make('div');
-    row.append(make('dt', '', metric.label), make('dd', '', metric.value));
-    scores.append(row);
-  }
-  if (scores.childElementCount) section.append(scores);
-  for (const point of data.highlights || []) {
-    section.append(make('h3', '', point.title), make('p', '', point.detail));
-  }
-  if (!section.childElementCount) section.append(make('p', '', 'Belum ada hasil uji untuk ditampilkan.'));
-  return section;
-}
-
 function entry(project, position) {
   const item = make('li', 'library-item');
   item.dataset.slug = project.slug;
@@ -126,36 +109,31 @@ function entry(project, position) {
   const actions = make('div', 'library-action');
   const unlocked = readable.has(project.status);
   const unlock = project.status === 'terkunci-bisa-buka';
-  const expanded = project.slug === openSlug && details.has(openSlug) && unlocked;
-  const target = 'detail-' + project.slug;
   if (restricted && !unlocked) {
     actions.append(make('p', 'paper-note', 'Akses dibatasi'));
-  } else if (unlocked || unlock) {
+  } else if (unlocked) {
+    const link = make('a', 'ink-fill');
+    link.href = reportURL(project.slug);
+    setControlLabel(link, 'Buka laporan');
+    link.setAttribute('aria-label', 'Buka laporan ' + project.nama);
+    actions.append(link);
+  } else if (unlock) {
     const button = make('button', 'ink-fill');
     button.type = 'button';
-    button.setAttribute('aria-expanded', String(expanded));
-    button.setAttribute('aria-controls', target);
-    const label = expanded ? 'Tutup metrik' : unlock ? 'Buka metrik' : 'Lihat metrik';
-    setControlLabel(button, label);
-    button.setAttribute('aria-label', label + ' ' + project.nama);
-    if (busy || (stale && unlock)) button.setAttribute('aria-disabled', 'true');
-    if (unlock) {
-      const cost = make('p', 'paper-note', 'Memakai satu kuota');
-      cost.id = 'cost-' + project.slug;
-      button.setAttribute('aria-describedby', cost.id);
-      actions.append(cost);
-    }
-    button.addEventListener('click', () => inspect(project));
-    actions.append(button);
+    setControlLabel(button, 'Buka laporan');
+    button.setAttribute('aria-label', 'Buka laporan ' + project.nama);
+    if (busy || stale) button.setAttribute('aria-disabled', 'true');
+    const cost = make('p', 'paper-note', 'Memakai satu kuota');
+    cost.id = 'cost-' + project.slug;
+    button.setAttribute('aria-describedby', cost.id);
+    button.addEventListener('click', () => unlockReport(project));
+    actions.append(cost, button);
   } else {
     const link = make('a', 'ink-link', 'Lihat paket');
     link.href = '/pricing';
     actions.append(link);
   }
-  const panel = expanded ? report(details.get(project.slug)) : make('div');
-  panel.id = target;
-  panel.hidden = !expanded;
-  item.append(artwork(position), copy, actions, panel);
+  item.append(artwork(position), copy, actions);
   return item;
 }
 
@@ -200,10 +178,6 @@ async function updateCatalogue() {
   plan(account);
   projects = next;
   index = Math.max(0, projects.findIndex(p => p.slug === previous));
-  for (const slug of details.keys()) {
-    if (!projects.some(p => p.slug === slug && readable.has(p.status))) details.delete(slug);
-  }
-  if (!details.has(openSlug)) openSlug = null;
   stale = false;
   const focus = document.activeElement === retry;
   retry.hidden = true;
@@ -233,41 +207,19 @@ async function reload() {
   }
 }
 
-async function inspect(project) {
-  const { slug, status } = project;
-  const unlock = status === 'terkunci-bisa-buka';
-  if (busy || (unlock ? stale || restricted : !readable.has(status))) return;
-  index = projects.indexOf(project);
-  if (openSlug === slug || details.has(slug)) {
-    openSlug = openSlug === slug ? null : slug;
-    render();
-    announce();
-    return;
-  }
+/** Kuota hanya terpakai di sini. Membuka laporan yang sudah terbuka memakai tautan biasa. */
+async function unlockReport({ slug, nama }) {
+  if (busy || stale || restricted) return;
   pending(true);
-  if (!stale) note.textContent = 'Memuat metrik ' + project.nama + '…';
+  note.textContent = 'Membuka laporan ' + nama + '…';
   try {
-    // Changing views and rereading an open project must never spend quota.
-    const result = await request(projectsURL + '/' + encodeURIComponent(slug) + '/metrik', unlock);
-    if (result.slug !== slug || !Array.isArray(result.metrik) ||
-      (result.highlights && !Array.isArray(result.highlights))) throw Error();
-    details.set(slug, result);
-    openSlug = slug;
-    if (unlock) {
-      project.status = 'sudah-dibuka';
-      await updateCatalogue();
-    }
+    await request(projectsURL + '/' + encodeURIComponent(slug) + '/metrik', true);
+    location.assign(reportURL(slug));
   } catch {
-    if (unlock) {
-      $('#klienPaketInfo').textContent = 'Sisa kuota belum terkonfirmasi.';
-      failed('Periksa kembali status akses sebelum membuka proyek lain.');
-    } else if (!stale) {
-      note.textContent = 'Metrik belum bisa dimuat. Coba lagi dari judul proyek.';
-    }
-  } finally {
+    $('#klienPaketInfo').textContent = 'Sisa kuota belum terkonfirmasi.';
+    failed('Periksa kembali status akses sebelum membuka proyek lain.');
     pending(false);
     render();
-    if (details.has(slug)) announce();
   }
 }
 

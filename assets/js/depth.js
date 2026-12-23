@@ -87,7 +87,7 @@ export function initScrollStand(selector = '.project, .principle, .service-card'
 // Kartu miring mengikuti kursor; isi kartu bergeser di Z berbeda.
 // Sudut lebih besar dari astra.initTilt (1.2°) karena di sini tujuannya
 // memang terasa 3D — tapi tetap dibatasi supaya teks tidak sulit dibaca.
-export function initDepthTilt(selector = '.project-card-inner, .side-project, .terminal') {
+export function initDepthTilt(selector = '.project-card-inner, .terminal') {
   if (prefersReduced() || isTouch()) return;
 
   for (const card of document.querySelectorAll(selector)) {

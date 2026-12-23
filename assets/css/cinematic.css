@@ -154,11 +154,6 @@
   justify-content: space-between;
   margin-top: 12px;
 }
-.project-copy .project-metrics { margin: 0 0 24px; }
-.project-copy .project-metrics dd { order: -1; }
-.project-copy .highlight h4 { margin: 0 0 4px; }
-.project-copy .project-highlights { grid-template-columns: 1fr; }
-
 .project-access { border-top: 1px solid var(--line); scroll-margin-top: 80px; }
 .access-intro, .portfolio .principles {
   display: grid;
@@ -186,37 +181,6 @@
   .access-intro, .portfolio .principles { grid-template-columns: minmax(0, 1fr); }
   .vision-intro .display-title { max-width: 16ch; }
 }
-.project-access > section { margin-top: 60px; }
-.project-access > section h3 { font-size: 1.6rem; letter-spacing: -.035em; }
-.project-access .gerbang-akses {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1fr auto;
-  column-gap: 30px;
-  padding: clamp(20px, 2vw, 36px) 0;
-  margin: 32px 0 0;
-  max-width: none;
-  background: none;
-  border: solid var(--line);
-  border-width: 1px 0;
-  border-radius: 0;
-}
-.gerbang-akses .gerbang-akses-teks { color: var(--text-dim); margin: 0; font-size: 1rem; }
-.gerbang-akses .gerbang-akses-judul { font-weight: 500; font-size: clamp(1.5rem, 2.3vw, 2.35rem); line-height: 1.2; }
-.gerbang-akses .gerbang-akses-aksi { grid-area: 1 / 2 / 3 / 3; }
-.gerbang-akses .btn { min-width: 144px; justify-content: center; }
-.portfolio .side-projects { gap: var(--column-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.portfolio .side-project {
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding: 20px 0 0;
-}
-.side-projects .side-project h3 { font-size: 1.4rem; font-weight: 500; letter-spacing: -.03em; }
-.side-projects .side-project p { font-size: 1rem; }
-.portfolio .side-project.is-nolink { transform: none; }
-
 .portfolio .portfolio-services { padding-top: 32px; }
 .text-link {
   color: var(--accent);
@@ -437,18 +401,13 @@
 @media (max-width: 680px) {
   .portfolio .chapter { font-size: .8125rem; margin-bottom: 14px; }
   .section .display-title { font-size: clamp(2.48rem, 11.2vw, 3.7rem); }
-  .profile-story,
-  .portfolio .side-projects,
-  .project-access .gerbang-akses { grid-template-columns: minmax(0, 1fr); }
+  .profile-story { grid-template-columns: minmax(0, 1fr); }
   .portfolio .profile-story { padding-top: 64px; }
   #aboutBody { margin-top: 24px; }
   .tool-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tech-item { font-size: clamp(.68rem, 2.9vw, .86rem); }
   .project-copy h3 { font-size: clamp(2.1rem, 9.7vw, 3rem); margin-bottom: 16px; }
   .project-copy .project-links { gap: 0 14px; }
-  .project-access .gerbang-akses { margin-top: 26px; padding: 22px 0; }
-  .gerbang-akses .gerbang-akses-aksi { grid-area: auto; margin-top: 20px; }
-  .portfolio .side-projects { margin-top: 32px; row-gap: 32px; }
   .portfolio .portfolio-services { padding-top: 10px; }
   .service-row { gap: 12px 14px; }
   .service-row h3 { font-size: clamp(1.2rem, 5.7vw, 1.65rem); }

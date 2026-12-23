@@ -57,12 +57,6 @@
 .library-copy p { margin-top: 12px; max-width: 48ch; }
 .library-action { display: grid; justify-items: end; gap: 8px; }
 .library-action .paper-note { font-size: .87rem; }
-.library-report { grid-column: 1 / -1; padding-block: 12px; }
-.library-report dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem,100%), 1fr)); gap: 16px; }
-.library-report dt { color: var(--soft); }
-.library-report dd { font: 400 2rem/1.2 var(--display); }
-.library-report h3 { font: 600 1.05rem/1.4 var(--sans); letter-spacing: 0; margin: 20px 0 4px; }
-.library-report p { max-width: 66ch; }
 #klienDaftar[data-tampilan=card] {
   display: grid; align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
@@ -110,10 +104,8 @@
   .library:not(.still) #klienTab button::before { transition: transform .32s var(--ease-studio); }
   .library:not(.still) #klienTab button { transition: color .25s; }
   .library:not(.still) [data-tampilan=pack] .library-art { animation: leaf-in .58s var(--ease-studio); }
-  .library:not(.still) .library-report { animation: report-in .42s var(--ease-studio); }
 }
 @keyframes leaf-in { from { transform: translateX(-8%) rotate(-6deg); } }
-@keyframes report-in { from { opacity: .25; transform: translateY(-8px); } }
 
 .library-limit {
   display: grid;

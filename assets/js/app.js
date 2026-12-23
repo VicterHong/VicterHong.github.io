@@ -1,5 +1,4 @@
-import { about, services, projects, sideProjects, stats } from './data/projects.js';
-import { initCountUp } from './count-up.js';
+import { about, services, projects } from './data/projects.js';
 import { initCollage } from './collage.js';
 import { initVitals } from './vitals.js';
 import { initExperiments } from './experiment.js';
@@ -10,7 +9,6 @@ import { createTechCard } from './tech-logos.js';
 import { initScrollSpy } from './scroll-spy.js';
 import { ambilManifest, susunGambar, pantauPerubahan, pasangGambar } from './media-loader.js';
 import { icon } from './icons.js';
-import { ambilAkses, bolehLihatAngka, bolehLihatDemo, ajakanUntuk } from './akses.js';
 import { createProjectCover } from './uploaded-cover.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -28,38 +26,6 @@ const el = (tag, attrs = {}, ...children) => {
   }
   return node;
 };
-
-// ── ANGKA RINGKAS ──────────────────────────────────────────────────────────────
-// Dihitung dari data proyek, jadi tidak bisa "basi" saat proyek baru ditambahkan.
-//
-// ── ANGKA INI BENEFIT LOGIN, BUKAN PAJANGAN PUBLIK ──────────────────────────
-function renderStats(akses) {
-  const host = $('#heroStats');
-  if (!host) return;
-  const boleh = Boolean(akses?.masuk);
-  if (!boleh) {
-    host.hidden = true;
-    return;
-  }
-  host.hidden = false;
-
-  const s = stats();
-  // Total tes dihitung server dari SEMUA proyek. Hitungan lokal hanya mencakup
-  // proyek yang sudah dibuka, jadi akun Free melihat 0. Jangan pernah tampilkan 0.
-  const tes = Number.isFinite(akses.totalTes) && akses.totalTes > 0 ? akses.totalTes : s.tests;
-  const entries = [
-    { label: 'proyek', value: String(s.projects) },
-    { label: 'tes otomatis', value: tes > 0 ? tes.toLocaleString('id-ID') : '—' },
-    { label: 'teknologi', value: String(s.stacks) },
-  ];
-  for (const entry of entries) {
-    const angka = /^\d[\d.]*$/.test(entry.value);
-    host.append(el('div', {},
-      el('dt', { text: entry.label }),
-      el('dd', angka ? { 'data-count': '', 'data-target': entry.value.replace(/\./g, ''), text: entry.value } : { text: entry.value }),
-    ));
-  }
-}
 
 // ── TENTANG ────────────────────────────────────────────────────────────────────
 function renderAbout() {
@@ -108,35 +74,12 @@ function addUploadedProject(p) {
 
 const daftar = (items) => new Intl.ListFormat('id', { type: 'conjunction' }).format(items);
 
-function renderProjects(akses) {
+function renderProjects() {
   for (const p of projects) {
     const card = document.getElementById('case-' + p.slug) ?? addUploadedProject(p);
     const inner = $('.project-copy', card);
-    const study = $('details', inner);
-    const lihatAngka = bolehLihatAngka(akses, p.slug);
     const links = $('.project-links', inner);
     if (p.stack?.length) (($('.case-story', inner)) ?? inner).append(el('p', { class: 'case-stack', text: 'Dibangun dengan ' + daftar(p.stack) + '.' }));
-
-    if (lihatAngka && p.highlights.length) {
-      const highlights = el('div', { class: 'project-highlights' });
-      for (const item of p.highlights) {
-        highlights.append(el('div', { class: 'highlight' },
-          el('h4', { text: item.title }),
-          el('p', { text: item.detail }),
-        ));
-      }
-      (study ?? inner).append(highlights);
-    }
-    if (lihatAngka && p.metrics.length) {
-      const metrics = el('dl', { class: 'project-metrics' });
-      for (const metric of p.metrics) {
-        metrics.append(el('div', {},
-          el('dt', { text: metric.label }),
-          el('dd', { text: metric.value }),
-        ));
-      }
-      inner.insertBefore(metrics, links);
-    }
 
     // Halaman proyek terbuka untuk semua orang. Isi bertoken tetap diminta di
     // sana, jadi kartu ini tidak perlu tautan masuk sendiri.
@@ -156,11 +99,10 @@ async function renderSpotlight(manifestPromise) {
   const host = $('#spotlightHost');
   if (!host) return;
 
-  const semuaProyek = [...projects, ...sideProjects];
   const manifest = await manifestPromise;
   if (!manifest && !projects.some(project => project.cover)) return;
-  const petaGambar = susunGambar(semuaProyek, manifest);
-  const items = semuaProyek.map(p => ({
+  const petaGambar = susunGambar(projects, manifest);
+  const items = projects.map(p => ({
     title: p.name,
     label: p.featured ? 'Proyek unggulan' : 'Proyek',
     meta: p.subtitle || p.description || p.summary?.slice(0, 70) || '',
@@ -174,7 +116,7 @@ async function renderSpotlight(manifestPromise) {
   const carousel = createSpotlightCarousel(items);
   host.append(carousel);
   pantauPerubahan((manifestBaru) => {
-    const petaBaru = susunGambar(semuaProyek, manifestBaru);
+    const petaBaru = susunGambar(projects, manifestBaru);
 
     // Setiap kartu dicocokkan lewat judul proyeknya (tersimpan di dataset).
     // Cocokkan lewat judul, bukan indeks: urutan kartu bisa berubah kalau
@@ -211,67 +153,6 @@ async function renderSpotlight(manifestPromise) {
   });
 
   return carousel;
-}
-
-function renderSideProjects() {
-  const host = $('#sideProjects');
-  for (const p of sideProjects) {
-    // ── KENAPA CARD JADI <a> ATAU <div> BERGANTUNG `p.repo` ─────────────────
-    // Sebagian proyek sampingan repo-nya privat (mis. EFMS Fintech). Kalau
-    // card-nya tetap <a href> ke repo privat, pengunjung mengklik dan mendarat
-    // di halaman 404 — pengalaman rusak yang tidak kelihatan dari kode, hanya
-    // ketahuan saat tautannya benar-benar dibuka.
-    //
-    // Jadi: repo ada → card jadi tautan. Repo tidak ada → card jadi <div>
-    // biasa, tanpa pointer dan tanpa cursor. Tidak ada tautan mati.
-    const adaRepo = Boolean(p.repo);
-    const card = adaRepo
-      ? el('a', { class: 'side-project', href: p.repo, target: '_blank', rel: 'noopener' })
-      : el('div', { class: 'side-project is-nolink' });
-
-    card.append(el('h3', { text: p.name }));
-    card.append(el('p', { text: p.description }));
-    card.append(el('p', { class: 'side-stack', text: daftar(p.stack) }));
-    host.append(card);
-  }
-}
-
-function pasangGerbangAkses(akses) {
-  const group = $('.project-access');
-  const sudahMasuk = bolehLihatDemo(akses);
-  let panelSudahDipasang = false;
-  for (const elHost of group.querySelectorAll('#metrikHost, #diagramHost, #sandboxHost')) {
-    elHost.closest('section').hidden = !sudahMasuk;
-    if (sudahMasuk) {
-      elHost.hidden = false;
-      continue;
-    }
-    elHost.replaceChildren();
-    elHost.hidden = true;
-    if (!panelSudahDipasang) {
-      group.append(buatPanelGerbang(ajakanUntuk(akses)));
-      panelSudahDipasang = true;
-    }
-  }
-}
-
-function buatPanelGerbang(ajakan) {
-  if (!ajakan) return el('div');
-
-  const panel = el('div', { id: 'infoAkses', class: 'gerbang-akses', role: 'note' });
-  panel.append(el('p', { class: 'gerbang-akses-judul', text: ajakan.judul }));
-  panel.append(el('p', { class: 'gerbang-akses-teks gerbang-akses-ringkas', text: ajakan.teks }));
-
-  // Satu tombol saja. Kalau `ajakan.aksi` null (mis. pengguna masih punya
-  // jatah), panel tetap tampil sebagai keterangan tanpa tindakan — itu benar:
-  // tidak ada yang perlu diklik untuk membuka proyek, cukup pilih kartunya.
-  if (ajakan.aksi && ajakan.href) {
-    const aksi = el('div', { class: 'gerbang-akses-aksi' });
-    aksi.append(el('a', { class: 'btn btn-primary', href: ajakan.href, text: ajakan.aksi }));
-    panel.append(aksi);
-  }
-
-  return panel;
 }
 
 function watchHeader() {
@@ -312,45 +193,23 @@ document.querySelectorAll('[data-icon]').forEach((el) => {
 
 renderAbout();
 renderServices();
-renderSideProjects();
+renderProjects();
 $('#year').textContent = String(new Date().getFullYear());
 watchHeader();
 initCinematic();
-// The banner changes the height of the record shelf. Access data can also
-// arrive after a deep link has already scrolled past the projects.
-function keepReadingPosition(update, restoring = false) {
+// The banner changes the height of the record shelf.
+function keepReadingPosition(update) {
   const work = $('.portfolio-work');
   const before = work?.getBoundingClientRect().bottom;
-  const savedY = window.scrollY;
   update();
   if (before <= 0) {
-    // History restores the offset for the completed page. Do not add the
-    // height of the projects a second time when that offset is already set.
-    const shift = restoring ? savedY - window.scrollY : work.getBoundingClientRect().bottom - before;
+    const shift = work.getBoundingClientRect().bottom - before;
     if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' });
   }
 }
 
 initCookieConsent(keepReadingPosition);
-const manifest = ambilManifest();
-const akses = await ambilAkses();
-for (const p of projects) {
-  const detail = akses.detailProyek?.[p.slug];
-  if (bolehLihatAngka(akses, p.slug) && detail) {
-    p.metrics = Array.isArray(detail.metrics) ? detail.metrics : [];
-    p.highlights = Array.isArray(detail.highlights) ? detail.highlights : [];
-  }
-}
-
-const navigation = performance.getEntriesByType('navigation')[0];
-keepReadingPosition(() => {
-  renderStats(akses);
-  renderProjects(akses);
-  pasangGerbangAkses(akses);
-}, navigation?.type === 'reload' || navigation?.type === 'back_forward');
-renderSpotlight(manifest);
-const accountStats = $('#heroStats');
-if (accountStats && !accountStats.hidden) initCountUp(accountStats);
+renderSpotlight(ambilManifest());
 
 let analyticsStarted = false;
 function startAnalytics() {

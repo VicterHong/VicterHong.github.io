@@ -1,0 +1,133 @@
+/* Laporan proyek. Kertas, tinta dan sampul dari session.css dan klien.css. */
+.laporan :is(p, dd, li) { text-wrap: pretty; }
+.laporan main > h1 { padding-top: clamp(32px, 5vw, 80px); }
+.laporan #laporanStatus:not(:empty) { margin-block: 20px 4px; max-width: 48ch; }
+.laporan h1:focus { outline: none; }
+.laporan-kepala {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 88px);
+  padding-block: clamp(28px, 4.4vw, 72px);
+}
+.laporan .laporan-kepala h1 { font-size: clamp(3.1rem, 6.6vw, 6.4rem); }
+.laporan-ringkas { margin-top: clamp(16px, 2vw, 28px); max-width: 36ch; font-size: clamp(1.1rem, 1.5vw, 1.36rem); line-height: 1.45; }
+.laporan-ringkas + .paper-note { margin-top: 14px; }
+.laporan-sampul { position: relative; justify-self: center; width: min(72%, 320px); aspect-ratio: 1; margin-inline-end: 22%; }
+.laporan-sampul:empty { display: none; }
+.laporan-sampul img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.laporan-sampul img:first-child { border-radius: 50%; transform: translateX(32%) scale(.97); }
+.laporan-sampul img:last-child { transform: rotate(-3deg); box-shadow: 0 2px 3px #25150b38, 1px 14px 20px -8px #25150b5c; }
+
+.laporan-bagian {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  gap: 20px clamp(28px, 5vw, 84px);
+  padding-block: clamp(32px, 4.4vw, 72px);
+  border-top: 1px solid var(--ink);
+}
+.laporan-bagian > div { min-width: 0; }
+.laporan .laporan-bagian > h2 { font-size: clamp(2.1rem, 3.1vw, 3rem); line-height: 1.04; }
+.laporan-pengantar { max-width: 56ch; margin-bottom: 28px; }
+
+.laporan-angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 32px clamp(24px, 3.4vw, 56px); }
+@media (min-width: 961px) {
+  .laporan-angka:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.laporan-angka > div { display: grid; grid-template-rows: auto auto 1fr; }
+/* Angka memakai huruf sans: angka 1 di huruf judul terbaca seperti huruf l. */
+.laporan-angka dd:not(.paper-note) { grid-row: 1; font: 500 clamp(2.3rem, 3.5vw, 3.4rem)/1.05 var(--sans); letter-spacing: -.045em; }
+.laporan-angka dt { grid-row: 2; margin-top: 8px; font-weight: 600; }
+.laporan-angka .paper-note { margin-top: 6px; max-width: 38ch; }
+
+.laporan-alur { list-style: none; margin: 0; padding: 0; }
+.laporan-alur > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 24px; border-top: 1px solid var(--rule); }
+.laporan-alur > li:first-child { border-top: 0; }
+.laporan-alur > li:first-child :is(h3, details:first-child summary) { padding-top: 0; }
+.laporan .laporan-alur h3 { padding-top: 18px; font: 550 1rem/1.5 var(--sans); letter-spacing: 0; color: var(--soft); }
+.laporan-alur details + details { border-top: 1px solid var(--rule); }
+.laporan-alur summary { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-block: 18px; cursor: pointer; list-style: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.laporan-alur summary::-webkit-details-marker { display: none; }
+.laporan-alur summary > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.laporan-alur strong { font-size: 1.12rem; font-weight: 600; }
+.laporan-buka { flex: none; color: var(--soft); font-size: .94rem; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.laporan-buka::before { content: 'Rincian'; }
+.laporan-alur [open] .laporan-buka::before { content: 'Tutup'; }
+.laporan-alur summary:hover .laporan-buka { color: var(--red); }
+.laporan-alur details > p { max-width: 60ch; padding-bottom: 20px; color: var(--soft); }
+
+.laporan-batas { list-style: none; padding: 0; }
+.laporan-batas li { max-width: 64ch; padding-block: 14px; border-top: 1px solid var(--rule); }
+.laporan-batas li:first-child { padding-top: 0; border-top: 0; }
+.laporan .library-help { border-top: 1px solid var(--ink); }
+
+/* Demo stok: baris daftar, bukan tabel, supaya tidak perlu digeser di ponsel. */
+.stok-total { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px 28px; padding-bottom: 24px; }
+.stok dt, .stok label { color: var(--soft); font-size: .94rem; }
+.stok-total dd { font: 500 clamp(1.5rem, 2.2vw, 2rem)/1.3 var(--sans); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.stok-alat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem); gap: 16px 28px; padding-bottom: 12px; }
+.stok :is(input, select) {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 1.0625rem/1.5 var(--sans);
+}
+.stok select {
+  padding-inline-end: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%231a1d18' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 4px center / 12px 8px no-repeat;
+}
+.laporan .stok :is(input, select):focus-visible { outline: none; box-shadow: 0 1px var(--ink); }
+.stok ::placeholder { color: #6b6c63; opacity: 1; font-weight: 400; }
+.laporan .stok [aria-invalid] { border-color: #913817; box-shadow: 0 1px #913817; }
+.stok-daftar { list-style: none; padding: 0; }
+.stok-daftar > li { border-bottom: 1px solid var(--rule); }
+.laporan .stok-baris { display: flex; justify-content: space-between; gap: 20px; width: 100%; padding-block: 14px; text-align: start; }
+.stok-baris > span { display: grid; }
+.stok-baris > span:last-child { flex: none; text-align: end; font-variant-numeric: tabular-nums; }
+.stok-baris strong { font-weight: 600; }
+.stok-baris:hover strong { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.laporan .stok-menipis, .laporan .stok-menipis .paper-note { color: var(--red); }
+.stok-rincian { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(24px, 4vw, 56px); padding-block: 8px 28px; }
+.stok-rincian dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid var(--rule); }
+.stok-rincian dd { font-weight: 550; text-align: end; font-variant-numeric: tabular-nums; }
+.stok-form { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 16px 20px; align-content: start; margin: 0; }
+.stok-form > :is(.stok-aksi, .paper-error) { grid-column: 1 / -1; }
+.stok-form .paper-error:empty { display: none; }
+.stok-aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.laporan .stok-tombol { justify-content: center; min-height: 48px; padding-inline: 12px; border: 1px solid var(--ink); border-radius: 3px; font-weight: 550; }
+.laporan .stok-tombol:active { background: var(--ink); color: var(--paper); }
+@media (hover: hover) {
+  .laporan .stok-tombol:hover { background: var(--ink); color: var(--paper); }
+}
+.stok-riwayat { grid-column: 1 / -1; }
+.laporan .stok-riwayat h3 { font: 600 1rem/1.5 var(--sans); letter-spacing: 0; }
+.stok-riwayat ul { list-style: none; padding: 0; }
+.stok-riwayat li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 2px 16px; padding-block: 8px; }
+.stok-kabar:not(:empty) { margin-top: 16px; font-weight: 550; }
+
+@media (max-width: 960px) {
+  .laporan-bagian { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .laporan-kepala { grid-template-columns: minmax(0, 1fr); padding-block: 24px 40px; }
+  .laporan-sampul { order: -1; justify-self: start; width: 45%; margin: 0; }
+  .laporan-alur > li, .laporan-alur > li:first-child { display: block; }
+  .laporan .laporan-alur h3 { padding-top: 16px; }
+  .laporan-alur > li > div > details:first-child summary { padding-top: 6px; }
+  .laporan-angka { gap: 28px; }
+  .stok-total { grid-template-columns: 1fr 1fr; }
+  .stok-total > div:first-child { grid-column: 1 / -1; }
+  .stok-alat, .stok-rincian { grid-template-columns: minmax(0, 1fr); }
+  .stok-riwayat li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stok-tombol { transition: background-color .2s, color .2s; }
+}

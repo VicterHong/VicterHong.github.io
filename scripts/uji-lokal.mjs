@@ -3,7 +3,7 @@
  * Server uji lokal: dist/ statis + /api/* diteruskan ke backend 8788.
  *
  * ── KENAPA PERLU ────────────────────────────────────────────────────────────
- * `python3 -m http.server` hanya menyajikan berkas; permintaan /api/akses
+ * `python3 -m http.server` hanya menyajikan berkas; permintaan ke backend
  * dijawab 404, sehingga halaman selalu jatuh ke status "belum masuk" dan
  * gating tidak bisa diuji untuk pengguna login. Skrip ini menambahkan satu
  * hal itu saja — tanpa build step, tanpa dependency.
