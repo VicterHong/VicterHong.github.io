@@ -1,5 +1,17 @@
 [
   {
+    "tanggal": "2026-12-23",
+    "judul": "Komputer di beranda bisa dinyalakan",
+    "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran.","aksi":"Nyalakan komputer","href":"/home#cahaya"},
+      {"jenis":"baru","topik":"Proyek","teks":"Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh."},
+      {"jenis":"baru","topik":"Proyek","teks":"Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya.","aksi":"Perangkat yang masuk","href":"/docs#sesi-aktif"},
+      {"jenis":"keamanan","topik":"Akun","teks":"Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta."}
+    ]
+  },
+  {
     "tanggal": "2026-12-22",
     "judul": "Setiap proyek punya halaman sendiri",
     "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
@@ -22,8 +34,6 @@
       {"jenis":"perbaikan","topik":"Pembayaran","teks":"Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa.","aksi":"Cek pesanan","href":"/pesanan"},
       {"jenis":"perbaikan","topik":"Pembayaran","teks":"Paket yang lebih rendah tidak bisa dibeli selama paket yang lebih tinggi masih berjalan, supaya Anda tidak kehilangan masa akses."},
       {"jenis":"perbaikan","topik":"Panduan","teks":"Kebijakan Privasi menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil.","aksi":"Kebijakan Privasi","href":"/privasi#data"},
-      {"jenis":"keamanan","topik":"Akun","teks":"Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya.","aksi":"Perangkat yang masuk","href":"/docs#sesi-aktif"},
-      {"jenis":"keamanan","topik":"Akun","teks":"Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta."},
       {"jenis":"keamanan","topik":"Pembayaran","teks":"Halaman status pesanan tidak lagi menampilkan alamat email pembeli."},
       {"jenis":"keamanan","topik":"Akun","teks":"Akses dari pembayaran yang dikembalikan berakhir bersama token yang dibuat dari kuotanya.","aksi":"Pengembalian dana","href":"/syarat#pengembalian"}
     ]

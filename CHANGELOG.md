@@ -4,6 +4,16 @@ Perubahan yang sudah dapat digunakan. Untuk detail teknis, lihat riwayat Git.
 
 [Panduan](https://portfolio-victer.pages.dev/docs) | [RSS](https://portfolio-victer.pages.dev/feed.xml)
 
+## 23 Desember 2026: Komputer di beranda bisa dinyalakan
+
+Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.
+
+- **Baru, Proyek.** Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran. [Nyalakan komputer](https://portfolio-victer.pages.dev/home#cahaya)
+- **Baru, Proyek.** Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh.
+- **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
+- **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
+- **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
+
 ## 22 Desember 2026: Setiap proyek punya halaman sendiri
 
 MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.
@@ -26,8 +36,6 @@ MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil se
 - **Perbaikan, Pembayaran.** Pesanan yang menunggu dicocokkan dengan Midtrans secara berkala. Pesanan yang tidak dibayar dalam 24 jam ditandai kedaluwarsa. [Cek pesanan](https://portfolio-victer.pages.dev/pesanan)
 - **Perbaikan, Pembayaran.** Paket yang lebih rendah tidak bisa dibeli selama paket yang lebih tinggi masih berjalan, supaya Anda tidak kehilangan masa akses.
 - **Perbaikan, Panduan.** Kebijakan Privasi menyebut data yang wajib diisi di formulir permintaan akses. Tabelnya terbaca utuh di layar kecil. [Kebijakan Privasi](https://portfolio-victer.pages.dev/privasi#data)
-- **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
-- **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
 - **Keamanan, Pembayaran.** Halaman status pesanan tidak lagi menampilkan alamat email pembeli.
 - **Keamanan, Akun.** Akses dari pembayaran yang dikembalikan berakhir bersama token yang dibuat dari kuotanya. [Pengembalian dana](https://portfolio-victer.pages.dev/syarat#pengembalian)
 
