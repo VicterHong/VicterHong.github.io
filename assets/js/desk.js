@@ -18,6 +18,7 @@ let index = 0;
 let drag;
 let swipe = false;
 const lens = { x: .6, y: .75, amplitude: 0 };
+const canEnter = () => canAnimate() && !!window.WebGL2RenderingContext;
 
 function renderEdition(next) {
   const previous = slides[index];
@@ -26,8 +27,14 @@ function renderEdition(next) {
   const demo = project.id === 'aura';
   gallery.dataset.project = project.id;
   title.textContent = project.icon;
-  art.href = name.href = destination(project.id);
-  art.setAttribute('aria-label', (demo ? 'Buka demo ' : 'Buka studi kasus ') + project.title);
+  // Klik komputer membawa pengunjung ke balik layarnya. Tanpa gerak, langsung ke studi kasus.
+  const enter = canEnter();
+  // Teksnya wilayah aria-live. Ubah hanya saat memang berbeda.
+  const caption = enter ? 'Nyalakan' : 'Buka';
+  if (name.textContent !== caption) name.textContent = caption;
+  art.href = name.href = enter ? '#cahaya' : destination(project.id);
+  art.setAttribute('aria-label', enter ? 'Nyalakan komputer dan masuk ke dunia ' + project.title
+    : (demo ? 'Buka demo ' : 'Buka studi kasus ') + project.title);
   name.setAttribute('aria-label', art.getAttribute('aria-label'));
   for (const [i, key] of Array.from(keys.children).entries()) {
     key.setAttribute('aria-pressed', i === index);
@@ -58,6 +65,7 @@ for (const [i, project] of slides.entries()) {
 }
 keys.hidden = false;
 watchEdition(renderEdition);
+motion.addEventListener('change', () => renderEdition(index));
 gallery.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();

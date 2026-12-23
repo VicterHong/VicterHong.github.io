@@ -162,7 +162,8 @@ document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href^="#"]');
   if (!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const zoom = link.matches('.desk-work, .computer-art, .computer-caption a');
-  const returning = link.matches('.footer-signature');
+  const leaving = link.matches('.cahaya-kembali');
+  const returning = leaving || link.matches('.footer-signature');
   if (!zoom && !returning && !link.matches('.pressing, .play-record, .aura-art, .orbit-ring a, a[href="#aura"]')) return;
   if (!canAnimate() || !document.getElementById(link.hash.slice(1))) return;
   endPass();
@@ -171,6 +172,11 @@ document.addEventListener('click', event => {
   pass.className = 'scene-pass';
   pass.setAttribute('aria-hidden', 'true');
   document.body.append(pass);
+  if (leaving) {
+    // Meja belum tergambar selama dunia cahaya terbuka. Pindah dulu, baru ukur kameranya.
+    event.preventDefault();
+    location.hash = link.hash;
+  }
   if (zoom || returning) walkthrough(pass, link, returning);
   else rift(pass);
 });

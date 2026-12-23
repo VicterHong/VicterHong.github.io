@@ -108,6 +108,7 @@
 <link rel="stylesheet" href="assets/css/collection.css">
 <link rel="stylesheet" href="assets/css/controls.css">
 <link rel="stylesheet" href="assets/css/posters.css">
+<link rel="stylesheet" href="assets/css/cahaya.css">
 <script type="module" src="/studio/assets/start.js"></script>
 <script>
   // Anti-FOUC: sembunyikan konten sampai gate memutuskan, supaya tidak ada
@@ -227,6 +228,76 @@
           </span>
         </figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- Dunia di balik layar komputer. Hanya tampil saat alamatnya #cahaya, sama seperti demo AURA.
+       Tanpa skrip atau WebGL, isinya terbaca sebagai daftar biasa. -->
+  <section class="cahaya" id="cahaya" tabindex="-1" aria-label="Di balik layar komputer Kael">
+    <div class="cahaya-layar">
+      <canvas aria-hidden="true" data-kucing="/assets/cahaya/kucing.dat" data-bulu="/assets/img/kucing-bulu.webp" data-aura="/assets/cahaya/aura.dat"></canvas>
+      <div class="cahaya-pita" aria-hidden="true">
+        <ul>
+          <li><img src="/assets/img/sleeve-mina.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/edition-standar.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/sleeve-spareparts.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/edition-profesional.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/sleeve-whatsapp-bot.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/edition-gratis.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/sleeve-aura.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/journal.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/edition-enterprise.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="/assets/img/mina-dawn.webp" width="800" height="800" loading="lazy" decoding="async" alt=""></li>
+        </ul>
+      </div>
+      <ul class="cahaya-teks">
+          <li>
+            <h2>Kucing ini menyalakan komputer.</h2>
+            <p>MINA menunggu perintah dari Telegram, lalu membangunkan komputer di rumah.</p>
+            <div class="cahaya-aksi">
+            <a href="#case-mina">Baca studi kasus MINA</a>
+            </div>
+          </li>
+          <li>
+            <h2>Setiap barang punya riwayat.</h2>
+            <p>Spareparts Inventory mencatat apa yang masuk, apa yang keluar, dan alasannya.</p>
+            <div class="cahaya-aksi">
+            <a href="#case-spareparts">Baca studi kasus Spareparts</a>
+            </div>
+          </li>
+          <li>
+            <h2>Pesan suara pun didengarkan.</h2>
+            <p>WhatsApp Family Assistant diam di grup sampai ada yang memanggilnya.</p>
+            <div class="cahaya-aksi">
+            <a href="#case-whatsapp-bot">Baca studi kasus WhatsApp</a>
+            </div>
+          </li>
+          <li>
+            <h2>Lihat isinya tanpa obeng.</h2>
+            <p>Di demo AURA X1, pengunjung membuka headphone cukup dengan menggulir.</p>
+            <div class="cahaya-aksi">
+            <a href="#aura">Buka demo AURA</a>
+            </div>
+          </li>
+          <li>
+            <h2>Sampulnya pun dibuat dengan kode.</h2>
+            <p>Sepuluh sampul ini digambar lewat kode render, bukan diambil dari bank foto.</p>
+            <div class="cahaya-aksi">
+            <a href="#utqvwf">Lihat semua proyek</a>
+            </div>
+          </li>
+          <li>
+            <h2>Sekarang giliran produk Anda.</h2>
+            <p>Ceritakan apa yang ingin dilihat pelanggan. Saya tinjau lingkupnya, lalu kirim penawaran.</p>
+            <div class="cahaya-aksi">
+            <a href="#89fk39" data-brief="Web 3D dan animasi">Ceritakan proyek Anda</a>
+            <a class="cahaya-kembali" href="#studio">Kembali ke meja</a>
+            </div>
+          </li>
+      </ul>
+      <p class="cahaya-muat" role="status" hidden>Menyalakan komputer</p>
+      <p class="cahaya-gulir" aria-hidden="true">Gulir perlahan</p>
+      <a class="cahaya-kembali cahaya-pojok" href="#studio">Kembali ke meja</a>
     </div>
   </section>
 
@@ -592,6 +663,7 @@
 <script type="module" src="assets/js/desk.js"></script>
 <script type="module" src="assets/js/collection.js"></script>
 <script type="module" src="assets/js/studio-motion.js"></script>
+<script type="module" src="assets/js/cahaya.js"></script>
 <script type="module" src="assets/js/showcase.js"></script>
 <script type="module" src="assets/js/kontak.js"></script>
 <!-- Metrik terverifikasi: modul terpisah. Ia membaca dari data/metrik.js dan

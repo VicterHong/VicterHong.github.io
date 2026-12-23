@@ -1,5 +1,15 @@
 [
   {
+    "tanggal": "2026-12-23",
+    "judul": "Komputer di beranda bisa dinyalakan",
+    "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
+    "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran.","aksi":"Nyalakan komputer","href":"/home#cahaya"},
+      {"jenis":"baru","topik":"Proyek","teks":"Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh."},
+      {"jenis":"baru","topik":"Proyek","teks":"Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa."}
+    ]
+  },
+  {
     "tanggal": "2026-12-22",
     "judul": "Setiap proyek punya halaman sendiri",
     "ringkasan": "MINA, Spareparts Inventory, WhatsApp Family Assistant dan AURA X1 kini tampil sebagai poster yang menjelaskan manfaatnya lebih dulu. Rincian teknisnya bisa dibaca tanpa akun.",
