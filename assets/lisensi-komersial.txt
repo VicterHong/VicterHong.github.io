@@ -1,0 +1,81 @@
+LISENSI KOMERSIAL VIVASTIC
+Versi 1.0, 23 Desember 2026
+
+Hak cipta (c) 2026 VIVASTIC, dikelola oleh Kael Anderson. Seluruh hak dilindungi.
+
+
+1. Kapan lisensi ini berlaku
+
+Lisensi ini berlaku setelah Anda menyetujui dan membayar penawaran bernomor dari VIVASTIC. Penawaran itu menyebut proyek yang dilisensikan, harga dan pendampingannya.
+
+Tanpa penawaran yang sudah dibayar, Anda tidak mendapat hak memakai ulang kode ini.
+
+
+2. Istilah
+
+"Anda" adalah orang atau badan usaha yang tertulis di penawaran.
+
+"Kode" adalah kode sumber, konfigurasi dan dokumentasi proyek yang tertulis di penawaran, termasuk pembaruan yang Anda terima selama Studio Plan aktif.
+
+"Produk Anda" adalah aplikasi, situs atau sistem milik Anda sendiri yang memakai Kode.
+
+
+3. Yang boleh Anda lakukan
+
+- Memakai, mengubah dan menggabungkan Kode ke Produk Anda, untuk keperluan internal maupun komersial.
+- Menjalankan Produk Anda untuk pengguna dan pelanggan Anda.
+- Memberi akses Kode kepada karyawan dan kontraktor yang mengerjakan Produk Anda, selama mereka mengikuti lisensi ini.
+- Membuat salinan cadangan.
+
+Lisensi ini tidak eksklusif. VIVASTIC tetap boleh memakai Kode dan melisensikannya kepada pihak lain. Anda tidak bisa memindahkan lisensi ini tanpa persetujuan tertulis dari VIVASTIC.
+
+
+4. Yang tidak boleh Anda lakukan
+
+- Menjual, menyewakan, membagikan atau menerbitkan Kode, sebagian maupun seluruhnya, baik asli maupun sudah diubah.
+- Menjual produk yang isinya terutama Kode ini, kecuali ada perjanjian terpisah.
+- Memberi lisensi atas Kode kepada pihak lain.
+- Menghapus keterangan hak cipta atau lisensi dari Kode.
+
+
+5. Setelah Studio Plan berakhir
+
+Kode yang sudah terpasang di Produk Anda selama paket aktif boleh terus dipakai, dirawat dan diperbaiki. Pembaruan, akses repositori dan pendampingan berhenti. Kode tidak boleh dipasang di produk baru.
+
+
+6. Kepemilikan
+
+Kode tetap milik VIVASTIC. Bagian yang Anda tulis sendiri tetap milik Anda.
+
+
+7. Komponen dan layanan pihak ketiga
+
+Pustaka pihak ketiga mengikuti lisensi pembuatnya, seperti tercatat di berkas THIRD_PARTY_NOTICES dalam repositorinya. Kalau isinya berbeda, lisensi pembuatnya yang berlaku untuk pustaka itu.
+
+Layanan luar yang dihubungkan dengan Kode, misalnya WhatsApp atau Telegram, punya ketentuan sendiri. Anda bertanggung jawab mematuhinya.
+
+
+8. Kerahasiaan
+
+Simpan Kode di tempat yang hanya bisa dibuka oleh orang yang membutuhkannya. Beri tahu VIVASTIC secepatnya kalau Kode bocor atau dibuka tanpa izin.
+
+
+9. Jaminan dan tanggung jawab
+
+VIVASTIC menyatakan berhak memberikan lisensi ini. Di luar itu, Kode diberikan sebagaimana adanya, dan Anda perlu mengujinya sebelum dipakai.
+
+Tanggung jawab VIVASTIC paling banyak sebesar jumlah yang Anda bayar untuk penawaran itu. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, dan hak yang tidak bisa dikesampingkan menurut hukum.
+
+
+10. Pengakhiran
+
+Kalau lisensi ini dilanggar, VIVASTIC mengirim pemberitahuan tertulis. Lisensi berakhir kalau pelanggarannya tidak diperbaiki dalam 14 hari. Lisensi juga berakhir kalau dana Anda dikembalikan.
+
+Setelah lisensi berakhir karena pelanggaran atau pengembalian dana, hentikan pemakaian Kode dan hapus semua salinannya.
+
+
+11. Urutan dokumen dan hukum
+
+Kalau isinya berbeda, penawaran berlaku lebih dulu, lalu lisensi ini, lalu Syarat dan Ketentuan VIVASTIC. Versi lisensi yang berlaku adalah versi yang Anda setujui saat membayar.
+
+Lisensi ini tunduk pada hukum Republik Indonesia. Pertanyaan bisa dikirim ke vivastic.id@gmail.com.

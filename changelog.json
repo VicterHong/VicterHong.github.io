@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 160,
+  "totalDicatat": 161,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 20,
+      "jumlah": 21,
       "kategori": [
         {
           "kunci": "baru",
@@ -38,6 +38,12 @@
               "teks": "Pelanggan Studio Plan mendapat demo web 3D dengan nama dan warna mereknya, undangan repositori, dan kontak WhatsApp langsung.",
               "aksi": "Studio Plan",
               "href": "/docs#studio-plan"
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Lisensi untuk memakai ulang kode proyek bisa dibaca dan diunduh sebelum Anda menyetujui penawaran.",
+              "aksi": "Lisensi Komersial",
+              "href": "/lisensi"
             },
             {
               "topik": "Akun",

@@ -132,7 +132,7 @@ describe('semua halaman bermark — skrip logo dimuat', () => {
   // error apa pun di konsol.
   const KANDIDAT = [
     'home.html', 'pricing.html', 'pesanan.html', 'docs.html', 'changelog.html',
-    'privasi.html', 'syarat.html', '404.html',
+    'privasi.html', 'syarat.html', 'lisensi.html', '404.html',
     ...HALAMAN_PRIVAT,
   ];
 

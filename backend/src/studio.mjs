@@ -124,15 +124,17 @@ export function bukaPenawaran(kunci) {
 export const penawaranPengguna = (userId, { lunas = false } = {}) => urai(getDb()
   .prepare(`SELECT * FROM penawaran WHERE user_id = ? ${lunas ? "AND status = 'dibayar' ORDER BY dibayar_at" : 'ORDER BY dibuat_at'} DESC LIMIT 1`).get(userId));
 
+/** Sama dengan versi di assets/lisensi-komersial.txt dan lisensi.html. */
+export const VERSI_LISENSI = '1.0';
 export const setujuiPenawaran = (id, userId) => getDb()
-  .prepare("UPDATE penawaran SET user_id = ?, disetujui_at = ? WHERE id = ? AND status = 'terkirim'").run(userId, now(), id).changes > 0;
+  .prepare("UPDATE penawaran SET user_id = ?, disetujui_at = ?, versi_lisensi = ? WHERE id = ? AND status = 'terkirim'").run(userId, now(), VERSI_LISENSI, id).changes > 0;
 export const batalkanPenawaran = (id) => getDb()
   .prepare("UPDATE penawaran SET status = 'dibatalkan' WHERE id = ? AND status = 'terkirim'").run(String(id ?? '')).changes > 0;
 
 /** Dipanggil saat uangnya sudah diterima, atau dikembalikan. */
 export function catatHasilBayar(id, status, userId = null) {
-  getDb().prepare('UPDATE penawaran SET status = ?, user_id = COALESCE(?, user_id), dibayar_at = COALESCE(dibayar_at, ?) WHERE id = ?')
-    .run(status, userId, now(), id);
+  getDb().prepare('UPDATE penawaran SET status = ?, user_id = COALESCE(?, user_id), dibayar_at = COALESCE(dibayar_at, ?), versi_lisensi = COALESCE(versi_lisensi, ?) WHERE id = ?')
+    .run(status, userId, now(), VERSI_LISENSI, id);
 }
 
 // ── Ruang pelanggan ──────────────────────────────────────────────────────────

@@ -13,6 +13,7 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
 - **Baru, Pembayaran.** Studio Plan punya halamannya sendiri. Pilih kode yang ingin dipakai, terima penawaran lewat email, lalu bayar dari tautannya. [Minta penawaran](https://portfolio-victer.pages.dev/studio-plan)
 - **Baru, Pembayaran.** Pelanggan Studio Plan mendapat demo web 3D dengan nama dan warna mereknya, undangan repositori, dan kontak WhatsApp langsung. [Studio Plan](https://portfolio-victer.pages.dev/docs#studio-plan)
+- **Baru, Pembayaran.** Lisensi untuk memakai ulang kode proyek bisa dibaca dan diunduh sebelum Anda menyetujui penawaran. [Lisensi Komersial](https://portfolio-victer.pages.dev/lisensi)
 - **Baru, Akun.** Setelah paket aktif, Anda melihat ringkasan yang terbuka bersama paket itu dan langkah pertamanya.
 - **Baru, Akun.** Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
 - **Baru, Akun.** Token akses bisa dibuat dan dicabut sendiri di pengaturan akun. Jatah tiap paket dan sisanya bulan ini terlihat di tempat yang sama. [Token akses](https://portfolio-victer.pages.dev/keamanan#panelToken)

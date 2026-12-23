@@ -155,7 +155,7 @@ Tidak ada lapisan antara. Menambah proyek = tambah objek di larik `projects`.
 
 | Proyek | Peran | Metrik |
 |--------|-------|--------|
-| MINA | Unggulan | 231 tes, ~25 MB RAM, MIT |
+| MINA | Unggulan | 231 tes, ~25 MB RAM |
 | Spareparts Inventory | Utama | — |
 | WhatsApp Family Assistant | Utama | 1045 tes, 14 kelas anti-ban |
 | Monitoring, EFMS, Daftar Hadir, jsloop, strktrdata | Pendukung | — |

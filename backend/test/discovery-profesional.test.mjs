@@ -9,7 +9,7 @@ test('sitemap hanya mengiklankan halaman canonical yang indexable', () => {
   assert.ok(!urls.includes('/pricing'), 'harga tetap noindex selama belum diluncurkan');
 });
 test('halaman yang dibagikan punya preview merek dan alt yang eksplisit', () => {
-  for (const file of ['docs.html', 'changelog.html', 'pricing.html', 'privasi.html', 'syarat.html']) {
+  for (const file of ['docs.html', 'changelog.html', 'pricing.html', 'privasi.html', 'syarat.html', 'lisensi.html']) {
     assert.match(baca(file), /property="og:image"/);
     assert.match(baca(file), /property="og:image:alt"/);
   }
