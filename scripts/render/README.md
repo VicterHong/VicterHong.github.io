@@ -126,6 +126,10 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
 - `tiles.py` menggambar pita ubin bergerak untuk email keamanan
   (`assets/img/email-ubin-{kode,masuk,hapus,pulih}.gif`, 720 × 180). Animasinya diputar sekali.
   Jaga setiap berkas di bawah 600 KB, dan pastikan frame pertamanya layak dilihat sendiri.
+- `ikon-akun.svg` adalah gambar sumber ikon menu akun: kolom kiri lapisan belakang, kolom kanan
+  lapisan depan. Setelah mengubahnya, ekspor ulang `assets/img/ikon-akun.webp` (144 × 504) dari
+  folder `backend`:
+  `node -e "require('sharp')('../scripts/render/ikon-akun.svg',{density:216}).webp({lossless:true}).toFile('../assets/img/ikon-akun.webp')"`
 - `tonearm.py` merender lengan piringan untuk panduan. Porosnya ada di 79% lebar gambar,
   sama dengan `transform-origin` di `assets/css/docs.css`. `tonearm_web.py` menambahkan bayangan
   dan menyimpannya sebagai `assets/img/lengan.webp` (1200 × 360).

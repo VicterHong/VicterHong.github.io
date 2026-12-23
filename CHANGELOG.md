@@ -12,6 +12,7 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh.
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
 - **Baru, Akun.** Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
+- **Baru, Akun.** Menu akun di semua halaman menampilkan paket, sisa masanya dan perangkat yang masuk. Di ponsel, menunya naik dari bawah dan bisa ditarik turun untuk menutup.
 - **Baru, Akun.** Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan. [Menghapus akun](https://portfolio-victer.pages.dev/docs#hapus-akun)
 - **Perbaikan, Akun.** Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk.
 - **Perbaikan, Akun.** Riwayat aktivitas mencatat setiap kali akun dipakai masuk, termasuk percobaan yang gagal. [Riwayat aktivitas](https://portfolio-victer.pages.dev/keamanan#panelAktivitas)

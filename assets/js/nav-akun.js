@@ -1,359 +1,266 @@
 /**
- * Navigasi sadar-status login.
+ * Menu akun di kepala halaman. Tautan "Masuk" diganti foto profil begitu server
+ * memastikan ada sesi. Kalau pemeriksaannya gagal, "Masuk" dibiarkan.
  *
- * ══════════════════════════════════════════════════════════════════════════
- * MASALAH YANG DIPERBAIKI
- * ══════════════════════════════════════════════════════════════════════════
- *
- * Header situs selalu menampilkan tautan "Sign in" — bahkan setelah pengguna
- * berhasil masuk. Pengguna yang sudah login melihat ajakan masuk di setiap
- * halaman, dan tidak ada cara menemukan profilnya sendiri:
- *
- *   • Header bilang "Sign in" padahal sudah masuk  → membingungkan
- *   • Tidak ada tautan ke /keamanan dari mana pun  → profil tak ditemukan
- *
- * Satu-satunya cara membuka profil adalah mengetik /keamanan di address bar.
- * Itu bukan cara yang bisa diharapkan dari pengguna biasa.
- *
- * ══════════════════════════════════════════════════════════════════════════
- * CARA KERJA
- * ══════════════════════════════════════════════════════════════════════════
- *
- * 1. Tanya /api/auth/profil (cookie sesi dikirim otomatis, same-origin).
- * 2. Kalau ada sesi  → ganti tautan "Sign in" jadi menu akun (nama + dropdown).
- * 3. Kalau tidak ada → biarkan "Sign in" seperti semula.
- *
- * ══════════════════════════════════════════════════════════════════════════
- * KENAPA TIDAK MENYEMBUNYIKAN "SIGN IN" SAAT MENUNGGU JAWABAN
- * ══════════════════════════════════════════════════════════════════════════
- *
- * Permintaan ke /api/auth/profil butuh ~50–200ms. Selama itu, header sudah
- * tampil. Dua pilihan:
- *
- *   a) Sembunyikan tautan sampai jawaban datang → header "melompat"
- *   b) Tampilkan "Sign in" dulu, ganti kalau ternyata sudah masuk
- *
- * Dipilih (b): header yang melompat terasa rusak. Perubahan dari "Sign in"
- * jadi nama pengguna jauh lebih halus daripada ruang kosong yang tiba-tiba
- * terisi. Dan kalau permintaan gagal, "Sign in" tetap benar untuk pengunjung
- * anonim — kasus yang paling umum di halaman publik.
- *
- * ══════════════════════════════════════════════════════════════════════════
- * KENAPA DROPDOWN, BUKAN LANGSUNG KE /keamanan
- * ══════════════════════════════════════════════════════════════════════════
- *
- * Klik nama → langsung pindah halaman berarti pengguna tidak bisa melihat
- * pilihan lain (keluar, misalnya). Dropdown memberi daftar tindakan yang
- * tersedia — pola yang dipakai GitHub, Google, dan hampir semua dashboard.
+ * Panelnya <dialog> modal: fokus terkunci di dalam, sedangkan Escape dan tombol
+ * kembali Android menutupnya. Di ponsel tampil sebagai lembar dari bawah, di
+ * layar lebar menempel di bawah foto. Gayanya baru diunduh kalau ada sesi, jadi
+ * pengunjung yang belum masuk tidak ikut memuatnya.
  */
-
-(function () {
+(() => {
   'use strict';
 
-  /** Cari tautan "Sign in" di navigasi. Kalau tidak ada, halaman ini tidak
-   *  punya navigasi situs (mis. halaman masuk) — tidak ada yang perlu diubah. */
   const tautanMasuk = document.querySelector('.nav-signin');
   if (!tautanMasuk) return;
 
-  /**
-   * Bangun menu akun menggantikan tautan "Sign in".
-   *
-   * Strukturnya:
-   *   <div class="nav-akun">
-   *     <button class="nav-akun-tombol">[inisial] Nama ▾</button>
-   *     <div class="nav-akun-menu" hidden>
-   *       <div class="nav-akun-kepala">email</div>
-   *       <a href="/keamanan">Profil saya</a>
-   *       <a href="/keamanan#panelMasuk">Cara masuk</a>
-   *       <button>Keluar</button>
-   *     </div>
-   *   </div>
-   */
-  function bangunMenuAkun(profil) {
-    const nama = String(profil.nama || '').trim();
-    const email = String(profil.email || '').trim();
+  // Nama paket sama dengan di keamanan.js.
+  const NAMA_PAKET = {
+    gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: 'Master Plan', enterprise: 'Studio Plan',
+  };
 
-    // Label yang ditampilkan: nama kalau ada, kalau tidak bagian depan email.
-    // Pengguna yang mendaftar lewat Google biasanya punya nama; yang lewat
-    // email saja mungkin belum mengisinya.
-    const label = nama || email.split('@')[0] || 'Profil';
+  // Alamat setelah # adalah id panel di keamanan.html. Nama ikon ada di menu-akun.css.
+  const GRUP = [
+    [
+      { teks: 'Profil', href: '/keamanan#panelProfil', ikon: 'profil' },
+      { teks: 'Keamanan', href: '/keamanan#panelMasuk', ikon: 'keamanan' },
+      { teks: 'Perangkat', href: '/keamanan#panelSesi', ikon: 'perangkat', nilai: 'perangkat' },
+      { teks: 'Pembayaran', href: '/keamanan#panelBayar', ikon: 'pembayaran' },
+    ],
+    [
+      { teks: 'Proyek saya', href: '/klien', ikon: 'proyek' },
+      { teks: 'Cek pesanan', href: '/pesanan', ikon: 'pesanan' },
+    ],
+  ];
 
-    // Inisial untuk avatar: satu atau dua huruf dari nama/email.
-    const inisial = (nama || email)
-      .split(/[\s@._-]+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((k) => k[0].toUpperCase())
-      .join('');
+  const lembar = window.matchMedia('(max-width: 640px)');
+  const gambarIkon = (nama) => `<span class="akun-ikon" data-ikon="${nama}" aria-hidden="true"></span>`;
+  const baris = ({ teks, href, ikon, nilai }) => `<li><a class="akun-baris" href="${href}">${gambarIkon(ikon)}<span>${teks}</span>${nilai ? `<span class="akun-nilai" data-nilai="${nilai}"></span>` : ''}</a></li>`;
 
-    // ── AVATAR: FOTO KALAU ADA, INISIAL KALAU TIDAK ────────────────────────
-    //
-    // ── MASALAH YANG DIPERBAIKI ────────────────────────────────────────────
-    // Header hanya pernah menampilkan INISIAL, bahkan setelah pengguna
-    // mengunggah foto di halaman profil. Fotonya tersimpan, halaman profil
-    // menampilkannya, tapi di setiap halaman lain header tetap menunjukkan
-    // dua huruf — dan pengguna wajar menyimpulkan unggahannya gagal.
-    //
-    // Penyebabnya: fungsi ini membangun tombolnya dari `nama` dan `email`
-    // saja, sementara `avatar_url` yang dikirim server tidak pernah dibaca.
-    //
-    // ── KENAPA INISIAL TETAP DITULIS DI HTML ──────────────────────────────
-    // Foto perlu waktu untuk diunduh. Kalau elemennya kosong selama itu,
-    // header terlihat bolong. Inisial ditulis lebih dulu sebagai lapisan
-    // dasar, lalu foto ditumpuk di atasnya setelah berhasil dimuat.
-    //
-    // Kalau fotonya gagal (jaringan, berkas sudah dihapus), inisialnya
-    // sudah ada di sana — tidak perlu ada penanganan khusus, dan header
-    // tidak pernah terlihat rusak.
-    const urlFoto = String(profil.avatar_url || '').trim();
+  /** Data pengguna diisi lewat textContent di isiIdentitas dan isiPaket. */
+  const MARKUP = `
+    <button class="akun-tombol" type="button" aria-haspopup="dialog" aria-expanded="false">
+      <span class="akun-foto" aria-hidden="true"></span>
+    </button>
+    <dialog class="akun-panel">
+      <div class="akun-isi">
+        <div class="akun-kepala">
+          <span class="akun-foto akun-foto-besar" aria-hidden="true"></span>
+          <div class="akun-identitas"><strong></strong><span></span></div>
+          <button class="akun-tutup" type="button" aria-label="Tutup menu akun"></button>
+        </div>
+        <div class="akun-paket">
+          <div class="akun-paket-teks"><strong></strong><span></span></div>
+          <a class="akun-paket-aksi" href="/pricing"></a>
+        </div>
+        <nav class="akun-daftar" aria-label="Akun saya">
+          <span class="akun-sorot" aria-hidden="true"></span>
+          ${GRUP.map((grup) => `<ul>${grup.map(baris).join('')}</ul>`).join('')}
+          <ul><li><button class="akun-baris" type="button" data-keluar>${gambarIkon('keluar')}<span>Keluar</span></button></li></ul>
+          <p class="akun-pesan" role="status"></p>
+        </nav>
+        <p class="akun-kaki"><a href="/docs">Panduan</a><a href="/privasi">Privasi</a><a href="/syarat">Syarat</a></p>
+      </div>
+    </dialog>`;
 
-    const bungkus = document.createElement('div');
-    // ── NAMA KELAS: nav-akun-dropdown, BUKAN nav-akun ────────────────────────
-    // 'nav-akun' sekarang dipakai GRUP HEADER (wadah di kanan navigasi).
-    // Memakai nama yang sama untuk dua elemen berbeda berarti aturan CSS
-    // grup (margin-left: auto) ikut berlaku pada dropdown — dan dropdown
-    // akan terdorong ke kanan menjauhi tombolnya.
-    bungkus.className = 'nav-akun-dropdown';
-
-    const tombol = document.createElement('button');
-    tombol.type = 'button';
-    tombol.className = 'nav-akun-tombol';
-    tombol.setAttribute('aria-expanded', 'false');
-    tombol.setAttribute('aria-controls', 'navAkunMenu');
-    tombol.setAttribute('aria-label', `Menu profil ${label}`);
-
-    // Avatar + nama + panah. SVG panah ditulis inline supaya tidak perlu
-    // memuat ikon tambahan hanya untuk satu tanda.
-    //
-    // ── KENAPA FOTO DITUMPUK, BUKAN MENGGANTIKAN INISIAL ────────────────────
-    // Inisial ada di HTML sejak awal, jadi header TIDAK PERNAH kosong —
-    // bahkan selama foto masih diunduh. Kalau fotonya gagal dimuat, elemen
-    // <img> yang dilepas sendiri, dan inisialnya sudah ada di bawahnya.
-    //
-    // `alt=""` karena avatar ini dekoratif: nama pengguna ada tepat di
-    // sebelahnya, jadi membacakannya dua kali hanya menambah kebisingan.
-    tombol.innerHTML = `
-      <span class="nav-akun-avatar" aria-hidden="true"></span>
-      <span class="nav-akun-nama"></span>
-      <svg viewBox="0 0 256 256" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false" class="nav-akun-panah"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
-    `;
-
-    tombol.querySelector('.nav-akun-avatar').textContent = inisial || '·';
-    tombol.querySelector('.nav-akun-nama').textContent = label;
-
-    // Foto dipasang SETELAH tombol ada di DOM, supaya kegagalan memuatnya
-    // bisa ditangani dengan melepas elemennya saja.
-    if (urlFoto) {
-      const kotakAvatar = tombol.querySelector('.nav-akun-avatar');
-      const img = document.createElement('img');
-      img.className = 'nav-akun-avatar-gambar';
+  function isiIdentitas(akar, { nama, email, avatar_url: foto }) {
+    const label = nama || email.split('@')[0];
+    const inisial = label.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((k) => Array.from(k)[0]).join('').toUpperCase();
+    akar.querySelector('.akun-identitas strong').textContent = label;
+    akar.querySelector('.akun-identitas span').textContent = email;
+    akar.querySelector('.akun-tombol').setAttribute('aria-label', `Menu akun ${label}`);
+    akar.querySelector('dialog').setAttribute('aria-label', `Akun ${label}`);
+    for (const kotak of akar.querySelectorAll('.akun-foto')) {
+      kotak.textContent = inisial;
+      if (!foto) continue;
+      // Inisial tetap ada di bawah foto, jadi foto yang gagal cukup dilepas.
+      const img = new Image();
       img.alt = '';
       img.decoding = 'async';
-      img.src = urlFoto;
-      img.addEventListener('error', () => { img.remove(); });
-      kotakAvatar?.appendChild(img);
+      img.addEventListener('error', () => img.remove());
+      img.src = foto;
+      kotak.append(img);
     }
+  }
 
-    const menu = document.createElement('div');
-    menu.className = 'nav-akun-menu';
-    menu.hidden = true;
-    menu.id = 'navAkunMenu';
-    menu.setAttribute('role', 'group');
-    menu.setAttribute('aria-label', 'Akun saya');
+  function isiPaket(akar, paket) {
+    const jenis = Object.hasOwn(NAMA_PAKET, paket?.paket) ? paket.paket : 'gratis';
+    const sisaHari = paket?.sisaHari;
+    let masa = paket ? 'Aktif tanpa batas waktu' : 'Gratis, tanpa batas waktu';
+    if (sisaHari != null) {
+      const sampai = new Date(paket.selesai_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      masa = `${sisaHari} hari lagi, sampai ${sampai}`;
+    }
+    akar.querySelector('.akun-paket strong').textContent = NAMA_PAKET[jenis];
+    akar.querySelector('.akun-paket span').textContent = masa;
+    akar.querySelector('.akun-paket-aksi').textContent = sisaHari != null && sisaHari <= 14 ? 'Perpanjang' : 'Lihat paket';
+  }
 
-    const kepala = document.createElement('div');
-    kepala.className = 'nav-akun-kepala';
-    const namaAkun = document.createElement('strong');
-    namaAkun.className = 'nav-akun-identitas';
-    namaAkun.textContent = label;
-    kepala.appendChild(namaAkun);
-    const kepalaEmail = document.createElement('div');
-    kepalaEmail.className = 'nav-akun-email';
-    kepalaEmail.textContent = email;
-    kepala.appendChild(kepalaEmail);
-    menu.appendChild(kepala);
+  /** Jumlah perangkat hanya diminta saat menu pertama kali dibuka. */
+  async function isiPerangkat(akar) {
+    try {
+      const res = await fetch('/api/auth/sesi', { cache: 'no-store', credentials: 'same-origin' });
+      const d = await res.json();
+      if (d.ok && d.sesi?.length) akar.querySelector('[data-nilai="perangkat"]').textContent = `${d.sesi.length} aktif`;
+    } catch { /* angkanya pelengkap, barisnya tetap berguna tanpa itu */ }
+  }
 
-    // ── IKON MENU ──────────────────────────────────────────────────────────
-    //
-    // ── POLA DARI ProfileDropdown (shadcn/21st.dev) ────────────────────────
-    // Setiap item menu punya ikon di kiri. Ikon membuat daftar bisa dipindai
-    // dengan bentuk sebelum teksnya dibaca — mata menemukan "yang ada
-    // kuncinya" lebih cepat daripada membaca empat label.
-    //
-    // SVG inline, bukan pustaka ikon: satu ikon tidak sebanding dengan
-    // memuat berkas eksternal yang menambah satu permintaan jaringan.
-    // Semua memakai viewBox 24 dan stroke 1.7 supaya bobotnya seragam.
-    const IKON = {
-      orang: '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16" aria-hidden="true" focusable="false"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>',
-      perisai: '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16" aria-hidden="true" focusable="false"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>',
-      keluar: '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16" aria-hidden="true" focusable="false"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></svg>',
+  /** Lembar di ponsel bisa ditarik turun dari bagian kepalanya. */
+  function pasangTarikan(panel) {
+    const kepala = panel.querySelector('.akun-kepala');
+    let mulai = null;
+    let jarak = 0;
+    let laju = 0;
+    let akhir = null;
+    kepala.addEventListener('pointerdown', (e) => {
+      if (!lembar.matches || e.target.closest('button')) return;
+      mulai = e.clientY;
+      akhir = { y: e.clientY, waktu: e.timeStamp };
+      jarak = laju = 0;
+      kepala.setPointerCapture(e.pointerId);
+      panel.classList.add('is-ditarik');
+    });
+    kepala.addEventListener('pointermove', (e) => {
+      if (mulai === null) return;
+      jarak = Math.max(0, e.clientY - mulai);
+      // Laju dari gerakan terakhir, supaya jari yang diam dulu lalu menyentak tetap terbaca.
+      laju = (e.clientY - akhir.y) / Math.max(1, e.timeStamp - akhir.waktu);
+      akhir = { y: e.clientY, waktu: e.timeStamp };
+      panel.style.translate = `0 ${jarak}px`;
+    });
+    const lepas = (e) => {
+      if (mulai === null) return;
+      mulai = null;
+      panel.classList.remove('is-ditarik');
+      panel.style.translate = '';
+      if (e.type === 'pointerup' && (jarak > 110 || (jarak > 24 && laju > 0.5))) panel.close();
+    };
+    kepala.addEventListener('pointerup', lepas);
+    kepala.addEventListener('pointercancel', lepas);
+  }
+
+  /** Satu sorotan yang meluncur mengikuti kursor, bukan latar per baris. */
+  function pasangSorotan(daftar) {
+    const sorot = daftar.querySelector('.akun-sorot');
+    daftar.addEventListener('pointerover', (e) => {
+      const tujuan = e.pointerType === 'mouse' && e.target.closest('.akun-baris');
+      if (!tujuan) return;
+      const letak = tujuan.getBoundingClientRect();
+      // Kemunculan pertama langsung di baris itu, sesudahnya baru meluncur.
+      sorot.classList.toggle('is-diam', !sorot.classList.contains('is-tampil'));
+      sorot.style.translate = `0 ${letak.top - daftar.getBoundingClientRect().top}px`;
+      sorot.style.height = `${letak.height}px`;
+      void sorot.offsetWidth;
+      sorot.classList.remove('is-diam');
+      sorot.classList.add('is-tampil');
+    });
+    daftar.addEventListener('pointerleave', () => sorot.classList.remove('is-tampil'));
+  }
+
+  function pasangKeluar(daftar) {
+    const tombol = daftar.querySelector('[data-keluar]');
+    const label = tombol.querySelector('span:last-child');
+    const pesan = daftar.querySelector('.akun-pesan');
+    tombol.addEventListener('click', async () => {
+      tombol.disabled = true;
+      label.textContent = 'Mengakhiri sesi';
+      pesan.textContent = '';
+      try {
+        const res = await fetch('/api/token/logout', { method: 'POST', credentials: 'same-origin' });
+        if (!res.ok) throw new Error(String(res.status));
+        location.replace('/');
+      } catch {
+        tombol.disabled = false;
+        label.textContent = 'Keluar';
+        pesan.textContent = 'Belum bisa keluar. Periksa koneksi Anda, lalu coba lagi.';
+      }
+    });
+  }
+
+  function bangunMenu(profil) {
+    const akar = document.createElement('div');
+    akar.className = 'nav-akun-dropdown';
+    akar.innerHTML = MARKUP;
+    isiIdentitas(akar, { ...profil, nama: (profil.nama || '').trim(), email: profil.email || '' });
+    isiPaket(akar, profil.paket);
+
+    const tombol = akar.querySelector('.akun-tombol');
+    const panel = akar.querySelector('dialog');
+    const daftar = akar.querySelector('.akun-daftar');
+    panel.querySelectorAll('.akun-kepala, .akun-paket, li, .akun-kaki')
+      .forEach((el, i) => el.style.setProperty('--i', String(i)));
+    // Ikon diunduh sekarang supaya sudah siap saat menu dibuka.
+    new Image().src = '/assets/img/ikon-akun.webp';
+
+    // Di layar lebar panel menempel di bawah foto, rata kanan dengannya.
+    const tempatkan = () => {
+      const r = tombol.getBoundingClientRect();
+      panel.style.setProperty('--atas', `${Math.round(r.bottom + 8)}px`);
+      panel.style.setProperty('--kanan', `${Math.max(16, Math.round(document.documentElement.clientWidth - r.right))}px`);
     };
 
-    /**
-     * Buat satu baris menu.
-     *
-     * ── KENAPA SATU FUNGSI, BUKAN DUA LOOP TERPISAH ────────────────────────
-     * Item menu punya dua bentuk (tautan dan tombol) tapi anatomi isinya
-     * sama: ikon, label, dan badge opsional di kanan. Menulis dua kali
-     * berarti perubahan pada satu bentuk (mis. jarak ikon) harus diingat di
-     * bentuk yang lain — dan itu jenis kelalaian yang tidak terlihat sampai
-     * keduanya berdampingan.
-     */
-    function buatItem({ teks, ikon }) {
-      const el = document.createElement('span');
-      el.className = 'nav-akun-isi';
-
-      const kiri = document.createElement('span');
-      kiri.className = 'nav-akun-ikon';
-      kiri.setAttribute('aria-hidden', 'true');
-      kiri.innerHTML = IKON[ikon] || '';
-
-      const label = document.createElement('span');
-      label.className = 'nav-akun-label';
-      label.textContent = teks;
-
-      el.append(kiri, label);
-      return el;
-    }
-
-    // ── ITEM MENU ──────────────────────────────────────────────────────────
-    // "Profil saya" menuju halaman yang sudah ada (/keamanan), yang
-    // menampilkan profil + cara masuk dalam satu tempat.
-    //
-    // ── KENAPA #panelMasuk, BUKAN #cara-masuk ──────────────────────────────
-    // Halaman /keamanan menyimpan tab yang sedang dibuka di location.hash,
-    // dan nilainya adalah ID PANEL (mis. `panelMasuk`), bukan ID bagian lama.
-    // Tautan lama `/keamanan#cara-masuk` tidak cocok dengan elemen mana pun,
-    // jadi halaman jatuh ke tab PERTAMA (Profil) — pengguna mengklik
-    // "Cara masuk" tapi mendarat di tab yang salah, tanpa pesan apa pun.
-    const item = [
-      { teks: 'Profil saya', href: '/keamanan', ikon: 'orang' },
-      { teks: 'Cara masuk', href: '/keamanan#panelMasuk', ikon: 'perisai' },
-    ];
-
-    for (const x of item) {
-      const a = document.createElement('a');
-      a.className = 'nav-akun-tautan';
-      a.href = x.href;
-      a.appendChild(buatItem(x));
-      menu.appendChild(a);
-    }
-
-    // Pemisah sebelum "Keluar" — memisahkan tindakan navigasi dari tindakan
-    // yang mengakhiri sesi.
-    const garis = document.createElement('div');
-    garis.className = 'nav-akun-garis';
-    garis.setAttribute('aria-hidden', 'true');
-    menu.appendChild(garis);
-
-    const keluar = document.createElement('button');
-    keluar.type = 'button';
-    keluar.className = 'nav-akun-keluar';
-    keluar.appendChild(buatItem({ teks: 'Keluar', ikon: 'keluar' }));
-    keluar.addEventListener('click', async () => {
-      keluar.disabled = true;
-      // ── KENAPA MENYUNTING LABEL, BUKAN SELURUH TOMBOL ────────────────────
-      // Sebelumnya baris ini `keluar.textContent = 'Keluar…'` — dan itu
-      // MENGHAPUS seluruh isi tombol, termasuk ikonnya. Ikonnya hilang
-      // tepat saat tombolnya sedang sibuk, jadi terlihat seperti berkedip.
-      //
-      // Sekarang hanya teks labelnya yang diganti; ikonnya tetap di tempat.
-      const labelKeluar = keluar.querySelector('.nav-akun-label');
-      if (labelKeluar) labelKeluar.textContent = 'Keluar…';
-      try {
-        // Endpoint keluar menghapus sesi di server + cookie-nya. Tanpa
-        // panggilan ini, cookie tetap ada dan pengguna "masih masuk" setelah
-        // halaman dimuat ulang.
-        //
-        // Memakai /api/token/logout — endpoint yang SUDAH ADA dan dipakai
-        // halaman profil. Sempat dibuat endpoint baru (/api/auth/keluar)
-        // sebelum menyadari yang ini ada; duplikatnya sudah dihapus.
-        await fetch('/api/token/logout', {
-          method: 'POST',
-          credentials: 'same-origin',
-        });
-      } catch {
-        // Gagal menghubungi server — tetap lanjutkan. Cookie mungkin masih
-        // ada, tapi setidaknya halaman dimuat ulang dan statusnya diperiksa
-        // ulang. Lebih baik daripada tombol yang tidak melakukan apa-apa.
-      }
-      window.location.href = '/';
-    });
-    menu.appendChild(keluar);
-
-    bungkus.appendChild(tombol);
-    bungkus.appendChild(menu);
-
-    // ── Buka/tutup menu ────────────────────────────────────────────────────
-    function tutupMenu() {
-      menu.hidden = true;
-      tombol.setAttribute('aria-expanded', 'false');
-    }
-
-    function bukaMenu() {
-      menu.hidden = false;
+    let pernahDibuka = false;
+    tombol.addEventListener('click', () => {
+      tempatkan();
+      panel.showModal();
+      panel.scrollTop = 0;
       tombol.setAttribute('aria-expanded', 'true');
-    }
+      if (!pernahDibuka) isiPerangkat(akar);
+      pernahDibuka = true;
+    });
+    panel.addEventListener('close', () => tombol.setAttribute('aria-expanded', 'false'));
+    // Isi panel menutupi seluruh dialog, jadi klik yang kena dialognya sendiri
+    // pasti berasal dari latar di luarnya.
+    panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });
+    akar.querySelector('.akun-tutup').addEventListener('click', () => panel.close());
+    window.addEventListener('resize', () => { if (panel.open) tempatkan(); });
 
-    tombol.addEventListener('click', () => menu.hidden ? bukaMenu() : tutupMenu());
-    bungkus.addEventListener('keydown', (event) => {
-      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault();
-      bukaMenu();
-      const pilihan = [...menu.querySelectorAll('a, button:not(:disabled)')];
-      const sekarang = pilihan.indexOf(document.activeElement);
-      const arah = event.key === 'ArrowDown' ? 1 : -1;
-      const mulai = sekarang < 0 && arah < 0 ? 0 : sekarang;
-      pilihan[(mulai + arah + pilihan.length) % pilihan.length].focus();
+    panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const pilihan = [...daftar.querySelectorAll('.akun-baris:not(:disabled)')];
+      const kini = pilihan.indexOf(document.activeElement);
+      const tuju = e.key === 'ArrowDown' ? kini + 1 : (kini < 0 ? pilihan.length : kini) - 1;
+      pilihan[(tuju + pilihan.length) % pilihan.length].focus();
     });
 
-    function tutupDiLuar(event) {
-      if (!menu.hidden && !bungkus.contains(event.target)) tutupMenu();
-    }
-    document.addEventListener('click', tutupDiLuar);
-    document.addEventListener('focusin', tutupDiLuar);
+    pasangTarikan(panel);
+    pasangSorotan(daftar);
+    pasangKeluar(daftar);
 
-    // Escape menutup menu — kebiasaan yang diharapkan pengguna keyboard.
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !menu.hidden) {
-        tutupMenu();
-        tombol.focus();
-      }
+    // Halaman dari tombol kembali tampil seperti saat ditinggalkan. Kalau
+    // sesinya sudah berakhir, nama dan email tidak boleh ikut tampil lagi.
+    window.addEventListener('pageshow', async (e) => {
+      if (!e.persisted) return;
+      panel.close();
+      if (!await ambilProfil()) akar.replaceWith(tautanMasuk);
     });
 
-    // Ganti tautan "Sign in" dengan menu akun.
-    tautanMasuk.replaceWith(bungkus);
+    tautanMasuk.replaceWith(akar);
   }
 
-  /** Ganti tautan jadi teks biasa kalau permintaan gagal — jangan biarkan
-   *  tautan yang mungkin salah tetap terlihat seperti bisa diklik. */
-  function biarkanSebagaiTautan() {
-    // Tidak ada yang perlu dilakukan: "Sign in" sudah benar untuk pengunjung
-    // anonim, dan itu kasus paling umum di halaman publik.
+  async function ambilProfil() {
+    try {
+      const res = await fetch('/api/auth/profil', { cache: 'no-store', credentials: 'same-origin' });
+      const d = res.ok ? await res.json() : null;
+      return d?.ok && (d.email || d.nama) ? d : null;
+    } catch {
+      return null;
+    }
   }
 
-  // ── Jalankan ───────────────────────────────────────────────────────────────
-  //
-  // `credentials: 'same-origin'` wajib: cookie sesi hanya dikirim kalau
-  // permintaan dianggap same-origin. Tanpa itu, server selalu menjawab 401
-  // dan header tidak pernah menampilkan menu akun.
-  fetch('/api/auth/profil', {
-    method: 'GET',
-    cache: 'no-store',
-    credentials: 'same-origin',
-  })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d && d.ok && (d.email || d.nama)) {
-        bangunMenuAkun(d);
-      } else {
-        biarkanSebagaiTautan();
-      }
-    })
-    .catch(() => {
-      // Server tidak terjangkau → biarkan "Sign in". Jangan tampilkan menu
-      // profil berdasarkan tebakan; lebih baik pengguna melihat tautan masuk
-      // yang mungkin tidak perlu, daripada menu akun yang salah.
-      biarkanSebagaiTautan();
+  /** Menu baru dipasang setelah gayanya siap, supaya tidak sempat tampil polos. */
+  function muatGaya() {
+    return new Promise((selesai) => {
+      const gaya = document.createElement('link');
+      gaya.rel = 'stylesheet';
+      gaya.href = '/assets/css/menu-akun.css';
+      gaya.addEventListener('load', () => selesai(true));
+      gaya.addEventListener('error', () => selesai(false));
+      document.head.append(gaya);
     });
+  }
+
+  ambilProfil().then(async (profil) => {
+    if (profil && await muatGaya()) bangunMenu(profil);
+  });
 })();

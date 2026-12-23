@@ -1,21 +1,6 @@
-/* Pengaturan akun. Berdiri sendiri: hanya butuh atelier.css untuk huruf dan
-   logo.css untuk lambang. Nilai mentah ada di blok --raw-*, sisanya memakai
-   nama perannya. */
+/* Pengaturan akun. Butuh atelier.css untuk huruf dan nilai mentah --raw-* yang
+   dipakai bersama, serta logo.css untuk lambang. Warna sampul paket hanya ada di sini. */
 :root {
-  --raw-neutral-950: #121212;
-  --raw-neutral-900: #1b1b1b;
-  --raw-neutral-850: #242424;
-  --raw-neutral-800: #2f2f2f;
-  --raw-neutral-700: #3d3d3d;
-  --raw-neutral-500: #757575;
-  --raw-neutral-400: #a3a3a3;
-  --raw-neutral-200: #d6d6d6;
-  --raw-neutral-50: #fafafa;
-  --raw-red-300: #ff9d8a;
-  --raw-red-700: #b3261e;
-  --raw-red-800: #96201a;
-  --raw-green-300: #8fdcab;
-  --raw-amber-300: #f2c67a;
   --raw-cover-gratis: #efe6d2;
   --raw-cover-gratis-ink: #183328;
   --raw-cover-standar: #f15a24;
@@ -24,8 +9,6 @@
   --raw-cover-profesional-ink: #161d34;
   --raw-cover-enterprise: #171a13;
   --raw-cover-enterprise-ink: #f2e8d2;
-  --raw-duration-fast: 160ms;
-  --raw-duration-normal: 260ms;
 
   --latar: var(--raw-neutral-950);
   --permukaan: var(--raw-neutral-900);
@@ -44,6 +27,7 @@
   --galat: var(--raw-red-300);
   --sukses: var(--raw-green-300);
   --menunggu: var(--raw-amber-300);
+  --foto: var(--raw-orange-700);
   --durasi: var(--raw-duration-fast);
   --durasi-panel: var(--raw-duration-normal);
   --sudut-kartu: 20px;
@@ -79,9 +63,9 @@ body.account {
 .account main { padding: 0 var(--tepi) 96px; }
 .kam-judul-halaman { font-size: clamp(2.25rem, 1.7rem + 2.2vw, 3.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -.035em; padding: 20px 0 18px; }
 
-.kam-avatar { position: relative; display: grid; place-items: center; flex: none; width: 72px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--teks); color: var(--aksi-teks); font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.kam-avatar { position: relative; display: grid; place-items: center; flex: none; width: 72px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--foto); color: var(--teks); font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
 .kam-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.account .kam-menu-tombol { width: 44px; background: var(--teks); color: var(--aksi-teks); font-size: .9375rem; font-weight: 600; }
+.account .kam-menu-tombol { width: 44px; background: var(--foto); color: var(--teks); font-size: .9375rem; font-weight: 600; }
 .kam-menu {
   position: fixed; inset: 66px max(clamp(16px, 4vw, 40px), (100vw - 1080px) / 2) auto auto;
   width: 248px; margin: 0; padding: 8px;

@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 150,
+  "totalDicatat": 151,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 10,
+      "jumlah": 11,
       "kategori": [
         {
           "kunci": "baru",
@@ -32,6 +32,10 @@
               "teks": "Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman.",
               "aksi": "Pengaturan akun",
               "href": "/keamanan"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Menu akun di semua halaman menampilkan paket, sisa masanya dan perangkat yang masuk. Di ponsel, menunya naik dari bawah dan bisa ditarik turun untuk menutup."
             },
             {
               "topik": "Akun",

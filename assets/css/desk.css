@@ -460,7 +460,6 @@ body.portfolio {
   .portfolio .cookie-banner .cookie-btn { padding-inline: 3px; font-size: .75rem; }
 }
 
-.portfolio :is(.nav-akun-panah, .nav-akun-keluar svg) { display: none; }
 .footer-signature small {
   grid-column: 1/-1;
   justify-self: end;
