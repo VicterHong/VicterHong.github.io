@@ -4,21 +4,22 @@ import * as T from '../backend/src/email/templates.mjs';
 const SEHARI = 86_400_000;
 const WAKTU = Date.UTC(2026, 11, 22, 3, 15);
 const nama = 'Rina Wijaya';
+const asal = { kota: 'Bandung', negara: 'ID', ip: '103.10.20.30', waktu: WAKTU };
 const nomorPesanan = 'pay_4f0c1a9be27d5530c8a1f6e2';
 
 export const CONTOH = {
   'reset-sandi': T.templateResetSandi({ nama, tautan: 'https://contoh.id/reset-sandi?token=abc123&dari=email', berlakuMenit: 60 }),
-  'kode-hapus-akun': T.templateKodeHapusAkun({ nama, kode: '483920', berlakuMenit: 15, sisaHari: 30 }),
-  'kode-batal-hapus': T.templateKodeBatalHapus({ nama, kode: '112233', berlakuMenit: 15, sisaHari: 22 }),
+  'kode-hapus-akun': T.templateKodeHapusAkun({ nama, kode: '483920', berlakuMenit: 15, sisaHari: 30, asal }),
+  'kode-batal-hapus': T.templateKodeBatalHapus({ nama, kode: '112233', berlakuMenit: 15, sisaHari: 22, asal }),
   'selamat-datang': T.templateSelamatDatang({ nama, email: 'rina@contoh.id' }),
   'masuk-perangkat-baru': T.templateMasukPerangkatBaru({
-    nama, perangkat: 'Chrome di Android', lokasi: 'Bandung, Indonesia', ip: '103.10.20.30', waktu: WAKTU,
+    nama, email: 'rina@contoh.id', perangkat: 'Chrome di Android', lokasi: 'Bandung, Indonesia', ip: '103.10.20.30', waktu: WAKTU,
   }),
   'struk-pembayaran': T.templateStrukPembayaran({
     nama, email: 'rina@contoh.id', nomorPesanan, paket: 'Master Plan', periode: '12 bulan', jumlah: 'Rp2.250.000', status: 'Lunas', waktu: WAKTU,
   }),
   'akun-dinonaktifkan': T.templateAkunDinonaktifkan({ nama, sisaHari: 30 }),
-  'kode-masuk': T.templateKodeMasuk({ nama, kode: '998877', berlakuMenit: 10, lokasi: 'Bandung', ip: '103.10.20.30' }),
+  'kode-masuk': T.templateKodeMasuk({ nama, kode: '998877', berlakuMenit: 10, asal }),
   'langganan-akan-berakhir': T.templateLanggananAkanBerakhir({
     nama, paket: 'Tracklist Plan', sisaHari: 7, tanggalBerakhir: WAKTU + 7 * SEHARI, jumlah: 'Rp63.200 untuk 1 bulan',
   }),

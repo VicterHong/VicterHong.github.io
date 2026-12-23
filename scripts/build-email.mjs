@@ -100,6 +100,8 @@ function periksa(def, { html, subjek, teks }) {
   const terlihat = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/ (?:src|style)="[^"]*"/g, '');
   const hilang = [...new Set(placeholder(terlihat))].filter((v) => v !== 'situs' && v !== 'sampul' && !placeholder(teks).includes(v));
   if (hilang.length) masalah.push(`tidak ada di versi teks: ${hilang.join(', ')}`);
+  const tautan = [...terlihat.matchAll(/ href="(?:mailto:)?([^"]+)"/g)].map((m) => m[1]).filter((v) => !teks.includes(v));
+  if (tautan.length) masalah.push(`tautan tidak ada di versi teks: ${[...new Set(tautan)].join(', ')}`);
   if (/<[a-z!/]/i.test(teks)) masalah.push('versi teks masih memuat tag HTML');
   return masalah;
 }

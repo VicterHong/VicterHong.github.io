@@ -51,6 +51,8 @@ before(async () => {
 
   // Konfigurasi HARUS diset sebelum modul config dimuat.
   process.env.DB_PATH = SALINAN;
+  process.env.SERVICE_SECRET = randomBytes(24).toString('hex');
+  process.env.ADMIN_KEY = randomBytes(24).toString('hex');
   process.env.PORT = String(PORT);
   process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
   process.env.TURNSTILE_SITE_KEY = '';

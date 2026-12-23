@@ -32,6 +32,6 @@ test('retention prunes only eligible old telemetry rows in bounded batches', asy
 
 test('retention policy is an explicit allowlist and refuses business data tables', async () => {
   fixtureDb();
-  assert.deepEqual(Object.keys(RETENTION), ['access_events', 'analytics_events', 'device_fingerprints', 'web_vitals', 'experiment_events']);
+  assert.deepEqual(Object.keys(RETENTION), ['access_events', 'analytics_events', 'device_fingerprints', 'peramban_dikenal', 'web_vitals', 'experiment_events']);
   await assert.rejects(prune('payments'), /tabel tidak boleh di-prune/);
 });

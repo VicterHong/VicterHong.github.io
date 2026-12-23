@@ -35,6 +35,7 @@ export const RETENTION = {
   access_events:       { column: 'at',         days: 365 },
   analytics_events:    { column: 'created_at', days: 180 },
   device_fingerprints: { column: 'created_at', days: 90 },
+  peramban_dikenal:    { column: 'dilihat_at', days: 365 },
   web_vitals:          { column: 'created_at', days: 90 },
   experiment_events:   { column: 'created_at', days: 180 },
 };

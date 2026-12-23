@@ -11,6 +11,8 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran. [Nyalakan komputer](https://portfolio-victer.pages.dev/home#cahaya)
 - **Baru, Proyek.** Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh.
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
+- **Keamanan, Akun.** Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya. [Perangkat yang masuk](https://portfolio-victer.pages.dev/docs#sesi-aktif)
+- **Keamanan, Akun.** Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta.
 
 ## 22 Desember 2026: Setiap proyek punya halaman sendiri
 

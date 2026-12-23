@@ -139,10 +139,10 @@ test('SEMUA template nyata tidak menyisakan placeholder setelah diisi', async ()
     ['kode hapus', T.templateKodeHapusAkun({ nama: 'Victer', kode: '123456' })],
     ['batal hapus', T.templateKodeBatalHapus({ nama: 'Victer', kode: '112233', sisaHari: 20 })],
     ['selamat datang', T.templateSelamatDatang({ nama: 'Victer', email: 'v@x.id', tautanVerifikasi: 'https://x.id/v' })],
-    ['masuk baru', T.templateMasukPerangkatBaru({ nama: 'Victer', perangkat: 'Chrome', lokasi: 'Jakarta', ip: '1.2.3.4' })],
+    ['masuk baru', T.templateMasukPerangkatBaru({ nama: 'Victer', email: 'v@contoh.id', perangkat: 'Chrome', lokasi: 'Jakarta', ip: '1.2.3.4' })],
     ['struk', T.templateStrukPembayaran({ nama: 'Victer', email: 'v@x.id', nomorPesanan: 'V1', paket: 'Pro', periode: 'Bulanan', jumlah: 'Rp1' })],
     ['nonaktif', T.templateAkunDinonaktifkan({ nama: 'Victer', sisaHari: 30 })],
-    ['kode masuk', T.templateKodeMasuk({ nama: 'Victer', kode: '998877', lokasi: 'Bandung', ip: '10.0.0.1' })],
+    ['kode masuk', T.templateKodeMasuk({ nama: 'Victer', kode: '998877', asal: { kota: 'Bandung', negara: 'ID', ip: '10.0.0.1' } })],
   ];
 
   for (const [nama, hasil] of kasus) {
@@ -155,6 +155,11 @@ test('SEMUA template nyata tidak menyisakan placeholder setelah diisi', async ()
       );
     }
   }
+});
+
+test('nama yang mirip placeholder tidak menggagalkan email', async () => {
+  const T = await import('../src/email/templates.mjs');
+  assert.match(T.templateResetSandi({ nama: '{{x}}', tautan: 'https://x.id/r' }).teks, /Halo \{\{x\}\},/);
 });
 
 test('template tanpa nama tetap tidak menyisakan spasi menggantung', async () => {

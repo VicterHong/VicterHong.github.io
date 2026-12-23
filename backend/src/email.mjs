@@ -369,8 +369,8 @@ export async function kirimEmailResetSandi({ ke, nama, token }) {
  * Membingungkan, dan pada alur berbahaya seperti ini kebingungan berarti
  * pengguna menyerahkan kode ke orang yang salah.
  */
-export async function kirimKodeHapusAkun({ ke, nama, kode, berlakuMenit = 15, sisaHari = 30 }) {
-  const template = templateKodeHapusAkun({ nama, kode, berlakuMenit, sisaHari });
+export async function kirimKodeHapusAkun({ ke, nama, kode, berlakuMenit = 15, sisaHari = 30, asal }) {
+  const template = templateKodeHapusAkun({ nama, kode, berlakuMenit, sisaHari, asal });
 
   return kirimTemplate({
     ke,
@@ -381,8 +381,8 @@ export async function kirimKodeHapusAkun({ ke, nama, kode, berlakuMenit = 15, si
 }
 
 /** Kirim kode pembatalan penghapusan akun (pemulihan). */
-export async function kirimKodeBatalHapus({ ke, nama, kode, berlakuMenit = 15, sisaHari }) {
-  const template = templateKodeBatalHapus({ nama, kode, berlakuMenit, sisaHari });
+export async function kirimKodeBatalHapus({ ke, nama, kode, berlakuMenit = 15, sisaHari, asal }) {
+  const template = templateKodeBatalHapus({ nama, kode, berlakuMenit, sisaHari, asal });
 
   return kirimTemplate({
     ke,
@@ -403,7 +403,7 @@ export async function kirimSelamatDatang({ ke, nama, email }) {
 export async function kirimPeringatanMasukBaru({
   ke, nama, perangkat, lokasi, ip, waktu,
 }) {
-  const template = templateMasukPerangkatBaru({ nama, perangkat, lokasi, ip, waktu });
+  const template = templateMasukPerangkatBaru({ nama, email: ke, perangkat, lokasi, ip, waktu });
 
   return kirimTemplate({ ke, template, label: 'masuk-perangkat-baru' });
 }
@@ -427,8 +427,8 @@ export async function kirimAkunDinonaktifkan({ ke, nama, sisaHari = 30 }) {
 }
 
 /** Kirim kode masuk (2FA / verifikasi langkah tambahan). */
-export async function kirimKodeMasuk({ ke, nama, kode, berlakuMenit = 10, lokasi, ip }) {
-  const template = templateKodeMasuk({ nama, kode, berlakuMenit, lokasi, ip });
+export async function kirimKodeMasuk({ ke, nama, kode, berlakuMenit = 10, asal }) {
+  const template = templateKodeMasuk({ nama, kode, berlakuMenit, asal });
 
   return kirimTemplate({
     ke,

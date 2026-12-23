@@ -27,6 +27,20 @@ const waktuLengkap = (ms = Date.now()) =>
   `${new Date(ms).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB`;
 const tanggalAtauTeks = (nilai) => (typeof nilai === 'number' ? tanggal(nilai) : String(nilai ?? ''));
 
+/** Kode negara dari Cloudflare. XX dan T1 (Tor) bukan negara. */
+function namaNegara(kode) {
+  if (!/^[A-Z]{2}$/.test(kode ?? '') || kode === 'XX') return '';
+  return new Intl.DisplayNames(['id'], { type: 'region' }).of(kode);
+}
+/** "Bandung, Indonesia", atau kosong kalau tidak diketahui. */
+export const namaTempat = ({ kota, negara } = {}) => [kota, namaNegara(negara)].filter(Boolean).join(', ');
+/** Kalimat asal permintaan kode. `asal` berisi { kota, negara, ip, waktu }, semuanya opsional. */
+function kalimatAsal({ ip, waktu, ...asal } = {}) {
+  const tempat = namaTempat(asal);
+  const dari = [tempat && `sekitar ${tempat}`, ip && `alamat IP ${ip}`].filter(Boolean).join(', ');
+  return `Kode ini diminta${dari && ` dari ${dari}`} pada ${waktuLengkap(waktu)}.`;
+}
+
 const situs = () => config.siteUrl.replace(/\/$/, '');
 const halamanHarga = () => `${situs()}/pricing`;
 /** Sampul mengikuti nama paket yang dicetak, supaya gambar dan teksnya sama. */
@@ -48,7 +62,8 @@ function bangun(nama, judul, nilai) {
 
   // Email yang sudah terkirim tidak bisa ditarik. Lebih baik gagal di sini
   // daripada penerima membaca "{{kode}}".
-  const sisa = placeholderTersisa(hasil.subjek + hasil.html + hasil.teks);
+  // Yang diperiksa templatenya, bukan hasilnya: nama seperti "{{x}}" bukan variabel.
+  const sisa = placeholderTersisa(tpl.subjek + tpl.html + tpl.teks).filter((k) => semua[k] === undefined || semua[k] === null);
   if (sisa.length) throw new Error(`Template "${nama}" belum menerima nilai untuk: ${sisa.join(', ')}`);
   return hasil;
 }
@@ -57,16 +72,16 @@ export function templateResetSandi({ nama, tautan, berlakuMenit = 60 }) {
   return bangun('reset_sandi', 'Ganti sandi Anda', { sapaan: sapaan(nama), tautan, berlaku_menit: berlakuMenit });
 }
 
-export function templateKodeHapusAkun({ nama, kode, berlakuMenit = 15, sisaHari = 30 }) {
+export function templateKodeHapusAkun({ nama, kode, berlakuMenit = 15, sisaHari = 30, asal }) {
   return bangun('kode_hapus_akun', 'Konfirmasi penghapusan akun', {
-    sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit, sisa_hari: sisaHari,
+    sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit, sisa_hari: sisaHari, info_asal: kalimatAsal(asal),
   });
 }
 
-export function templateKodeBatalHapus({ nama, kode, berlakuMenit = 15, sisaHari }) {
+export function templateKodeBatalHapus({ nama, kode, berlakuMenit = 15, sisaHari, asal }) {
   return bangun('kode_batal_hapus', 'Pulihkan akun Anda', {
     sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit,
-    info_sisa: sisaHari ? `Sisa waktu pemulihan ${sisaHari} hari. ` : '',
+    info_asal: kalimatAsal(asal), info_sisa: sisaHari ? `Sisa waktu pemulihan ${sisaHari} hari.` : '',
   });
 }
 
@@ -76,9 +91,10 @@ export function templateSelamatDatang({ nama, email }) {
   });
 }
 
-export function templateMasukPerangkatBaru({ nama, perangkat, lokasi, ip, waktu }) {
+export function templateMasukPerangkatBaru({ nama, email, perangkat, lokasi, ip, waktu }) {
   return bangun('masuk_perangkat_baru', 'Ada yang masuk ke akun Anda', {
     sapaan: sapaan(nama),
+    email: email ?? '',
     perangkat: perangkat || 'Tidak dikenal',
     lokasi: lokasi || 'Tidak dikenal',
     ip: ip || 'Tidak dikenal',
@@ -97,11 +113,9 @@ export function templateAkunDinonaktifkan({ nama, sisaHari = 30 }) {
   return bangun('akun_dinonaktifkan', 'Akun Anda dinonaktifkan', { sapaan: sapaan(nama), sisa_hari: sisaHari });
 }
 
-export function templateKodeMasuk({ nama, kode, berlakuMenit = 10, lokasi, ip }) {
-  const asal = [lokasi, ip].filter(Boolean).join(', ');
+export function templateKodeMasuk({ nama, kode, berlakuMenit = 10, asal }) {
   return bangun('kode_masuk', 'Kode masuk Anda', {
-    sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit,
-    info_lokasi: asal ? `Diminta dari ${asal}. ` : '',
+    sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit, info_asal: kalimatAsal(asal),
   });
 }
 
