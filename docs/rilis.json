@@ -10,7 +10,7 @@
       {"jenis":"baru","topik":"Pembayaran","teks":"Studio Plan punya halamannya sendiri. Pilih kode yang ingin dipakai, terima penawaran lewat email, lalu bayar dari tautannya.","aksi":"Minta penawaran","href":"/studio-plan"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Pelanggan Studio Plan mendapat demo web 3D dengan nama dan warna mereknya, undangan repositori, dan kontak WhatsApp langsung.","aksi":"Studio Plan","href":"/docs#studio-plan"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Lisensi untuk memakai ulang kode proyek bisa dibaca dan diunduh sebelum Anda menyetujui penawaran.","aksi":"Lisensi Komersial","href":"/lisensi"},
-      {"jenis":"perbaikan","topik":"Proyek","teks":"WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca.","aksi":"Studi kasus","href":"/home#case-whatsapp-bot"},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis.","aksi":"Studi kasus","href":"/home#case-whatsapp-bot"},
       {"jenis":"baru","topik":"Akun","teks":"Setelah paket aktif, Anda melihat ringkasan yang terbuka bersama paket itu dan langkah pertamanya."},
       {"jenis":"baru","topik":"Akun","teks":"Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman.","aksi":"Pengaturan akun","href":"/keamanan"},
       {"jenis":"baru","topik":"Akun","teks":"Token akses bisa dibuat dan dicabut sendiri di pengaturan akun. Jatah tiap paket dan sisanya bulan ini terlihat di tempat yang sama.","aksi":"Token akses","href":"/keamanan#panelToken"},

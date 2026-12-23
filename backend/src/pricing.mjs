@@ -46,6 +46,7 @@
 // Sekarang angkanya diambil langsung dari KUOTA_DASAR, jadi tidak ada dua
 // tempat yang bisa berbeda.
 // ══════════════════════════════════════════════════════════════════════════════
+import { listProjects } from './projects.mjs';
 import { KUOTA_DASAR, BONUS_STAR, KUOTA_METRIK_GRATIS, TOTAL_METRIK_GRATIS } from './langganan.mjs';
 
 /**
@@ -533,7 +534,7 @@ export const FAQ = [
   },
   {
     tanya: 'Apa bedanya Master Plan dan Studio Plan?',
-    jawab: 'Master Plan membuka seluruh kode sumber untuk dibaca, dipelajari, dan didiskusikan. Studio Plan menambahkan hak memakai ulang kode di produk Anda sendiri, jaminan layanan, dan pendampingan langsung. WhatsApp Family Assistant segera hadir dan belum termasuk di paket mana pun.',
+    jawab: 'Master Plan membuka seluruh kode sumber untuk dibaca, dipelajari, dan didiskusikan. Studio Plan menambahkan hak memakai ulang kode di produk Anda sendiri, jaminan layanan, dan pendampingan langsung.',
   },
   {
     tanya: 'Kenapa Studio Plan tidak mencantumkan harga?',
@@ -632,6 +633,7 @@ function hargaSetelahDiskon(hargaNormal, persen) {
 }
 
 export function buildPricing() {
+  const tunda = listProjects().filter((p) => p.belumRilis).map((p) => p.name).join(' dan ');
   const paket = [...PAKET].sort((a, b) => a.urutan - b.urutan).map((p) => {
     // Sisipkan harga akhir per periode — frontend tidak perlu menghitung.
     // Perhitungan di server berarti satu rumus, satu tempat.
@@ -705,7 +707,7 @@ export function buildPricing() {
     // yang harus dijaga sinkron.
     kolom: paket.map((p) => ({ id: p.id, nama: p.nama, unggulan: p.unggulan })),
     tabel: TABEL,
-    faq: FAQ,
+    faq: FAQ.map((f) => (tunda && f.tanya.startsWith('Apa bedanya Master Plan') ? { ...f, jawab: `${f.jawab} ${tunda} segera hadir dan belum termasuk di paket mana pun.` } : f)),
     // Versi skema. Berguna kalau nanti bentuk payload berubah: frontend lama
     // bisa memeriksa ini dan memutuskan apakah ia mengerti bentuk barunya.
     versi: 1,

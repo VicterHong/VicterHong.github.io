@@ -237,6 +237,19 @@ export async function studio({ proyek: semua, segarkan }) {
     kabari('Pengaturan Studio tersimpan.');
     await segarkan();
   };
+  const ubahRilis = (p) => pastikan({
+    judul: p.belumRilis ? `Rilis ${p.nama}?` : `Tunda ${p.nama}?`,
+    teks: p.belumRilis ? 'Rilis sekarang' : 'Tunda proyek', sibuk: 'Menyimpan…', jenis: p.belumRilis ? 'utama' : 'bahaya',
+    isi: p.belumRilis
+      ? [el('p', {}, 'Tulisan Segera hadir langsung hilang dari situs, dan kodenya bisa ditawarkan.'),
+        el('p', { class: 'awas' }, 'Pastikan versi untuk kliennya siap: tanpa data pribadi, tanpa riwayat lama, dan lisensi pustakanya sudah diperiksa.')]
+      : el('p', {}, 'Situs langsung menulis Segera hadir. Penawaran, token baru dan materi privatnya ditutup, termasuk untuk pelanggan yang sudah punya akses.'),
+    jalankan: async () => {
+      await kirim('/api/admin/studio/rilis', { slug: p.slug, rilis: p.belumRilis });
+      kabari(p.belumRilis ? `${p.nama} sudah rilis.` : `${p.nama} kembali ke Segera hadir.`);
+      await segarkan();
+    },
+  });
   const menunggu = penawaran.filter((p) => p.status === 'terkirim');
 
   return [
@@ -268,6 +281,14 @@ export async function studio({ proyek: semua, segarkan }) {
         { judul: '', isi: (u) => el('div', { class: 'aksi' }, u.github && undang(u, Boolean(u.diundang_at)), tombol('Demo khusus', () => aturDemo(u))) },
       ],
       kosong: ['Belum ada pelanggan', 'Muncul setelah penawaran pertama dibayar.'],
+    })),
+    kartu('Status proyek', 'Berubah langsung di beranda, Studio Plan, panduan dan halaman harga.', null, tabel({
+      baris: semua, rapat: true,
+      kolom: [
+        { judul: 'Proyek', isi: (p) => p.nama },
+        { judul: 'Status', isi: (p) => (p.belumRilis ? lencana('Segera hadir', 'awas') : lencana('Rilis', 'baik')) },
+        { judul: '', isi: (p) => el('div', { class: 'aksi' }, tombol(p.belumRilis ? 'Rilis' : 'Tunda', () => ubahRilis(p), { label: `${p.belumRilis ? 'Rilis' : 'Tunda'} ${p.nama}` })) },
+      ],
     })),
     kartu('Harga dan kontak', 'Harga terisi otomatis di penawaran baru. Nomor WhatsApp hanya terlihat pelanggan Studio Plan yang aktif.', null,
       el('div', { class: 'kartu-isi unggah' }, isian('Nomor WhatsApp', wa), harga.map(([p, k]) => isian(`${p.nama}, 12 bulan`, k)), tombol('Simpan', simpan, { jenis: 'utama', sibuk: 'Menyimpan…' }))),

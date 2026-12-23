@@ -29,9 +29,10 @@ VIVASTIC menawarkan jasa otomasi, integrasi dan pengembangan website.
 Di layar komputer KA-01, pilih karya dengan tombol, geser horizontal, atau
 panah keyboard. Buka layar atau nama karya untuk membaca studi kasus MINA,
 Spareparts Inventory, WhatsApp Family Assistant, atau mencoba demo AURA X1.
-WhatsApp Family Assistant belum rilis: `belumRilis` di
-`assets/js/data/projects.js` dan `assets/js/editions.js` menutup penawaran dan
-tokennya, sementara studi kasusnya tetap tampil.
+Status rilis proyek diatur di panel admin, halaman Studio Plan, dan langsung
+berlaku tanpa menerbitkan ulang situs. Halaman membacanya dari
+`/api/proyek/status` lewat `assets/js/rilis.js`. `belumRilis` di
+`assets/js/data/projects.js` dan `assets/js/editions.js` hanya nilai awalnya.
 
 **AURA X1 adalah contoh website produk, bukan barang dagangan.** Harga di akhir
 demo adalah simulasi, bukan tarif jasa atau paket akses. Tombol **Buat website

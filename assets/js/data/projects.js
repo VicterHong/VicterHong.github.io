@@ -128,8 +128,7 @@ export const projects = [
   },
   {
     slug: 'whatsapp-bot',
-    // Tampil di situs, tetapi kodenya belum dijual dan tokennya belum diterbitkan.
-    // Server ikut membaca tanda ini (backend/src/projects.mjs).
+    // Nilai awal saja. Status sebenarnya diatur di panel admin, halaman Studio Plan.
     belumRilis: true,
     name: 'WhatsApp Family Assistant',
     subtitle: 'Asisten percakapan untuk keluarga',
