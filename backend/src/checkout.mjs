@@ -23,7 +23,7 @@
 import { randomUUID, randomBytes } from 'node:crypto';
 import { config } from './config.mjs';
 import { getDb, transaction } from './db.mjs';
-import { PAKET } from './pricing.mjs';
+import { PAKET, hargaPeriode } from './pricing.mjs';
 import {
   midtransAktif, buatTransaksiSnap, ambilStatusTransaksi,
   verifikasiTandaTanganMidtrans, statusInternalMidtrans, pesanGalatMidtrans,
@@ -62,11 +62,9 @@ export function cariHarga(tier, periode) {
   if (!paket || paket.hargaNormal == null) return null;
 
   const tahunan = periode === 'tahunan';
-  const diskonPersen = tahunan ? paket.diskon?.tahunan : paket.diskon?.bulanan;
-  if (!diskonPersen) return null;
-
-  // Harga per bulan setelah diskon
-  const perBulan = Math.round(paket.hargaNormal * (100 - diskonPersen) / 100);
+  const { perBulan } = hargaPeriode(paket, tahunan ? 'tahunan' : 'bulanan');
+  if (!perBulan) return null;
+  const diskonPersen = Math.round((1 - perBulan / paket.hargaNormal) * 100);
 
   // ── YANG DITAGIH: total periode, bukan harga per bulan ───────────────────
   // Untuk tahunan, Midtrans menagih SEKALI untuk 12 bulan. Kalau yang dikirim

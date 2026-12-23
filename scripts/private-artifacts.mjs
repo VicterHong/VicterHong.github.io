@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 
 export function auditPrivateArtifacts(root) {
   const violations = [];
-  const forbiddenFiles = new Set(['presentation.json', 'laporan.json', 'evidence.json', 'project-details.seed.json', 'preview-email.html', 'demo-how-it-works.html', 'demo-animasi-blackray.html']);
+  const forbiddenFiles = new Set(['presentation.json', 'laporan.json', 'mina.json', 'spareparts.json', 'evidence.json', 'project-details.seed.json', 'preview-email.html', 'demo-how-it-works.html', 'demo-animasi-blackray.html']);
   // ── PENANDA HARUS UNIK PADA KONTEN PRIVAT ─────────────────────────────────
   // Versi pertama memakai "Token bearer + HMAC-SHA256 di setiap permintaan",
   // yang juga merupakan kalimat RINGKASAN PUBLIK di s/halaman proyek (sudah

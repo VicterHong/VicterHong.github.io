@@ -4,14 +4,14 @@
  */
 const ISI = {
   standar: {
-    judul: 'Semua hasil uji terbuka',
-    teks: 'Tracklist Plan sudah aktif. Metrik dan struktur repositori setiap proyek bisa Anda baca sekarang.',
+    judul: 'Laporan semua proyek terbuka',
+    teks: 'Tracklist Plan sudah aktif. Buka satu proyek untuk membaca catatan arsitektur, README dan daftar berkasnya.',
     aksi: [['Lihat proyek', '/klien'], ['Buat token pertama', '/keamanan#panelToken']],
   },
   profesional: {
     judul: 'Silakan baca kodenya',
-    teks: 'Master Plan sudah aktif. Buka catatan arsitekturnya, lalu tanyakan bagian yang ingin Anda dalami.',
-    aksi: [['Buat token pertama', '/keamanan#panelToken'], ['Tanya soal teknis', 'mailto:vivastic.id@gmail.com?subject=Diskusi%20teknis%20Master%20Plan']],
+    teks: 'Master Plan sudah aktif. Buka laporan satu proyek, ikuti alurnya sampai ke baris kode, lalu tanyakan bagian yang ingin Anda dalami.',
+    aksi: [['Baca kodenya', '/klien'], ['Tanya soal teknis', 'mailto:vivastic.id@gmail.com?subject=Diskusi%20teknis%20Master%20Plan']],
   },
   enterprise: {
     judul: 'Studio Anda siap dipakai',

@@ -118,6 +118,9 @@ export const PAKET_SAH = new Set(['gratis', 'standar', 'profesional', 'enterpris
 /** Paket berbayar — yang boleh membuat token. */
 export const PAKET_BERBAYAR = new Set(['standar', 'profesional', 'enterprise']);
 
+/** Paket yang boleh membaca isi kode. Tracklist hanya melihat daftar berkasnya. */
+export const PAKET_KODE = new Set(['profesional', 'enterprise']);
+
 /**
  * Kunci bulan dalam format YYYY-MM, memakai waktu Asia/Jakarta.
  *
@@ -323,7 +326,7 @@ export function pesanTolak(alasan, konteks = {}) {
     }
     case 'jatah-habis': {
       const total = konteks.jatahTotal ?? TOTAL_METRIK_GRATIS;
-      return `Jatah gratis Anda sudah dipakai untuk ${total} proyek, termasuk bonus star. Berlangganan untuk membuka metrik seluruh proyek.`;
+      return `Jatah gratis Anda sudah dipakai untuk ${total} proyek, termasuk bonus star. Berlangganan untuk membuka hasil uji seluruh proyek.`;
     }
 
     // Alasan lama — dipertahankan supaya database atau klien yang belum
@@ -339,10 +342,12 @@ export function pesanTolak(alasan, konteks = {}) {
         ? `Jatah token akses bulan ini sudah habis. Jatah baru tersedia dalam ${hari} hari.`
         : 'Jatah token akses bulan ini sudah habis. Jatah baru tersedia saat bulan berganti.';
     }
+    case 'perlu-master':
+      return 'Isi kode terbuka mulai Master Plan.';
     case 'bukan-langganan':
       return 'Token akses tersedia mulai Tracklist Plan.';
     case 'trial-habis-proyek-lain':
-      return 'Jatah melihat data metrik gratis sudah dipakai. Beri star untuk 2 proyek lagi, atau berlangganan untuk membuka seluruh proyek.';
+      return 'Jatah melihat hasil uji gratis sudah dipakai. Beri star untuk 2 proyek lagi, atau berlangganan untuk membuka seluruh proyek.';
     default:
       return 'Akses ditolak.';
   }

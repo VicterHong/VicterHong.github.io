@@ -68,7 +68,9 @@ function plan(account) {
   $('#klienPaket').dataset.edition = account.paket;
   $('#klienPaket').hidden = false;
   $('#klienStudio').hidden = account.paket !== 'enterprise';
-  let caption = 'Laporan semua proyek terbuka.';
+  const terbuka = ['profesional', 'enterprise'].includes(account.paket) ? 'Laporan dan kode semua proyek yang sudah rilis terbuka.'
+    : 'Laporan semua proyek terbuka, beserta README dan daftar berkasnya.';
+  let caption = terbuka;
   if (!account.berbayar) {
     caption = meter.sisa > 0
       ? 'Anda masih bisa membuka laporan ' + meter.sisa + ' proyek. Membaca ulang tidak mengurangi kuota.'
@@ -76,7 +78,7 @@ function plan(account) {
   } else if (Number.isInteger(meter.sisa) && Number.isInteger(meter.total)) {
     caption += ' Sisa token bulan ini: ' + meter.sisa + ' dari ' + meter.total + '.';
   }
-  if (restricted) caption = account.berbayar ? 'Laporan semua proyek terbuka.' : 'Kuota tersimpan selama pembatasan.';
+  if (restricted) caption = account.berbayar ? terbuka : 'Kuota tersimpan selama pembatasan.';
   $('#klienPaketInfo').textContent = caption;
 }
 

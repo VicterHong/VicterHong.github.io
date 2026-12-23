@@ -105,6 +105,12 @@
     <symbol id="mark-code" viewBox="0 0 24 24"><path d="M8 8l-5 4 5 4m8-8 5 4-5 4M14 4l-4 16"/></symbol>
     <symbol id="mark-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5L12 3Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
     <symbol id="mark-talk" viewBox="0 0 24 24"><path d="M8 17l-5 3 1-5C.5 10 4 4 11 4c5 0 9 3 9 7s-4 7-9 7q-1.5 0-3-1Zm0-8h8m-8 4h5"/></symbol>
+    <symbol id="mark-flow" viewBox="0 0 24 24"><path d="M3 4h7v5H3V4Zm11 11h7v5h-7v-5ZM6.5 9v5a3.5 3.5 0 0 0 3.5 3.5h4"/></symbol>
+    <symbol id="mark-box" viewBox="0 0 24 24"><path d="M12 3 3 7v10l9 4 9-4V7l-9-4ZM3 7l9 4 9-4m-9 4v10M7.5 5l9 4"/></symbol>
+    <symbol id="mark-search" viewBox="0 0 24 24"><path d="M4 10.5a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0Zm11.2 4.7L21 21"/></symbol>
+    <symbol id="mark-list" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17m4-10h10m-10 6h10m-10 6h7"/></symbol>
+    <symbol id="mark-page" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 0v5h5M9 13h6m-6 4h6"/></symbol>
+    <symbol id="mark-team" viewBox="0 0 24 24"><path d="M5.5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM2 20q0-6 7-6t7 6M15 4.7a3.5 3.5 0 0 1 0 6.6M18 14.5q4 1 4 5.5"/></symbol>
     <symbol id="mark-license" viewBox="0 0 24 24"><path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v6M8 7h7m-7 4h4m-4 4h3m3 2a4 4 0 1 0 8 0 4 4 0 1 0-8 0Zm2-0.2 1.4 1.4 2.6-2.6"/></symbol>
     <symbol id="mark-screen" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v10H3V6q0-2 2-2ZM3 16h18l2 3H1l2-3ZM8 8h8M8 11h4"/></symbol>
   </svg>
@@ -112,7 +118,7 @@
     <div class="price-frame">
       <div class="price-intro">
         <h1 id="judulUtama">Vivastic <em>Sessions</em></h1>
-        <p>Mulai dari studi kasus gratis. Kalau ada proyek yang cocok, periksa hasil uji atau bedah kodenya bersama saya.</p>
+        <p>Mulai dari studi kasus gratis. Kalau ada proyek yang cocok, baca laporannya atau bedah kodenya bersama saya.</p>
         <a class="ink-link" href="#international" lang="en">International invoices</a>
       </div>
       <div class="catalogue-spread">
@@ -149,11 +155,19 @@
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-chart"/></svg>
-                    <div><strong>Metrik tiga proyek</strong> Setelah masuk, Anda bisa membandingkan kinerja tiga proyek.</div>
+                    <div><strong>Hasil uji tiga proyek</strong> Lihat angkanya, cara mengujinya dan batas sistemnya. Membaca ulang tidak mengurangi kuota.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-flow"/></svg>
+                    <div><strong>Alur sistem</strong> Ikuti urutannya dari data masuk sampai selesai diproses.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-box"/></svg>
+                    <div><strong>Demo inventaris</strong> Catat barang masuk dan keluar, lalu lihat sisa stoknya berubah.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-bookmark"/></svg>
-                    <div><strong>Buka kembali kapan saja</strong> Membaca ulang metrik proyek yang sama tidak mengurangi kuota.</div>
+                    <div><strong>Koleksi dan Komunitas</strong> Simpan proyek yang menarik dan ajukan pertanyaan.</div>
                   </li>
                 </ul>
                 <p class="access-note">Akses gratis tidak mencakup kode privat atau token.</p>
@@ -166,7 +180,7 @@
             <details class="harga-kartu" name="paket" data-tier="standar">
               <summary>
                 <span class="edition-name">Tracklist Plan</span>
-                <span class="edition-use">Bandingkan hasil uji sebelum memilih sistem.</span>
+                <span class="edition-use">Pahami cara kerja setiap proyek sebelum memilih.</span>
                 <span class="price-tag" data-price>Memuat harga</span>
                 <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
               </summary>
@@ -174,21 +188,34 @@
                 <ul class="benefits" role="list">
                   <li>
                     <svg aria-hidden="true"><use href="#mark-chart"/></svg>
-                    <div><strong>Hasil uji dan metrik</strong> Dapatkan akses Sleeve dan periksa kinerja semua proyek.</div>
+                    <div><strong>Laporan lengkap semua proyek</strong> Semua isi Sleeve, ditambah penjelasan di balik setiap langkah alurnya.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-layers"/></svg>
+                    <div><strong>Catatan arsitektur</strong> Alasan saya memilih strukturnya, cara data disimpan dan yang terjadi saat ada kegagalan.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-folder"/></svg>
-                    <div><strong>Struktur repositori</strong> Lihat susunan folder dan nama berkas. Isi kode tersedia mulai Master.</div>
+                    <div><strong>README dan daftar berkas</strong> Fungsi setiap berkas sudah dituliskan. Isi kode tersedia mulai Master.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-list"/></svg>
+                    <div><strong>Kebutuhan pemasangan</strong> Ketahui server, layanan dan akun yang perlu disiapkan sebelum memulai.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-page"/></svg>
+                    <div><strong>Laporan PDF</strong> Simpan laporannya untuk dibaca tanpa internet.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-pass"/></svg>
-                    <div><strong data-quota>Token akses bulanan</strong> Ajukan akses dari halaman proyek yang Anda pilih.</div>
+                    <div><strong data-quota>Token akses bulanan</strong> Buka catatan arsitekturnya dari halaman proyek atau lewat API.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-mail"/></svg>
-                    <div><strong>Dukungan lewat email</strong> Saya bantu membaca hasil uji atau mengatasi kendala akses.</div>
+                    <div><strong>Dukungan lewat email</strong> Saya bantu membaca laporannya atau mengatasi kendala akses.</div>
                   </li>
                 </ul>
+                <p class="access-note" data-segera="whatsapp-bot">Catatan arsitektur dan README WhatsApp Family Assistant terbuka setelah rilis.</p>
                 <p class="price-total" data-total><span></span></p>
                 <div class="plan-actions">
                   <button class="ink-fill" type="button" data-checkout disabled>Pilih Tracklist Plan</button>
@@ -207,19 +234,27 @@
                 <ul class="benefits" role="list">
                   <li>
                     <svg aria-hidden="true"><use href="#mark-code"/></svg>
-                    <div><strong>Kode sumber lengkap</strong> Baca berkas internal dan semua hasil uji di Tracklist.</div>
+                    <div><strong>Kode sumber lengkap</strong> Baca setiap berkas langsung di situs, tanpa menunggu undangan.</div>
                   </li>
                   <li>
-                    <svg aria-hidden="true"><use href="#mark-layers"/></svg>
-                    <div><strong>Catatan arsitektur</strong> Telusuri alasan saya memilih struktur dan alur data tiap proyek.</div>
+                    <svg aria-hidden="true"><use href="#mark-search"/></svg>
+                    <div><strong>Pencarian kode</strong> Cari fungsi atau kata di semua berkas, lalu buka barisnya.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-flow"/></svg>
+                    <div><strong>Alur yang terhubung ke kode</strong> Pilih satu langkah untuk melihat baris yang menjalankannya.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-pass"/></svg>
-                    <div><strong data-quota>Token akses bulanan</strong> Gunakan untuk membuka bagian privat proyek yang disetujui.</div>
+                    <div><strong data-quota>Token akses bulanan</strong> Pakai untuk setiap perangkat atau skrip yang perlu membaca materi privat.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-talk"/></svg>
-                    <div><strong>Diskusi teknis prioritas</strong> Tanyakan langsung kepada saya cara kerja bagian yang Anda pilih.</div>
+                    <div><strong>Diskusi teknis prioritas</strong> Tandai barisnya dan tanyakan langsung kepada saya.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-book"/></svg>
+                    <div><strong>Semua isi Tracklist</strong> Laporan, catatan arsitektur dan PDF semua proyek.</div>
                   </li>
                 </ul>
                 <p class="access-note">Lisensi ini untuk membaca kode. Izin pakai ulang tersedia di Studio. <span data-segera="whatsapp-bot">WhatsApp Family Assistant segera hadir dan belum termasuk.</span></p>
@@ -240,20 +275,24 @@
               <div class="plan-notes">
                 <ul class="benefits" role="list">
                   <li>
-                    <svg aria-hidden="true"><use href="#mark-screen"/></svg>
-                    <div><strong>Demo web 3D dan kontak WhatsApp</strong> Demo memakai nama dan warna merek Anda. Nomor saya terbuka begitu paket aktif.</div>
-                  </li>
-                  <li>
                     <svg aria-hidden="true"><use href="#mark-license"/></svg>
-                    <div><strong>Hak pakai ulang</strong> Gunakan kode di produk Anda sesuai <a class="ink-link" href="/lisensi">Lisensi Komersial</a>.</div>
+                    <div><strong>Hak pakai ulang</strong> Gunakan kode di produk Anda sesuai <a class="ink-link" href="/lisensi">Lisensi Komersial</a>. Kode yang sudah terpasang boleh terus dipakai setelah paket berakhir.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-folder"/></svg>
-                    <div><strong>Repositori privat dan 10 token akses per bulan</strong> Salin kode yang dilisensikan, dan buka seluruh materi Master.</div>
+                    <div><strong>Repositori privat dan 10 token akses per bulan</strong> Salin kode yang dilisensikan, terima pembaruannya selama paket aktif, dan buka seluruh materi Master.</div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-team"/></svg>
+                    <div><strong>Untuk seluruh tim</strong> Karyawan dan kontraktor Anda boleh ikut mengerjakan kodenya.</div>
                   </li>
                   <li>
                     <svg aria-hidden="true"><use href="#mark-talk"/></svg>
                     <div><strong>Pendampingan integrasi dan SLA</strong> Kita sepakati jam dukungan, target respons, dan jalur eskalasi secara tertulis. <a class="ink-link" href="#dukungan">Lihat SLA</a></div>
+                  </li>
+                  <li>
+                    <svg aria-hidden="true"><use href="#mark-screen"/></svg>
+                    <div><strong>Demo web 3D dan kontak WhatsApp</strong> Demo memakai nama dan warna merek Anda. Nomor saya terbuka begitu paket aktif.</div>
                   </li>
                 </ul>
                 <p class="access-note">Pilih kode yang ingin dipakai. Penawaran dengan harga per proyek saya kirim ke email Anda dan berlaku 30 hari.</p>
@@ -270,6 +309,7 @@
             <button type="button" id="reloadPricing" class="ink-link" hidden>Muat ulang harga</button>
           </div>
           <noscript>Aktifkan JavaScript untuk melihat harga dan melanjutkan pembayaran.</noscript>
+          <p class="ledger-footer" id="promoNote" hidden>Harga perkenalan. Yang dicoret adalah harga normalnya. Perpanjangan mengikuti harga yang berlaku saat itu.</p>
           <p class="ledger-footer">Harga akses ini bukan biaya pembuatan sistem. Pembayaran rupiah melalui Midtrans. Metode yang tersedia muncul saat pembayaran. <a class="ink-link" href="/pesanan">Cek pesanan</a></p>
         </div>
       </div>
@@ -312,7 +352,7 @@
         </details>
         <details>
           <summary>Aktivasi dan token</summary>
-          <p>Periksa status pembayaran di halaman pesanan. Setelah pembayaran dikonfirmasi, lihat paket dan kuota di area klien. Minta token lewat formulir proyek yang ingin Anda buka.</p>
+          <p>Periksa status pembayaran di halaman pesanan. Setelah pembayaran dikonfirmasi, lihat paket dan kuota di area klien. Token dibuat sendiri di pengaturan akun.</p>
           <a class="ink-link" href="/klien">Area klien</a>
           <a class="ink-link" href="/docs#menggunakan-token">Panduan token</a>
         </details>
