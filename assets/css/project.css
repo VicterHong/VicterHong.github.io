@@ -93,6 +93,8 @@
   border-top: 2px solid var(--ink);
   box-shadow: 0 1px 1px #1d1c1326, 0 18px 28px -22px #24210d4f;
 }
+/* Label lisensi menempel di layar dan tidak boleh menutupi tombolnya. */
+.case-access:not([hidden]) .gate-card { position: relative; z-index: 2; }
 .gate-card h3 { font: 400 clamp(1.9rem, 2.5vw, 2.7rem)/1.08 var(--display); letter-spacing: -.028em; }
 .gate-card h3 + p { margin-top: 10px; color: var(--faint); }
 .gate-form { margin-top: 22px; }
@@ -167,12 +169,26 @@
 .locked-content-section p, .locked-repo p { max-width: 64ch; text-wrap: pretty; }
 .locked-repo > :not(h3) { grid-column: 2; }
 .locked-repo a { justify-self: start; color: var(--red); font-weight: 550; text-decoration: underline; text-underline-offset: .22em; }
+
+/* PDF terkunci dan sandinya */
+.case .pdf-terkunci p { max-width: 58ch; }
+.pdf-terkunci ul { list-style: none; margin: 20px 0 0; padding: 0; }
+.pdf-terkunci li { padding-block: 20px; border-top: 1px solid var(--rule); }
+.pdf-terkunci li > div:first-child { display: grid; gap: 2px; }
+.pdf-terkunci strong { font-size: 1.12rem; font-weight: 600; }
+.pdf-terkunci .gate-hint { margin-top: 0; }
+.pdf-terkunci li > .gate-hint:not(:empty) { margin-top: 10px; }
+.pdf-terkunci ul + .gate-hint { padding-top: 16px; border-top: 1px solid var(--rule); }
+.pdf-sandi { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding-block: 12px 6px; }
+.pdf-sandi span { color: var(--faint); font-size: .9375rem; }
+.pdf-sandi output { font: 550 1.12rem/1.6 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: .01em; overflow-wrap: normal; user-select: all; }
+.pdf-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 8px; }
 .locked-content-foot { margin-top: 20px; }
 .dynamic-watermark {
   position: fixed;
   right: 14px;
   bottom: 12px;
-  z-index: 40;
+  z-index: 1;
   padding: 4px 8px;
   background: #f3f0e9d9;
   color: var(--faint);

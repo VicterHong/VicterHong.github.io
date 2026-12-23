@@ -108,6 +108,13 @@ test('pengunjung tanpa sesi tidak menerima isi terkunci', async () => {
   assert.equal(r.body.error, 'perlu_entitlement_internal');
 });
 
+test('materi yang dibuka lewat akun memakai nama paket akunnya', async () => {
+  const cookie = await akun('label@contoh.invalid');
+  const { aktifkanLangganan } = await import('../src/langganan-aktivasi.mjs');
+  aktifkanLangganan({ paymentId: 'p-label', email: 'label@contoh.invalid', paket: 'profesional' });
+  assert.equal((await panggil('GET', '/api/project/mina/locked', { cookie })).body.tier, 'professional');
+});
+
 test('paket yang lebih rendah tidak menggantikan paket lebih tinggi yang masih berjalan', async () => {
   const cookie = await akun('master@contoh.invalid');
   const { aktifkanLangganan } = await import('../src/langganan-aktivasi.mjs');

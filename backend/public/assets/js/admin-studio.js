@@ -37,9 +37,9 @@ export function salinDialog({ judul, isi, nilai, tutup = 'Selesai' }) {
 // ── Terbitkan token ──────────────────────────────────────────────────────────
 
 const JENIS_TOKEN = {
-  standard: 'Untuk peminat yang ingin menilai satu proyek dulu.',
-  professional: 'Untuk pembaca kode yang belum punya akun berlangganan.',
-  enterprise: 'Untuk anggota tim pelanggan Studio Plan.',
+  standard: 'Untuk peminat yang ingin menilai satu proyek dulu. Membuka catatan arsitektur dan PDF arsitekturnya.',
+  professional: 'Untuk pembaca kode yang belum punya akun berlangganan. Juga membuka PDF seluruh kode sumber.',
+  enterprise: 'Untuk anggota tim pelanggan Studio Plan. Juga membuka PDF seluruh kode sumber.',
 };
 
 /** `lead` mengisi formulirnya dari permintaan yang disetujui. */

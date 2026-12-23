@@ -147,9 +147,9 @@
 
   <section class="locked-section" id="locked" aria-labelledby="locked-title">
     <div class="case-access" id="lockedGate">
-      <div class="case-inside">
+      <div class="case-inside" data-gerbang="materi">
         <h2 id="locked-title">Detail arsitektur</h2>
-        <p>Token membuka penjelasan teknis di balik proyek ini.</p>
+        <p>Token membuka penjelasan teknis di balik proyek ini, dan PDF terkunci beserta sandinya.</p>
         <ul>
           <li>Alur permintaan</li>
           <li>Alasan memilih pustaka standar</li>
@@ -159,10 +159,18 @@
           <li>Penanganan kegagalan</li>
         </ul>
       </div>
+      <div class="case-inside" data-gerbang="pdf" hidden>
+        <h2>Unduh sebagai PDF</h2>
+        <p>Masukkan token untuk mengambil PDF terkunci dan sandinya. Materi di bawah tetap bisa dibaca tanpa token.</p>
+        <ul>
+          <li>Token Tracklist membuka arsitektur dan alur sistem</li>
+          <li>Token Master dan Studio juga membuka seluruh kode sumber</li>
+        </ul>
+      </div>
 
       <div class="gate-card">
         <h3>Punya token?</h3>
-        <p>Token dikirim lewat email setelah permintaan disetujui, dan hanya berlaku untuk proyek ini.</p>
+        <p>Buat sendiri di <a href="/keamanan#panelToken">pengaturan akun</a> mulai Tracklist Plan. <span data-gerbang="materi">Tanpa paket, minta akses lewat tombol di bawah.</span></p>
         <form class="gate-form" id="tokenForm" autocomplete="off" novalidate>
           <div id="tokenStep">
             <label for="tokenInput">Token akses</label>
@@ -181,7 +189,7 @@
           <button type="button" id="changeToken" hidden>Ganti token</button>
         </form>
         <p class="gate-status" id="gateStatus" role="status" aria-live="polite"></p>
-        <button type="button" id="requestAccessBtn">Minta akses</button>
+        <button type="button" id="requestAccessBtn" data-gerbang="materi">Minta akses</button>
       </div>
     </div>
 

@@ -10,6 +10,7 @@ import {
 import { buatUlangKodePemulihan, statusTotp } from './totp-service.mjs';
 import { updateLeadStatus } from './audit.mjs';
 import { namaPerangkat } from './auth-routes.mjs';
+import { PDF_KODE_AT } from './langganan-aktivasi.mjs';
 import { listProjects } from './projects.mjs';
 import { slaHarian, slaReport } from './sla.mjs';
 import { pelangganStudio } from './studio.mjs';
@@ -115,7 +116,7 @@ export function ruteAdmin() {
     jaga('GET', '/api/admin/pembayaran', (_req, res) => sendJson(res, 200, {
       ok: true,
       pembayaran: getDb().prepare(`
-        SELECT id, email, nama, tier, periode, jumlah, status, alasan_gagal, dibuat_pada, dibayar_pada
+        SELECT id, email, nama, tier, periode, jumlah, status, alasan_gagal, dibuat_pada, dibayar_pada, ${PDF_KODE_AT} pdf_kode_at
         FROM payments ORDER BY dibuat_pada DESC LIMIT 1000
       `).all(),
     })),

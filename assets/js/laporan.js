@@ -114,10 +114,8 @@ function tampil(data) {
     data.kode && buat('a', { className: 'ink-link', href: `/s/${data.kode}/`, textContent: 'Rincian proyek' }),
     buat('a', { className: 'ink-link', href: '/klien', textContent: 'Proyek saya' }),
     buat('a', { className: 'ink-link', href: '/home#89fk39', textContent: 'Tanyakan ke saya' })));
-  if (hak?.berkas) {
-    const cetak = buat('button', { type: 'button', className: 'ink-link', textContent: 'Simpan sebagai PDF' });
-    cetak.addEventListener('click', () => print());
-    $('.laporan-kepala .paper-note')?.after(cetak);
+  if (hak?.berkas && berkas && data.kode) {
+    $('.laporan-kepala .paper-note')?.after(buat('a', { className: 'ink-link', href: `/s/${data.kode}/#locked`, textContent: 'Unduh PDF terkunci' }));
   }
   isi.hidden = false;
   status.textContent = '';

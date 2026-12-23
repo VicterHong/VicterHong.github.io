@@ -250,16 +250,27 @@ export function batalkanLangganan(paymentId) {
 }
 
 /**
+ * SQL: kapan pembeli pada baris `payments` pertama kali mengunduh PDF kode sumber
+ * dengan token dari paketnya. Token pemberian admin tidak dihitung.
+ */
+export const PDF_KODE_AT = `(
+  SELECT MIN(e.at) FROM tokens t JOIN access_events e ON e.token_id = t.id
+  WHERE lower(t.issued_to) = lower(payments.email) AND t.issued_by IN ('klien', 'midtrans')
+    AND e.action = 'pdf_kode' AND e.outcome = 'ok' AND e.at >= payments.dibayar_pada
+)`;
+
+/**
  * Batas waktu jaminan uang kembali, atau null kalau tidak berlaku.
  *
  * Mengikuti Syarat dan Ketentuan: 7 hari, dan hanya untuk pembayaran pertama.
- * Untuk Studio Plan, jaminan berakhir saat undangan repositori dikirim.
+ * Jaminan berakhir lebih awal begitu seluruh kodenya diserahkan: saat PDF kode
+ * sumber diunduh, atau saat undangan repositori Studio Plan dikirim.
  */
 export function uangKembaliSampai(email) {
   const lunas = getDb().prepare(`
     SELECT status, dibayar_pada, tier = 'enterprise' AND EXISTS (
       SELECT 1 FROM studio_ruang r JOIN users u ON u.id = r.user_id WHERE lower(u.email) = lower(payments.email) AND r.diundang_at IS NOT NULL
-    ) AS diserahkan FROM payments
+    ) OR ${PDF_KODE_AT} IS NOT NULL AS diserahkan FROM payments
     WHERE lower(email) = lower(?) AND dibayar_pada IS NOT NULL LIMIT 2
   `).all(String(email || ''));
   if (lunas.length !== 1 || lunas[0].status !== 'dibayar' || lunas[0].diserahkan) return null;

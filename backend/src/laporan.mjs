@@ -37,7 +37,8 @@ export function laporanProyek(slug) {
   return isi && Object.hasOwn(isi, slug) ? isi[slug] : null;
 }
 
-const salinan = (slug) => (/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug) ? baca(`kode/${slug}.json`) : null);
+/** Salinan kode satu proyek: versi, tanggal dan isi setiap berkasnya. Null kalau belum ada. */
+export const kodeProyek = (slug) => (/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug) ? baca(`kode/${slug}.json`) : null);
 
 /**
  * Yang boleh dilihat paket ini. Bagian yang belum terbuka tidak ikut dikirim,
@@ -47,7 +48,7 @@ export function isiLaporan(slug, paket, rilis) {
   const hak = { berkas: PAKET_BERBAYAR.has(paket), kode: PAKET_KODE.has(paket) };
   const utuh = laporanProyek(slug);
   const { alur = [], alurJudul, butuh = [], berkas: keterangan = {}, ...dasar } = utuh ?? {};
-  const kode = rilis ? salinan(slug) : null;
+  const kode = rilis ? kodeProyek(slug) : null;
   return {
     hak,
     rilis,
@@ -71,7 +72,7 @@ export function isiLaporan(slug, paket, rilis) {
 
 /** Isi satu berkas, atau null. Dicocokkan dengan daftar, tidak pernah dibaca dari disk memakai jalur dari luar. */
 export function isiBerkas(slug, jalur) {
-  const kode = salinan(slug);
+  const kode = kodeProyek(slug);
   const berkas = kode?.berkas.find((b) => b.jalur === jalur);
   return berkas ? { jalur, baris: berkas.baris, isi: berkas.isi, versi: kode.versi } : null;
 }
@@ -81,7 +82,7 @@ export function cariKode(slug, kata, batas = 80) {
   const cari = kata.toLowerCase();
   const hasil = [];
   let total = 0;
-  for (const { jalur, isi } of salinan(slug)?.berkas ?? []) {
+  for (const { jalur, isi } of kodeProyek(slug)?.berkas ?? []) {
     isi.split('\n').forEach((teks, i) => {
       if (!teks.toLowerCase().includes(cari)) return;
       total += 1;

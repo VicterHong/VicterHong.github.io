@@ -34,7 +34,7 @@ import { proyekRilis } from './projects.mjs';
 import { catatHasilBayar } from './studio.mjs';
 
 const MS_SEHARI = 86_400_000;
-const TIER_TOKEN = { standar: 'standard', profesional: 'professional', enterprise: 'enterprise' };
+export const TIER_TOKEN = { standar: 'standard', profesional: 'professional', enterprise: 'enterprise' };
 
 /* ── Status pembayaran ──────────────────────────────────────────────────── */
 

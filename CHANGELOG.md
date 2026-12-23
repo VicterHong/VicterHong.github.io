@@ -4,6 +4,15 @@ Perubahan yang sudah dapat digunakan. Untuk detail teknis, lihat riwayat Git.
 
 [Panduan](https://portfolio-victer.pages.dev/docs) | [RSS](https://portfolio-victer.pages.dev/feed.xml)
 
+## 24 Desember 2026: Arsitektur dan kode dalam PDF terkunci
+
+Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.
+
+- **Baru, Proyek.** Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya. [Mengunduh PDF](https://portfolio-victer.pages.dev/docs#pdf-terkunci)
+- **Baru, Pembayaran.** Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh. [Syarat pengembalian](https://portfolio-victer.pages.dev/syarat#pengembalian)
+- **Perbaikan, Proyek.** Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci.
+- **Keamanan, Proyek.** Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman.
+
 ## 23 Desember 2026: Komputer di beranda bisa dinyalakan
 
 Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.

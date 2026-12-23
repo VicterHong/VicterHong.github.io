@@ -383,7 +383,9 @@ yang sudah dibayar langsung diaktifkan. Pesanan menjadi `kedaluwarsa` hanya kala
 batas 24 jam lewat dan Midtrans tidak mengenal transaksinya. Pembayaran yang datang
 sesudah itu tetap diproses.
 
-**Pengembalian dana.** Lakukan di dashboard Midtrans. Status `refund` atau
+**Pengembalian dana.** Sebelum menyetujui, buka Pembayaran di panel admin. Kalau di
+bawah statusnya tertulis PDF kode sudah diunduh, jaminan 7 hari pesanan itu sudah
+berakhir. Pengembaliannya dilakukan di dashboard Midtrans. Status `refund` atau
 `chargeback` mencabut token pembelian, mengakhiri langganan, dan mencabut token
 yang dibuat dari kuotanya. Kalau pembayaran itu memperpanjang langganan yang masih
 berjalan, langganan sebelumnya hidup lagi. Pengembalian sebagian tidak mengubah
