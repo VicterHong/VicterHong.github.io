@@ -536,6 +536,23 @@ curl -s http://127.0.0.1:8788/api/health
 BACKUP_RETENTION_DAYS=90 node backend/scripts/backup.mjs
 ```
 
+### Cadangan di Cloudflare R2
+
+Salinan terenkripsi dikirim ke folder `backups/` tiap hari pukul 04.00 UTC oleh
+`backend/scripts/run-backup-offsite.sh`. Setelah salinan baru terbukti utuh di
+R2, salinan yang lebih tua dari 30 hari dihapus permanen. Tujuh salinan terbaru
+selalu disimpan, dan tidak ada yang dihapus kalau pengiriman gagal.
+
+```bash
+backend/scripts/run-backup-offsite.sh --list             # semua salinan
+backend/scripts/run-backup-offsite.sh --retensi          # yang lewat 30 hari, tanpa menghapus
+backend/scripts/run-backup-offsite.sh --retensi --hapus  # hapus sekarang
+backend/scripts/run-backup-offsite.sh --verify           # uji pemulihan salinan terbaru
+```
+
+Log ada di `~/.portfolio-token/logs/backup-offsite.log`. Aturannya ada di
+`backend/scripts/retensi-r2.mjs`.
+
 ---
 
 ## Menambah proyek baru

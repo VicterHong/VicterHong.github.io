@@ -30,6 +30,7 @@
  * 4. Upload ke R2 via wrangler
  * 5. Verifikasi objek ada di R2 (bukan hanya "upload tidak error")
  * 6. Hapus file .enc lokal (R2 sudah punya; simpan hanya kalau gagal)
+ * 7. Hapus cadangan R2 yang lebih tua dari 30 hari (lihat retensi-r2.mjs)
  *
  * ── KUNCI ENKRIPSI ──────────────────────────────────────────────────────────
  *
@@ -54,6 +55,7 @@ import { homedir } from 'node:os';
 import { randomBytes, createCipheriv } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { bersihkanCadanganR2, HARI_SIMPAN } from './retensi-r2.mjs';
 
 const DATA_DIR = process.env.TOKEN_DATA_DIR ?? join(homedir(), '.portfolio-token');
 const DB = join(DATA_DIR, 'tokens.db');
@@ -138,10 +140,14 @@ function uploadToR2(localPath, remoteKey) {
 /** Verifikasi objek benar-benar ada di R2 (bukan hanya "upload tidak error"). */
 function verifyRemote(remoteKey) {
   try {
+    // Bawaan maxBuffer hanya 1 MB: cadangan yang lebih besar akan dianggap hilang.
     const out = execFileSync('wrangler', [
       'r2', 'object', 'get', `${BUCKET}/${remoteKey}`,
       '--remote', '--pipe',
-    ], { encoding: 'buffer', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 });
+    ], {
+      encoding: 'buffer', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000,
+      maxBuffer: 200 * 1024 * 1024,
+    });
     return out.length;
   } catch {
     return 0;
@@ -217,8 +223,8 @@ try {
 
 // 5. Verifikasi objek ada di R2
 const remoteSize = verifyRemote(remoteKey);
-if (remoteSize === 0) {
-  log('❌ objek tidak ditemukan di R2 setelah upload — dianggap gagal');
+if (remoteSize !== sizes.encBytes) {
+  log(`❌ objek di R2 tidak utuh (${remoteSize} dari ${sizes.encBytes} byte) — dianggap gagal`);
   log(`   File lokal disimpan: ${encPath}`);
   process.exit(1);
 }
@@ -231,3 +237,12 @@ const ratio = (sizes.plainBytes / sizes.encBytes).toFixed(1);
 log(`✅ backup off-site: ${remoteKey}`);
 log(`   ${kb(sizes.plainBytes)} KB → ${kb(sizes.compressedBytes)} KB (gzip) → ${kb(sizes.encBytes)} KB (AES-256-GCM)`);
 log(`   Kompresi total ${ratio}:1 · Terverifikasi di R2: ${kb(remoteSize)} KB`);
+
+// 7. Batas umur. Hanya sampai di sini kalau cadangan baru sudah terbukti utuh.
+try {
+  const { terhapus, gagal } = await bersihkanCadanganR2({ hapus: true, wajibAda: remoteKey });
+  log(`   ${terhapus.length} cadangan R2 lebih tua dari ${HARI_SIMPAN} hari dihapus`);
+  if (gagal.length) log(`⚠️  ${gagal.length} cadangan lama gagal dihapus, dicoba lagi besok`);
+} catch (err) {
+  log(`⚠️  pembersihan cadangan lama gagal: ${err.message}`);
+}

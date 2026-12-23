@@ -14,6 +14,7 @@
 #   ./run-backup-offsite.sh              → backup off-site
 #   ./run-backup-offsite.sh --verify     → uji restore
 #   ./run-backup-offsite.sh --list       → daftar backup di R2
+#   ./run-backup-offsite.sh --retensi    → backup yang lewat 30 hari (tambah --hapus untuk menghapus)
 #
 set -euo pipefail
 
@@ -162,6 +163,10 @@ case "$MODE" in
     ;;
   --list|list)
     exec node "$SCRIPT_DIR/restore-offsite.mjs" --list
+    ;;
+  --retensi)
+    shift
+    exec node "$SCRIPT_DIR/retensi-r2.mjs" "$@"
     ;;
   --restore)
     shift
