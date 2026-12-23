@@ -192,6 +192,12 @@ node backend/scripts/salin-kode.mjs mina ~/folder-repo-mina origin/main
 
 Skrip itu hanya membaca isi commit dan berhenti kalau menemukan kunci asli.
 
+PDF terkunci disusun dari berkas yang sama setiap kali diunduh, jadi tidak perlu
+dibuat ulang. Token `standard` membuka PDF arsitektur. Token `professional` dan
+`enterprise` juga membuka PDF seluruh kode, termasuk token yang diterbitkan dari
+panel. Sandinya dihitung dari `SERVICE_SECRET` dan id token: mengganti
+`SERVICE_SECRET` membuat sandi PDF yang sudah diunduh tidak bisa ditampilkan lagi.
+
 Slug hanya boleh huruf kecil, angka, dan tanda hubung. Slug dengan `/` atau `..`
 ditolak.
 

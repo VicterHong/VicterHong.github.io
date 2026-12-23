@@ -139,11 +139,12 @@ import {
   readJson, readBody, sendJson, parseCookies, setCookie, clearCookie,
   safe, publicError,
 } from './http-util.mjs';
-import { mulaiPembayaran, prosesWebhook, ambilPembayaran, statusPembayaran } from './checkout.mjs';
+import { TIER_TOKEN, mulaiPembayaran, prosesWebhook, ambilPembayaran, statusPembayaran } from './checkout.mjs';
 import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { ruteStudio } from './studio-rute.mjs';
+import { ruteUnduhan } from './unduhan.mjs';
 import { kirimJawaban } from './email.mjs';
 import { bolehMasuk, responsPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 // ── SENTINEL: inspector webhook ──────────────────────────────────────────────
@@ -545,6 +546,8 @@ function validParam(name, value) {
   if (AVATAR_PARAMS.has(name)) return AVATAR_FILE_RE.test(value);
   // Kode demo Studio Plan: 12 byte acak dalam base64url (studio.mjs).
   if (name === 'kode') return /^[\w-]{16}$/.test(value);
+  // PDF terkunci (unduhan.mjs).
+  if (name === 'jenis') return value === 'arsitektur' || value === 'kode';
   // Parameter yang belum dikenal: tolak demi keamanan (default-deny).
   // Kalau nanti ada parameter baru, tambahkan ke salah satu himpunan di atas
   // — jangan diloloskan tanpa pola.
@@ -2991,7 +2994,8 @@ export const routes = [
       sendJson(res, 200, {
         ok: true,
         project: slug,
-        tier: tokenRow.tier,
+        // Token masuk akun tidak membawa paket, jadi paketnya dibaca dari akunnya.
+        tier: accountRow?.token_id === tokenRow.id ? TIER_TOKEN[owner ? 'enterprise' : paketPengguna(accountRow.id)] : tokenRow.tier,
         issued_to: tokenRow.issued_to,
         company: tokenRow.company,
         content,
@@ -4658,6 +4662,7 @@ export const routes = [
   // menyentuh berkas identitas yang sudah 1400+ baris.
   ...ruteKlien(),
   ...ruteStudio({ gerbangBayar: (req) => wajibSudoPembayaran(req) }),
+  ...ruteUnduhan({ sesiToken: (req, slug) => verifySession(req, { projectSlug: slug, action: 'unduhan' }) }),
   ...ruteSentinel(),
 
   /* ══ STATUS CI — PUBLIK ════════════════════════════════════════════════════

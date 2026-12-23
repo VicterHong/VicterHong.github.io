@@ -10,7 +10,9 @@
  *      Jawaban `perlu_2fa` berarti sesi baru dibuat setelah langkah 2.
  *   2. POST /api/token/2fa memeriksa kode authenticator.
  *   3. GET /api/project/:slug/locked mengambil isi terkunci.
- *   4. POST /api/token/logout menutup sesi proyek. Akun pengunjung tidak ikut keluar.
+ *   4. GET /api/project/:slug/unduhan memberi daftar PDF terkunci dan sandinya. Hanya
+ *      untuk sesi yang dibuka dengan token, bukan dengan akun.
+ *   5. POST /api/token/logout menutup sesi proyek. Akun pengunjung tidak ikut keluar.
  */
 
 import { consentGiven } from './cookies.js';
@@ -44,6 +46,19 @@ export const verifySecondStep = (token, project, code, extra = {}) =>
 export const destroySession = () => call('/api/token/logout', { lingkup: 'proyek' });
 
 export const fetchLockedContent = project => call(`/api/project/${encodeURIComponent(project)}/locked`);
+
+export const fetchDownloads = project => call(`/api/project/${encodeURIComponent(project)}/unduhan`);
+
+/** Mengambil satu PDF. Mengembalikan { ok, blob } atau { ok: false, status, data }. */
+export async function fetchPdf(project, jenis) {
+  try {
+    const res = await fetch(`/api/project/${encodeURIComponent(project)}/unduhan/${jenis}`, { cache: 'no-store', signal: AbortSignal.timeout(90_000) });
+    if (res.ok) return { ok: true, blob: await res.blob() };
+    return { ok: false, status: res.status, data: await res.json().catch(() => ({})) };
+  } catch {
+    return { ok: false, status: 0, data: {} };
+  }
+}
 
 export const requestAccess = payload => call('/api/contact/sales', payload);
 

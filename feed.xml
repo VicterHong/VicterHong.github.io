@@ -5,8 +5,15 @@
     <link>https://portfolio-victer.pages.dev/changelog</link>
     <description>Perubahan pada proyek, akun, pembayaran dan panduan VIVASTIC.</description>
     <language>id</language>
-    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0700</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0700</lastBuildDate>
     <atom:link href="https://portfolio-victer.pages.dev/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Arsitektur dan kode dalam PDF terkunci</title>
+      <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-12-24</link>
+      <guid isPermaLink="false">changelog-2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.</description>
+    </item>
     <item>
       <title>Komputer di beranda bisa dinyalakan</title>
       <link>https://portfolio-victer.pages.dev/changelog#tgl-2026-12-23</link>

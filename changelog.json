@@ -1,8 +1,54 @@
 {
   "hariPertama": "2026-10-01",
-  "hariTerakhir": "2026-12-23",
-  "totalDicatat": 170,
+  "hariTerakhir": "2026-12-24",
+  "totalDicatat": 174,
   "rilis": [
+    {
+      "tanggal": "2026-12-24",
+      "judul": "Arsitektur dan kode dalam PDF terkunci",
+      "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
+      "jumlah": 4,
+      "kategori": [
+        {
+          "kunci": "baru",
+          "label": "Baru",
+          "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.",
+              "aksi": "Mengunduh PDF",
+              "href": "/docs#pdf-terkunci"
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh.",
+              "aksi": "Syarat pengembalian",
+              "href": "/syarat#pengembalian"
+            }
+          ]
+        },
+        {
+          "kunci": "perbaikan",
+          "label": "Perbaikan",
+          "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci."
+            }
+          ]
+        },
+        {
+          "kunci": "keamanan",
+          "label": "Keamanan",
+          "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman."
+            }
+          ]
+        }
+      ]
+    },
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",

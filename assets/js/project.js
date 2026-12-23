@@ -9,7 +9,7 @@
  */
 
 import {
-  createSession, destroySession, fetchLockedContent, requestAccess, trackEvent, verifySecondStep,
+  createSession, destroySession, fetchDownloads, fetchLockedContent, fetchPdf, requestAccess, trackEvent, verifySecondStep,
 } from './api.js';
 import { initControls } from './controls.js';
 import { canAnimate } from './editions.js';
@@ -97,8 +97,72 @@ function addWatermark(container, text) {
   container.append(wm);
 }
 
-/** Tampilkan konten terkunci yang datang dari server. */
-function renderLocked(payload) {
+/** Materi yang terbuka lewat akun belum membuka PDF. Gerbangnya tetap tampil untuk meminta token. */
+function askForPdf(aktif) {
+  for (const el of gate.querySelectorAll('[data-gerbang]')) el.hidden = (el.dataset.gerbang === 'pdf') !== aktif;
+}
+
+const buat = (tag, sifat = {}, ...anak) => {
+  const el = Object.assign(document.createElement(tag), sifat);
+  el.append(...anak);
+  return el;
+};
+
+/** Daftar PDF terkunci beserta sandinya. Keduanya hanya datang setelah token diterima. */
+function pdfSection({ pdf, kodeTerbuka, jaminanSampai }) {
+  const daftar = buat('ul', {}, ...pdf.map(({ jenis, judul, ket, sandi, berkas }) => {
+    const nilai = buat('output', { textContent: sandi });
+    const kabar = buat('p', { className: 'gate-hint' });
+    kabar.setAttribute('role', 'status');
+    const salin = buat('button', { type: 'button', textContent: 'Salin sandi' });
+    salin.setAttribute('aria-label', `Salin sandi PDF ${judul}`);
+    salin.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(sandi);
+        kabar.textContent = 'Sandi disalin.';
+      } catch {
+        getSelection().selectAllChildren(nilai);
+        kabar.textContent = 'Belum tersalin. Sandinya sudah dipilih, tinggal disalin.';
+      }
+    });
+    const unduh = buat('button', { type: 'button', className: 'ink-fill', textContent: 'Unduh PDF' });
+    unduh.setAttribute('aria-label', `Unduh PDF ${judul}`);
+    const jaminan = jenis === 'kode' && jaminanSampai ? buat('p', { id: 'pdfJaminan' },
+      `Jaminan uang kembali Anda berlaku sampai ${new Date(jaminanSampai).toLocaleDateString('id-ID', { dateStyle: 'long' })}, dan berakhir begitu PDF ini diunduh. `,
+      buat('a', { href: '/syarat#pengembalian', textContent: 'Syarat pengembalian' })) : '';
+    if (jaminan) unduh.setAttribute('aria-describedby', jaminan.id);
+    unduh.addEventListener('click', async () => {
+      unduh.disabled = true;
+      kabar.textContent = 'Menyiapkan PDF…';
+      const hasil = await fetchPdf(PROJECT, jenis);
+      unduh.disabled = false;
+      if (!hasil.ok) {
+        kabar.textContent = failure(hasil, 'PDF belum bisa diunduh. Coba lagi.');
+        return;
+      }
+      const tautan = buat('a', { href: URL.createObjectURL(hasil.blob), download: berkas });
+      tautan.click();
+      setTimeout(() => URL.revokeObjectURL(tautan.href), 60_000);
+      kabar.textContent = `Diunduh sebagai ${berkas}.`;
+      if (jaminan) jaminan.remove();
+    });
+    return buat('li', {},
+      buat('div', {}, buat('strong', { textContent: judul }), buat('span', { className: 'gate-hint', textContent: ket })),
+      buat('p', { className: 'pdf-sandi' }, buat('span', { textContent: 'Sandi' }), nilai),
+      jaminan,
+      buat('div', { className: 'pdf-aksi' }, unduh, salin), kabar);
+  }));
+  const isi = buat('div', { className: 'pdf-terkunci' },
+    buat('p', { textContent: 'Berkasnya terkunci. Ketik sandi di bawah saat aplikasi PDF memintanya, dan simpan sandinya. Setelah token berakhir, sandi itu tidak tampil lagi di sini.' }), daftar);
+  if (!kodeTerbuka) {
+    isi.append(buat('p', { className: 'gate-hint' }, 'PDF seluruh kode sumber terbuka dengan token Master Plan atau Studio Plan. ',
+      buat('a', { href: '/pricing?paket=profesional#paket', textContent: 'Lihat Master Plan' })));
+  }
+  return buat('section', { className: 'locked-content-section' }, buat('h3', { textContent: 'Unduh sebagai PDF' }), isi);
+}
+
+/** Tampilkan konten terkunci yang datang dari server. `unduhan` adalah jawaban daftar PDF. */
+function renderLocked(payload, unduhan) {
   const content = payload?.content ?? {};
   contentHost.innerHTML = '';
 
@@ -117,6 +181,7 @@ function renderLocked(payload) {
     head.append(who);
   }
   contentHost.append(head);
+  if (unduhan.ok && unduhan.data.pdf.length) contentHost.append(pdfSection(unduhan.data));
 
   if (content.note) {
     const note = document.createElement('p');
@@ -190,8 +255,11 @@ function renderLocked(payload) {
   const paket = { professional: 'Master Plan', enterprise: 'Studio Plan' }[tier] ?? 'Tracklist Plan';
   addWatermark(contentHost, `Lisensi: ${payload.company || payload.issued_to || 'Dibatasi'}, ${paket}`);
 
-  // Ganti gerbang dengan isi yang baru diterima.
-  gate.hidden = true;
+  // Ganti gerbang dengan isi yang baru diterima. Kalau yang membukanya akun,
+  // gerbangnya tetap ada untuk PDF.
+  const butuhToken = [401, 403].includes(unduhan.status);
+  askForPdf(butuhToken);
+  gate.hidden = !butuhToken;
   contentHost.hidden = false;
 
   const foot = document.createElement('div');
@@ -209,6 +277,7 @@ function renderLocked(payload) {
     }
     contentHost.hidden = true;
     contentHost.innerHTML = '';
+    askForPdf(false);
     gate.hidden = false;
     askForToken();
     if (gateWidgetId === null) renderGateTurnstile();
@@ -256,9 +325,10 @@ async function openLocked() {
     setStatus(failure(result, 'Konten tidak bisa dibuka.'), 'error');
     return false;
   }
+  const unduhan = await fetchDownloads(PROJECT);
   askForToken();
   setStatus('');
-  renderLocked(result.data);
+  renderLocked(result.data, unduhan);
   contentHost.focus({ preventScroll: true });
   contentHost.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'auto', block: 'start' });
   return true;
@@ -668,15 +738,13 @@ observer.observe(gate);
 // Coba ambil konten dengan session cookie yang mungkin sudah ada
 (async () => {
   const result = await fetchLockedContent(PROJECT);
-  if (result.ok) {
-    renderLocked(result.data);
-  }
+  if (result.ok) renderLocked(result.data, await fetchDownloads(PROJECT));
   // Kalau tidak ada session, tampilkan gate (default state)
 
   // Gerbang verifikasi untuk form token: tombol Buka terkunci sampai
-  // verifikasi berhasil. Kalau konten sudah terbuka (sesi aktif), widget
+  // verifikasi berhasil. Kalau token sudah diterima (sesi aktif), widget
   // tidak perlu dirender.
-  if (contentHost.hidden) renderGateTurnstile();
+  if (!gate.hidden) renderGateTurnstile();
 
 })();
 

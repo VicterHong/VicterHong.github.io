@@ -105,6 +105,20 @@ Gunakan sesi dengan hak akses yang sesuai atau token proyek di header.
 Respons sukses memuat `ok`, `project`, `tier`, `issued_to`, `company` dan
 `content`. Kuota pratinjau akun gratis tidak memberi hak atas materi internal.
 
+### `GET /api/project/:slug/unduhan`
+
+Daftar PDF terkunci dan sandinya. Hanya menerima cookie sesi dari
+`POST /api/token/session`; sesi akun dan token di header dijawab 401 atau 403.
+Setiap isi `pdf` memuat `jenis`, `judul`, `ket`, `sandi` dan `berkas`.
+`jaminanSampai` adalah batas jaminan uang kembali yang berakhir kalau PDF kode
+diunduh, atau `null` kalau jaminannya tidak berjalan.
+
+### `GET /api/project/:slug/unduhan/:jenis`
+
+Mengirim `application/pdf` yang dikunci AES-256 (revisi 6). `jenis` adalah
+`arsitektur` untuk semua token, dan `kode` untuk token Master atau Studio.
+Batasnya 10 unduhan per jam untuk setiap token.
+
 ## 4. Turnstile
 
 ### `POST /api/verify-turnstile`

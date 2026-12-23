@@ -232,7 +232,7 @@ export const PAKET = [
       { teks: 'Catatan arsitektur dan alasan di balik setiap keputusan', termasuk: true, tebal: true },
       { teks: 'README dan daftar berkas, lengkap dengan fungsinya', termasuk: true },
       { teks: 'Daftar kebutuhan sebelum memasang sistemnya', termasuk: true },
-      { teks: 'Laporan yang bisa disimpan sebagai PDF', termasuk: true },
+      { teks: 'PDF arsitektur dan alur sistem, terkunci dengan sandi', termasuk: true },
       fiturKuota('standar'),
       { teks: 'Dukungan email langsung dari pemilik proyek', termasuk: true },
       { teks: 'Mencakup seluruh fitur Sleeve Plan', termasuk: true },
@@ -255,6 +255,7 @@ export const PAKET = [
     fitur: [
       { teks: 'Baca seluruh kode sumber langsung di situs', termasuk: true, tebal: true },
       { teks: 'Cari fungsi atau kata di semua berkas', termasuk: true },
+      { teks: 'PDF seluruh kode sumber, terkunci dengan sandi', termasuk: true, tebal: true },
       { teks: 'Alur sistem yang terhubung ke baris kodenya', termasuk: true, tebal: true },
       fiturKuota('profesional'),
       { teks: 'Diskusi teknis langsung dengan saya, pemilik proyek', termasuk: true, tebal: true },
@@ -347,7 +348,7 @@ export const TABEL = [
   { fitur: 'Catatan arsitektur', nilai: [false, true, true, true] },
   { fitur: 'README dan daftar berkas', nilai: [false, true, true, true] },
   { fitur: 'Daftar kebutuhan pemasangan', nilai: [false, true, true, true] },
-  { fitur: 'Laporan PDF', nilai: [false, true, true, true] },
+  { fitur: 'PDF arsitektur dan alur', nilai: [false, true, true, true] },
   { fitur: 'Dukungan email langsung', nilai: [false, true, true, true] },
   { fitur: 'Balasan prioritas', nilai: [false, false, true, true] },
 
@@ -356,6 +357,7 @@ export const TABEL = [
   { fitur: 'Baca seluruh kode sumber', nilai: [false, false, true, true] },
   { fitur: 'Cari di semua berkas', nilai: [false, false, true, true] },
   { fitur: 'Alur terhubung ke baris kode', nilai: [false, false, true, true] },
+  { fitur: 'PDF seluruh kode sumber', nilai: [false, false, true, true] },
   { fitur: 'Diskusi teknis langsung', nilai: [false, false, true, true] },
   { fitur: 'Akses repositori privat penuh', nilai: [false, false, false, true] },
 
@@ -422,15 +424,15 @@ export const FAQ = [
   },
   {
     tanya: 'Apakah ada uji coba gratis?',
-    jawab: 'Tidak ada uji coba berbatas waktu, karena Sleeve Plan tidak berakhir. Paket itu membuka hasil uji dan alur sistem tiga proyek setelah Anda masuk. Pembelian pertama paket berbayar dilindungi jaminan pengembalian dana 7 hari.',
+    jawab: 'Tidak ada uji coba berbatas waktu, karena Sleeve Plan tidak berakhir. Paket itu membuka hasil uji dan alur sistem tiga proyek setelah Anda masuk. Pembelian pertama paket berbayar dilindungi jaminan pengembalian dana 7 hari, yang berakhir lebih awal kalau PDF seluruh kode sumbernya diunduh.',
   },
   {
     tanya: 'Kode yang saya lihat, apakah boleh saya pakai di proyek saya?',
-    jawab: 'Tracklist Plan membuka README dan daftar berkas. Master Plan membuka seluruh kode untuk dibaca dan dipelajari di situs, tetapi tidak untuk dipakai ulang di produk Anda. Studio Plan memberi hak pakai ulang di produk Anda sendiri.',
+    jawab: 'Tracklist Plan membuka README dan daftar berkas. Master Plan membuka seluruh kode untuk dibaca dan dipelajari di situs atau lewat PDF terkunci, tetapi tidak untuk dipakai ulang di produk Anda. Studio Plan memberi hak pakai ulang di produk Anda sendiri.',
   },
   {
     tanya: 'Apa itu token akses, dan berapa yang saya dapat?',
-    jawab: `Token akses membuka konten proyek sesuai hak paket. Akses baca kode dan hak pakai ulang tidak otomatis termasuk di semua paket. Tracklist Plan memberi ${KUOTA_DASAR.standar} token per bulan, Master Plan ${KUOTA_DASAR.profesional}, dan Studio Plan ${KUOTA_DASAR.enterprise}. Buat dan cabut token sendiri di Pengaturan, tab Token akses. Tanpa langganan, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.`,
+    jawab: `Token akses membuka materi proyek dan PDF terkunci beserta sandinya, sesuai hak paket. Token Tracklist membuka PDF arsitektur, dan token Master atau Studio juga membuka PDF seluruh kodenya. Tracklist Plan memberi ${KUOTA_DASAR.standar} token per bulan, Master Plan ${KUOTA_DASAR.profesional}, dan Studio Plan ${KUOTA_DASAR.enterprise}. Buat dan cabut token sendiri di Pengaturan, tab Token akses. Tanpa langganan, ajukan permintaan di halaman proyek. Jika disetujui, token dikirim lewat email.`,
   },
   {
     tanya: 'Bagaimana cara mendapat bonus dari memberi star?',
@@ -572,7 +574,7 @@ export function buildPricing() {
       {
         nomor: '03',
         judul: 'Pakai token untuk membuka proyek',
-        teks: 'Tempelkan token di halaman proyek yang sesuai dan pilih Buka. Hak baca dan pemakaian ulang kode mengikuti paket Anda.',
+        teks: 'Tempelkan token di halaman proyek yang sesuai dan pilih Buka. PDF terkunci dan sandinya muncul di sana, sesuai paket Anda.',
       },
     ],
 

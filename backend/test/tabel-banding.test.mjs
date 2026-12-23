@@ -170,7 +170,7 @@ test('paket berbayar mencakup seluruh fitur paket Gratis', () => {
 
 test('paket Gratis tidak dicentang untuk isi yang baru terbuka di Tracklist dan Master', () => {
   const iG = kolom.findIndex((k) => k.id === 'gratis');
-  for (const nama of ['Catatan arsitektur', 'README dan daftar berkas', 'Laporan PDF', 'Dukungan email langsung', 'Baca seluruh kode sumber']) {
+  for (const nama of ['Catatan arsitektur', 'README dan daftar berkas', 'PDF arsitektur dan alur', 'PDF seluruh kode sumber', 'Dukungan email langsung', 'Baca seluruh kode sumber']) {
     const b = barisFitur.find((x) => x.fitur === nama);
     assert.ok(b, `baris "${nama}" harus ada di tabel`);
     assert.equal(b.nilai[iG], false, `Gratis tidak boleh dicentang untuk "${nama}"`);
