@@ -27,13 +27,10 @@
  *   gratis        0             0           +1 lihat metrik (sekali)
  *   standar       1/bulan       12          +1 token (sekali)
  *   profesional   5/bulan       60          +1 token (sekali)
- *   enterprise    tanpa batas   —           +1 token (sekali)
+ *   enterprise    10/bulan      120         +1 token (sekali)
  *
- * ── KENAPA ENTERPRISE TANPA BATAS ─────────────────────────────────────────
- * Pemilik proyek tidak menyebut angka untuk Enterprise. Paket ini sudah
- * dijanjikan "proyek tanpa batas" di halaman harga, jadi memberi batas token
- * di sini akan bertentangan dengan janji itu. Yang tetap dijaga: batas laju
- * per menit (ada di guard.mjs) supaya tidak jadi jalan penyalahgunaan.
+ * Enterprise dulu tanpa batas. Pemilik proyek menetapkan 10 pada 2026-12-23,
+ * sebelum ada pelanggan Studio Plan.
  *
  * ── KENAPA BONUS STAR HANYA SEKALI ────────────────────────────────────────
  * Pemilik proyek: "hanya bisa terbaca 1". Dibaca sebagai: bonus diklaim SEKALI
@@ -41,12 +38,12 @@
  * menambah kuota selamanya — dan itu bukan "bonus", itu perubahan paket.
  */
 
-/** Kuota dasar per paket, per bulan. `null` = tanpa batas. */
+/** Kuota dasar per paket, per bulan. */
 export const KUOTA_DASAR = {
   gratis: 0,
   standar: 1,
   profesional: 5,
-  enterprise: null,
+  enterprise: 10,
 };
 
 /** Bonus token dari klaim star. Sekali seumur akun, untuk semua paket berbayar. */
@@ -168,9 +165,8 @@ export function hitungKuota({ paket, terpakai = 0, bonusStar = false, sekarang =
   // memberi star mendapat TRIAL METRIK, bukan token — lihat catatan di atas.
   const bonus = bonusStar && PAKET_BERBAYAR.has(paketBersih) ? BONUS_STAR : 0;
 
-  const tanpaBatas = dasar === null;
-  const total = tanpaBatas ? null : dasar + bonus;
-  const sisa = tanpaBatas ? null : Math.max(0, total - terpakai);
+  const total = dasar + bonus;
+  const sisa = Math.max(0, total - terpakai);
 
   return {
     paket: paketBersih,
@@ -178,11 +174,10 @@ export function hitungKuota({ paket, terpakai = 0, bonusStar = false, sekarang =
     dasar,
     bonus,
     bonusStarDipakai: Boolean(bonusStar) && bonus > 0,
-    tanpaBatas,
     total,
     terpakai,
     sisa,
-    bolehBuat: tanpaBatas ? true : sisa > 0,
+    bolehBuat: sisa > 0,
     resetPada: awalBulanDepan(sekarang),
     // Untuk pesan ke pengguna: "kuota bulan ini habis, kembali dalam 12 hari".
     hariSampaiReset: Math.max(

@@ -149,12 +149,14 @@ test('profesional: 5 token, keenam ditolak', () => {
   assert.equal(k.bolehBuat, false);
 });
 
-test('enterprise: tanpa batas, terpakai berapa pun tetap boleh', () => {
+test('enterprise: 10 token, kesebelas ditolak', () => {
   beriLangganan(USER, 'enterprise');
-  for (let i = 0; i < 30; i++) akses.pakaiKuota(USER);
+  for (let i = 0; i < 9; i++) akses.pakaiKuota(USER);
+  assert.equal(akses.keadaanKuota(USER).bolehBuat, true);
+  akses.pakaiKuota(USER);
   const k = akses.keadaanKuota(USER);
-  assert.equal(k.tanpaBatas, true);
-  assert.equal(k.bolehBuat, true);
+  assert.equal(k.sisa, 0);
+  assert.equal(k.bolehBuat, false);
 });
 
 test('kuota terpisah per bulan', () => {

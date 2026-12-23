@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-23",
-  "totalDicatat": 162,
+  "totalDicatat": 163,
   "rilis": [
     {
       "tanggal": "2026-12-23",
       "judul": "Komputer di beranda bisa dinyalakan",
       "ringkasan": "Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncul dari titik cahaya, dimulai dari MINA si kucing oren.",
-      "jumlah": 22,
+      "jumlah": 23,
       "kategori": [
         {
           "kunci": "baru",
@@ -97,6 +97,12 @@
           "kunci": "perbaikan",
           "label": "Perbaikan",
           "item": [
+            {
+              "topik": "Pembayaran",
+              "teks": "Studio Plan kini mencakup 10 token akses per bulan. Sebelumnya jumlahnya tidak dibatasi.",
+              "aksi": "Bandingkan paket",
+              "href": "/docs#tabel-paket"
+            },
             {
               "topik": "Proyek",
               "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis.",

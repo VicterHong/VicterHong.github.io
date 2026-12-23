@@ -242,7 +242,7 @@ test('tautan penawaran tidak bisa ditebak dan tidak membocorkan email', async ()
   assert.deepEqual([penawaran.total, penawaran.status, penawaran.catatan], [15_000_000, 'terkirim', 'Satu perusahaan.']);
   assert.doesNotMatch(JSON.stringify(penawaran), /rahasia@|"id"|user_id|slug/);
   const [id, tanda] = p.kunci.split('.');
-  for (const kunci of [undefined, null, 7, '', id, `${id}.`, `${id}.${tanda.slice(0, -1)}x`, `${id}.${tanda}x`, `lain.${tanda}`, 'x'.repeat(5000)]) {
+  for (const kunci of [undefined, null, 7, '', id, `${id}.`, `${id}.${tanda.slice(0, -1)}${tanda.endsWith('x') ? 'y' : 'x'}`, `${id}.${tanda}x`, `lain.${tanda}`, 'x'.repeat(5000)]) {
     assert.equal((await panggil('', '/api/penawaran', { kunci })).status, 404, String(kunci).slice(0, 40));
   }
 });
