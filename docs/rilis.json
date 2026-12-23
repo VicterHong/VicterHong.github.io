@@ -15,6 +15,7 @@
       {"jenis":"baru","topik":"Akun","teks":"Menu akun di semua halaman menampilkan paket, perangkat yang masuk dan proyek tersimpan. Di ponsel, menunya naik dari bawah dan bisa ditarik turun untuk menutup."},
       {"jenis":"baru","topik":"Akun","teks":"Salinan data akun bisa diunduh dalam satu berkas dari tab Profil."},
       {"jenis":"baru","topik":"Akun","teks":"Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan.","aksi":"Menghapus akun","href":"/docs#hapus-akun"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk dengan passkey kembali berfungsi. Sebelumnya setiap percobaan ditolak meskipun sidik jari atau wajah Anda cocok.","aksi":"Panduan passkey","href":"/docs#passkey"},
       {"jenis":"perbaikan","topik":"Akun","teks":"Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk."},
       {"jenis":"perbaikan","topik":"Akun","teks":"Riwayat aktivitas mencatat setiap kali akun dipakai masuk, termasuk percobaan yang gagal.","aksi":"Riwayat aktivitas","href":"/keamanan#panelAktivitas"},
       {"jenis":"keamanan","topik":"Akun","teks":"Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya.","aksi":"Perangkat yang masuk","href":"/docs#sesi-aktif"},
