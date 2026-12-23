@@ -64,8 +64,19 @@ import { getDb, transaction } from './db.mjs';
 // baru ketahuan saat ada pengguna yang akunnya terhapus padahal masih
 // berlangganan.
 import {
-  adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan, batasHapus, sisaHariHapus, HARI_TENGGANG,
+  adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan, HARI_TENGGANG,
 } from './purge-akun.mjs';
+import { checkRateLimit } from './rate-limit.mjs';
+
+// Batas per akun untuk kode hapus dan pemulihan, di luar batas per alamat IP:
+// kotak masuk tidak kebanjiran, dan kodenya tidak bisa ditebak ramai-ramai.
+const KIRIM_KODE = { limit: 5, windowMs: 3_600_000 };
+const TEBAK_KODE = { limit: 10, windowMs: 15 * 60_000 };
+const terlaluSering = (res) => sendJson(res, 429, {
+  ok: false,
+  error: 'terlalu_banyak_permintaan',
+  message: 'Terlalu banyak percobaan. Tunggu satu jam lalu coba lagi.',
+});
 import { sendJson, setCookie, clientIp, clientCountry, clientGeo, ipSamar, readJson, bacaBodyBiner, safe } from './http-util.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { createSession, validateAccountSession as validateSession, destroySession, hashSession } from './sessions.mjs';
@@ -95,7 +106,6 @@ import {
   avatarAktif, MAX_AVATAR_BYTES, simpanAvatar, hapusAvatar, ambilAvatar,
 } from './avatar.mjs';
 import { issueToken, tokenProblem } from './tokens.mjs';
-import { checkRateLimit } from './rate-limit.mjs';
 import {
   urlOtorisasi, tukarCode, ambilIdentitas, providerSiap, providerDikenal, acak,
 } from './oauth.mjs';
@@ -2772,6 +2782,8 @@ function ruteSso() {
           }
         }
 
+        if (!checkRateLimit(`kode-hapus:${pengguna.id}`, KIRIM_KODE).allowed) return terlaluSering(res);
+
         const kode = String(randomInt(0, 1000000)).padStart(6, '0');
         const hash = createHash('sha256').update(`${kode}:${pengguna.email}`).digest('hex');
         const kedaluwarsa = Date.now() + 15 * 60 * 1000;
@@ -2925,6 +2937,7 @@ function ruteSso() {
         }
 
         // ── VERIFIKASI KODE ───────────────────────────────────────────────────
+        if (!checkRateLimit(`tebak-hapus:${pengguna.id}`, TEBAK_KODE).allowed) return terlaluSering(res);
         const hash = createHash('sha256').update(`${kode}:${pengguna.email}`).digest('hex');
         const reset = getDb().prepare(`
           SELECT id, kedaluwarsa FROM password_resets
@@ -3065,7 +3078,10 @@ function ruteSso() {
         // penyerang bisa memakai endpoint ini untuk memetakan email mana yang
         // terdaftar. Jawaban yang sama menutup celah itu.
         if (!pengguna || pengguna.status !== 'menunggu_hapus') {
-          return sendJson(res, 400, { ok: false, error: 'tidak_bisa_dibatalkan', message: 'Email atau kode tidak cocok.' });
+          return sendJson(res, 400, { ok: false, error: 'kode_salah', message: 'Email atau kode tidak cocok.' });
+        }
+        if (!checkRateLimit(`tebak-pulih:${pengguna.id}`, TEBAK_KODE).allowed) {
+          return sendJson(res, 400, { ok: false, error: 'kode_salah', message: 'Email atau kode tidak cocok.' });
         }
 
         const hash = createHash('sha256').update(`${kode}:${pengguna.email}`).digest('hex');
@@ -3142,44 +3158,27 @@ function ruteSso() {
           return sendJson(res, 400, { ok: false, error: 'email_kosong', message: 'Email wajib diisi.' });
         }
 
+        // Semua email mendapat jawaban yang sama persis, dan emailnya dikirim di
+        // belakang layar supaya lamanya jawaban juga sama. Kalau dibedakan,
+        // siapa pun bisa memakainya untuk memeriksa email mana yang punya akun.
+        sendJson(res, 200, {
+          ok: true,
+          pesan: 'Kalau email itu punya akun yang menunggu dihapus, kodenya sudah kami kirim. Berlaku 15 menit.',
+        });
+
         const cek = cekKodePembatalan(email);
+        if (!cek.boleh || !checkRateLimit(`kode-pulih:${cek.id}`, KIRIM_KODE).allowed) return;
 
-        // ── JAWABAN SERAGAM ───────────────────────────────────────────────────
-        //
-        // Baik email tak dikenal maupun akun aktif mendapat jawaban yang sama.
-        // Kalau dibedakan, endpoint ini jadi alat memetakan email terdaftar.
-        //
-        // Pesannya tetap memberi tahu pengguna apa yang harus dilakukan,
-        // tanpa membocorkan apakah emailnya ada.
-        if (!cek.boleh) {
-          return sendJson(res, 200, {
-            ok: true,
-            terkirim: false,
-            pesan: 'Kalau email itu punya akun yang menunggu dihapus, kami sudah mengirim kodenya. '
-              + 'Periksa kotak masuk Anda.',
-          });
-        }
-
-        // ── BUAT + SIMPAN KODE ────────────────────────────────────────────────
         const kode = String(randomInt(0, 1000000)).padStart(6, '0');
         const hash = createHash('sha256').update(`${kode}:${email}`).digest('hex');
-        const kedaluwarsa = Date.now() + 15 * 60 * 1000;
-
         getDb().prepare('DELETE FROM password_resets WHERE user_id = ?').run(cek.id);
         getDb().prepare(`
           INSERT INTO password_resets (user_id, token_hash, dibuat_at, kedaluwarsa)
           VALUES (?, ?, ?, ?)
-        `).run(cek.id, hash, Date.now(), kedaluwarsa);
+        `).run(cek.id, hash, Date.now(), Date.now() + 15 * 60 * 1000);
 
-        // ── KIRIM EMAIL ───────────────────────────────────────────────────────
         let terkirim = false;
         try {
-          // Dynamic import — lihat penjelasan di endpoint hapus-mulai.
-          //
-          // Template KHUSUS pembatalan: sebelumnya memakai template reset sandi,
-          // jadi pengguna yang ingin MEMULIHKAN akun menerima email berjudul
-          // "Ganti sandi Anda". Sekarang emailnya menyebut pemulihan secara
-          // eksplisit, plus sisa hari masa tenggang.
           const { kirimKodeBatalHapus } = await import('./email.mjs');
           const r = await kirimKodeBatalHapus({
             ke: email,
@@ -3194,15 +3193,8 @@ function ruteSso() {
           console.warn('[batal-hapus] email gagal:', err?.message ?? err);
         }
 
-        // ── KODE DI LOG KALAU EMAIL GAGAL ─────────────────────────────────────
-        //
-        // Tanpa ini pengguna terjebak: tidak menerima email, tidak bisa
-        // membatalkan, dan akunnya terhapus dalam 30 hari.
-        //
-        // HANYA dicatat kalau email benar-benar gagal.
-        if (!terkirim) {
-          console.warn(`[batal-hapus] KODE MANUAL untuk ${email}: ${kode}`);
-        }
+        // Hanya dicatat kalau emailnya gagal, supaya operator bisa membacakannya.
+        if (!terkirim) console.warn(`[batal-hapus] KODE MANUAL untuk ${email}: ${kode}`);
 
         recordEvent({
           tokenId: null,
@@ -3211,50 +3203,6 @@ function ruteSso() {
           ip: clientIp(req), userAgent: req.headers['user-agent'] || '',
           country: clientCountry(req),
           detail: `kode pembatalan untuk akun menunggu_hapus (sisa ${cek.sisa_hari} hari)`,
-        });
-
-        sendJson(res, 200, {
-          ok: true,
-          terkirim,
-          pesan: terkirim
-            ? `Kode dikirim ke ${email}. Berlaku 15 menit.`
-            : 'Kode dibuat, tapi email gagal terkirim. Hubungi dukungan.',
-          kedaluwarsa,
-          sisa_hari: cek.sisa_hari,
-        });
-      },
-    },
-
-    // ══ STATUS MASA TENGGANG ═══════════════════════════════════════════════════
-    //
-    // Dipakai halaman masuk untuk menampilkan "akun Anda akan terhapus dalam
-    // N hari" + tombol Batal, setelah pengguna memasukkan email.
-    {
-      method: 'POST',
-      pattern: '/api/auth/akun/status-hapus',
-      handler: async (req, res) => {
-        const body = await readJson(req).catch(() => ({}));
-        const email = normalEmail(String(body.email || ''));
-        if (!email) return sendJson(res, 400, { ok: false, error: 'email_kosong' });
-
-        const pengguna = cariPengguna(email);
-
-        // Jawaban SERAGAM: email tak dikenal dan akun aktif sama-sama "tidak
-        // menunggu hapus". Kalau dibedakan, endpoint ini jadi alat memetakan
-        // email terdaftar.
-        if (!pengguna || pengguna.status !== 'menunggu_hapus' || !pengguna.dihapus_pada) {
-          return sendJson(res, 200, { ok: true, menunggu_hapus: false });
-        }
-
-        const sisaHari = sisaHariHapus(pengguna.dihapus_pada);
-
-        sendJson(res, 200, {
-          ok: true,
-          menunggu_hapus: true,
-          dihapus_pada: pengguna.dihapus_pada,
-          batas_hapus: batasHapus(pengguna.dihapus_pada),
-          sisa_hari: sisaHari,
-          bisa_dibatalkan: sisaHari > 0,
         });
       },
     },

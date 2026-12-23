@@ -61,16 +61,16 @@ async function panggil(jalur, body, cookie = '', { method = 'POST', kepala: tamb
   const url = new URL(jalur, 'https://contoh.invalid');
   const { route, params } = resolveRoute(method, url.pathname);
   const kepala = {};
-  let status;
+  let status, badan;
   await route.handler({
     method, url: jalur, socket: { remoteAddress: '127.0.0.1' },
     headers: { 'content-type': 'application/json', cookie, 'user-agent': UA, ...DARI_BANDUNG(), ...tambahan },
     on(ev, cb) { if (ev === 'data') cb(Buffer.from(JSON.stringify({ 'cf-turnstile-response': 'x', ...body }))); if (ev === 'end') cb(); return this; },
-  }, { getHeader: (k) => kepala[k], setHeader: (k, v) => { kepala[k] = v; }, writeHead(k) { status = k; }, end() {} }, params, url);
+  }, { getHeader: (k) => kepala[k], setHeader: (k, v) => { kepala[k] = v; }, writeHead(k) { status = k; }, end(b) { badan = b; } }, params, url);
   await new Promise((r) => setImmediate(r));
   const dipasang = [kepala['set-cookie'] ?? []].flat();
   const milikPeramban = dipasang.find((c) => c.startsWith(COOKIE_PERANGKAT)) ?? '';
-  return { status, semua: dipasang.map((c) => c.split(';')[0]).join('; '), atribut: milikPeramban, cookie: milikPeramban.split(';')[0] };
+  return { status, isi: badan ? JSON.parse(badan) : null, semua: dipasang.map((c) => c.split(';')[0]).join('; '), atribut: milikPeramban, cookie: milikPeramban.split(';')[0] };
 }
 
 const masuk = (email, cookie = '', sandi = SANDI, tambahan = {}) => panggil('/api/auth/masuk', { email, sandi, ...tambahan }, cookie);
@@ -260,11 +260,32 @@ test('email kode hapus akun menyebut dari mana kodenya diminta', async () => {
 test('email kode pemulihan menyebut dari mana kodenya diminta', async () => {
   const { id, email } = await akun();
   getDb().prepare("UPDATE users SET status = 'menunggu_hapus', dihapus_pada = ? WHERE id = ?").run(Date.now(), id);
-  await panggil('/api/auth/akun/minta-kode-batal', { email });
+  const ada = await panggil('/api/auth/akun/minta-kode-batal', { email });
+  const tidakAda = await panggil('/api/auth/akun/minta-kode-batal', { email: 'tidak-ada@contoh.test' });
+  assert.equal(ada.isi.ok, true);
+  assert.deepEqual(ada.isi, tidakAda.isi, 'jawaban tidak boleh menunjukkan akun mana yang ada');
+  for (let i = 0; i < 100 && !surat.length; i++) await new Promise((r) => setTimeout(r, 20));
   assert.equal(surat.length, 1);
   assert.match(surat[0].subject, /^\d{6} adalah kode pemulihan/);
   assert.match(surat[0].textContent, /diminta dari sekitar Bandung, Indonesia, alamat IP 103\.10\.20\.30 pada/);
   assert.match(surat[0].textContent, /Sisa waktu pemulihan 30 hari\./);
+});
+
+test('kode pemulihan dibatasi per akun, dan yang benar memulihkan akunnya', async () => {
+  const { id, email } = await akun();
+  const status = () => getDb().prepare('SELECT status FROM users WHERE id = ?').get(id).status;
+  getDb().prepare("UPDATE users SET status = 'menunggu_hapus', dihapus_pada = ? WHERE id = ?").run(Date.now(), id);
+  for (let i = 0; i < 8; i++) await panggil('/api/auth/akun/minta-kode-batal', { email });
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(surat.length, 5, 'paling banyak lima kode per jam');
+  const kode = surat.at(-1).subject.slice(0, 6);
+  const salah = kode === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 10; i++) await panggil('/api/auth/akun/batal-hapus', { email, kode: salah });
+  assert.equal((await panggil('/api/auth/akun/batal-hapus', { email, kode })).status, 400);
+  assert.equal(status(), 'menunggu_hapus', 'setelah sepuluh tebakan, kode yang benar pun ditahan');
+  resetRateLimit(`tebak-pulih:${id}`);
+  assert.equal((await panggil('/api/auth/akun/batal-hapus', { email, kode })).status, 200);
+  assert.equal(status(), 'aktif');
 });
 
 test('banyak peramban baru sekaligus tidak membanjiri kotak masuk', async () => {

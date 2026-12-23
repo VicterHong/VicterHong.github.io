@@ -273,6 +273,10 @@ const PUBLIC_LIMITS = {
   '/api/auth/reset-sandi': { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
   '/api/auth/2fa':         { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
   '/api/checkout/2fa':     { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/hapus-mulai':      { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/hapus':            { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/minta-kode-batal': { limit: BATAS_AUTH, windowMs: JENDELA_AUTH },
+  '/api/auth/akun/batal-hapus':      { limit: BATAS_AUTH * 2, windowMs: JENDELA_AUTH },
 
   // ── Endpoint baca yang di-cache (batas bisa longgar) ─────────────────────
   // /api/ready melakukan query DB + tulis disk + statfs tiap panggilan.

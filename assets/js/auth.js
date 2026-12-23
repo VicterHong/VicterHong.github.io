@@ -2366,21 +2366,15 @@
         });
         const d = await res.json().catch(() => ({}));
 
-        // ── KENAPA TIDAK MEMERIKSA `d.ok` SAJA ────────────────────────────────
-        //
-        // Endpoint ini SELALU menjawab ok: true — bahkan untuk email tak
-        // dikenal. Itu disengaja: jawaban yang berbeda akan membocorkan email
-        // mana yang terdaftar.
-        //
-        // Kolom kodenya juga dibuka untuk jawaban seragam itu (tanpa
-        // `kedaluwarsa`). Hanya email yang gagal terkirim yang berhenti di sini.
-        if (d.terkirim || (d.ok && !d.kedaluwarsa)) {
+        // Jawabannya sama untuk semua email, jadi kolom kode selalu dibuka.
+        // Halaman ini tidak tahu, dan tidak menunjukkan, apakah akunnya ada.
+        if (res.ok && d.ok) {
           if (l1) l1.hidden = true;
           if (form) form.hidden = false;
           pesanPulih(d.pesan || 'Kode terkirim. Periksa email Anda.', 'sukses');
           setTimeout(() => inpKode?.focus(), 50);
         } else {
-          pesanPulih(d.pesan || 'Kode tidak bisa dikirim. Coba lagi.', 'galat');
+          pesanPulih(d.message || 'Kode tidak bisa dikirim. Coba lagi.', 'galat');
         }
       } catch {
         pesanPulih('Tidak bisa menghubungi server. Coba lagi.', 'galat');
