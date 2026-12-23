@@ -62,6 +62,9 @@ import {
   templatePembayaranGagal,
   templateTokenAkanKedaluwarsa,
   templateSalamAkhirTahun,
+  templateAksesDisetujui,
+  templatePenawaranStudio,
+  templatePermintaanDitolak,
 } from './email/templates.mjs';
 
 /**
@@ -318,13 +321,15 @@ async function kirimCloudflare({ ke, dari, subjek, html, teks, balasKe }) {
  * @param {object} opsi.template    - hasil template*() → { subjek, html, teks }
  * @param {string} [opsi.label]     - nama alur untuk log
  * @param {string} [opsi.cadangan]  - teks yang ditulis ke log kalau gagal
+ * @param {string} [opsi.balasKe]   - tujuan balasan, kalau bukan alamat pengirim
  */
-async function kirimTemplate({ ke, template, label = 'email', cadangan = '' }) {
+async function kirimTemplate({ ke, template, label = 'email', cadangan = '', balasKe }) {
   const hasil = await kirim({
     ke,
     subjek: template.subjek,
     html: template.html,
     teks: template.teks,
+    balasKe,
   });
 
   if (!hasil.ok) {
@@ -511,6 +516,12 @@ export async function kirimPembayaranGagal({
 export async function kirimSalamAkhirTahun({ ke, nama }) {
   return kirimTemplate({ ke, template: templateSalamAkhirTahun({ nama }), label: 'salam-akhir-tahun' });
 }
+
+/** Jawaban formulir dari panel admin. Balasannya masuk ke alamat bantuan. */
+export const JAWABAN = { akses: templateAksesDisetujui, penawaran: templatePenawaranStudio, tolak: templatePermintaanDitolak };
+export const kirimJawaban = (jenis, { ke, ...isi }) => kirimTemplate({
+  ke, template: JAWABAN[jenis](isi), label: `jawaban-${jenis}`, balasKe: 'vivastic.id@gmail.com',
+});
 
 /** Pengingat token akses yang mendekati kedaluwarsa. */
 export async function kirimTokenAkanKedaluwarsa({

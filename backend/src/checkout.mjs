@@ -31,8 +31,10 @@ import {
 import { issueToken, revokeToken } from './tokens.mjs';
 import { aktifkanLangganan, batalkanLangganan } from './langganan-aktivasi.mjs';
 import { listProjects } from './projects.mjs';
+import { catatHasilBayar } from './studio.mjs';
 
 const MS_SEHARI = 86_400_000;
+const TIER_TOKEN = { standar: 'standard', profesional: 'professional', enterprise: 'enterprise' };
 
 /* ── Status pembayaran ──────────────────────────────────────────────────── */
 
@@ -101,8 +103,10 @@ function kunciHarga(tier, periode) {
  * justru itulah yang menyebabkan dobel tagih. Klien membuat kunci sekali
  * saat tombol diklik, lalu mengirim kunci yang sama untuk setiap percobaan
  * ulang.
+ *
+ * `penawaran` (Studio Plan) membawa harganya sendiri dari database.
  */
-export async function mulaiPembayaran({ tier, periode, email, nama = '', idempotencyKey }) {
+export async function mulaiPembayaran({ tier, periode, email, nama = '', idempotencyKey, penawaran = null }) {
   if (!midtransAktif()) {
     throw Object.assign(new Error('Pembayaran belum aktif'), {
       kode: 'pembayaran_nonaktif', statusCode: 503,
@@ -122,7 +126,9 @@ export async function mulaiPembayaran({ tier, periode, email, nama = '', idempot
     });
   }
 
-  const harga = cariHarga(tier, periode);
+  const harga = penawaran
+    ? { tier: 'enterprise', namaPaket: 'Studio Plan', periode: 'tahunan', total: penawaran.total }
+    : cariHarga(tier, periode);
   if (!harga) {
     throw Object.assign(new Error(`Paket "${tier}" periode "${periode}" tidak tersedia`), {
       kode: 'paket_tidak_ada', statusCode: 400,
@@ -276,10 +282,10 @@ export async function mulaiPembayaran({ tier, periode, email, nama = '', idempot
     transaction(() => {
       db.prepare(`
         INSERT INTO payments (id, idempotency_key, tier, periode, jumlah,
-                              email, nama, status, dibuat_pada)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                              email, nama, status, dibuat_pada, penawaran_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(id, idempotencyKey, harga.tier, harga.periode, harga.total,
-             emailBersih, String(nama).slice(0, 120), STATUS.PENDING, sekarang);
+             emailBersih, String(nama).slice(0, 120), STATUS.PENDING, sekarang, penawaran?.id ?? null);
     });
   }
 
@@ -533,8 +539,6 @@ function terapkanTransaksi(payload) {
   }
 
   // ── Terbitkan token ──────────────────────────────────────────────────────
-  const tierToken = bayar.tier === 'profesional' ? 'professional' : 'standard';
-
   // ── MASA BERLAKU ─────────────────────────────────────────────────────────
   // Bulanan: 35 hari (30 + 5 hari tenggang) — supaya pembeli tidak langsung
   // kehilangan akses kalau perpanjangan telat sehari.
@@ -545,7 +549,7 @@ function terapkanTransaksi(payload) {
     secret: config.secret,
     projectSlug: 'semua',
     scopes: listProjects().map(p => p.slug),
-    tier: tierToken,
+    tier: TIER_TOKEN[bayar.tier] ?? 'standard',
     label: `${bayar.nama || bayar.email}, ${bayar.tier} ${bayar.periode}`,
     issuedTo: bayar.email,
     issuedBy: 'midtrans',
@@ -588,12 +592,13 @@ function terapkanTransaksi(payload) {
       email: bayar.email,
       paket: bayar.tier,
       periode: bayar.periode,
-      nama: bayar.nama,
+      ...(bayar.penawaran_id && { hargaPerBulan: bayar.jumlah / 12 }),
     });
 
     if (!hasil.aktif) {
       throw new Error('aktivasi_langganan_belum_selesai');
     }
+    if (bayar.penawaran_id) catatHasilBayar(bayar.penawaran_id, 'dibayar', hasil.pengguna.id);
 
   // ── STRUK PEMBAYARAN ───────────────────────────────────────────────────────
   //
@@ -612,6 +617,45 @@ function terapkanTransaksi(payload) {
     tier: bayar.tier,
     periode: bayar.periode,
   };
+}
+
+/**
+ * Catat transfer yang diterima di luar Midtrans, lalu aktifkan Studio Plan.
+ * Mengembalikan { ok, pesan }. `email` milik akun yang menerima aksesnya.
+ */
+export function lunasiManual(penawaran, email) {
+  const id = `pay_${randomBytes(12).toString('hex')}`;
+  const sekarang = Date.now();
+  try {
+    transaction(() => {
+      const hasil = aktifkanLangganan({ paymentId: id, email, paket: 'enterprise', periode: 'tahunan', hargaPerBulan: penawaran.total / 12 });
+      if (!hasil.aktif) throw Object.assign(new Error(hasil.pesan), { bisaDibaca: true });
+      getDb().prepare(`
+        INSERT INTO payments (id, idempotency_key, tier, periode, jumlah, email, nama, status, dibuat_pada, dibayar_pada, penawaran_id)
+        VALUES (?, ?, 'enterprise', 'tahunan', ?, ?, ?, ?, ?, ?, ?)
+      `).run(id, `manual-${penawaran.id}`, penawaran.total, hasil.pengguna.email, hasil.pengguna.nama, STATUS.DIBAYAR, sekarang, sekarang, penawaran.id);
+      catatHasilBayar(penawaran.id, 'dibayar', hasil.pengguna.id);
+    });
+  } catch (err) {
+    if (err.bisaDibaca) return { ok: false, error: 'akun_tidak_ada', pesan: err.message };
+    throw err;
+  }
+  kirimStrukSesudahCommit({}, getDb().prepare('SELECT * FROM payments WHERE id = ?').get(id));
+  return { ok: true };
+}
+
+const manual = (penawaranId) => getDb().prepare("SELECT * FROM payments WHERE idempotency_key = ? AND status = 'dibayar'").get(`manual-${penawaranId}`);
+export const dibayarManual = (penawaranId) => Boolean(manual(penawaranId));
+
+/** Dana transfer manual dikembalikan. Pesanan Midtrans mengurus dirinya lewat webhook. */
+export function kembalikanManual(penawaranId) {
+  const bayar = manual(penawaranId);
+  if (!bayar) return { ok: false, error: 'bukan_transfer_manual', pesan: 'Kembalikan dana pesanan ini dari dashboard Midtrans.' };
+  transaction(() => {
+    getDb().prepare("UPDATE payments SET status = ?, alasan_gagal = 'dana_dikembalikan' WHERE id = ?").run(STATUS.DIKEMBALIKAN, bayar.id);
+    akhiriAkses(bayar);
+  });
+  return { ok: true };
 }
 
 function kirimStrukSesudahCommit(payload, bayar) {
@@ -645,6 +689,7 @@ function kirimStrukSesudahCommit(payload, bayar) {
  * menghentikan langganannya saja masih menyisakan akses ke isi berbayar.
  */
 function akhiriAkses(bayar) {
+  if (bayar.penawaran_id) catatHasilBayar(bayar.penawaran_id, 'dikembalikan');
   if (bayar.token_id) revokeToken(bayar.token_id, 'dana_dikembalikan', { automatic: true });
   if (!batalkanLangganan(bayar.id)) return;
   const dariKuota = getDb().prepare(`

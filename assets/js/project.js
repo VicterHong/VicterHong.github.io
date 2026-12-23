@@ -187,11 +187,8 @@ function renderLocked(payload) {
     contentHost.append(repoBox);
   }
 
-  // Watermark: nama perusahaan + tier
-  const wmText = payload.company
-    ? `Lisensi: ${payload.company}, ${tier.toUpperCase()}`
-    : `Lisensi: ${payload.issued_to || 'Dibatasi'}, ${tier.toUpperCase()}`;
-  addWatermark(contentHost, wmText);
+  const paket = { professional: 'Master Plan', enterprise: 'Studio Plan' }[tier] ?? 'Tracklist Plan';
+  addWatermark(contentHost, `Lisensi: ${payload.company || payload.issued_to || 'Dibatasi'}, ${paket}`);
 
   // Ganti gerbang dengan isi yang baru diterima.
   gate.hidden = true;

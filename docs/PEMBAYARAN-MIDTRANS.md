@@ -17,6 +17,12 @@ Sebelum mengarahkan pengunjung ke Snap, periksa kecocokan paket, periode
 dan jumlah dengan ringkasan yang dikonfirmasi. Pesanan yang sudah lunas
 dibuka di halaman pesanan. Pengujian lokal memakai respons simulasi.
 
+Studio Plan dibayar lewat penawaran dari panel admin, halaman **Studio Plan**. Klien
+membuka tautan di emailnya, menyetujui, lalu membayar di Midtrans. Untuk transfer bank,
+tekan **Tandai lunas** setelah uangnya masuk. Harga per repositori dan nomor WhatsApp
+disimpan di database, bukan di repo ini. Dana transfer dikembalikan lewat tombol
+**Kembalikan dana**, sedangkan pesanan Midtrans dikembalikan dari dashboard Midtrans.
+
 Formulir `/pricing#international` hanya merangkai permintaan invoice di browser.
 Klien meninjau lalu mengirimkannya sendiri melalui email. Stripe Link dan
 Bitcoin adalah preferensi untuk dibicarakan, bukan kanal pembayaran aktif.

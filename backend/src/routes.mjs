@@ -48,7 +48,7 @@ import {
   validateAccountSession,
   setSudoUntil, sudoAktif, SUDO_MS,
 } from './sessions.mjs';
-import { recordEvent, recentEvents, recordLead, listLeads } from './audit.mjs';
+import { recordEvent, recentEvents, recordLead, listLeads, updateLeadStatus } from './audit.mjs';
 import { isAdmin, sudahYakin } from './admin-sesi.mjs';
 import { ruteAdmin } from './admin-rute.mjs';
 import { antreanKomunitas, tinjauKiriman, STATUS_KOMUNITAS } from './komunitas.mjs';
@@ -143,6 +143,8 @@ import { mulaiPembayaran, prosesWebhook, ambilPembayaran, statusPembayaran } fro
 import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
+import { ruteStudio } from './studio-rute.mjs';
+import { kirimJawaban } from './email.mjs';
 import { bolehMasuk, responsPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 import { projectDetails, totalTestCount } from './project-details.mjs';
 // ── SENTINEL: inspector webhook ──────────────────────────────────────────────
@@ -219,6 +221,10 @@ const DEFAULT_LIMIT = { limit: 120, windowMs: 60_000 };
 const BATAS_AUTH = Number(process.env.BATAS_AUTH_MASUK || 5);
 const JENDELA_AUTH = Number(process.env.BATAS_AUTH_JENDELA_MS || 900_000);
 
+/** Nama paket yang dibaca pelanggan, untuk setiap tier token. */
+const PAKET_TOKEN = Object.fromEntries([['standard', 'standar'], ['professional', 'profesional'], ['enterprise', 'enterprise']]
+  .map(([tier, id]) => [tier, PAKET.find((p) => p.id === id).nama]));
+
 const PUBLIC_LIMITS = {
   // ── Endpoint mahal: batas ketat ──────────────────────────────────────────
   // Verifikasi token: mencegah brute force token tak dikenal.
@@ -228,6 +234,9 @@ const PUBLIC_LIMITS = {
   '/api/token/2fa': { limit: 10, windowMs: 60_000 },
   // Form sales: paling ketat — mencegah spam lead.
   '/api/contact/sales': { limit: 5, windowMs: 60_000 },
+  // Kuncinya 192 bit. Batas ini hanya menahan percobaan yang membabi buta.
+  '/api/penawaran': { limit: 30, windowMs: 60_000 },
+  '/api/penawaran/bayar': { limit: 10, windowMs: 60_000 },
   // Komentar publik: bisa ditulis siapa saja, rawan spam.
   '/api/comments': { limit: 10, windowMs: 60_000 },
   // Gate verifikasi: cukup longgar untuk pengunjung sah (retry token
@@ -535,6 +544,8 @@ function validParam(name, value) {
   if (PESAN_PARAMS.has(name)) return PESAN_ID_RE.test(value);
   if (SUMBER_PARAMS.has(name)) return SUMBER_RE.test(value);
   if (AVATAR_PARAMS.has(name)) return AVATAR_FILE_RE.test(value);
+  // Kode demo Studio Plan: 12 byte acak dalam base64url (studio.mjs).
+  if (name === 'kode') return /^[\w-]{16}$/.test(value);
   // Parameter yang belum dikenal: tolak demi keamanan (default-deny).
   // Kalau nanti ada parameter baru, tambahkan ke salah satu himpunan di atas
   // — jangan diloloskan tanpa pola.
@@ -3157,6 +3168,7 @@ export const routes = [
         ip,
         userAgent,
         status,
+        minat: (Array.isArray(body.projects) ? body.projects : []).filter((s) => isKnownProject(s)).slice(0, 20).join(','),
       });
       recordEvent({
         projectSlug: String(body.project ?? ''), action: 'lead',
@@ -3269,10 +3281,16 @@ export const routes = [
         scopes = body.scopes.filter(s => isValidSlug(String(s)));
       }
 
+      const tier = String(body.tier ?? 'standard').toLowerCase();
+      if (!Object.hasOwn(PAKET_TOKEN, tier)) return sendJson(res, 400, { ok: false, error: 'paket_tidak_dikenal' });
+      if (body.kirim_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(body.issued_to ?? ''))) {
+        return sendJson(res, 400, { ok: false, error: 'email_tidak_valid', pesan: 'Alamat email penerima belum benar.' });
+      }
+
       const result = issueToken({
         secret: config.secret,
         projectSlug: slug,
-        tier: String(body.tier ?? 'standard').toLowerCase(),
+        tier,
         scopes,
         label: String(body.label ?? '').slice(0, 200),
         issuedTo: String(body.issued_to ?? '').slice(0, 200),
@@ -3290,9 +3308,24 @@ export const routes = [
         tokenId: result.id, projectSlug: slug, action: 'issue', outcome: 'ok',
         ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
       });
+      // Kalau diminta, tokennya langsung dikirim ke penerima. Email yang gagal
+      // tidak membatalkan token: panel tetap menampilkan nilainya sekali.
+      let email = null;
+      if (body.kirim_email) {
+        const halaman = known.find((p) => p.slug === slug)?.kode;
+        email = await kirimJawaban('akses', {
+          ke: result.issued_to, nama: String(body.nama ?? '').slice(0, 120), pesan: String(body.pesan ?? '').trim().slice(0, 4000),
+          token: result.token, proyek: known.filter((p) => result.scopes.includes(p.slug)).map((p) => p.name).join(', '),
+          paket: PAKET_TOKEN[result.tier], berlakuSampai: result.expires_at, batasPerangkat: result.max_devices,
+          tautan: `${config.siteUrl.replace(/\/$/, '')}${halaman ? `/s/${halaman}/` : '/klien'}`,
+        });
+      }
+      if (body.lead_id) updateLeadStatus(Number(body.lead_id), 'approved');
+
       // Plaintext hanya muncul di jawaban ini — tidak pernah bisa dibaca lagi.
       sendJson(res, 200, {
         ok: true,
+        ...(email && { terkirim: email.ok, galat: email.error }),
         id: result.id,
         token: result.token,
         project: result.project_slug,
@@ -4691,6 +4724,7 @@ export const routes = [
   // BOLEH KAMU LAKUKAN setelah masuk. Aturan langganan bisa berubah tanpa
   // menyentuh berkas identitas yang sudah 1400+ baris.
   ...ruteKlien(),
+  ...ruteStudio({ gerbangBayar: (req) => wajibSudoPembayaran(req) }),
   ...ruteSentinel(),
 
   /* ══ STATUS CI — PUBLIK ════════════════════════════════════════════════════

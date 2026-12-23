@@ -16,29 +16,9 @@ if (typeof document !== 'undefined') {
   const topic = document.getElementById('briefTujuan');
   const panel = form?.closest('details');
   if (panel && topic) {
-    const message = document.getElementById('briefKebutuhan');
-    const example = message.placeholder;
-    const studio = document.getElementById('briefStudio');
-    const guide = document.getElementById('briefGuide');
-
-    function showGuide() {
-      const selected = topic.selectedOptions[0]?.dataset;
-      studio.hidden = !selected?.guide;
-      guide.textContent = selected?.guide || '';
-      message.placeholder = selected?.example || example;
-    }
-
-    if (location.hash === '#briefForm') {
-      panel.open = true;
-      // Only accept the two public Studio topics. Never put client text in the URL.
-      const brief = new URLSearchParams(location.search).get('brief');
-      const match = Array.from(topic.options).find(option => option.dataset.guide && option.value === brief);
-      if (match && topic.value === 'kerja-sama' && !message.value) topic.value = match.value;
-    }
-    showGuide();
-    topic.addEventListener('input', showGuide);
-    // The browser may restore a different selection when navigating back.
-    window.addEventListener('pageshow', () => requestAnimationFrame(showGuide));
+    // Tautan lama ke formulir Studio Plan.
+    if (/^(lisensi|demo)-studio$/.test(new URLSearchParams(location.search).get('brief'))) location.replace('/studio-plan');
+    if (location.hash === '#briefForm') panel.open = true;
     document.addEventListener('click', event => {
       const link = event.target.closest('a[data-brief]');
       if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

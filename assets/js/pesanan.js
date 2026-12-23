@@ -1,5 +1,5 @@
 import { planName, snapURL, validReceipt } from './billing.js';
-import { initControls } from './controls.js';
+import { initControls, setControlLabel } from './controls.js';
 
 initControls();
 
@@ -57,6 +57,10 @@ function show(data) {
   resume.hidden = !url;
   refresh.hidden = !isPending;
   el('order-open').hidden = data.status !== 'dibayar';
+  if (data.tier === 'enterprise') {
+    el('order-open').href = '/studio-plan';
+    setControlLabel(el('order-open'), 'Buka Studio');
+  }
   if (changed) {
     [title.textContent, info.textContent] = messages.get(data.status);
     lastStatus = data.status;

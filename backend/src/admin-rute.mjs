@@ -12,6 +12,7 @@ import { updateLeadStatus } from './audit.mjs';
 import { namaPerangkat } from './auth-routes.mjs';
 import { listProjects } from './projects.mjs';
 import { slaHarian, slaReport } from './sla.mjs';
+import { pelangganStudio } from './studio.mjs';
 
 const HARI = 86_400_000;
 const WIB = 7 * 3_600_000;
@@ -33,22 +34,24 @@ function antrean() {
     akun: satu("SELECT COUNT(*) n FROM users WHERE status = 'menunggu_hapus'"),
     komunitas: satu("SELECT COUNT(*) n FROM komunitas WHERE status = 'menunggu'"),
     permintaan: satu("SELECT COUNT(*) n FROM sales_leads WHERE status IN ('new', 'review')"),
+    studio: pelangganStudio().filter((u) => u.github && !u.diundang_at).length,
   };
 }
 
 const baca = (req) => readJson(req).catch(() => ({}));
 
-export function ruteAdmin() {
-  /** Lewat isAdmin sebelum handlernya sempat berjalan. */
-  const jaga = (method, pattern, handler) => ({
-    method,
-    pattern,
-    handler: safe(async (req, res, params, url) => {
-      if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
-      return handler(req, res, url);
-    }),
-  });
+/** Lewat isAdmin sebelum handlernya sempat berjalan. `yakin` juga meminta passkey lagi. */
+export const jaga = (method, pattern, handler, { yakin = false } = {}) => ({
+  method,
+  pattern,
+  handler: safe(async (req, res, params, url) => {
+    if (!isAdmin(req)) return sendJson(res, 401, { ok: false, error: 'admin_key_salah' });
+    if (yakin && !sudahYakin(req, res)) return undefined;
+    return handler(req, res, url);
+  }),
+});
 
+export function ruteAdmin() {
   const pintu = (method, pattern, handler) => ({
     method, pattern, handler: safe(async (req, res) => handler(req, res, method === 'POST' ? await baca(req) : {})),
   });
@@ -73,7 +76,7 @@ export function ruteAdmin() {
       ok: true,
       batas_diam: BATAS_DIAM,
       situs: config.siteUrl,
-      proyek: listProjects().map(({ slug, name }) => ({ slug, nama: name })),
+      proyek: listProjects().map(({ slug, name, kode }) => ({ slug, nama: name, halaman: Boolean(kode) })),
       antrean: antrean(),
     })),
 

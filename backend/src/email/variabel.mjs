@@ -4,7 +4,8 @@
  * Nilainya datang dari pengguna (nama, email) dan dari sistem (kode, tautan).
  * Di HTML semuanya di-escape, termasuk alamat di dalam atribut: peramban dan
  * klien email membaca &amp; di dalam href sebagai &, sedangkan kutip yang tidak
- * di-escape bisa menutup atributnya. Versi teks memakai nilai apa adanya.
+ * di-escape bisa menutup atributnya. Baris baru menjadi <br>. Versi teks
+ * memakai nilai apa adanya.
  */
 
 const ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -25,7 +26,7 @@ export function isiVariabel(sumber, nilai = {}, { teks = false } = {}) {
   return sumber.replace(/\{\{([a-z_]+)\}\}/g, (cocok, nama) => {
     const isi = nilai[nama];
     if (isi === undefined || isi === null) return cocok;
-    return teks ? String(isi) : escapeHtml(isi);
+    return teks ? String(isi) : escapeHtml(isi).replace(/\r?\n/g, '<br>');
   });
 }
 

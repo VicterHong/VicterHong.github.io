@@ -113,6 +113,11 @@ export function hapusAkunPermanen(userId) {
       WHERE email = ?
     `).run(EMAIL_ANON, email).changes;
 
+    // Penawaran yang dibayar bagian dari pembukuan. Sisanya tidak perlu disimpan.
+    db.prepare("DELETE FROM penawaran WHERE (user_id = ? OR lower(email) = ?) AND status NOT IN ('dibayar', 'dikembalikan')").run(uid, email);
+    db.prepare("UPDATE penawaran SET email = ?, nama = '', perusahaan = '', catatan = '', user_id = NULL WHERE user_id = ? OR lower(email) = ?")
+      .run(EMAIL_ANON, uid, email);
+
     // ── 3. AUDIT — IP DAN USER-AGENT JUGA DATA PRIBADI ─────────────────────
     //
     // GDPR Recital 30: IP address dan user-agent mengidentifikasi orang.
@@ -159,6 +164,7 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM bonus_star WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM proyek_tersimpan WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM komunitas WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM studio_ruang WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM paket_akun WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM langganan WHERE user_id = ?').run(uid);
 

@@ -30,6 +30,7 @@ export async function kirimPengingatLangganan({ sekarang = now(), kirim = kirimL
   let terkirim = 0;
   for (const l of baris) {
     const perBulan = harga.get(l.paket)?.[l.periode];
+    const studio = l.paket === 'enterprise';
     const total = perBulan ? perBulan * (l.periode === 'tahunan' ? 12 : 1) : null;
     const hasil = await kirim({
       ke: l.email,
@@ -37,8 +38,8 @@ export async function kirimPengingatLangganan({ sekarang = now(), kirim = kirimL
       paket: PAKET.find((p) => p.id === l.paket)?.nama ?? l.paket,
       sisaHari: Math.max(1, Math.ceil((l.selesai_at - sekarang) / SEHARI)),
       tanggalBerakhir: l.selesai_at,
-      jumlah: total ? `Rp${total.toLocaleString('id-ID')} untuk ${l.periode === 'tahunan' ? '12 bulan' : '1 bulan'}` : 'Lihat halaman harga',
-      tautanPerpanjang: `${config.siteUrl.replace(/\/$/, '')}/pricing?paket=${l.paket}&periode=${l.periode}`,
+      jumlah: total ? `Rp${total.toLocaleString('id-ID')} untuk ${l.periode === 'tahunan' ? '12 bulan' : '1 bulan'}` : studio ? 'Penawaran baru dikirim lewat email' : 'Lihat halaman harga',
+      tautanPerpanjang: `${config.siteUrl.replace(/\/$/, '')}${studio ? '/studio-plan' : `/pricing?paket=${l.paket}&periode=${l.periode}`}`,
     });
     if (!hasil?.ok) continue;
     getDb().prepare('UPDATE langganan SET diingatkan_at = ? WHERE id = ?').run(now(), l.id);

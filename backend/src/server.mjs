@@ -43,6 +43,7 @@ const ASET_ADMIN = {
   '/admin-aset/admin.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin.js'],
   '/admin-aset/admin-inti.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin-inti.js'],
   '/admin-aset/admin-halaman.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin-halaman.js'],
+  '/admin-aset/admin-studio.js': ['text/javascript; charset=utf-8', 'backend/public/assets/js/admin-studio.js'],
   '/admin-aset/tema.js': ['text/javascript; charset=utf-8', 'assets/js/tema.js'],
   '/admin-aset/ikon.webp': ['image/webp', 'backend/public/assets/img/ikon-admin.webp'],
   '/admin-aset/lambang.svg': ['image/svg+xml', 'assets/img/vivastic-lambang.svg'],

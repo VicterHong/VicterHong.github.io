@@ -76,10 +76,14 @@ function cariPenggunaDariEmail(email) {
     .get(bersih) ?? null;
 }
 
-/** Harga paket lama dibagi paket baru. Paket tanpa harga tetap dinilai setara. */
-function bandingHarga(lama, baru) {
+/**
+ * Harga paket lama dibagi paket baru. Harga Studio Plan datang dari
+ * penawarannya. Paket tanpa harga dinilai setara.
+ */
+function bandingHarga(lama, baru, hargaBaru) {
   const harga = (id) => PAKET.find((p) => p.id === id)?.hargaNormal;
-  return harga(lama) && harga(baru) ? harga(lama) / harga(baru) : 1;
+  const bagi = hargaBaru ?? harga(baru);
+  return harga(lama) && bagi ? harga(lama) / bagi : 1;
 }
 
 /**
@@ -91,7 +95,7 @@ function bandingHarga(lama, baru) {
  * kenapa. Pemanggil harus mencatatnya, karena itu berarti pembeli sudah
  * membayar tapi belum bisa memakai aksesnya.
  */
-export function aktifkanLangganan({ paymentId, email, paket, periode = 'bulanan', nama = '' }) {
+export function aktifkanLangganan({ paymentId, email, paket, periode = 'bulanan', hargaPerBulan }) {
   const db = getDb();
 
   // ── 1. Paket harus dikenal ────────────────────────────────────────────────
@@ -159,7 +163,7 @@ export function aktifkanLangganan({ paymentId, email, paket, periode = 'bulanan'
   // Ganti paket berlaku sekarang juga. Sisa masa paket lama tidak hangus, tetapi
   // juga tidak ikut naik harga: ia diubah menjadi masa paket baru menurut
   // perbandingan harga keduanya.
-  const bawaan = gantiPaket ? sisaMs * bandingHarga(terakhir.paket, paketBersih) : 0;
+  const bawaan = gantiPaket ? sisaMs * bandingHarga(terakhir.paket, paketBersih, hargaPerBulan) : 0;
   const selesaiAt = Math.round(mulaiDari + hari * 24 * 60 * 60 * 1000 + bawaan);
 
   // ── 6. Tandai langganan lama sebagai digantikan ───────────────────────────
@@ -246,13 +250,16 @@ export function batalkanLangganan(paymentId) {
  * Batas waktu jaminan uang kembali, atau null kalau tidak berlaku.
  *
  * Mengikuti Syarat dan Ketentuan: 7 hari, dan hanya untuk pembayaran pertama.
+ * Untuk Studio Plan, jaminan berakhir saat undangan repositori dikirim.
  */
 export function uangKembaliSampai(email) {
   const lunas = getDb().prepare(`
-    SELECT status, dibayar_pada FROM payments
+    SELECT status, dibayar_pada, tier = 'enterprise' AND EXISTS (
+      SELECT 1 FROM studio_ruang r JOIN users u ON u.id = r.user_id WHERE lower(u.email) = lower(payments.email) AND r.diundang_at IS NOT NULL
+    ) AS diserahkan FROM payments
     WHERE lower(email) = lower(?) AND dibayar_pada IS NOT NULL LIMIT 2
   `).all(String(email || ''));
-  if (lunas.length !== 1 || lunas[0].status !== 'dibayar') return null;
+  if (lunas.length !== 1 || lunas[0].status !== 'dibayar' || lunas[0].diserahkan) return null;
   const batas = lunas[0].dibayar_pada + 7 * 24 * 60 * 60 * 1000;
   return batas > now() ? batas : null;
 }
@@ -264,7 +271,7 @@ export function langgananPengguna(userId) {
   if (!userId) return null;
 
   const aktif = getDb().prepare(`
-    SELECT paket, periode, mulai_at, selesai_at FROM langganan
+    SELECT id, paket, periode, mulai_at, selesai_at, disambut_at FROM langganan
     WHERE user_id = ? AND status = 'aktif' AND (selesai_at IS NULL OR selesai_at > ?)
     ORDER BY selesai_at DESC LIMIT 1
   `).get(userId, now());

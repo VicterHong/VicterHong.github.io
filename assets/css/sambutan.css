@@ -1,0 +1,48 @@
+/* Dialog sambutan paket. Warna dan sampulnya dari session.css lewat data-edition. */
+.session-page .sambutan {
+  width: min(880px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--grain), #fffdf6;
+  color: var(--ink);
+  color-scheme: light;
+  box-shadow: 0 30px 80px -20px #14130d99;
+}
+.sambutan[open] { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.sambutan::backdrop { background: #14130db3; }
+.sambutan-gambar { display: grid; place-items: center; min-height: 220px; background: var(--grain), var(--spot); overflow: hidden; }
+.sambutan-gambar .pocket-sleeve { width: 58%; margin: 0 18% 0 0; }
+.sambutan-gambar img { width: 112%; max-width: none; height: auto; filter: drop-shadow(0 24px 22px #09090780); }
+.sambutan[data-edition=enterprise] .sambutan-gambar { background: radial-gradient(ellipse closest-side, #55544f, #242422 78%); }
+.sambutan-isi { padding: clamp(24px, 4vw, 44px); }
+.session-sheet .sambutan h2 { margin-block: 8px 14px; font-size: clamp(2.3rem, 4.6vw, 3.4rem); }
+.sambutan h2:focus { outline: none; }
+.sambutan ul { margin-block: 24px 0; padding: 0; list-style: none; }
+.sambutan li { padding-block: 9px; border-top: 1px solid var(--rule); }
+.sambutan-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 22px; }
+@media (max-width: 700px) {
+  .session-page .sambutan { width: 100%; max-height: 94dvh; margin: auto 0 0; }
+  .sambutan[open] { grid-template-columns: minmax(0, 1fr); }
+  .sambutan-gambar { min-height: 0; height: 168px; }
+  .sambutan-gambar .pocket-sleeve { width: 118px; margin-right: 44px; }
+  .sambutan-gambar img { width: 196px; margin-top: 14px; }
+  .sambutan-isi { padding: 22px 20px max(20px, env(safe-area-inset-bottom)); }
+  .sambutan-aksi .ink-fill { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .session-page:not(.still) .sambutan { opacity: 0; translate: 0 28px; transition: opacity .24s, translate .5s var(--ease-studio), overlay .5s allow-discrete, display .5s allow-discrete; }
+  .session-page:not(.still) .sambutan[open] { opacity: 1; translate: 0; }
+  .sambutan::backdrop { opacity: 0; transition: opacity .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
+  .sambutan[open]::backdrop { opacity: 1; }
+  .session-page:not(.still) .sambutan-gambar img { animation: sambutan-headphone .9s var(--ease-studio) backwards; }
+  @starting-style {
+    .session-page:not(.still) .sambutan[open] { opacity: 0; translate: 0 28px; }
+    .sambutan[open]::backdrop { opacity: 0; }
+  }
+}
+@keyframes sambutan-headphone { from { transform: rotate(-9deg) scale(.9); opacity: 0; } }

@@ -145,11 +145,13 @@ export function tombol(teks, fn, { jenis = '', sibuk = 'Memproses…', label } =
   }, teks);
 }
 
+let nomorDialog = 0;
 export function bukaDialog({ judul, isi, aksi = [], tutup = 'Batal', kunci = false }) {
-  const d = el('dialog', { 'aria-labelledby': 'dialogJudul' });
+  const id = `dialog${++nomorDialog}`;
+  const d = el('dialog', { 'aria-labelledby': id });
   const selesai = () => d.close();
   d.append(
-    el('h2', { class: 'dialog-judul', id: 'dialogJudul', tabindex: '-1' }, judul),
+    el('h2', { class: 'dialog-judul', id, tabindex: '-1' }, judul),
     el('div', { class: 'dialog-isi' }, isi),
     el('div', { class: 'dialog-aksi' }, el('button', { class: 'tombol', type: 'button', onclick: selesai }, tutup), aksi),
   );

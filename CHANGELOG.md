@@ -11,6 +11,9 @@ Klik komputer di halaman utama untuk masuk ke balik layarnya. Empat proyek muncu
 - **Baru, Proyek.** Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran. [Nyalakan komputer](https://portfolio-victer.pages.dev/home#cahaya)
 - **Baru, Proyek.** Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh.
 - **Baru, Proyek.** Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa.
+- **Baru, Pembayaran.** Studio Plan punya halamannya sendiri. Pilih kode yang ingin dipakai, terima penawaran lewat email, lalu bayar dari tautannya. [Minta penawaran](https://portfolio-victer.pages.dev/studio-plan)
+- **Baru, Pembayaran.** Pelanggan Studio Plan mendapat demo web 3D dengan nama dan warna mereknya, undangan repositori, dan kontak WhatsApp langsung. [Studio Plan](https://portfolio-victer.pages.dev/docs#studio-plan)
+- **Baru, Akun.** Setelah paket aktif, Anda melihat ringkasan yang terbuka bersama paket itu dan langkah pertamanya.
 - **Baru, Akun.** Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
 - **Baru, Akun.** Token akses bisa dibuat dan dicabut sendiri di pengaturan akun. Jatah tiap paket dan sisanya bulan ini terlihat di tempat yang sama. [Token akses](https://portfolio-victer.pages.dev/keamanan#panelToken)
 - **Baru, Akun.** Komunitas dibuka untuk bertanya dan berbagi catatan tentang proyek. Kiriman tampil setelah ditinjau. [Komunitas](https://portfolio-victer.pages.dev/komunitas)

@@ -6,13 +6,13 @@ import {
   el, ambil, kirim, kabari, tombol, bukaDialog, pastikan, isian, pilihan, pasangan, lencana, kosong, kartu, angkaBaris,
   tabel, grafikHari, angka, rupiah, tanggal, waktu, lalu, buatPasskey,
 } from './admin-inti.js';
+import { TIER, terbitkanToken, tolakPermintaan, kirimPenawaran } from './admin-studio.js';
 
 const PAKET = { gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: 'Master Plan', enterprise: 'Studio Plan', standard: 'Tracklist Plan', professional: 'Master Plan' };
-const TIER = { standard: 'Standar', professional: 'Profesional', enterprise: 'Enterprise' };
 const catatan = (teks) => el('span', { class: 'ket potong', title: teks }, teks);
 const rinci = (teks, fn) => el('button', { class: 'rinci', type: 'button', onclick: fn }, teks);
 const kolomWaktu = (judul, ambilNilai) => ({ judul, kelas: 'waktu', isi: (b) => waktu(ambilNilai(b)), urut: ambilNilai });
-const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
+const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : slug === 'studio' ? 'Studio Plan' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
 
 /** Tombol di tabel: jalankan, beri tahu, lalu muat ulang halamannya. */
 const aksi = (teks, jalankan, kabar, segarkan, opsi) => tombol(teks, async () => {
@@ -26,7 +26,8 @@ const aksi = (teks, jalankan, kabar, segarkan, opsi) => tombol(teks, async () =>
 export async function ringkasan() {
   const d = await ambil('/api/admin/ringkasan?hari=30');
   const tugas = [
-    [d.antrean.permintaan, 'permintaan akses belum dibalas', 'permintaan'],
+    [d.antrean.permintaan, 'permintaan belum dijawab', 'permintaan'],
+    [d.antrean.studio, 'pelanggan Studio Plan menunggu undangan repositori', 'studio'],
     [d.antrean.komunitas, 'kiriman komunitas menunggu ditinjau', 'komunitas'],
     [d.antrean.akun, 'akun menunggu dihapus', 'akun'],
   ].filter(([n]) => n > 0);
@@ -112,26 +113,32 @@ export async function pembayaran() {
   ];
 }
 
-const STATUS_LEAD = { new: ['Baru', 'awas'], review: ['Perlu diperiksa', 'awas'], contacted: ['Sudah dibalas', 'baik'], spam: ['Spam', ''] };
+const STATUS_LEAD = { new: ['Baru', 'awas'], review: ['Perlu diperiksa', 'awas'], contacted: ['Sudah dibalas', 'baik'], approved: ['Disetujui', 'baik'], declined: ['Ditolak', ''], spam: ['Spam', ''] };
 
 export async function permintaan({ proyek, segarkan }) {
   const { leads: baris = [] } = await ambil('/api/admin/leads?limit=1000');
   const buka = (l) => {
-    const ubah = (status, teks, jenis) => tombol(teks, async () => {
+    const ubah = (status, teks) => tombol(teks, async () => {
       await kirim('/api/admin/lead/status', { id: l.id, status });
       kabari('Status diperbarui.');
       d.close();
       await segarkan();
-    }, { jenis });
+    });
+    const studio = l.project_slug === 'studio';
+    const perihal = namaProyek(proyek, l.project_slug) || 'akses';
+    const lanjut = (teks, jenis, fn) => el('button', { class: `tombol ${jenis}`, type: 'button', onclick: () => { d.close(); fn(); } }, teks);
     const d = bukaDialog({
       judul: l.name || l.email, tutup: 'Tutup',
-      isi: pasangan([['Email', l.email], ['Perusahaan', l.company], ['Peran', l.role], ['Proyek', namaProyek(proyek, l.project_slug)], ['Anggaran', l.budget_range],
-        ['Kebutuhan', l.urgency], ['Dikirim', waktu(l.created_at)], ['Pesan', l.message]]),
-      aksi: [l.status !== 'spam' && ubah('spam', 'Tandai spam'), l.status !== 'contacted' && ubah('contacted', 'Tandai sudah dibalas'),
-        el('a', { class: 'tombol utama', href: `mailto:${l.email}?subject=${encodeURIComponent('Permintaan akses VIVASTIC')}` }, 'Balas lewat email')].filter(Boolean),
+      isi: [pasangan([['Email', el('a', { href: `mailto:${l.email}?subject=${encodeURIComponent(`Permintaan ${perihal}`)}` }, l.email)], ['Perusahaan', l.company], ['Peran', l.role],
+        ['Permintaan', perihal], ['Kode', l.minat?.split(',').filter(Boolean).map((s) => namaProyek(proyek, s)).join(', ')], ['Anggaran', l.budget_range],
+        ['Kebutuhan', l.urgency], ['Dikirim', waktu(l.created_at)], ['Status', lencana(...(STATUS_LEAD[l.status] ?? [l.status]))], ['Pesan', l.message]]),
+      el('div', { class: 'dialog-lain' }, l.status !== 'contacted' && ubah('contacted', 'Tandai sudah dibalas'), l.status !== 'spam' && ubah('spam', 'Tandai spam'))],
+      aksi: [lanjut('Tolak', '', () => tolakPermintaan({ lead: l, perihal, segarkan })),
+        studio ? lanjut('Buat penawaran', 'utama', () => kirimPenawaran({ proyek, segarkan, lead: l }).catch((e) => kabari(e.message)))
+          : lanjut('Setujui dan kirim token', 'utama', () => terbitkanToken({ proyek, segarkan, lead: l }))],
     });
   };
-  return kartu(`${angka(baris.length)} permintaan akses`, 'Dari formulir di halaman proyek dan beranda.', null, tabel({
+  return kartu(`${angka(baris.length)} permintaan`, 'Dari formulir di halaman proyek dan Studio Plan. Buka satu untuk menyetujui atau menolaknya.', null, tabel({
     baris, urut: 4,
     cari: (l) => `${l.name} ${l.email} ${l.company} ${l.message}`,
     saringan: [{ label: 'Semua status', pilihan: Object.entries(STATUS_LEAD).map(([k, [t]]) => [k, t]), cocok: (l, v) => l.status === v }],
@@ -189,45 +196,6 @@ export async function akun({ segarkan }) {
 const STATUS_TOKEN = { active: ['Aktif', 'baik'], suspended: ['Ditangguhkan', 'awas'], revoked: ['Dicabut', 'buruk'], habis: ['Kedaluwarsa', ''] };
 const ASAL_TOKEN = { oauth: 'Sesi masuk akun', klien: 'Dibuat pelanggan', admin: 'Diterbitkan admin', cli: 'Terminal' };
 const keadaanToken = (t) => (t.status === 'active' && t.expires_at && t.expires_at < Date.now() ? 'habis' : t.status);
-
-function terbitkanToken({ proyek, segarkan }) {
-  const utama = pilihan(proyek.map((p) => [p.slug, p.nama]));
-  const lain = el('fieldset', { class: 'isian' }, el('legend', {}, 'Juga membuka'), proyek.map((p) => el('label', { class: 'centang' }, el('input', { type: 'checkbox', value: p.slug }), p.nama)));
-  const samakan = () => lain.querySelectorAll('input').forEach((c) => { c.disabled = c.value === utama.value; if (c.disabled) c.checked = false; });
-  utama.addEventListener('change', samakan);
-  samakan();
-  const jenis = pilihan(Object.entries(TIER), 'standard');
-  const hari = el('input', { type: 'number', value: '30', min: '1', max: '365', inputmode: 'numeric' });
-  const penerima = el('input', { maxlength: '200', autocomplete: 'off' });
-  const perusahaan = el('input', { maxlength: '200', autocomplete: 'off' });
-  const catat = el('textarea', { maxlength: '500' });
-  pastikan({
-    judul: 'Terbitkan token', teks: 'Terbitkan', sibuk: 'Menerbitkan…', jenis: 'utama',
-    isi: [isian('Proyek utama', utama), lain, el('div', { class: 'dua' }, isian('Paket', jenis), isian('Berlaku, hari', hari)),
-      isian('Penerima', penerima, 'Nama atau email pemegangnya.'), isian('Perusahaan', perusahaan, 'Tampil sebagai tanda air di halaman proyek.'), isian('Catatan', catat)],
-    jalankan: async () => {
-      if (!(Number(hari.value) >= 1)) throw new Error('Isi masa berlaku minimal 1 hari.');
-      const scopes = [utama.value, ...[...lain.querySelectorAll(':checked')].map((c) => c.value)];
-      const { token } = await kirim('/api/admin/token/issue', {
-        project: utama.value, scopes, tier: jenis.value, expires_in_days: Number(hari.value),
-        issued_to: penerima.value.trim(), company: perusahaan.value.trim(), notes: catat.value.trim(),
-      });
-      tampilkanRahasia('Token sudah jadi', 'Salin sekarang. Setelah ditutup, nilainya tidak bisa ditampilkan lagi.', token);
-      await segarkan();
-    },
-  });
-}
-
-function tampilkanRahasia(judul, teks, nilai) {
-  const kotak = el('code', { class: 'nilai-rahasia' }, nilai);
-  bukaDialog({
-    judul, tutup: 'Selesai', kunci: true, isi: [el('p', {}, teks), kotak],
-    aksi: [tombol('Salin', async () => {
-      await navigator.clipboard.writeText(nilai).catch(() => { getSelection().selectAllChildren(kotak); throw new Error('Belum tersalin. Teksnya sudah dipilih.'); });
-      kabari('Tersalin.');
-    }, { jenis: 'utama' })],
-  });
-}
 
 export async function token({ proyek, segarkan }) {
   const { tokens: baris } = await ambil('/api/admin/tokens?limit=1000');

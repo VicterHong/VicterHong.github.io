@@ -379,6 +379,48 @@ export const TEMPLATE = {
     berhenti: '{{situs}}/keamanan#panelNotif',
   }),
 
+  akses_disetujui: email({
+    subjek: 'Akses {{proyek}} Anda disetujui',
+    preheader: 'Token Anda berlaku sampai {{berlaku_sampai}}.',
+    variabelWajib: ['pesan', 'token', 'proyek', 'paket', 'berlaku_sampai', 'tautan', 'batas_perangkat'],
+    blok: [
+      p('{{sapaan}}'),
+      p('{{pesan}}'),
+      rincian([['Token', '{{token}}'], ['Membuka', '{{proyek}}'], ['Paket', '{{paket}}'], ['Berlaku sampai', '{{berlaku_sampai}}']]),
+      tombol('Buka halaman proyek', '{{tautan}}'),
+      kecil('Salin token di atas, lalu tempelkan di halaman proyek. Token ini hanya untuk Anda dan bisa dipakai di {{batas_perangkat}} perangkat.'),
+    ],
+    alasan: 'Email ini dikirim karena permintaan akses Anda disetujui.',
+  }),
+
+  penawaran_studio: email({
+    subjek: 'Penawaran Studio Plan {{nomor}}',
+    preheader: '{{total}} untuk 12 bulan. Berlaku sampai {{berlaku_sampai}}.',
+    variabelWajib: ['pesan', 'nomor', 'lisensi', 'total', 'berlaku_sampai', 'tautan', 'paket', 'sampul'],
+    sampul: true,
+    blok: [
+      p('{{sapaan}}'),
+      p('{{pesan}}'),
+      tombol('Lihat penawaran', '{{tautan}}'),
+      rincian([['Nomor', '{{nomor}}'], ['Lisensi', '{{lisensi}}'], ['Total', merah('{{total}}')], ['Paket', '{{paket}}, 12 bulan'], ['Berlaku sampai', '{{berlaku_sampai}}']]),
+      kecil('Rincian biaya dan pembayarannya ada di halaman penawaran. Kalau ada yang perlu diubah, tulis ke <a href="mailto:' + BANTUAN + '">' + BANTUAN + '</a> sebelum membayar.'),
+    ],
+    alasan: 'Email ini dikirim karena Anda meminta penawaran Studio Plan.',
+  }),
+
+  permintaan_ditolak: email({
+    subjek: 'Jawaban untuk permintaan {{perihal}} Anda',
+    preheader: 'Permintaan ini belum bisa kami setujui.',
+    variabelWajib: ['pesan', 'perihal'],
+    blok: [
+      p('{{sapaan}}'),
+      p('{{pesan}}'),
+      p('Salam,<br>Kael Anderson'),
+      tombolGaris('Lihat paket yang tersedia', '{{situs}}/pricing'),
+    ],
+    alasan: 'Email ini dikirim sebagai jawaban atas formulir yang Anda kirim.',
+  }),
+
   token_akan_kedaluwarsa: email({
     subjek: 'Token akses Anda kedaluwarsa dalam {{sisa_hari}} hari',
     preheader: 'Token {{label_token}} berakhir {{tanggal_kedaluwarsa}}.',

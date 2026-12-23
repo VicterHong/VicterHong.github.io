@@ -27,7 +27,7 @@ test('setiap id yang dipakai skrip ada di halaman', () => {
 test('setiap fungsi yang dipanggil memang ada', () => {
   const bawaan = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'async', 'return', 'import', 'super']);
   // Milik browser, tidak ada di Node.
-  for (const n of ['requestAnimationFrame', 'ResizeObserver', 'scrollTo', 'getSelection']) bawaan.add(n);
+  for (const n of ['requestAnimationFrame', 'ResizeObserver', 'scrollTo', 'getSelection', 'matchMedia']) bawaan.add(n);
   for (const [nama, isi] of Object.entries(js)) {
     const tanpaTeks = isi.replace(/'(?:\\.|[^'\\\n])*'/g, "''");
     const ada = new Set([...tanpaTeks.matchAll(/[A-Za-z_$][\w$]*/g)]
@@ -43,7 +43,7 @@ test('setiap halaman di menu punya fungsi dan ikonnya sendiri', () => {
   const menu = [...js['admin.js'].matchAll(/^\s+(?:\[null, \[)?\['([a-z]+)', '[^']+', '[^']*'\]/gm)].map((m) => m[1]);
   assert.ok(menu.length >= 18, String(menu.length));
   for (const id of menu) {
-    assert.match(js['admin-halaman.js'], new RegExp(`export async function ${id}\\(`), id);
+    assert.match(semua, new RegExp(`export async function ${id}\\(`), id);
     assert.ok(css.includes(`[data-ikon="${id}"]`), `ikon ${id}`);
   }
 });

@@ -59,8 +59,10 @@ export function listProjects() {
   while ((m = re.exec(source)) !== null) {
     const slug = m[1];
     const name = m[2];
+    // Kode pertama adalah alamat halaman proyeknya: /s/<kode>/.
+    const kode = m[0].match(/access_codes:\s*\[['"]([a-z0-9]+)['"]/)?.[1];
     if (!projects.some(p => p.slug === slug)) {
-      projects.push({ slug, name });
+      projects.push({ slug, name, ...(kode && { kode }) });
     }
   }
 

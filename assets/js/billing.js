@@ -35,7 +35,7 @@ export const planName = tier => plans.get(tier);
 // A past receipt uses the amount actually billed, not today's catalogue.
 export function validReceipt(data, expected) {
   return /^pay_[a-f0-9]{24}$/.test(expected) && data?.id === expected
-    && ['standar', 'profesional'].includes(data.tier)
+    && ['standar', 'profesional', 'enterprise'].includes(data.tier)
     && ['bulanan', 'tahunan'].includes(data.periode)
     && Number.isSafeInteger(data.jumlah) && data.jumlah > 0;
 }
