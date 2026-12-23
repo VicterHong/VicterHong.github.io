@@ -1331,6 +1331,8 @@ function migrate(handle) {
   // Kapan dialog sambutan paketnya ditutup, supaya tampil sekali di semua perangkat.
   addColumn('langganan', 'disambut_at', 'INTEGER');
   addColumn('payments', 'penawaran_id', 'TEXT');
+  // Versi Lisensi Komersial yang disetujui klien, sesuai janji di /lisensi.
+  addColumn('penawaran', 'versi_lisensi', 'TEXT');
   // Slug yang dipilih di formulir Studio Plan, dipisah koma.
   addColumn('sales_leads', 'minat', "TEXT NOT NULL DEFAULT ''");
 

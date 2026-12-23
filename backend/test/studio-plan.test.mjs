@@ -16,7 +16,7 @@ import { paketPengguna } from '../src/akses-proyek.mjs';
 import { prosesWebhook } from '../src/checkout.mjs';
 import { uangKembaliSampai } from '../src/langganan-aktivasi.mjs';
 import { hapusAkunPermanen } from '../src/purge-akun.mjs';
-import { nomorWhatsapp } from '../src/studio.mjs';
+import { nomorWhatsapp, VERSI_LISENSI } from '../src/studio.mjs';
 import { passkeyTiruan } from './bantu-passkey.mjs';
 
 openDb(':memory:');
@@ -204,6 +204,21 @@ test('setelah dibayar: Studio Plan aktif 12 bulan, ruangnya terbuka, dan nomor W
 
   const { pengaturan } = await panggil(panel, '/api/admin/studio');
   assert.deepEqual(pengaturan, { whatsapp: '6281200000000', harga: { mina: 5_000_000 } });
+});
+
+test('versi lisensi tercatat saat disetujui, dan sama di naskah maupun halamannya', async () => {
+  const a = akun();
+  const p = await langganan(a);
+  assert.equal(getDb().prepare('SELECT versi_lisensi v FROM penawaran WHERE id = ?').get(p.id ?? p.kunci.split('.')[0]).v, VERSI_LISENSI);
+
+  const naskah = readFileSync(new URL('../../assets/lisensi-komersial.txt', import.meta.url), 'utf8');
+  const halaman = readFileSync(new URL('../../lisensi.html', import.meta.url), 'utf8');
+  assert.ok(naskah.includes(`Versi ${VERSI_LISENSI},`));
+  assert.ok(halaman.includes(`<dt>Versi</dt><dd>${VERSI_LISENSI}</dd>`));
+  const teksHalaman = halaman.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  for (const baris of naskah.split('\n').slice(4).filter(Boolean)) {
+    assert.ok(teksHalaman.includes(baris.replace(/^(- |\d+\. )/, '')), baris);
+  }
 });
 
 test('nomor WhatsApp tidak keluar ke paket lain atau pengunjung', async () => {

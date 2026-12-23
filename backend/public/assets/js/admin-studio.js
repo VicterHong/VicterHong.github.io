@@ -207,7 +207,7 @@ export async function studio({ proyek, segarkan }) {
     const d = bukaDialog({
       judul: `Penawaran ${p.nomor}`, tutup: 'Tutup',
       isi: pasangan([['Klien', [p.nama, p.perusahaan].filter(Boolean).join(', ')], ['Email', p.email], ['Status', lencana(...STATUS[p.status])], ...p.item.map((i) => [i.nama, rupiah(i.harga)]),
-        ['Total', rupiah(p.total)], ['Dikirim', waktu(p.dibuat_at)], ['Berlaku sampai', tanggal(p.berlaku_sampai)], ['Disetujui', waktu(p.disetujui_at)], ['Dibayar', waktu(p.dibayar_at)], ['Lingkup', p.catatan]]),
+        ['Total', rupiah(p.total)], ['Dikirim', waktu(p.dibuat_at)], ['Berlaku sampai', tanggal(p.berlaku_sampai)], ['Disetujui', waktu(p.disetujui_at)], ['Dibayar', waktu(p.dibayar_at)], ['Versi lisensi', p.versi_lisensi], ['Lingkup', p.catatan]]),
       aksi: [p.status === 'terkirim' && ['Tarik', tarik], p.status === 'terkirim' && ['Kirim ulang', kirimUlang], p.manual && ['Kembalikan dana', kembalikan]].filter(Boolean)
         .map(([teks, fn]) => el('button', { class: 'tombol', type: 'button', onclick: () => { d.close(); fn(p); } }, teks))
         .concat(tombol('Salin tautan', async () => { await navigator.clipboard.writeText(p.tautan); kabari('Tautan tersalin.'); }, { jenis: 'utama' })),
@@ -255,7 +255,7 @@ export async function studio({ proyek, segarkan }) {
         ],
         kosong: ['Belum ada penawaran', 'Setujui permintaan Studio Plan, atau buat penawaran baru di sini.'],
       })),
-    kartu('Pelanggan Studio Plan', 'Undang akun GitHub-nya ke repositori yang dilisensikan, lalu tandai di sini.', null, tabel({
+    kartu('Pelanggan Studio Plan', 'Undang akun GitHub-nya ke salinan repositori tanpa riwayat, bukan ke repositori aslinya, lalu tandai di sini.', null, tabel({
       baris: pelanggan,
       kolom: [
         { judul: 'Pelanggan', isi: (u) => el('div', {}, u.nama || u.email, el('div', { class: 'ket' }, [u.perusahaan, u.email].filter(Boolean).join(', '))) },

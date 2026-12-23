@@ -23,6 +23,7 @@ otomasi dikerjakan jarak jauh untuk klien di Indonesia dan luar negeri. Dukungan
 | `/keamanan` | Profil, passkey, pembelian, sesi, aktivitas dan notifikasi |
 | `/docs`, `/changelog`, `/arsip` | Panduan, riwayat perubahan dan proyek latihan |
 | `/privasi#brief`, `/syarat#jasa`, `/syarat#kontak` | Privasi, ketentuan jasa dan pengaduan |
+| `/lisensi` | Lisensi Komersial untuk kode Studio Plan. Naskahnya di `assets/lisensi-komersial.txt` |
 
 VIVASTIC menawarkan jasa otomasi, integrasi dan pengembangan website.
 Di layar komputer KA-01, pilih karya dengan tombol, geser horizontal, atau

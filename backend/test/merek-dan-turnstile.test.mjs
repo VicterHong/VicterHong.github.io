@@ -94,7 +94,7 @@ test('setiap halaman publik & privat menampilkan logo VIVASTIC', () => {
   // menampilkan data pribadi atau pesan error.
   const halaman = [
     'home.html', 'pricing.html', 'docs.html', 'keamanan.html', 'klien.html',
-    'pesanan.html', 'privasi.html', 'syarat.html', 'arsip.html', 'changelog.html',
+    'pesanan.html', 'privasi.html', 'syarat.html', 'lisensi.html', 'arsip.html', 'changelog.html',
     'sign-in.html', 'sign-up.html', 'lupa-sandi.html', 'reset-sandi.html', '404.html',
   ];
 

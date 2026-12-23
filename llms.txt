@@ -38,7 +38,7 @@ Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1Ã
 - [Komunitas](https://portfolio-victer.pages.dev/komunitas): pertanyaan dan catatan pengguna tentang proyek.
 - [Catatan rilis](https://portfolio-victer.pages.dev/changelog) dan [RSS](https://portfolio-victer.pages.dev/feed.xml).
 - [Pembayaran](https://portfolio-victer.pages.dev/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.
-- [Privasi](https://portfolio-victer.pages.dev/privasi) dan [Ketentuan jasa](https://portfolio-victer.pages.dev/syarat#jasa).
+- [Privasi](https://portfolio-victer.pages.dev/privasi), [Ketentuan jasa](https://portfolio-victer.pages.dev/syarat#jasa) dan [Lisensi Komersial](https://portfolio-victer.pages.dev/lisensi).
 - [Sitemap](https://portfolio-victer.pages.dev/sitemap.xml): daftar semua halaman.
 
 ## Membaca studi kasus

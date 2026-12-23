@@ -350,7 +350,7 @@ export const PAKET = [
     cta: { teks: 'Bicara dulu', gaya: 'seragam' },
     urutan: 3,
     fitur: [
-      { teks: 'Akses penuh repositori privat, termasuk riwayat', termasuk: true, tebal: true },
+      { teks: 'Akses penuh repositori privat', termasuk: true, tebal: true },
       fiturKuota('enterprise'),
       // ── TIDAK ADA BARIS TOKEN DI SINI ────────────────────────────────────
       // Baris kuota token dihasilkan oleh fiturKuota('enterprise') di atas.

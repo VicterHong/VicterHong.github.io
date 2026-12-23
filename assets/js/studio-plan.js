@@ -16,7 +16,7 @@ const SIMPANAN = 'vivastic-penawaran';
 const BAGIAN = ['spMuat', 'spMinta', 'spTawaran', 'spRuang', 'spGagal'];
 const MANFAAT = [
   'Hak memakai kode proyek di atas di produk Anda sendiri',
-  'Akses repositori privatnya, termasuk riwayat perubahan',
+  'Akses repositori privat berisi kodenya',
   'Token tanpa batas untuk seluruh tim',
   'Pendampingan integrasi dan jaminan layanan tertulis',
   'Satu demo web 3D dengan nama dan warna merek Anda',
