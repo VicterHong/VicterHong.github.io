@@ -40,7 +40,7 @@ globalThis.fetch = async (url, opsi) => {
   return Response.json({ success: true, messageId: 'uji' });
 };
 after(() => { globalThis.fetch = fetchAsli; closeDb(); });
-beforeEach(() => { surat.length = 0; for (const t of ['users', 'tokens', 'sessions', 'peramban_dikenal']) getDb().exec(`DELETE FROM ${t}`); });
+beforeEach(() => { surat.length = 0; for (const t of ['users', 'tokens', 'sessions', 'peramban_dikenal', 'access_events']) getDb().exec(`DELETE FROM ${t}`); });
 
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
 /** Safari di iPad menyamar sebagai Mac. */
@@ -235,6 +235,46 @@ test('catatan peramban ikut terhapus bersama akunnya', async () => {
   await masuk(email);
   assert.equal(hapusAkunPermanen(id).dihapus, true);
   assert.equal(getDb().prepare('SELECT COUNT(*) AS n FROM peramban_dikenal').get().n, 0);
+});
+
+test('riwayat aktivitas memuat login pemiliknya, yang berhasil maupun gagal, dan bukan milik orang lain', async () => {
+  const [a, b] = [await akun(), await akun()];
+  await masuk(a.email, '', 'salah-sekali-123');
+  const { semua } = await masuk(a.email);
+  await masuk(b.email);
+  const { isi } = await panggil('/api/auth/aktivitas', {}, semua, { method: 'GET' });
+  assert.deepEqual(isi.aktivitas.map((x) => [x.aksi, x.hasil]), [['auth_masuk', 'ok'], ['auth_masuk', 'gagal']]);
+  // Alamat IP login tidak boleh ikut dihitung pendeteksi token yang dibagikan.
+  assert.equal(getDb().prepare("SELECT COUNT(*) n FROM access_events WHERE action = 'auth_masuk' AND token_id IS NOT NULL").get().n, 0);
+  hapusAkunPermanen(a.id);
+  assert.equal(getDb().prepare('SELECT COUNT(*) n FROM access_events WHERE user_id = ?').get(a.id).n, 0);
+  assert.equal(getDb().prepare('SELECT COUNT(*) n FROM access_events WHERE user_id = ?').get(b.id).n, 1);
+});
+
+test('profil memuat paket berjalan dan batas uang kembali pembayaran pertama saja', async () => {
+  const { id, email } = await akun();
+  const { semua } = await masuk(email);
+  const profil = async () => (await panggil('/api/auth/profil', {}, semua, { method: 'GET' })).isi;
+  assert.deepEqual([(await profil()).paket, (await profil()).uang_kembali_sampai], [null, null]);
+  const HARI = 86_400_000;
+  const bayar = (n, lalu, status = 'dibayar') => getDb().prepare(`
+    INSERT INTO payments (id, idempotency_key, tier, periode, jumlah, email, nama, status, dibuat_pada, dibayar_pada)
+    VALUES (?, ?, 'profesional', 'bulanan', 149000, ?, 'Rina', ?, ?, ?)
+  `).run(`pay-${n}-${id}`, `kunci-${n}-${id}`, email, status, Date.now() - lalu, Date.now() - lalu);
+  bayar(1, 2 * HARI);
+  getDb().prepare(`
+    INSERT INTO langganan (id, user_id, paket, periode, mulai_at, selesai_at, status, dibuat_at)
+    VALUES (?, ?, 'profesional', 'bulanan', ?, ?, 'aktif', ?)
+  `).run(`lgn-${id}`, id, Date.now(), Date.now() + 28 * HARI, Date.now());
+  const pertama = await profil();
+  assert.equal(pertama.paket.paket, 'profesional');
+  assert.equal(pertama.paket.sisaHari, 28);
+  assert.equal(Math.round((pertama.uang_kembali_sampai - Date.now()) / HARI), 5);
+  bayar(2, HARI);
+  assert.equal((await profil()).uang_kembali_sampai, null, 'pembayaran kedua tidak dijamin');
+  getDb().prepare('DELETE FROM payments WHERE id = ?').run(`pay-2-${id}`);
+  getDb().prepare('UPDATE payments SET dibayar_pada = ? WHERE email = ?').run(Date.now() - 8 * HARI, email);
+  assert.equal((await profil()).uang_kembali_sampai, null, 'sudah lewat tujuh hari');
 });
 
 test('login dengan verifikasi dua langkah ikut diperiksa, sekali saja', async () => {

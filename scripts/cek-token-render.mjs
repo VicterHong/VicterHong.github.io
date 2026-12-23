@@ -63,16 +63,6 @@ const TESTS = [
      document.querySelector('.pricing-page').appendChild(el);
      const c=getComputedStyle(el).color; el.remove(); return c;
    })()`, 'rgb(10, 10, 11)', 'pricing .harga-ikon--cek = --pr-bg'],
-  ['keamanan.html', `(()=>{
-     const el=document.createElement('div'); el.className='kam-toast is-sukses';
-     document.body.appendChild(el);
-     const c=getComputedStyle(el).borderLeftColor; el.remove(); return c;
-   })()`, 'rgb(74, 222, 128)', 'keamanan .kam-toast.is-sukses = --sukses'],
-  ['keamanan.html', `(()=>{
-     const el=document.createElement('div'); el.className='kam-toast is-galat';
-     document.body.appendChild(el);
-     const c=getComputedStyle(el).borderLeftColor; el.remove(); return c;
-   })()`, 'rgb(248, 113, 113)', 'keamanan .kam-toast.is-galat = --galat'],
   /* Durasi: nilai terhitung harus identik dengan aslinya.
      Catatan: .cookie-btn ditimpa interactions.css (dimuat sesudah cookies.css)
      → yang menang transisi dari interactions.css; 0.18s pertama = token kita. */
@@ -106,6 +96,6 @@ const resolusi = await evalJS(`(()=>{
   return ['--sukses','--galat','--radius-sm','--radius','--accent-light','--bg']
     .map(t=>t+'='+(cs.getPropertyValue(t).trim()||'KOSONG')).join(' ');
 })()`);
-console.log(`\n:root (keamanan.html, sesudah patch): ${resolusi}`);
+console.log(`\n:root (halaman terakhir, sesudah patch): ${resolusi}`);
 console.log(`\n${gagal === 0 ? '✅ SEMUA LOLOS' : `❌ ${gagal} GAGAL`} — ${TESTS.length} pemeriksaan`);
 ws.close();

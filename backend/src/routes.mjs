@@ -2031,13 +2031,14 @@ export const routes = [
         notes: 'Dibuat otomatis dari pendaftaran mandiri.',
       });
 
-      await buatPengguna({
+      const baru = await buatPengguna({
         email, nama, perusahaan, sandi,
         tokenId: diterbitkan.id,
         promosi: body.promosi === true,
       });
 
       recordEvent({
+        userId: baru?.id ?? null,
         projectSlug: diterbitkan.project_slug,
         action: 'auth_daftar',
         outcome: 'ok',
@@ -2137,7 +2138,7 @@ export const routes = [
       if (!cocok) {
         const jumlah = catatGagalMasuk(user.id);
         recordEvent({
-          action: 'auth_masuk', outcome: 'gagal',
+          userId: user.id, action: 'auth_masuk', outcome: 'gagal',
           ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
           detail: `gagal ke-${jumlah}`,
         });
@@ -2189,7 +2190,7 @@ export const routes = [
         const dibatasi = responsPembatasan(segarkanStatusAkun(user));
         if (dibatasi) {
           recordEvent({
-            action: 'auth_masuk', outcome: dibatasi.error,
+            userId: user.id, action: 'auth_masuk', outcome: dibatasi.error,
             ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
           });
           return sendJson(res, 403, dibatasi);
@@ -2253,7 +2254,7 @@ export const routes = [
       catatPaketGratisBilaPerlu(user.id);
 
       recordEvent({
-        projectSlug: tokenRow.project_slug, action: 'auth_masuk', outcome: 'ok',
+        userId: user.id, projectSlug: tokenRow.project_slug, action: 'auth_masuk', outcome: 'ok',
         ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
       });
 
@@ -2348,7 +2349,7 @@ export const routes = [
       // kredensialnya.
       if (!bolehMasuk(user)) {
         recordEvent({
-          action: 'auth_masuk_2fa', outcome: user.status || 'nonaktif',
+          userId: user.id, action: 'auth_masuk_2fa', outcome: user.status || 'nonaktif',
           ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
         });
         const dibatasi = responsPembatasan(segarkanStatusAkun(user));
@@ -2410,7 +2411,7 @@ export const routes = [
       // sampai ada pertanyaan "kenapa daftar pengguna gratis kosong?".
       catatPaketGratisBilaPerlu(user.id);
 
-      recordEvent({ projectSlug: tokenRow.project_slug, action: 'auth_masuk_2fa', outcome: 'ok', ip: clientIp(req) });
+      recordEvent({ userId: user.id, projectSlug: tokenRow.project_slug, action: 'auth_masuk_2fa', outcome: 'ok', ip: clientIp(req) });
 
       return sendJson(res, 200, {
         ok: true, project: tokenRow.project_slug, tier: tokenRow.tier,
@@ -2506,7 +2507,7 @@ export const routes = [
       }
 
       recordEvent({
-        action: 'auth_lupa_sandi',
+        userId: user?.id ?? null, action: 'auth_lupa_sandi',
         outcome: user
           ? (!bolehMasuk(user) ? 'akun_tidak_aktif'
             : terkirim ? 'dikirim' : 'email_gagal')
@@ -2662,7 +2663,7 @@ export const routes = [
 
         if (!verif.ok) {
           recordEvent({
-            action: 'auth_reset_sandi', outcome: 'kode_2fa_gagal',
+            userId: konteks.userId, action: 'auth_reset_sandi', outcome: 'kode_2fa_gagal',
             detail: verif.alasan, ip: clientIp(req),
             userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
           });
@@ -2684,7 +2685,7 @@ export const routes = [
 
       try {
         recordEvent({
-          action: 'auth_reset_sandi', outcome: 'ok',
+          userId: hasil.userId, action: 'auth_reset_sandi', outcome: 'ok',
           detail: totpAktif(konteks.email) ? 'dengan_2fa' : 'tanpa_2fa',
           ip: clientIp(req),
         });

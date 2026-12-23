@@ -7,6 +7,10 @@
       {"jenis":"baru","topik":"Proyek","teks":"Titik cahaya berubah dari kucing MINA menjadi rak suku cadang, gelombang suara dan headphone AURA X1 mengikuti guliran.","aksi":"Nyalakan komputer","href":"/home#cahaya"},
       {"jenis":"baru","topik":"Proyek","teks":"Kepala dan mata MINA mengikuti kursor. Di ponsel, titik cahayanya menyibak saat disentuh."},
       {"jenis":"baru","topik":"Proyek","teks":"Jika perangkat dibatasi geraknya, menghemat data atau tidak mendukung 3D, isinya tampil sebagai daftar biasa."},
+      {"jenis":"baru","topik":"Akun","teks":"Pengaturan akun punya tampilan baru. Paket yang sedang dipakai, sisa masanya, perangkat dan riwayat pembelian terbaca dalam satu halaman.","aksi":"Pengaturan akun","href":"/keamanan"},
+      {"jenis":"baru","topik":"Akun","teks":"Sebelum menghapus akun, Anda melihat sisa masa paket yang ikut hilang dan apakah pembayarannya masih bisa dikembalikan.","aksi":"Menghapus akun","href":"/docs#hapus-akun"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Tombol Keluar di pengaturan akun kini mengakhiri sesi di perangkat itu. Sebelumnya hanya membuka halaman masuk."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Riwayat aktivitas mencatat setiap kali akun dipakai masuk, termasuk percobaan yang gagal.","aksi":"Riwayat aktivitas","href":"/keamanan#panelAktivitas"},
       {"jenis":"keamanan","topik":"Akun","teks":"Anda mendapat email saat akun dibuka dari peramban yang belum kami kenali. Isinya waktu, perkiraan lokasi, perangkat dan tombol untuk mencabut sesinya.","aksi":"Perangkat yang masuk","href":"/docs#sesi-aktif"},
       {"jenis":"keamanan","topik":"Akun","teks":"Kode verifikasi tampil di judul email dan mudah disalin. Emailnya menyebut dari mana kode itu diminta."},
       {"jenis":"keamanan","topik":"Akun","teks":"Akun yang diminta dihapus benar-benar hilang setelah 30 hari, termasuk foto dan riwayat aksesnya. Sebelum itu Anda bisa memulihkannya dengan kode dari email.","aksi":"Menghapus akun","href":"/docs#hapus-akun"}

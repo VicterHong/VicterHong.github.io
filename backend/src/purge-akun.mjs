@@ -139,6 +139,13 @@ export function hapusAkunPermanen(userId) {
       WHERE CASE WHEN json_valid(metadata) THEN lower(json_extract(metadata, '$.email')) END = ?
     `).run(email);
 
+    // Peristiwa akun dikaitkan lewat user_id. Catatan lama menuliskan id-nya di
+    // kolom detail.
+    auditDiubah += db.prepare(`
+      UPDATE access_events SET token_id = NULL, user_id = NULL, ip = '', user_agent = '', detail = ''
+      WHERE user_id = ? OR instr(detail, ?)
+    `).run(uid, uid).changes;
+
     // ── 4. DATA PRIBADI — ANAK DULU, INDUK TERAKHIR ────────────────────────
     db.prepare('DELETE FROM auth_identities WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(uid);

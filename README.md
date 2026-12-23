@@ -39,8 +39,9 @@ Tulis manfaat yang benar-benar bisa dilakukan proyek itu; teknologi cukup
 disebut di dalam studi kasus.
 
 Panduan, catatan rilis, dokumen legal, arsip, studi kasus berkode dan Akses 3D
-berbagi `assets/css/publication.css`. Pengaturan akun memakai warna yang sama
-lewat `assets/css/account.css`. Ubah di sana agar halaman tetap satu keluarga.
+berbagi `assets/css/publication.css`. Ubah di sana agar halaman tetap satu
+keluarga. Pengaturan akun (`keamanan.html`) berdiri sendiri dengan latar gelap:
+seluruh warna dan jaraknya ada di `assets/css/account.css`.
 
 Beranda memakai modul ES, CSS dan WebGL opsional. Demo React di `studio/app/`
 dan aplikasi akses di `akses/app/` dibundel terpisah. Lihat [panduan aset 3D

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Profil Saya | VIVASTIC</title>
-<meta name="description" content="Profil dan cara masuk Anda.">
+<title>Pengaturan akun | VIVASTIC</title>
+<meta name="description" content="Profil, cara masuk, perangkat dan pembayaran akun Anda.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#121212">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
@@ -16,14 +16,11 @@
 
 <link rel="stylesheet" href="/assets/css/cf-gate.css">
 <link rel="stylesheet" href="/assets/css/logo.css">
-<link rel="stylesheet" href="/assets/css/auth.css">
-<link rel="stylesheet" href="/assets/css/keamanan.css">
-<link rel="stylesheet" href="assets/css/skip-link.css">
+<link rel="stylesheet" href="/assets/css/skip-link.css">
 <link rel="stylesheet" href="/assets/css/atelier.css">
-<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/account.css">
 </head>
-<body class="auth-body account">
+<body class="account">
 <a class="skip-link" href="#konten-utama">Lompat ke konten</a>
 
 <header class="auth-nav auth-nav-polos">
@@ -31,613 +28,305 @@
     <span class="auth-nav-mark" aria-hidden="true"></span>
     <span>VIVASTIC</span>
   </div>
-  <a class="kam-keluar" id="kamKaki" href="/sign-in?keluar=1" hidden>
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11m-4-4 4 4-4 4"/>
-    </svg>
-    Keluar
-  </a>
+  <div id="kamKaki" hidden>
+    <button class="kam-avatar kam-menu-tombol" type="button" popovertarget="kamMenu" aria-label="Menu akun">
+      <span class="kam-avatar-inisial" data-inisial></span>
+    </button>
+    <nav class="kam-menu" id="kamMenu" popover aria-label="Menu akun">
+      <a href="/klien">Proyek saya</a>
+      <a href="/pesanan">Cek pesanan</a>
+      <a href="/pricing">Paket dan harga</a>
+      <hr>
+      <a href="/docs">Panduan</a>
+      <a href="/changelog">Catatan rilis</a>
+      <a href="/home">Beranda</a>
+      <hr>
+      <button type="button" id="kamKeluar">Keluar</button>
+    </nav>
+  </div>
 </header>
 
-<main id="konten-utama" class="auth-main" tabindex="-1">
-  <header class="kam-sampul">
-    <div class="kam-lanskap" aria-hidden="true">
-      <img src="/assets/img/monogram.webp" alt="" width="960" height="960" fetchpriority="high">
-    </div>
-    <div class="kam-kepala">
-      <p class="kam-kategori">Pengaturan akun</p>
-      <h1 class="kam-judul-halaman" id="kamJudulHalaman">Profil saya</h1>
-    </div>
-  </header>
+<main id="konten-utama" tabindex="-1">
+  <h1 class="kam-judul-halaman">Pengaturan</h1>
 
-  <div class="auth-scene">
-    <div id="card">
-      <div class="kam-memuat" id="kamMemuat" role="status">
-        <span class="kam-spinner" aria-hidden="true"></span>
-        <span>Memuat data profil…</span>
+  <div class="kam-memuat" id="kamMemuat" role="status">
+    <span class="kam-sr">Memuat data akun</span>
+    <span class="kam-tulang kam-tulang-tab"></span>
+    <span class="kam-tulang kam-tulang-kartu"></span>
+    <span class="kam-tulang"></span>
+    <span class="kam-tulang"></span>
+  </div>
+
+  <section class="kam-kosong kam-kosong-halaman" id="kamBelumMasuk" hidden>
+    <h2 class="kam-kosong-judul">Anda belum masuk</h2>
+    <p class="kam-kosong-teks">Masuk dulu untuk melihat profil, perangkat, dan pembayaran Anda.</p>
+    <a class="kam-tombol" href="/sign-in">Masuk</a>
+  </section>
+
+  <div id="kamIsi" hidden>
+    <div class="kam-deret">
+    <div class="kam-sisi" role="tablist" aria-label="Bagian pengaturan">
+      <button class="kam-sisi-item is-aktif" type="button" role="tab" id="tabProfil"
+              aria-selected="true" aria-controls="panelProfil" data-panel="panelProfil">Profil</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabMasuk"
+              aria-selected="false" aria-controls="panelMasuk" data-panel="panelMasuk">Keamanan</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabSesi"
+              aria-selected="false" aria-controls="panelSesi" data-panel="panelSesi">Perangkat</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabBayar"
+              aria-selected="false" aria-controls="panelBayar" data-panel="panelBayar">Pembayaran</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabAktivitas"
+              aria-selected="false" aria-controls="panelAktivitas" data-panel="panelAktivitas">Aktivitas</button>
+      <button class="kam-sisi-item" type="button" role="tab" id="tabNotif"
+              aria-selected="false" aria-controls="panelNotif" data-panel="panelNotif">Email</button>
+    </div>
+    </div>
+
+    <section class="kam-panel-isi is-aktif" id="panelProfil" role="tabpanel" aria-labelledby="tabProfil">
+      <div class="kam-atas">
+        <div class="kam-kartu kam-identitas">
+          <span class="kam-avatar" id="kamAvatar" aria-hidden="true">
+            <span class="kam-avatar-inisial" id="kamAvatarInisial"></span>
+          </span>
+          <div class="kam-identitas-teks">
+            <h2 class="kam-identitas-nama" id="kamIdentitasNama">Pengguna</h2>
+            <p class="kam-identitas-email" id="kamIdentitasEmail"></p>
+          </div>
+          <div class="kam-foto-aksi">
+            <label class="kam-tombol-kecil" for="kamInputFoto" id="kamLabelFoto">
+              <input type="file" id="kamInputFoto" class="kam-foto-input"
+                     accept="image/jpeg,image/png,image/webp,image/avif">
+              <span id="kamTeksFoto">Ganti foto</span>
+            </label>
+            <button type="button" class="kam-tombol-kecil is-utama" id="kamSimpanFoto" hidden>Simpan foto</button>
+            <button type="button" class="kam-tombol-kecil" id="kamBatalFoto" hidden>Batal</button>
+            <button type="button" class="kam-tautan" id="kamHapusFoto" hidden>Hapus foto</button>
+          </div>
+          <p class="kam-foto-pesan" id="kamPesanFoto" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="kam-kartu kam-paket">
+          <div class="kam-paket-sampul" aria-hidden="true">
+            <img id="kamPaketSampul" src="/assets/img/edition-gratis-small.webp" alt="" width="320" height="320">
+          </div>
+          <div class="kam-paket-teks">
+            <h2 class="kam-paket-nama" id="kamPaketNama">Sleeve Plan</h2>
+            <p id="kamPaketMasa">Paket gratis, tanpa batas waktu.</p>
+            <a class="kam-tombol-kecil" href="/pricing" id="kamPaketAksi">Lihat paket</a>
+          </div>
+        </div>
       </div>
 
-      <!-- ══ Belum masuk ═══════════════════════════════════════════════════════
-           Halaman ini butuh sesi. Kalau tidak ada, tampilkan penjelasan dan
-           tautan ke halaman masuk — bukan galat mentah. -->
-      <section class="kam-blok" id="kamBelumMasuk" hidden>
-        <div class="kam-kosong">
-          <p class="kam-kosong-judul">Anda belum masuk</p>
-          <p class="kam-kosong-teks">
-            Halaman ini menampilkan profil dan cara masuk Anda.
-            Masuk dulu untuk melihatnya.
-          </p>
-          <a class="auth-submit auth-submit-link" href="/sign-in">Masuk</a>
+      <div class="kam-ringkasan" id="kamRingkasan" hidden>
+        <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
+          <span class="kam-petak-nilai" id="kamRingkasanMasuk">0</span>
+          <span class="kam-petak-label">Cara masuk</span>
+        </button>
+        <button type="button" class="kam-petak" data-panel-tujuan="panelSesi">
+          <span class="kam-petak-nilai" id="kamRingkasanSesi">0</span>
+          <span class="kam-petak-label">Perangkat aktif</span>
+        </button>
+        <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
+          <span class="kam-petak-nilai" id="kamRingkasan2fa">Memuat</span>
+          <span class="kam-petak-label">Verifikasi dua langkah</span>
+        </button>
+      </div>
+
+      <section class="kam-bagian" aria-labelledby="judulData">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulData">Data akun</h2>
+          <p>Nama dan organisasi dipakai di invoice dan email dari kami.</p>
+          <button type="button" class="kam-tombol-kecil" id="kamUbahProfil" aria-controls="kamProfilEdit">Ubah profil</button>
+        </div>
+        <div class="kam-kartu">
+          <dl class="kam-daftar" id="kamProfilLihat">
+            <div class="kam-baris" id="kamBarisPerusahaan" hidden>
+              <dt>Organisasi</dt>
+              <dd id="kamPerusahaan"></dd>
+            </div>
+            <div class="kam-baris">
+              <dt>Akun dibuat</dt>
+              <dd id="kamDibuat">Tidak tercatat</dd>
+            </div>
+            <div class="kam-baris">
+              <dt>Terakhir masuk</dt>
+              <dd id="kamMasukTerakhir">Tidak tercatat</dd>
+            </div>
+          </dl>
+
+          <form class="kam-form" id="kamProfilEdit" hidden novalidate>
+            <div class="kam-field">
+              <label for="kamInputNama">Nama</label>
+              <input class="kam-input" type="text" id="kamInputNama" autocomplete="name" maxlength="200" required>
+            </div>
+            <div class="kam-field">
+              <label for="kamInputPerusahaan">Organisasi <span class="kam-opsional">opsional</span></label>
+              <input class="kam-input" type="text" id="kamInputPerusahaan" autocomplete="organization" maxlength="200">
+            </div>
+            <div class="kam-field">
+              <label for="kamInputEmail">Email</label>
+              <input class="kam-input" type="email" id="kamInputEmail" readonly aria-describedby="kamEmailCatatan">
+              <p class="kam-field-catatan" id="kamEmailCatatan">Dipakai untuk masuk. Hubungi dukungan kalau perlu mengubahnya.</p>
+            </div>
+            <div class="kam-form-aksi">
+              <button type="submit" class="kam-tombol" id="kamSimpanProfil">Simpan</button>
+              <button type="button" class="kam-tombol is-kedua" id="kamBatalProfil">Batal</button>
+            </div>
+            <p class="auth-msg" id="kamPesanProfil" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <section class="kam-panel-isi" id="panelMasuk" role="tabpanel" aria-labelledby="tabMasuk" hidden>
+      <section class="kam-bagian" aria-labelledby="judulMasuk">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulMasuk">Cara masuk</h2>
+          <p>Menghapus salah satunya tidak menghapus akun Anda.</p>
+        </div>
+        <div class="kam-kartu">
+          <ul class="kam-senarai" id="kamSenarai"></ul>
+          <div class="kam-item kam-tambah">
+            <span class="kam-ikon" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm40-104a40,40,0,1,0-65.94,30.44L88.68,172.77A8,8,0,0,0,96,184h64a8,8,0,0,0,7.32-11.23l-13.38-30.33A40.14,40.14,0,0,0,168,112ZM136.68,143l11,25.05H108.27l11-25.05A8,8,0,0,0,116,132.79a24,24,0,1,1,24,0A8,8,0,0,0,136.68,143Z"/></svg></span>
+            <div class="kam-item-isi">
+              <p class="kam-item-judul">Passkey baru</p>
+              <p class="kam-item-ket">Masuk dengan sidik jari, wajah, atau PIN perangkat.</p>
+            </div>
+            <button class="kam-tombol-kecil" type="button" id="btnTambahPasskey">Tambah</button>
+          </div>
         </div>
       </section>
 
-      <!-- ══ Isi utama ════════════════════════════════════════════════════════ -->
-      <div id="kamIsi" hidden>
-
-        <div class="kam-tata">
-
-          <!-- role="tablist": ini pemilih panel, bukan navigasi halaman. -->
-          <nav class="kam-sisi" role="tablist" aria-label="Bagian profil">
-            <button class="kam-sisi-item is-aktif" type="button" role="tab"
-                    id="tabProfil" aria-selected="true" aria-controls="panelProfil"
-                    data-panel="panelProfil">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
-              </span>
-              <span>Profil</span>
-            </button>
-
-            <button class="kam-sisi-item" type="button" role="tab"
-                    id="tabMasuk" aria-selected="false" aria-controls="panelMasuk"
-                    data-panel="panelMasuk">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>
-              </span>
-              <span>Keamanan</span>
-              <!-- Penghitung di sidebar: pertanyaan "berapa banyak?" muncul
-                   saat MEMILIH bagian, bukan saat sudah di dalamnya. -->
-              <span class="kam-sisi-hitung" id="kamHitung">—</span>
-            </button>
-
-            <!-- ══ TAB PEMBAYARAN ════════════════════════════════════════════════
-                 ── KENAPA INI BUKAN UI PALSU ────────────────────────────────
-                 Tabel `payments` sudah ada di database sejak dulu (dipakai alur
-                 checkout Midtrans), lengkap dengan tier, periode, jumlah, dan
-                 status. Yang belum ada hanya ENDPOINT yang membacanya untuk
-                 pengguna yang login — dan itu ditambahkan bersamaan dengan tab
-                 ini (/api/auth/pembelian).
-
-                 Jadi tab ini menampilkan DATA NYATA. Kalau pengguna belum
-                 pernah membeli, isinya kosong dengan penjelasan — bukan angka
-                 palsu.
-
-                 ── NAMA: "Pembayaran", BUKAN "Billing" ──────────────────────
-                 "Billing" adalah istilah SaaS berbahasa Inggris untuk
-                 langganan berulang. Yang ada di sini adalah pembelian token
-                 sekali bayar, dan situsnya berbahasa Indonesia. "Pembayaran"
-                 adalah kata yang dipakai pengguna sendiri. -->
-            <button class="kam-sisi-item" type="button" role="tab"
-                    id="tabBayar" aria-selected="false" aria-controls="panelBayar"
-                    data-panel="panelBayar">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>
-              </span>
-              <span>Pembayaran</span>
-            </button>
-
-            <!-- "Di mana saja saya masih masuk?" — GitHub, Google, dan Stripe
-                 semuanya punya daftar ini. -->
-            <button class="kam-sisi-item" type="button" role="tab"
-                    id="tabSesi" aria-selected="false" aria-controls="panelSesi"
-                    data-panel="panelSesi">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"/></svg>
-              </span>
-              <span>Sesi aktif</span>
-            </button>
-
-            <!-- ── TAB TOKEN AKSES DIHAPUS ─────────────────────────────────
-                 Token akses adalah kredensial INTEGRASI (untuk skrip/API),
-                 bukan identitas akun. Menampilkannya di halaman profil
-                 membuat pemilik akun melihat metadata yang bukan miliknya:
-                 paket, cakupan proyek, dan masa berlaku adalah urusan
-                 layanan, bukan sesuatu yang perlu — atau boleh — diketahui
-                 pemegang akun biasa.
-
-                 Menghapus tab ini juga menutup satu-satunya tempat di UI
-                 yang memanggil /api/auth/token-saya. Endpoint itu tetap ada
-                 untuk admin dan integrasi, tapi tidak lagi punya permukaan
-                 di halaman pengguna. -->
-
-            <!-- Cara pengguna membuktikan kecurigaannya sendiri. GitHub
-                 menyebutnya "Security log", Google "Recent security activity". -->
-            <button class="kam-sisi-item" type="button" role="tab"
-                    id="tabAktivitas" aria-selected="false" aria-controls="panelAktivitas"
-                    data-panel="panelAktivitas">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"/></svg>
-              </span>
-              <span>Aktivitas</span>
-            </button>
-
-            <!-- ══ TAB NOTIFIKASI ════════════════════════════════════════════════
-                 ── KENAPA TAB INI ADA ────────────────────────────────────────────
-                 Tabel `access_events` sudah mencatat 636 baris aksi nyata —
-                 masuk, keluar, cabut sesi, gagal login. Data itu SUDAH ADA
-                 sejak dulu, tapi tidak pernah ditampilkan ke pengguna.
-
-                 ── BEDANYA DENGAN TAB "AKTIVITAS" ────────────────────────────────
-                 Keduanya membaca tabel yang sama, tapi menjawab pertanyaan
-                 berbeda:
-
-                   Aktivitas  → "apa yang TERJADI?" (log lengkap, semua aksi)
-                   Notifikasi → "apa yang perlu SAYA TAHU?" (yang penting saja)
-
-                 Notifikasi menyaring: hanya peristiwa keamanan yang perlu
-                 perhatian — login dari perangkat baru, sandi diubah, sesi
-                 dicabut dari tempat lain. Aktivitas menampilkan semuanya,
-                 termasuk aksi rutin yang tidak menarik.
-
-                 ── KENAPA DI AKHIR, BUKAN DI AWAL ───────────────────────────────
-                 Tab diurutkan dari yang paling sering dibuka. Notifikasi
-                 dibuka saat ada kecurigaan — bukan setiap hari. Meletakkannya
-                 di awal akan mendorong tab yang lebih sering dipakai ke kanan. -->
-            <button class="kam-sisi-item" type="button" role="tab"
-                    id="tabNotif" aria-selected="false" aria-controls="panelNotif"
-                    data-panel="panelNotif">
-              <span class="kam-sisi-ikon" aria-hidden="true">
-                <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,110.11,110.11,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A110.11,110.11,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.69,48,112a80,80,0,0,1,160,0C208,138.7,212.78,160.4,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0ZM208,184c-10.64-18.27-16-42.49-16-72a64,64,0,0,0-128,0c0,29.52-5.38,53.74-16,72Z"/></svg>
-              </span>
-              <span>Notifikasi</span>
-              <!-- Penghitung: berapa peristiwa keamanan yang belum dibaca.
-                   Diisi JS dari access_events. -->
-              <span class="kam-sisi-hitung" id="kamHitungNotif"></span>
-            </button>
-          </nav>
-
-          <!-- Panel isi. Hanya satu yang terlihat pada satu waktu. -->
-          <div class="kam-panel">
-
-            <!-- ══ PANEL: PROFIL ══════════════════════════════════════════════
-                 Pola Stripe: informasi sebagai daftar, tombol "Ubah" mengubahnya
-                 jadi form. Mode lihat = jawaban cepat "data saya apa?". Mode
-                 edit = hanya muncul saat memang ingin mengubah. -->
-            <section class="kam-blok kam-panel-isi is-aktif" id="panelProfil"
-                     role="tabpanel" aria-labelledby="tabProfil">
-
-              <div class="kam-identitas">
-                <span class="kam-avatar" id="kamAvatar" aria-hidden="true">
-                  <span class="kam-avatar-inisial" id="kamAvatarInisial">—</span>
-                </span>
-                <div class="kam-identitas-teks">
-                  <h2 class="kam-identitas-nama" id="kamIdentitasNama">—</h2>
-                  <p class="kam-identitas-email" id="kamIdentitasEmail">—</p>
-                </div>
-                <div class="kam-foto-aksi">
-                  <label class="kam-foto-pilih" for="kamInputFoto" id="kamLabelFoto">
-                    <input type="file" id="kamInputFoto" class="kam-foto-input"
-                           accept="image/jpeg,image/png,image/webp,image/avif">
-                    <svg viewBox="0 0 256 256" fill="currentColor" width="14" height="14" aria-hidden="true" focusable="false"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>
-                    <span id="kamTeksFoto">Ganti foto</span>
-                  </label>
-                  <button type="button" class="kam-foto-pilih is-ada-perubahan" id="kamSimpanFoto" hidden>Simpan foto</button>
-                  <button type="button" class="kam-batal" id="kamBatalFoto" hidden>Batal</button>
-                  <button type="button" class="kam-foto-hapus" id="kamHapusFoto" hidden>
-                    Hapus foto
-                  </button>
-                </div>
-                <p class="kam-foto-pesan" id="kamPesanFoto" role="status" aria-live="polite"></p>
-                <button type="button" class="kam-ubah" id="kamUbahProfil" aria-controls="kamProfilEdit">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 16 16.5 3.5a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5ZM14 6l4 4"/>
-                  </svg>
-                  Ubah profil
-                </button>
-              </div>
-
-              <div class="kam-data">
-                <h2 class="kam-judul">Data akun</h2>
-                <dl class="kam-daftar kam-reveal" id="kamProfilLihat">
-                  <div class="kam-baris">
-                    <dt><svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2"/></svg>Akun dibuat</dt>
-                    <dd id="kamDibuat">—</dd>
-                  </div>
-                  <div class="kam-baris">
-                    <dt><svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Terakhir masuk</dt>
-                    <dd id="kamMasukTerakhir">—</dd>
-                  </div>
-                  <div class="kam-baris" id="kamBarisPerusahaan" hidden>
-                    <dt><svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h4v13M9 7h2m-2 4h2m-2 4h2"/></svg>Organisasi</dt>
-                    <dd id="kamPerusahaan">—</dd>
-                  </div>
-                  <div class="kam-baris" hidden>
-                    <dt>Email</dt>
-                    <dd id="kamEmail">—</dd>
-                  </div>
-                  <div class="kam-baris" hidden>
-                    <dt>Nama</dt>
-                    <dd id="kamNama">—</dd>
-                  </div>
-                </dl>
-
-                <form class="kam-form" id="kamProfilEdit" hidden novalidate>
-                  <div class="kam-field">
-                    <label for="kamInputNama">Nama</label>
-                    <input class="kam-input" type="text" id="kamInputNama"
-                           autocomplete="name" maxlength="200">
-                  </div>
-
-                  <div class="kam-field">
-                    <label for="kamInputPerusahaan">Organisasi <span class="kam-opsional">opsional</span></label>
-                    <input class="kam-input" type="text" id="kamInputPerusahaan"
-                           autocomplete="organization" maxlength="200">
-                    <p class="kam-field-catatan">
-                      Kosongkan kalau Anda memakai VIVASTIC sebagai pribadi.
-                    </p>
-                  </div>
-
-                  <div class="kam-field">
-                    <label for="kamInputEmail">Email</label>
-                    <input class="kam-input" type="email" id="kamInputEmail"
-                           readonly disabled>
-                    <p class="kam-field-catatan">
-                      Email tidak bisa diubah di sini karena dipakai untuk masuk.
-                      Hubungi dukungan kalau perlu mengubahnya.
-                    </p>
-                  </div>
-
-                  <div class="kam-form-aksi">
-                    <button type="submit" class="auth-submit kam-simpan" id="kamSimpanProfil">
-                      <span class="auth-submit-label">Simpan</span>
-                      <span class="auth-submit-spinner" aria-hidden="true"></span>
-                    </button>
-                    <button type="button" class="kam-batal" id="kamBatalProfil">Batal</button>
-                  </div>
-
-                  <p class="auth-msg" id="kamPesanProfil" role="status" aria-live="polite"></p>
-                </form>
-              </div>
-
-              <div class="kam-ringkasan" id="kamRingkasan" hidden>
-                <h2 class="kam-judul">Ringkasan keamanan</h2>
-                <div class="kam-ringkasan-petak">
-                  <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
-                    <svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8" r="5.5"/><path d="m12 12-9 9v-4.5l2.5-2.5H8v-2.5l2.5-2.5M17 7h.1"/></svg>
-                    <span class="kam-petak-label">Cara masuk</span>
-                    <span class="kam-petak-nilai" id="kamRingkasanMasuk">—</span>
-                  </button>
-                  <button type="button" class="kam-petak" data-panel-tujuan="panelMasuk">
-                    <svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5l-8-3ZM8.4 12l2.4 2.4 4.8-4.8"/></svg>
-                    <span class="kam-petak-label">Verifikasi 2 langkah</span>
-                    <span class="kam-petak-nilai" id="kamRingkasan2fa">—</span>
-                  </button>
-                  <button type="button" class="kam-petak" data-panel-tujuan="panelSesi">
-                    <svg class="kam-ikon-baris" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-                    <span class="kam-petak-label">Perangkat aktif</span>
-                    <span class="kam-petak-nilai" id="kamRingkasanSesi">—</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- ══ PANEL: CARA MASUK ═══════════════════════════════════════════
-                 Ini inti halaman. Setiap cara masuk ditampilkan sebagai satu baris
-                 dengan tombol hapus. -->
-            <section class="kam-blok kam-panel-isi" id="panelMasuk"
-                     role="tabpanel" aria-labelledby="tabMasuk" hidden>
-              <h2 class="kam-judul">Cara masuk</h2>
-              <p class="kam-keterangan">
-                Pilih cara masuk yang ingin Anda gunakan. Menghapus salah satunya tidak menghapus akun Anda.
-              </p>
-
-              <ul class="kam-senarai kam-reveal" id="kamSenarai"></ul>
-
-              <!-- Tambah passkey -->
-              <!-- ══ TAMBAH PASSKEY ═══════════════════════════════════════════════
-                   ── MASALAH YANG DIPERBAIKI ────────────────────────────────────
-                   Sebelumnya judul dan tombol sama-sama berbunyi "Tambah passkey":
-
-                     Tambah passkey          ← judul
-                     Masuk dengan sidik jari… ← keterangan
-                     [ Tambah passkey ]      ← tombol
-
-                   Nama yang sama muncul dua kali dalam satu blok. Itu bukan
-                   penekanan — itu pengulangan, dan membuat blok terasa seperti
-                   template yang belum disunting.
-
-                   ── PERBAIKANNYA: JUDUL MENYEBUT APA, TOMBOL MENYEBUT TINDAKAN
-                   Judul menjawab "ini apa?", tombol menjawab "apa yang terjadi
-                   kalau saya klik?". Dua pertanyaan berbeda, dua teks berbeda. -->
-              <div class="kam-tambah">
-                <div class="kam-tambah-isi">
-                  <span class="kam-ikon" aria-hidden="true">
-                    <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm40-104a40,40,0,1,0-65.94,30.44L88.68,172.77A8,8,0,0,0,96,184h64a8,8,0,0,0,7.32-11.23l-13.38-30.33A40.14,40.14,0,0,0,168,112ZM136.68,143l11,25.05H108.27l11-25.05A8,8,0,0,0,116,132.79a24,24,0,1,1,24,0A8,8,0,0,0,136.68,143Z"/></svg>
-                  </span>
-                  <div class="kam-tambah-teks">
-                    <p class="kam-tambah-judul">Passkey</p>
-                    <p class="kam-tambah-ket">
-                      Masuk dengan sidik jari, wajah, atau PIN perangkat.
-                      Tidak perlu mengetik sandi.
-                    </p>
-                  </div>
-                </div>
-                <button class="auth-oauth" type="button" id="btnTambahPasskey">
-                  Tambah
-                </button>
-              </div>
-            
-              <!-- ══ VERIFIKASI 2 LANGKAH — BARIS DI DALAM TAB KEAMANAN ═════════
-                   ── KENAPA BARIS, BUKAN TAB TERPISAH (ikuti HorizonX) ────────
-                   Sebelumnya 2FA punya tab sendiri. Itu berlebihan: isinya
-                   hanya satu status + satu tombol.
-
-                   HorizonX, GitHub, dan Google semuanya menaruh 2FA sebagai
-                   BARIS di dalam halaman Security — karena ia satu dari
-                   beberapa pengaturan keamanan, bukan bagian tersendiri.
-
-                   Tab terpisah untuk satu baris memaksa pengguna berpindah
-                   halaman hanya untuk melihat status. -->
-
-              <div class="kam-baris-setting">
-                <span class="kam-setting-ikon" aria-hidden="true">
-                  <svg viewBox="0 0 256 256" fill="currentColor" width="18" height="18" aria-hidden="true" focusable="false"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>
-                </span>
-                <div class="kam-setting-teks">
-                  <p class="kam-setting-judul">Verifikasi 2 langkah</p>
-                  <!-- Status diisi JS: "Belum aktif" / "Aktif sejak ..." -->
-                  <p class="kam-setting-ket" id="kamTeks2fa">Memuat…</p>
-                </div>
-                <span class="kam-lencana" id="kamLencana2fa">—</span>
-                <!-- ── KENAPA <button>, BUKAN <a href="/sign-in#2fa"> ──────────────
-                     Versi pertama memakai tautan ke halaman masuk. Itu JALAN
-                     BUNTU: pengguna di halaman ini SUDAH login, sementara
-                     /sign-in adalah halaman untuk yang BELUM punya sesi.
-
-                     Lebih buruk lagi: /api/token/2fa/mulai butuh sesi
-                     (sesiDariRequest → 401 tanpa sesi). Jadi tautan itu
-                     mengirim pengguna ke tempat yang justru tidak bisa
-                     menyelesaikan setup.
-
-                     Tombol + dialog menyelesaikannya DI HALAMAN INI, tempat
-                     sesinya sudah ada. -->
-                <button class="auth-oauth" type="button" id="kamAktifkan2fa">Aktifkan</button>
-              </div>
-
-              <!-- Detail teknis 2FA — hanya muncul kalau aktif. -->
-              <dl class="kam-daftar kam-reveal" id="kamDaftar2fa" hidden></dl>
-
-              <p class="auth-msg" id="kamPesan2fa" role="status" aria-live="polite"></p>
-
-              <!-- ══ ZONA BERBAHAYA — DI DALAM TAB KEAMANAN ═══════════════════════
-                   ── KENAPA DIPINDAH KE SINI (ikuti HorizonX) ─────────────────
-                   Sebelumnya ditaruh di luar sistem tab, paling bawah halaman.
-
-                   Setelah melihat HorizonX, ternyata pola yang lebih baik:
-                   Danger Zone ada DI DALAM tab Security.
-
-                   Alasannya: "hapus akun" adalah tindakan KEAMANAN — ia satu
-                   keluarga dengan sandi, email, dan 2FA. Menaruhnya di tab
-                   yang sama membuat pengguna menemukannya saat sedang mengurus
-                   keamanan, bukan saat kebetulan menggulir ke bawah.
-
-                   GitHub, Stripe, dan Google juga begitu.
-
-                   ── KENAPA TETAP DI PALING BAWAH TAB ─────────────────────────
-                   Paling akhir dilihat = harus dilewati dulu. Untuk aksi
-                   merusak, itu urutan yang benar. -->
-              <div class="kam-danger" id="kamDanger" hidden>
-                <div class="kam-danger-kepala">
-                  <span class="kam-danger-ikon" aria-hidden="true">
-                    <svg viewBox="0 0 256 256" fill="currentColor" width="20" height="20" aria-hidden="true" focusable="false"><path d="M236.8,188.09,149.35,36.22a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
-                  </span>
-                  <div>
-                    <h3 class="kam-danger-judul">Tutup akun</h3>
-                    <p class="kam-danger-ket">Anda keluar dari semua perangkat begitu permintaannya dikonfirmasi.</p>
-                  </div>
-                </div>
-
-                <div class="kam-danger-baris">
-                  <div class="kam-danger-teks">
-                    <p class="kam-danger-nama">Hapus akun</p>
-                    <p class="kam-danger-detail">
-                      Akun langsung dinonaktifkan dan bisa dipulihkan selama 30 hari.
-                      Setelah itu data pribadi Anda <strong>dihapus permanen</strong>.
-                    </p>
-                  </div>
-                  <button class="btn btn-bahaya" type="button" id="kamHapusAkun">
-                    Hapus
-                  </button>
-                </div>
-
-                <p class="auth-msg" id="kamPesanDanger" role="status" aria-live="polite"></p>
-              </div>
-
-            </section>
-
-            <!-- ══ PANEL: PEMBAYARAN ═══════════════════════════════════════════════
-                 Menampilkan riwayat pembelian token dari tabel `payments`.
-                 Data nyata — kalau kosong, ditampilkan penjelasan, bukan
-                 angka karangan. -->
-            <section class="kam-blok kam-panel-isi" id="panelBayar"
-                     role="tabpanel" aria-labelledby="tabBayar" hidden>
-              <h2 class="kam-judul">Riwayat pembelian</h2>
-              <p class="kam-keterangan">Token akses diterbitkan setelah pembayaran terkonfirmasi.</p>
-
-              <!-- Daftar pembelian diisi JS -->
-              <ul class="kam-senarai kam-reveal" id="kamPembelian"></ul>
-
-              <!-- Keadaan kosong -->
-              <div class="kam-kosong" id="kamBayarKosong" hidden>
-                <p class="kam-kosong-judul">Belum ada pembelian</p>
-                <p class="kam-kosong-teks">
-                  Pembelian token akses akan muncul di sini setelah Anda
-                  menyelesaikan checkout.
-                </p>
-                <a class="auth-oauth auth-oauth-lebar" href="/pricing">Lihat paket</a>
-              </div>
-
-              <p class="auth-msg" id="kamPesanBayar" role="status" aria-live="polite"></p>
-            </section>
-
-            <!-- Session ID tidak ditampilkan: itu kunci untuk masuk, dan
-                 menampilkannya berarti bisa bocor lewat screenshot. -->
-            <section class="kam-blok kam-panel-isi" id="panelSesi"
-                     role="tabpanel" aria-labelledby="tabSesi" hidden>
-
-              <!-- ══ JUDUL + AKSI MASSAL ══════════════════════════════════════
-                   ── POLA DARI GITHUB DAN GOOGLE ──────────────────────────────
-                   Halaman "Sessions" GitHub menaruh aksi massal ("Revoke all")
-                   di baris yang SAMA dengan judul daftar, bukan di bawah
-                   daftar. Alasannya: pengguna yang panik karena melihat
-                   perangkat asing mencari aksi itu PERTAMA — menaruhnya di
-                   bawah berarti ia harus menggulir dulu saat sedang khawatir.
-
-                   ── KENAPA TOMBOLNYA DISABLED, BUKAN DISEMBUNYIKAN ──────────
-                   Kalau hanya ada satu sesi (perangkat ini), tidak ada yang
-                   bisa dicabut. Menyembunyikan tombolnya membuat pengguna
-                   ragu apakah fiturnya ada; menampilkannya nonaktif dengan
-                   alasan tertulis menjawab pertanyaan itu sebelum ditanya. -->
-              <div class="kam-panel-kepala">
-                <div>
-                  <h2 class="kam-judul">Perangkat Anda</h2>
-                  <p class="kam-keterangan kam-keterangan-rapat">
-                    Perangkat yang sedang masuk ke akun Anda. Cabut yang tidak
-                    Anda kenali.
-                  </p>
-                </div>
-                <button type="button" class="kam-aksi-massal" id="kamCabutSemua" hidden>
-                  Cabut semua perangkat lain
-                </button>
-              </div>
-
-              <ul class="kam-senarai kam-senarai-sesi kam-reveal" id="kamSesi"></ul>
-              <div class="kam-kosong" id="kamSesiKosong" hidden>
-                <p class="kam-kosong-judul">Tidak ada sesi aktif</p>
-                <p class="kam-kosong-teks">Sesi akan muncul di sini saat Anda masuk.</p>
-              </div>
-              <p class="auth-msg" id="kamPesanSesi" role="status" aria-live="polite"></p>
-            </section>
-
-            <!-- ── PANEL TOKEN AKSES DIHAPUS ───────────────────────────────
-                 Lihat catatan di atas (tab Token akses). Metadata token
-                 bukan informasi milik pemegang akun. -->
-
-            <!-- Hanya menampilkan aktivitas milik pengguna yang login. -->
-            <section class="kam-blok kam-panel-isi" id="panelAktivitas"
-                     role="tabpanel" aria-labelledby="tabAktivitas" hidden>
-              <h2 class="kam-judul">Riwayat aktivitas</h2>
-              <p class="kam-keterangan">
-                Jika ada aktivitas yang tidak Anda kenali, cabut sesi perangkat tersebut di tab Sesi aktif.
-              </p>
-              <ul class="kam-senarai kam-reveal" id="kamAktivitas"></ul>
-              <div class="kam-kosong" id="kamAktivitasKosong" hidden>
-                <p class="kam-kosong-judul">Belum ada aktivitas</p>
-                <p class="kam-kosong-teks">Catatan akan muncul di sini setelah akun dipakai.</p>
-              </div>
-              <p class="auth-msg" id="kamPesanAktivitas" role="status" aria-live="polite"></p>
-            </section>
-
-            <!-- STATUS saja. Alur mengaktifkan ada di halaman masuk. -->
-            <!-- ══ PANEL: NOTIFIKASI ══════════════════════════════════════════
-                 ── DARI MANA DATANYA ─────────────────────────────────────────
-                 Tabel `access_events` — sudah berisi 636 baris aksi nyata.
-                 Endpoint `/api/auth/notifikasi` menyaringnya jadi peristiwa
-                 keamanan yang perlu perhatian.
-
-                 ── KENAPA DIPISAH DARI AKTIVITAS ─────────────────────────────
-                 Aktivitas = log lengkap. Notifikasi = yang penting saja.
-
-                 Membaca 636 baris log untuk mencari "apakah ada yang aneh?"
-                 itu melelahkan — dan justru saat lelah, hal penting terlewat.
-                 Notifikasi melakukan penyaringan itu untuk pengguna.
-
-                 ── URUTAN: TERBARU DI ATAS ───────────────────────────────────
-                 Berbeda dari Aktivitas (lama→baru, karena itu kronologi),
-                 Notifikasi menampilkan TERBARU DULU. Alasannya: pengguna
-                 membuka tab ini untuk menjawab "ada yang baru?" — dan
-                 jawabannya harus terlihat tanpa scroll. -->
-            <section class="kam-blok kam-panel-isi" id="panelNotif"
-                     role="tabpanel" aria-labelledby="tabNotif" hidden>
-              <h2 class="kam-judul">Preferensi email</h2>
-              <p class="kam-keterangan">
-                Pilih email apa saja yang ingin Anda terima. Perubahan tersimpan
-                otomatis.
-              </p>
-
-              <!-- ══ PREFERENSI EMAIL ════════════════════════════════════════════
-                   ── KENAPA TOGGLE, BUKAN CHECKBOX ──────────────────────────────
-                   Toggle menyiratkan "berlaku sekarang" — tanpa tombol simpan.
-                   Checkbox menyiratkan "akan disimpan nanti".
-
-                   Karena setiap perubahan langsung dikirim ke server, toggle
-                   adalah bentuk yang jujur. Checkbox akan membuat pengguna
-                   mencari tombol Simpan yang tidak ada.
-
-                   ── KENAPA PEMBAYARAN TANPA TOGGLE ─────────────────────────────
-                   Invoice dan konfirmasi pembayaran bukan promosi — pengguna
-                   berhak menerimanya. Menyediakan toggle untuk mematikannya
-                   hanya akan menimbulkan tiket dukungan ("saya tidak dapat
-                   bukti bayar"). Ditampilkan sebagai baris informasi. -->
-              <ul class="kam-senarai kam-senarai-pref" id="kamPrefNotif">
-                <li class="kam-pref" data-kunci="produk">
-                  <div class="kam-pref-teks">
-                    <p class="kam-pref-judul">Produk &amp; fitur baru</p>
-                    <p class="kam-pref-ket">Pengumuman template dan fitur baru.</p>
-                  </div>
-                  <button class="kam-toggle" type="button" role="switch"
-                          aria-checked="false" aria-label="Produk dan fitur baru">
-                    <span class="kam-toggle-knob"></span>
-                  </button>
-                </li>
-
-                <li class="kam-pref" data-kunci="promosi">
-                  <div class="kam-pref-teks">
-                    <p class="kam-pref-judul">Promosi</p>
-                    <p class="kam-pref-ket">Kabar dan penawaran langganan dari VIVASTIC.</p>
-                  </div>
-                  <button class="kam-toggle" type="button" role="switch"
-                          aria-checked="false" aria-label="Promosi">
-                    <span class="kam-toggle-knob"></span>
-                  </button>
-                </li>
-
-                <!-- Baris informasi: tidak bisa dimatikan. -->
-                <li class="kam-pref is-tetap">
-                  <div class="kam-pref-teks">
-                    <p class="kam-pref-judul">Email pembayaran</p>
-                    <p class="kam-pref-ket">
-                      Invoice, konfirmasi bayar, dan pengingat perpanjangan.
-                      Selalu dikirim.
-                    </p>
-                  </div>
-                  <span class="kam-lencana">Wajib</span>
-                </li>
-              </ul>
-
-              <p class="auth-msg" id="kamPesanNotif" role="status" aria-live="polite"></p>
-            </section>
-
-
-
+      <section class="kam-bagian" aria-labelledby="judul2fa">
+        <div class="kam-bagian-kepala">
+          <h2 id="judul2fa">Verifikasi dua langkah</h2>
+          <p>Kode dari ponsel Anda diminta setelah sandi, jadi sandi yang bocor saja tidak cukup.</p>
+        </div>
+        <div class="kam-kartu">
+          <div class="kam-item">
+            <span class="kam-ikon" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span>
+            <div class="kam-item-isi">
+              <p class="kam-item-judul">Aplikasi authenticator <span class="kam-lencana" id="kamLencana2fa"></span></p>
+              <p class="kam-item-ket" id="kamTeks2fa">Memuat status</p>
+            </div>
+            <button class="kam-tombol-kecil" type="button" id="kamAktifkan2fa">Aktifkan</button>
           </div>
         </div>
+        <p class="auth-msg" id="kamPesan2fa" role="status" aria-live="polite"></p>
+      </section>
 
-        <!-- Di LUAR panel: pesan bisa datang dari panel mana pun, dan kalau
-             ditaruh di dalam salah satunya ia ikut tersembunyi saat ditutup. -->
-        <p class="auth-msg" id="kamPesan" role="status" aria-live="polite"></p>
-      </div>
+      <section class="kam-bagian" id="kamDanger" aria-labelledby="judulTutup" hidden>
+        <div class="kam-bagian-kepala">
+          <h2 id="judulTutup">Tutup akun</h2>
+          <p>Anda keluar dari semua perangkat begitu permintaannya dikonfirmasi.</p>
+        </div>
+        <div class="kam-kartu">
+          <div class="kam-item">
+            <div class="kam-item-isi">
+              <p class="kam-item-judul">Hapus akun</p>
+              <p class="kam-item-ket">Akun langsung nonaktif dan bisa dipulihkan selama 30 hari. Setelah itu data pribadi Anda dihapus permanen.</p>
+            </div>
+            <button class="kam-tombol-kecil is-bahaya" type="button" id="kamHapusAkun">Hapus akun</button>
+          </div>
+        </div>
+      </section>
+    </section>
 
+    <section class="kam-panel-isi" id="panelSesi" role="tabpanel" aria-labelledby="tabSesi" hidden>
+      <section class="kam-bagian" aria-labelledby="judulSesi">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulSesi">Perangkat Anda</h2>
+          <p>Cabut yang tidak Anda kenali. Lokasinya perkiraan dari alamat IP, jadi kotanya bisa meleset.</p>
+          <button type="button" class="kam-tombol-kecil" id="kamCabutSemua" hidden>Cabut perangkat lain</button>
+        </div>
+        <div class="kam-kartu">
+          <ul class="kam-senarai" id="kamSesi"></ul>
+          <div class="kam-kosong" id="kamSesiKosong" hidden>
+            <p class="kam-kosong-judul">Tidak ada perangkat lain</p>
+            <p class="kam-kosong-teks">Perangkat muncul di sini saat dipakai masuk.</p>
+          </div>
+        </div>
+        <p class="auth-msg" id="kamPesanSesi" role="status" aria-live="polite"></p>
+      </section>
+    </section>
 
-    </div>
+    <section class="kam-panel-isi" id="panelBayar" role="tabpanel" aria-labelledby="tabBayar" hidden>
+      <section class="kam-bagian" aria-labelledby="judulBayar">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulBayar">Riwayat pembelian</h2>
+          <p>Tidak ada tagihan otomatis. Kami mengirim pengingat lewat email sebelum akses berakhir.</p>
+        </div>
+        <div class="kam-kartu">
+          <ul class="kam-senarai" id="kamPembelian"></ul>
+          <div class="kam-kosong" id="kamBayarKosong" hidden>
+            <div class="kam-kipas" aria-hidden="true">
+              <img src="/assets/img/edition-standar-small.webp" alt="" width="320" height="320" loading="lazy">
+              <img src="/assets/img/edition-enterprise-small.webp" alt="" width="320" height="320" loading="lazy">
+              <img src="/assets/img/edition-profesional-small.webp" alt="" width="320" height="320" loading="lazy">
+            </div>
+            <p class="kam-kosong-judul">Belum ada pembelian</p>
+            <p class="kam-kosong-teks">Paket yang Anda beli muncul di sini, lengkap dengan status pembayarannya.</p>
+            <a class="kam-tombol" href="/pricing">Lihat paket</a>
+          </div>
+        </div>
+        <p class="auth-msg" id="kamPesanBayar" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="kam-panel-isi" id="panelAktivitas" role="tabpanel" aria-labelledby="tabAktivitas" hidden>
+      <section class="kam-bagian" aria-labelledby="judulAktivitas">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulAktivitas">Riwayat aktivitas</h2>
+          <p>Ada yang tidak Anda kenali? Cabut perangkatnya, lalu ganti sandi Anda.</p>
+        </div>
+        <div>
+          <div class="kam-hari-daftar" id="kamAktivitas"></div>
+          <div class="kam-kartu kam-kosong" id="kamAktivitasKosong" hidden>
+            <p class="kam-kosong-judul">Belum ada aktivitas</p>
+            <p class="kam-kosong-teks">Setiap kali akun ini dipakai masuk atau diubah, catatannya muncul di sini.</p>
+          </div>
+        </div>
+        <p class="auth-msg" id="kamPesanAktivitas" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="kam-panel-isi" id="panelNotif" role="tabpanel" aria-labelledby="tabNotif" hidden>
+      <section class="kam-bagian" aria-labelledby="judulNotif">
+        <div class="kam-bagian-kepala">
+          <h2 id="judulNotif">Email dari kami</h2>
+          <p>Perubahannya langsung tersimpan.</p>
+        </div>
+        <div class="kam-kartu">
+          <ul class="kam-senarai" id="kamPrefNotif">
+            <li class="kam-item kam-pref" data-kunci="produk">
+              <div class="kam-item-isi">
+                <p class="kam-item-judul" id="prefProduk">Kabar produk</p>
+                <p class="kam-item-ket">Fitur dan proyek baru di VIVASTIC.</p>
+              </div>
+              <button class="kam-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="prefProduk"></button>
+            </li>
+            <li class="kam-item kam-pref" data-kunci="promosi">
+              <div class="kam-item-isi">
+                <p class="kam-item-judul" id="prefPromosi">Penawaran</p>
+                <p class="kam-item-ket">Potongan harga dan penawaran langganan.</p>
+              </div>
+              <button class="kam-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="prefPromosi"></button>
+            </li>
+            <li class="kam-item">
+              <div class="kam-item-isi">
+                <p class="kam-item-judul">Pembayaran dan keamanan</p>
+                <p class="kam-item-ket">Invoice, pengingat masa akses, dan peringatan masuk. Selalu dikirim.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <p class="auth-msg" id="kamPesanNotif" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <p class="auth-msg" id="kamPesan" role="status" aria-live="polite"></p>
   </div>
 </main>
 
-<!-- ══ Dialog konfirmasi hapus ═══════════════════════════════════════════════
-     Menghapus cara masuk adalah tindakan yang tidak bisa dibatalkan dengan
-     mudah, jadi butuh konfirmasi. Dialog dibuat sendiri (bukan confirm())
-     karena confirm() memblokir seluruh halaman dan tidak bisa digayakan —
-     di halaman korporat itu terlihat seperti peringatan browser, bukan
-     bagian dari produk. -->
 <div class="kam-dialog" id="kamDialog" hidden>
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak" role="dialog" aria-modal="true" aria-labelledby="kamDialogJudul">
@@ -649,38 +338,12 @@
     </div>
   </div>
 </div>
-
-<!-- ══ DIALOG SETUP 2FA ═══════════════════════════════════════════════════════
-     ── KENAPA DIALOG INI ADA DI SINI, BUKAN DI /sign-in ──────────────────────
-     Alur setup 2FA sebelumnya hanya ada di halaman masuk. Itu SALAH TEMPAT:
-
-       • Halaman masuk untuk pengguna yang BELUM punya sesi
-       • /api/token/2fa/* butuh sesi (401 tanpa sesi)
-       • Pengguna yang mau mengaktifkan 2FA SUDAH login
-
-     Jadi alurnya dipindah ke sini — halaman pengaturan, tempat sesinya ada.
-
-     ── TIGA LANGKAH, SATU DIALOG ──────────────────────────────────────────────
-     Langkah 1: tombol "Mulai"     → server buat secret + QR
-     Langkah 2: pindai QR          → masukkan kode 6 digit
-     Langkah 3: kode pemulihan     → disimpan pengguna, lalu selesai
-
-     Satu dialog dengan tiga langkah yang SALING MENGGANTIKAN lebih baik
-     daripada tiga dialog terpisah: pengguna tidak melihat dialog menutup
-     lalu membuka lagi di tengah satu proses.
-
-     ── KENAPA KODE PEMULIHAN WAJIB DITAMPILKAN ────────────────────────────────
-     Kalau ponsel hilang dan kode pemulihan tidak disimpan, akun TERKUNCI
-     PERMANEN — tidak ada cara masuk lagi. Menampilkannya di akhir alur
-     adalah satu-satunya kesempatan pengguna menyimpannya. -->
 <div class="kam-dialog" id="kamDialog2fa" hidden>
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak" role="dialog" aria-modal="true"
        aria-labelledby="kamJudul2fa">
 
-    <h3 class="kam-dialog-judul" id="kamJudul2fa">Aktifkan verifikasi 2 langkah</h3>
-
-    <!-- ── LANGKAH 1: MULAI ─────────────────────────────────────────────────── -->
+    <h3 class="kam-dialog-judul" id="kamJudul2fa">Aktifkan verifikasi dua langkah</h3>
     <div id="kamLangkah2fa1">
       <p class="kam-dialog-teks">
         Pindai kode QR dengan aplikasi authenticator (Google Authenticator,
@@ -693,33 +356,16 @@
         </button>
       </div>
     </div>
-
-    <!-- ── LANGKAH 2: QR + KODE ─────────────────────────────────────────────── -->
     <div id="kamLangkah2fa2" hidden>
       <div class="kam-qr" id="kamQr2fa">
-        <!-- QR diisi JS sebagai <img> data URL -->
       </div>
 
       <details class="kam-manual">
         <summary>Tidak bisa memindai? Masukkan kode manual</summary>
-        <code class="kam-manual-kode" id="kamSecret2fa">—</code>
+        <code class="kam-manual-kode" id="kamSecret2fa"></code>
       </details>
 
       <label class="kam-hapus-label" for="kamKode2fa0">Kode 6 digit</label>
-      <!-- ── ENAM KOTAK TERPISAH, BUKAN SATU KOLOM ─────────────────────────────
-           Pola "Code Confirmation" (uxpatterns.dev): setiap digit punya kotak
-           sendiri. Alasannya bukan sekadar cantik:
-
-           1. Menunjukkan PANJANG kode tanpa perlu membaca instruksi —
-              pengguna langsung tahu harus mengisi 6, bukan 5 atau 8.
-           2. Mengurangi galat ketik: mata memverifikasi per digit, bukan
-              satu blok yang mudah tertukar.
-           3. Auto-advance membuat pengisian mengalir tanpa klik Tab.
-
-           Kelasnya memakai .auth-otp / .auth-otp-cell dari auth.css —
-           halaman ini sudah memuat auth.css, jadi tampilannya otomatis
-           identik dengan panel 2FA di halaman masuk. Satu komponen,
-           satu gaya, di seluruh situs. -->
       <div class="auth-otp" id="kamOtp2fa">
         <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
                id="kamKode2fa0" data-otp-2fa="0" aria-label="Digit 1" autocomplete="one-time-code">
@@ -742,8 +388,6 @@
         </button>
       </div>
     </div>
-
-    <!-- ── LANGKAH 3: KODE PEMULIHAN ────────────────────────────────────────── -->
     <div id="kamLangkah2fa3" hidden>
       <p class="kam-dialog-teks">
         Simpan kode pemulihan ini di tempat aman. Kalau ponsel Anda hilang,
@@ -762,25 +406,17 @@
     <p class="auth-msg" id="kamPesan2faDialog" role="status" aria-live="polite"></p>
   </div>
 </div>
-
-<!-- ══ DIALOG KELOLA 2FA ═════════════════════════════════════════════════════
-     Dibuka dari tombol "Kelola" saat 2FA sudah aktif. Pola GitHub / Google /
-     Microsoft: ringkasan metode, kode pemulihan, lalu nonaktifkan di bagian
-     berisiko. Membuat kode baru dan menonaktifkan sama-sama meminta kode dari
-     aplikasi authenticator (atau kode pemulihan bila ponsel hilang). -->
 <div class="kam-dialog" id="kamDialogKelola2fa" hidden>
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak kam-kelola2fa" role="dialog" aria-modal="true"
        aria-labelledby="kamJudulKelola2fa">
 
-    <h3 class="kam-dialog-judul" id="kamJudulKelola2fa">Verifikasi 2 langkah</h3>
-
-    <!-- ── RINGKASAN ─────────────────────────────────────────────────────── -->
+    <h3 class="kam-dialog-judul" id="kamJudulKelola2fa">Verifikasi dua langkah</h3>
     <div id="kamKelolaRingkas">
       <dl class="kam-kelola-rincian">
         <div><dt>Metode</dt><dd>Aplikasi authenticator</dd></div>
-        <div><dt>Aktif sejak</dt><dd id="kamKelolaSejak">—</dd></div>
-        <div><dt>Kode pemulihan</dt><dd id="kamKelolaSisa">—</dd></div>
+        <div><dt>Aktif sejak</dt><dd id="kamKelolaSejak"></dd></div>
+        <div><dt>Kode pemulihan</dt><dd id="kamKelolaSisa"></dd></div>
       </dl>
 
       <div class="kam-kelola-baris">
@@ -793,7 +429,7 @@
 
       <div class="kam-kelola-baris kam-kelola-bahaya">
         <div>
-          <p class="kam-kelola-judul">Nonaktifkan verifikasi 2 langkah</p>
+          <p class="kam-kelola-judul">Nonaktifkan verifikasi dua langkah</p>
           <p class="kam-kelola-ket">Akun hanya dilindungi sandi. Semua kode pemulihan ikut dihapus.</p>
         </div>
         <button class="auth-oauth auth-oauth-bahaya" type="button" id="kamNonaktif2fa">Nonaktifkan</button>
@@ -803,8 +439,6 @@
         <button class="auth-oauth" type="button" id="kamTutupKelola2fa">Tutup</button>
       </div>
     </div>
-
-    <!-- ── KONFIRMASI KODE (dipakai kedua aksi) ──────────────────────────── -->
     <div id="kamKelolaKonfirmasi" hidden>
       <p class="kam-dialog-teks" id="kamKelolaKonfirmasiTeks"></p>
       <label class="kam-hapus-label" for="kamKelolaKode0">Kode 6 digit dari aplikasi authenticator</label>
@@ -830,8 +464,6 @@
         <button class="auth-oauth auth-oauth-utama" type="button" id="kamKelolaLanjut">Lanjutkan</button>
       </div>
     </div>
-
-    <!-- ── KODE PEMULIHAN BARU ───────────────────────────────────────────── -->
     <div id="kamKelolaKodeBaru" hidden>
       <p class="kam-dialog-teks">
         Simpan kode ini di tempat aman. <strong>Kode lama sudah tidak berlaku.</strong>
@@ -847,62 +479,33 @@
     <p class="auth-msg" id="kamPesanKelola2fa" role="status" aria-live="polite"></p>
   </div>
 </div>
-
-<!-- ══ DIALOG HAPUS AKUN ══════════════════════════════════════════════════════
-     ── KENAPA DIALOG TERPISAH, BUKAN PAKAI YANG SUDAH ADA ────────────────────
-     Dialog di atas (`#kamDialog`) hanya punya judul, teks, dan dua tombol.
-     Hapus akun butuh INPUT — kolom kode 6 digit — dan itu tidak muat di
-     struktur itu tanpa menambah kondisi rumit.
-
-     Dialog terpisah lebih jelas: satu dialog, satu tujuan.
-
-     ── KENAPA DUA LANGKAH DI DALAM DIALOG YANG SAMA ──────────────────────────
-     Langkah 1: tombol "Kirim kode" → server kirim kode ke email.
-     Langkah 2: kolom kode muncul → pengguna memasukkan kode → "Hapus permanen".
-
-     Kalau masing-masing langkah punya dialog sendiri, pengguna melihat dialog
-     menutup lalu membuka lagi — terasa seperti dua alur terpisah, padahal ini
-     satu proses.
-
-     ── KENAPA `aria-describedby` ─────────────────────────────────────────────
-     Pembaca layar akan membacakan peringatan sebelum tombolnya. Tanpa itu,
-     pengguna tunanetra bisa menekan "Hapus permanen" tanpa pernah mendengar
-     bahwa tindakan ini tidak bisa dibatalkan. -->
 <div class="kam-dialog" id="kamDialogHapusAkun" hidden>
   <div class="kam-dialog-latar" data-tutup="1"></div>
   <div class="kam-dialog-kotak" role="dialog" aria-modal="true"
        aria-labelledby="kamHapusJudul" aria-describedby="kamHapusPeringatan">
-    <h3 class="kam-dialog-judul" id="kamHapusJudul">Hapus akun Anda?</h3>
+    <h3 class="kam-dialog-judul" id="kamHapusJudul" tabindex="-1">Hapus akun Anda?</h3>
 
     <p class="kam-dialog-teks" id="kamHapusPeringatan">
       Akun dinonaktifkan sekarang dan bisa dipulihkan selama 30 hari dari halaman
-      Masuk. Setelah itu profil, cara masuk, dan akses proyek Anda dihapus permanen,
-      termasuk sisa masa akses yang sudah dibayar.
+      Masuk. Setelah itu profil, cara masuk, dan akses proyek Anda dihapus permanen.
     </p>
 
-    <!-- Langkah 1: kirim kode -->
+    <div class="kam-hapus-paket" id="kamHapusPaket" hidden>
+      <p><strong id="kamHapusPaketNama"></strong> <span id="kamHapusPaketMasa"></span></p>
+      <p id="kamHapusUang" hidden>
+        Pembayarannya masih bisa dikembalikan penuh sampai <span id="kamHapusUangSampai"></span>.
+        <a href="/syarat#pengembalian">Ajukan sebelum menghapus akun</a>.
+      </p>
+      <p>
+        Hanya ingin berhenti berlangganan? Cukup jangan perpanjang. Tidak ada tagihan
+        otomatis, dan akun Anda tetap ada.
+      </p>
+    </div>
     <div id="kamHapusLangkah1">
       <p class="kam-dialog-teks">
         Kami akan mengirim kode 6 digit ke email Anda untuk memastikan ini
         benar-benar Anda.
       </p>
-
-      <!--
-        ══ BLOK 2FA ══════════════════════════════════════════════════════════
-
-        ── KENAPA MUNCUL DI LANGKAH PERTAMA, BUKAN KEDUA ────────────────────
-        Kode email dan kode authenticator adalah DUA bukti berbeda. Meminta
-        kode email dulu berarti pengguna menunggu email yang tidak akan
-        berguna sampai faktor kedua lolos — dan penyerang yang hanya menguasai
-        kotak masuk tidak pernah sampai ke langkah berikutnya.
-
-        Diminta bersama, keduanya dikirim dalam satu permintaan dan pengguna
-        melihat seluruh syarat sejak awal.
-
-        ── KENAPA `hidden` SECARA BAWAAN ────────────────────────────────────
-        Akun tanpa 2FA tidak melihat apa pun di sini — JS membukanya hanya
-        setelah server mengonfirmasi akun ini memakai 2FA.
-      -->
       <div id="kamHapusBlok2fa" hidden>
         <label class="kam-hapus-label" for="kamKode2faHapus0">Kode verifikasi dua langkah</label>
         <p class="kam-hapus-bantuan" id="kamHapus2faCatatan">
@@ -936,15 +539,8 @@
         </button>
       </div>
     </div>
-
-    <!-- Langkah 2: masukkan kode (muncul setelah kode terkirim) -->
     <div id="kamHapusLangkah2" hidden>
       <label class="kam-hapus-label" for="kamHapusKode0">Kode verifikasi</label>
-      <!-- ── ENAM KOTAK, SAMA SEPERTI DIALOG 2FA ────────────────────────────────
-           Konsistensi: pengguna yang sudah mengisi kode di dialog 2FA akan
-           menemukan pola yang persis sama di sini. Satu komponen (.auth-otp
-           dari auth.css), dipakai di tiga tempat — halaman masuk, setup 2FA,
-           dan hapus akun. -->
       <div class="auth-otp" id="kamOtpHapus" aria-describedby="kamHapusBantuan">
         <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
                id="kamHapusKode0" data-otp-hapus="0" aria-label="Digit 1" autocomplete="one-time-code">
@@ -979,41 +575,6 @@
 <script src="/assets/js/cf-gate-i18n.js" defer></script>
 <script src="/assets/js/cf-gate.js" defer></script>
 <script src="/assets/js/keamanan.js" defer></script>
-
-<!--
-  ══════════════════════════════════════════════════════════════════════════════
-  ── LOGO MONOGRAM ────────────────────────────────────────────────────────────
-  ══════════════════════════════════════════════════════════════════════════════
-
-  ── MASALAH YANG DIPERBAIKI DI SINI ──────────────────────────────────────────
-  Baris ini SEBELUMNYA TIDAK ADA. Akibatnya header halaman ini menampilkan
-  kotak emas kosong 10×10 (gaya bawaan `.auth-nav-mark`) — bukan monogram
-  VIVASTIC.
-
-  Pengguna melihatnya sebagai "logo hilang": ada tempatnya, tapi isinya
-  kosong. Halaman profil terasa belum selesai.
-
-  ── KENAPA LOGO DIPASANG LEWAT JS, BUKAN LANGSUNG DI HTML ───────────────────
-  Logo VIVASTIC adalah monogram yang digambar dari SVG. Menuliskannya langsung
-  di setiap halaman berarti mengubah 6+ berkas setiap kali logonya berubah.
-
-  `logo-mount.js` adalah titik pemasangan tunggal: ia mencari `.brand-mark`
-  dan `.auth-nav-mark`, lalu memasang monogram yang sama. Satu sumber
-  kebenaran, banyak halaman.
-
-  ── KENAPA HALAMAN INI TERLEWAT ─────────────────────────────────────────────
-  Halaman auth lain (sign-in, sign-up, lupa-sandi, reset-sandi) memuatnya.
-  Halaman profil tidak — kemungkinan karena ditulis belakangan, dan tidak ada
-  yang mengingatkan bahwa header butuh skrip itu.
-
-  Pelajarannya: elemen yang isinya diisi JavaScript akan terlihat "kosong"
-  kalau skripnya lupa dimuat — dan tidak ada error di konsol, karena skrip
-  yang tidak dimuat tidak bisa melaporkan apa pun. Yang terlihat hanya
-  header tanpa logo.
-
-  `type="module"` — monogram.js memakai `export`, dan modul otomatis
-  deferred sehingga elemen pasti sudah ada di DOM saat skrip berjalan.
--->
 <script type="module" src="/assets/js/logo-mount.js"></script>
 </body>
 </html>

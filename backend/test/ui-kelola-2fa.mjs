@@ -130,7 +130,7 @@ try {
     cek('dialog tertutup setelah nonaktif', akhir.tutup, true);
     cek('lencana jadi "Belum aktif"', akhir.lencana, 'Belum aktif');
     cek('tombol kembali "Aktifkan"', akhir.tombol, 'Aktifkan');
-    cek('pesan konfirmasi tampil', akhir.pesan, 'Verifikasi 2 langkah dinonaktifkan.');
+    cek('pesan konfirmasi tampil', akhir.pesan, 'Verifikasi dua langkah dinonaktifkan.');
 
     const srv = await page.evaluate(async () => (await (await fetch('/api/auth/2fa/status')).json()).aktif);
     cek('server: 2FA benar-benar mati', srv, false);
@@ -138,11 +138,20 @@ try {
     await page.click('#kamAktifkan2fa'); await page.waitForTimeout(600);
     cek('setelah nonaktif, tombol membuka setup lagi', await page.evaluate(() => !document.querySelector('#kamDialog2fa').hidden), true);
 
-    await page.goto(`${BASE}/keamanan#panelAktivitas`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.click('#kamBatal2fa');
+    await page.goto(`${BASE}/keamanan#panelAktivitas`); await page.waitForTimeout(1500);
     const akt = await page.evaluate(async () => (await (await fetch('/api/auth/aktivitas')).json()));
     const aksi = (akt.aktivitas ?? akt.daftar ?? akt.items ?? []).map((a) => a.aksi);
     cek('riwayat mencatat nonaktif', aksi.includes('totp_nonaktif'), true);
     cek('riwayat mencatat kode baru', aksi.includes('totp_kode_pemulihan_baru'), true);
+    cek('riwayat tampil di halaman', await page.locator('#kamAktivitas .kam-item').count() >= 2, true);
+    if (shots) await page.screenshot({ path: `${shots}-aktivitas.png` });
+
+    await page.click('.kam-menu-tombol');
+    await page.click('#kamKeluar');
+    await page.waitForURL('**/sign-in');
+    cek('Keluar membuka halaman masuk', new URL(page.url()).pathname, '/sign-in');
+    cek('sesi berakhir di server', await page.evaluate(async () => (await fetch('/api/auth/profil')).status), 401);
     await ctx.close();
   }
 } finally {

@@ -67,6 +67,7 @@ import {
   adaLanggananAktif, nonaktifkanAkun, cekKodePembatalan, HARI_TENGGANG,
 } from './purge-akun.mjs';
 import { checkRateLimit } from './rate-limit.mjs';
+import { langgananPengguna, uangKembaliSampai } from './langganan-aktivasi.mjs';
 
 // Batas per akun untuk kode hapus dan pemulihan, di luar batas per alamat IP:
 // kotak masuk tidak kebanjiran, dan kodenya tidak bisa ditebak ramai-ramai.
@@ -165,7 +166,7 @@ const COOKIE_SESI = 'portfolio_session';
 // SyntaxError.
 const AKSI_PENGGUNA = [
   // Masuk
-  'auth_masuk', 'auth_oauth_masuk', 'auth_sso_masuk', 'auth_passkey_masuk',
+  'auth_masuk', 'auth_masuk_2fa', 'auth_oauth_masuk', 'auth_sso_masuk', 'auth_passkey_masuk',
   // Pendaftaran
   'auth_daftar', 'auth_oauth_daftar', 'auth_passkey_daftar', 'auth_oauth_sambung',
   // Sandi
@@ -492,10 +493,10 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
         email, nama: identitas.nama, avatar: identitas.avatar,
       });
       recordEvent({
-        projectSlug: '', action: 'auth_oauth_sambung', outcome: 'ok',
+        userId: pengguna.id, projectSlug: '', action: 'auth_oauth_sambung', outcome: 'ok',
         ip: clientIp(req),
         userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
-        detail: `${provider} → akun ${pengguna.id}`,
+        detail: provider,
       });
       return { pengguna, dibuat: false, disambungkan: true };
     }
@@ -577,7 +578,7 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
   });
 
   recordEvent({
-    projectSlug: diterbitkan.project_slug, action: 'auth_oauth_daftar', outcome: 'ok',
+    userId: dibuat.id, projectSlug: diterbitkan.project_slug, action: 'auth_oauth_daftar', outcome: 'ok',
     ip: clientIp(req),
     userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
     detail: provider,
@@ -721,7 +722,7 @@ function ruteCallback(provider) {
     const galatStatus = galatStatusOauth(hasil.pengguna);
     if (galatStatus) {
       recordEvent({
-        projectSlug: '', action: 'auth_oauth_masuk', outcome: galatStatus,
+        userId: hasil.pengguna.id, projectSlug: '', action: 'auth_oauth_masuk', outcome: galatStatus,
         ip: clientIp(req),
         userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
         detail: provider,
@@ -735,7 +736,7 @@ function ruteCallback(provider) {
     const { tujuan } = sesi;
 
     recordEvent({
-      projectSlug: '', action: 'auth_oauth_masuk',
+      userId: hasil.pengguna.id, projectSlug: '', action: 'auth_oauth_masuk',
       outcome: hasil.dibuat ? 'akun_baru' : 'ok',
       ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
@@ -924,7 +925,7 @@ const rutePasskeyRegistrasiSelesai = {
     });
 
     recordEvent({
-      projectSlug: '', action: 'auth_passkey_daftar', outcome: 'ok',
+      userId: pengguna.id, projectSlug: '', action: 'auth_passkey_daftar', outcome: 'ok',
       ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
     });
@@ -1033,7 +1034,7 @@ const rutePasskeyMasukSelesai = {
     } catch (err) {
       console.error('[passkey] masuk gagal:', err.message);
       recordEvent({
-        projectSlug: '', action: 'auth_passkey_masuk', outcome: 'gagal',
+        userId: idn.user_id, projectSlug: '', action: 'auth_passkey_masuk', outcome: 'gagal',
         ip: clientIp(req),
         userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
         detail: err.message.slice(0, 120),
@@ -1070,7 +1071,7 @@ const rutePasskeyMasukSelesai = {
     const { tujuan } = sesi;
 
     recordEvent({
-      projectSlug: '', action: 'auth_passkey_masuk', outcome: 'ok',
+      userId: pengguna.id, projectSlug: '', action: 'auth_passkey_masuk', outcome: 'ok',
       ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
       detail: hasil.clone ? 'penghitung_tidak_naik' : '',
@@ -1132,6 +1133,8 @@ const ruteProfil = {
       avatar_url: pengguna.avatar_key
         ? `/api/auth/avatar/${encodeURIComponent(String(pengguna.avatar_key).split('/').pop())}`
         : '',
+      paket: langgananPengguna(pengguna.id),
+      uang_kembali_sampai: uangKembaliSampai(pengguna.email),
     });
   },
 };
@@ -1189,7 +1192,7 @@ const rutePerbaruiProfil = {
     }
 
     recordEvent({
-      projectSlug: '',
+      userId: pengguna.id, projectSlug: '',
       action: 'profil_diperbarui',
       outcome: 'ok',
       ip: clientIp(req),
@@ -1259,7 +1262,7 @@ const ruteHapusIdentitas = {
     hapusIdentitas(pengguna.id, identityId);
 
     recordEvent({
-      projectSlug: '', action: 'auth_identitas_hapus', outcome: 'ok',
+      userId: pengguna.id, projectSlug: '', action: 'auth_identitas_hapus', outcome: 'ok',
       ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
       detail: `${target.jenis}:${target.provider}`,
@@ -1892,7 +1895,7 @@ function ruteSso() {
         const galatStatus = galatStatusOauth(hasil.pengguna);
         if (galatStatus) {
           recordEvent({
-            projectSlug: '', action: 'auth_sso_masuk', outcome: galatStatus,
+            userId: hasil.pengguna.id, projectSlug: '', action: 'auth_sso_masuk', outcome: galatStatus,
             ip: clientIp(req),
             userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
             detail: String(config.ssoLabel || 'oidc').slice(0, 60),
@@ -1906,7 +1909,7 @@ function ruteSso() {
         const { tujuan } = sesi;
 
         recordEvent({
-          projectSlug: '', action: 'auth_sso_masuk',
+          userId: hasil.pengguna.id, projectSlug: '', action: 'auth_sso_masuk',
           outcome: hasil.dibuat ? 'akun_baru' : 'ok',
           ip: clientIp(req),
           userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
@@ -2312,7 +2315,7 @@ function ruteSso() {
 
           try {
             recordEvent({
-              action: 'avatar_unggah', outcome: 'ok',
+              userId: pengguna.id, action: 'avatar_unggah', outcome: 'ok',
               detail: `${hasil.hasil.bytesWebp} byte (hemat ${hasil.hemat ?? 0}%)`,
               ip: clientIp(req),
             });
@@ -2374,7 +2377,7 @@ function ruteSso() {
         } catch { /* berkas yatim — tidak menghalangi pengguna */ }
 
         try {
-          recordEvent({ action: 'avatar_hapus', outcome: 'ok', ip: clientIp(req) });
+          recordEvent({ userId: pengguna.id, action: 'avatar_hapus', outcome: 'ok', ip: clientIp(req) });
         } catch { /* audit tidak boleh menggagalkan operasi */ }
 
         return sendJson(res, 200, {
@@ -2498,11 +2501,11 @@ function ruteSso() {
         const rows = getDb().prepare(`
           SELECT action, outcome, ip, country, detail, at
           FROM access_events
-          WHERE token_id = ?
+          WHERE (user_id = ? OR token_id = ?)
             AND action IN (${AKSI_PENGGUNA_IN})
           ORDER BY at DESC, id DESC
           LIMIT 40
-        `).all(pengguna.token_id, ...AKSI_PENGGUNA);
+        `).all(pengguna.id, pengguna.token_id, ...AKSI_PENGGUNA);
 
         sendJson(res, 200, {
           ok: true,
