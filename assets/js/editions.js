@@ -2,7 +2,7 @@
 export const editions = [
   { id: 'mina', icon: 'MINA', title: 'MINA', category: 'Kendali jarak jauh', color: '#fc5720' },
   { id: 'spareparts', icon: 'STOK', title: 'Spareparts Inventory', category: 'Sistem inventaris', color: '#98bcf9' },
-  { id: 'whatsapp-bot', icon: 'CHAT', title: 'WhatsApp Family Assistant', category: 'Bot percakapan, segera hadir', color: '#c3dc74', belumRilis: true },
+  { id: 'whatsapp-bot', icon: 'CHAT', title: 'WhatsApp Family Assistant', category: 'Bot percakapan', color: '#c3dc74', belumRilis: true },
   { id: 'aura', icon: 'AURA', title: 'AURA X1', category: 'Demo produk 3D', color: '#efe5d0' },
 ];
 export const destination = id => id === 'aura' ? '#aura' : '#case-' + id;

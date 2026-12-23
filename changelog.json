@@ -99,7 +99,7 @@
           "item": [
             {
               "topik": "Proyek",
-              "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca.",
+              "teks": "WhatsApp Family Assistant bertanda segera hadir di beranda dan Studio Plan. Studi kasusnya tetap bisa dibaca, dan tandanya hilang sendiri begitu proyeknya rilis.",
               "aksi": "Studi kasus",
               "href": "/home#case-whatsapp-bot"
             },

@@ -9,7 +9,7 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { config } from './config.mjs';
 import { getDb, now, transaction } from './db.mjs';
 import { paketPengguna } from './akses-proyek.mjs';
-import { listProjects, proyekRilis } from './projects.mjs';
+import { listProjects, proyekRilis, simpanStatusRilis } from './projects.mjs';
 import { usernameSah } from './star-github.mjs';
 
 const HARI = 86_400_000;
@@ -79,7 +79,7 @@ export function susunPenawaran({ email, nama, perusahaan, lisensi, pendampingan 
   const item = [];
   for (const { slug, harga } of Array.isArray(lisensi) ? lisensi : []) {
     const tertunda = listProjects().find((p) => p.slug === slug && p.belumRilis);
-    if (tertunda) return tolak(`${tertunda.name} belum rilis, jadi belum bisa ditawarkan.`);
+    if (tertunda) return tolak(`${tertunda.name} belum rilis. Rilis dulu di bagian Status proyek.`);
     if (!proyek.has(slug) || item.some((i) => i.slug === slug)) return tolak('Ada proyek yang tidak dikenal.');
     if (!bulat(harga) || harga === 0) return tolak(`Isi harga lisensi ${proyek.get(slug)}.`);
     item.push({ slug, nama: `Lisensi ${proyek.get(slug)}`, harga });
@@ -137,6 +137,16 @@ export const batalkanPenawaran = (id) => getDb()
 export function catatHasilBayar(id, status, userId = null) {
   getDb().prepare('UPDATE penawaran SET status = ?, user_id = COALESCE(?, user_id), dibayar_at = COALESCE(dibayar_at, ?), versi_lisensi = COALESCE(versi_lisensi, ?) WHERE id = ?')
     .run(status, userId, now(), VERSI_LISENSI, id);
+}
+
+/** Rilis atau tunda satu proyek. Situs membacanya lewat /api/proyek/status. */
+export function aturRilis({ slug, rilis } = {}) {
+  const proyek = listProjects().find((p) => p.slug === slug);
+  if (!proyek || typeof rilis !== 'boolean') return tolak('Proyek itu tidak dikenal.');
+  const terbuka = rilis ? 0 : daftarPenawaran().filter((p) => p.status === 'terkirim' && p.item.some((i) => i.slug === slug)).length;
+  if (terbuka) return tolak(`Masih ada ${terbuka} penawaran terbuka untuk ${proyek.name}. Tarik dulu, lalu coba lagi.`);
+  simpanStatusRilis(slug, rilis);
+  return { ok: true };
 }
 
 // ── Ruang pelanggan ──────────────────────────────────────────────────────────

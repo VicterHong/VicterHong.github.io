@@ -1,4 +1,5 @@
 import { canAnimate, destination, editions, reduced, showEdition, watchEdition, thumbnail } from './editions.js';
+import { pantauRilis } from './rilis.js';
 
 function make(tag, style, text) {
   const node = document.createElement(tag);
@@ -61,7 +62,9 @@ function initRecords(wall) {
     cover.src = '/assets/img/sleeve-' + id + '.webp';
     const thumb = thumbnail(id);
     const text = make('span', '', title);
-    text.append(make('small', '', category));
+    const note = make('small');
+    pantauRilis(segera => { note.textContent = category + (segera.has(id) ? ', segera hadir' : ''); });
+    text.append(note);
     button.append(text, thumb);
     list.append(button);
     rack.append(cover);

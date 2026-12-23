@@ -2938,7 +2938,7 @@ export const routes = [
         return sendJson(res, 400, { ok: false, error: 'proyek_tidak_valid', message: 'Slug proyek tidak valid.' });
       }
       if (listProjects().some((p) => p.slug === slug && p.belumRilis)) {
-        return sendJson(res, 403, { ok: false, error: 'proyek_belum_rilis', message: 'Proyek ini belum rilis.' });
+        return sendJson(res, 403, { ok: false, error: 'proyek_belum_rilis', message: 'Proyek ini segera hadir. Materinya terbuka setelah rilis.' });
       }
 
       // Coba session dulu, kalau tidak ada coba token di header

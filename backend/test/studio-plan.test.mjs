@@ -176,9 +176,49 @@ test('proyek yang belum rilis tetap tampil, tetapi tidak bisa ditawarkan, dipili
   assert.ok(proyek.some((p) => p.slug === 'whatsapp-bot'), 'tetap tampil di Proyek Saya');
   const beranda = readFileSync(new URL('../../home.html', import.meta.url), 'utf8');
   const kasus = beranda.match(/id="case-whatsapp-bot"[\s\S]*?<\/article>/)[0];
-  assert.match(kasus, /Segera hadir/);
-  assert.doesNotMatch(kasus, /belum (dijual|rilis)|service-quote/i);
-  assert.doesNotMatch(beranda, /<option value="whatsapp-bot">/);
+  assert.match(kasus, /data-segera="whatsapp-bot">Segera hadir/);
+  assert.match(kasus, /data-rilis="whatsapp-bot" hidden>/);
+  assert.doesNotMatch(kasus, /belum (dijual|rilis)/i);
+  assert.match(beranda, /<option value="whatsapp-bot" data-rilis="whatsapp-bot" hidden disabled>/);
+});
+
+test('rilis dari panel langsung berlaku di situs, penawaran dan token, lalu bisa ditunda lagi', async () => {
+  const status = async () => (await panggil('', '/api/proyek/status')).segera;
+  const atur = (slug, rilis) => panggil(panel, '/api/admin/studio/rilis', { slug, rilis });
+  const tawar = () => panggil(panel, '/api/admin/jawab/penawaran', isian('rilis@example.invalid', { lisensi: [{ slug: 'whatsapp-bot', harga: 5_000_000 }] }));
+  const tanyaBeda = async () => (await panggil('', '/api/pricing')).faq.find((f) => /Apa bedanya Master/.test(f.tanya)).jawab;
+  assert.deepEqual(await status(), ['whatsapp-bot']);
+  assert.match(await tanyaBeda(), /WhatsApp Family Assistant segera hadir/);
+
+  assert.equal((await atur('tidak-ada', true)).status, 400);
+  assert.equal((await atur('mina', 'ya')).status, 400);
+  assert.equal((await atur('whatsapp-bot', true)).status, 200);
+  assert.deepEqual(await status(), []);
+  assert.doesNotMatch(await tanyaBeda(), /segera hadir/);
+  const p = await tawar();
+  assert.equal(p.status, 200, JSON.stringify(p));
+
+  const terhalang = await atur('whatsapp-bot', false);
+  assert.equal(terhalang.status, 400);
+  assert.match(terhalang.pesan, /penawaran terbuka/);
+  const { penawaran } = await panggil(panel, '/api/admin/studio');
+  assert.equal((await panggil(panel, '/api/admin/studio/penawaran', { id: penawaran.find((x) => x.nomor === p.nomor).id, aksi: 'batal' })).status, 200);
+  assert.equal((await atur('whatsapp-bot', false)).status, 200);
+  assert.deepEqual(await status(), ['whatsapp-bot']);
+  assert.equal((await tawar()).status, 400);
+
+  assert.equal((await atur('mina', false)).status, 200);
+  assert.deepEqual(await status(), ['mina', 'whatsapp-bot']);
+  assert.equal((await atur('mina', true)).status, 200);
+  const catatan = getDb().prepare("SELECT detail FROM access_events WHERE action = 'proyek_rilis' ORDER BY id").all().map((b) => b.detail);
+  assert.deepEqual(catatan, ['whatsapp-bot dirilis', 'whatsapp-bot ditunda', 'mina ditunda', 'mina dirilis']);
+});
+
+test('nilai awal status di browser sama dengan di server', () => {
+  const editions = readFileSync(new URL('../../assets/js/editions.js', import.meta.url), 'utf8');
+  const bawaan = [...editions.matchAll(/id: '([^']+)'[^}]*belumRilis: true/g)].map((m) => m[1]);
+  const data = readFileSync(new URL('../../assets/js/data/projects.js', import.meta.url), 'utf8');
+  assert.deepEqual(bawaan, [...data.matchAll(/slug: '([^']+)'(?:(?!slug:)[\s\S])*?belumRilis: true/g)].map((m) => m[1]));
 });
 
 test('nomor penawaran berurutan dan pratinjau tidak menyimpan apa pun', async () => {
@@ -411,7 +451,7 @@ test('rute panel tertutup tanpa sesi admin, dan yang penting meminta passkey lag
   for (const [, method, jalur] of semua) for (const c of ['', klien]) assert.equal((await panggil(c, jalur, method === 'POST' ? {} : undefined)).status, 401, jalur);
 
   getDb().exec('UPDATE admin_sesi SET yakin_sampai = 0');
-  for (const jalur of ['/api/admin/studio/pengaturan', '/api/admin/studio/penawaran', '/api/admin/jawab/penawaran', '/api/admin/token/issue']) {
+  for (const jalur of ['/api/admin/studio/rilis', '/api/admin/studio/pengaturan', '/api/admin/studio/penawaran', '/api/admin/jawab/penawaran', '/api/admin/token/issue']) {
     assert.equal((await panggil(panel, jalur, {})).error, 'perlu_konfirmasi', jalur);
   }
 });

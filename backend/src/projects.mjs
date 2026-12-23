@@ -11,6 +11,7 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { getDb, now } from './db.mjs';
 
 /** Cari berkas data proyek dari beberapa lokasi yang mungkin. */
 function findDataFile() {
@@ -28,6 +29,21 @@ function findDataFile() {
 let cache = null;
 let cachedAt = 0;
 const CACHE_MS = 60_000;
+
+/** Status dari panel admin, per slug. Menang atas tanda `belumRilis` di berkas data. */
+function statusRilis() {
+  let db;
+  try { db = getDb(); } catch { return {}; }   // CLI dan tes tanpa database
+  return JSON.parse(db.prepare("SELECT nilai FROM pengaturan WHERE kunci = 'rilis'").get()?.nilai ?? '{}');
+}
+
+export function simpanStatusRilis(slug, rilis) {
+  getDb().prepare(`
+    INSERT INTO pengaturan (kunci, nilai, diubah_at) VALUES ('rilis', ?, ?)
+    ON CONFLICT (kunci) DO UPDATE SET nilai = excluded.nilai, diubah_at = excluded.diubah_at
+  `).run(JSON.stringify({ ...statusRilis(), [slug]: rilis }), now());
+  clearProjectsCache();
+}
 
 /**
  * Ekstrak daftar proyek dari berkas data frontend.
@@ -76,6 +92,12 @@ export function listProjects() {
         projects.push({ slug, name: slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) });
       }
     }
+  }
+
+  const status = statusRilis();
+  for (const p of projects) {
+    if (status[p.slug] === true) delete p.belumRilis;
+    if (status[p.slug] === false) p.belumRilis = true;
   }
 
   cache = projects;

@@ -1,6 +1,7 @@
 /** Rute Studio Plan: penawaran, ruang pelanggan, sambutan paket, dan jawaban formulir dari panel. */
 import { randomUUID } from 'node:crypto';
 import { jaga } from './admin-rute.mjs';
+import { catatAdmin } from './admin-sesi.mjs';
 import { langgananPengguna } from './langganan-aktivasi.mjs';
 import { recordEvent, updateLeadStatus } from './audit.mjs';
 import { dibayarManual, kembalikanManual, lunasiManual, mulaiPembayaran } from './checkout.mjs';
@@ -10,9 +11,10 @@ import { clientIp, readJson, safe, sendJson } from './http-util.mjs';
 import { penggunaDariRequest } from './klien-routes.mjs';
 import { notifyStudio } from './notify.mjs';
 import { PAKET } from './pricing.mjs';
+import { listProjects } from './projects.mjs';
 import { checkRateLimit } from './rate-limit.mjs';
 import {
-  aturPelanggan, batalkanPenawaran, buatPenawaran, bukaPenawaran, daftarPenawaran, demoStudio, kunciPenawaran, pelangganStudio,
+  aturPelanggan, aturRilis, batalkanPenawaran, buatPenawaran, bukaPenawaran, daftarPenawaran, demoStudio, kunciPenawaran, pelangganStudio,
   penawaran, penawaranPengguna, pengaturanStudio, ruangStudio, setujuiPenawaran, simpanPengaturanStudio, simpanRuang,
   susunPenawaran, tampilanPenawaran, tautanPenawaran,
 } from './studio.mjs';
@@ -44,6 +46,12 @@ export function ruteStudio({ gerbangBayar }) {
   });
 
   return [
+    // Dibaca beranda, Studio Plan, panduan dan halaman harga (assets/js/rilis.js).
+    {
+      method: 'GET', pattern: '/api/proyek/status',
+      handler: safe(async (_req, res) => sendJson(res, 200, { ok: true, segera: listProjects().filter((p) => p.belumRilis).map((p) => p.slug) })),
+    },
+
     // ── Penawaran, dibuka lewat tautan dari email ────────────────────────────
     {
       method: 'POST', pattern: '/api/penawaran',
@@ -147,6 +155,13 @@ export function ruteStudio({ gerbangBayar }) {
       penawaran: daftarPenawaran().map((p) => ({ ...p, tautan: tautanPenawaran(p.id), bayar_terbuka: Boolean(p.status === 'terkirim' && bayarTerbuka(p.id)), manual: dibayarManual(p.id) })),
     })),
     jaga('POST', '/api/admin/studio/pengaturan', async (req, res) => kirimHasil(res, simpanPengaturanStudio(await readJson(req))), { yakin: true }),
+
+    jaga('POST', '/api/admin/studio/rilis', async (req, res) => {
+      const { slug, rilis } = await readJson(req);
+      const hasil = aturRilis({ slug, rilis });
+      if (hasil.ok) catatAdmin(req, 'proyek_rilis', 'ok', `${slug} ${rilis ? 'dirilis' : 'ditunda'}`);
+      return kirimHasil(res, hasil);
+    }, { yakin: true }),
 
     // Email yang akan diterima klien, sebelum ada yang disimpan atau dikirim.
     jaga('POST', '/api/admin/jawab/pratinjau', async (req, res) => {

@@ -11,7 +11,7 @@ const DAFTAR = [
     ['pengguna', 'Pengguna', 'Akun yang terdaftar dan paketnya.'],
     ['pembayaran', 'Pembayaran', 'Pesanan paket lewat Midtrans.'],
     ['permintaan', 'Permintaan', 'Pesan dari formulir di situs.'],
-    ['studio', 'Studio Plan', 'Penawaran, pelanggan, harga dan kontaknya.'],
+    ['studio', 'Studio Plan', 'Penawaran, pelanggan, harga dan status proyek.'],
     ['akun', 'Penghapusan', 'Akun yang minta dihapus dan masa pemulihannya.'],
   ]],
   ['Akses', [

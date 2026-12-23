@@ -5,6 +5,7 @@
 import { initControls, setControlLabel } from './controls.js';
 import { snapURL } from './billing.js';
 import { editions } from './editions.js';
+import { pantauRilis } from './rilis.js';
 import { sambut, salin } from './sambutan.js';
 
 initControls();
@@ -79,10 +80,16 @@ function siapkanForm() {
   if ($('spProyek').children.length) return;
   $('spProyek').append(...editions.filter((e) => e.id !== 'aura').map((e) => {
     const label = buat('label');
-    const kotak = Object.assign(buat('input'), { type: 'checkbox', name: 'projects', value: e.id, disabled: Boolean(e.belumRilis) });
+    const kotak = Object.assign(buat('input'), { type: 'checkbox', name: 'projects', value: e.id });
     const sampul = Object.assign(new Image(84, 84), { src: `/assets/img/thumb-${e.id}.webp`, alt: '' });
     const isi = buat('span');
-    isi.append(buat('strong', e.title), e.category);
+    const ket = document.createTextNode('');
+    pantauRilis((segera) => {
+      kotak.disabled = segera.has(e.id);
+      kotak.checked &&= !kotak.disabled;
+      ket.data = kotak.disabled ? `${e.category}, segera hadir` : e.category;
+    });
+    isi.append(buat('strong', e.title), ket);
     label.append(kotak, sampul, isi);
     return label;
   }));
