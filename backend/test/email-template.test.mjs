@@ -68,6 +68,7 @@ const WAJIB = {
   'akses-disetujui': [/disetujui/i, 'VP-AB12-CD34-EF56-GH78', 'Spareparts Inventory System', 'Master Plan', '21 Januari 2027', '/s/e7kz4swubfvg/', '3 perangkat'],
   'penawaran-studio': [/penawaran/i, 'VS-2026-0007', 'Spareparts Inventory System', 'Rp15.000.000', '21 Januari 2027', '#penawaran=abc.def'],
   'permintaan-ditolak': [/permintaan/i, 'belum bisa saya penuhi', '/pricing'],
+  'perubahan-syarat': [/syarat/i, '24 Januari 2027', '7 hari', '365 hari', '/syarat', '/privasi', '/keamanan#panelMasuk'],
   'salam-akhir-tahun': [/berlibur/i, 'Kael Anderson', '/home#89fk39', '/keamanan#panelNotif'],
   'token-akan-kedaluwarsa': [/kedaluwarsa/i, 'Tim produk', '14 hari'],
 };

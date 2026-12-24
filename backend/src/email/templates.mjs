@@ -180,5 +180,10 @@ export function templateSalamAkhirTahun({ nama }) {
   return bangun('salam_akhir_tahun', 'Semoga liburan Anda menyenangkan.', { sapaan: sapaan(nama) });
 }
 
+/** Pemberitahuan syarat baru. Syarat menjanjikan minimal 30 hari, jadi tanggalnya dihitung dari hari pengiriman. */
+export function templatePerubahanSyarat({ nama, berlaku = Date.now() + 31 * 86_400_000 }) {
+  return bangun('perubahan_syarat', 'Syarat dan privasi kami berubah', { sapaan: sapaan(nama), berlaku: tanggal(berlaku) });
+}
+
 /** Nama semua template yang dikompilasi. */
 export const daftarTemplate = () => Object.keys(HTML_EMAIL);
