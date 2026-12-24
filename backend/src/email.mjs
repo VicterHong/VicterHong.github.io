@@ -62,6 +62,7 @@ import {
   templatePembayaranGagal,
   templateTokenAkanKedaluwarsa,
   templateSalamAkhirTahun,
+  templatePerubahanSyarat,
   templateAksesDisetujui,
   templatePenawaranStudio,
   templatePermintaanDitolak,
@@ -515,6 +516,11 @@ export async function kirimPembayaranGagal({
 /** Salam akhir tahun. Email promosi: pemanggil wajib memeriksa notif_promosi. */
 export async function kirimSalamAkhirTahun({ ke, nama }) {
   return kirimTemplate({ ke, template: templateSalamAkhirTahun({ nama }), label: 'salam-akhir-tahun' });
+}
+
+/** Perubahan syarat dan privasi. Email layanan, jadi tidak menunggu izin promosi. */
+export async function kirimPerubahanSyarat({ ke, nama }) {
+  return kirimTemplate({ ke, template: templatePerubahanSyarat({ nama }), label: 'perubahan-syarat', balasKe: 'vivastic.id@gmail.com' });
 }
 
 /** Jawaban formulir dari panel admin. Balasannya masuk ke alamat bantuan. */

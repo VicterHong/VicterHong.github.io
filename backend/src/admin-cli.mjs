@@ -84,8 +84,8 @@ Perintah:
             (tangguhkan dan blokir langsung memutus semua sesi akun itu;
              batasi tetap mengizinkan masuk untuk menyelesaikan masalahnya)
   promosi   --kampanye <nama> [--kirim]
-            (tanpa --kirim hanya menghitung penerima; yang dikirimi hanya akun
-             yang mengizinkan email promosi, satu kali per kampanye)
+            (tanpa --kirim hanya menghitung penerima; satu kali per akun. Email
+             promosi hanya untuk akun yang mengizinkannya)
 
 Contoh:
   node src/admin-cli.mjs issue --project mina --to "PT Contoh" --days 30

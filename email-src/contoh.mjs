@@ -40,6 +40,7 @@ export const CONTOH = {
   'permintaan-ditolak': T.templatePermintaanDitolak({
     nama, pesan: 'Terima kasih sudah menghubungi saya. Untuk saat ini permintaan Anda belum bisa saya penuhi.', perihal: 'Studio Plan',
   }),
+  'perubahan-syarat': T.templatePerubahanSyarat({ nama, berlaku: Date.UTC(2027, 0, 24) }),
   'salam-akhir-tahun': T.templateSalamAkhirTahun({ nama }),
   'token-akan-kedaluwarsa': T.templateTokenAkanKedaluwarsa({
     nama, labelToken: 'Tim produk', sisaHari: 14, tanggalKedaluwarsa: WAKTU + 14 * SEHARI,

@@ -103,6 +103,16 @@ test('kampanye hanya sampai ke akun aktif yang mengizinkan, satu kali', async ()
   assert.ok(!tujuan.includes(tidak.email));
 });
 
+test('pemberitahuan syarat sampai ke semua akun lama, kecuali akun uji dan yang tidak aktif', async () => {
+  const [lama, baru, uji, tutup] = [await akun(false), await akun(true), await akun(true), await akun(true)];
+  const ubah = (kolom, nilai, id) => getDb().prepare(`UPDATE users SET ${kolom} = ? WHERE id = ?`).run(nilai, id);
+  for (const a of [lama, uji, tutup]) ubah('dibuat_at', Date.UTC(2026, 9, 17), a.id);
+  ubah('dibuat_at', Date.UTC(2026, 11, 25), baru.id);
+  ubah('email', 'uji@contoh.com', uji.id);
+  ubah('status', 'menunggu_hapus', tutup.id);
+  assert.deepEqual(penerimaPromosi('syarat-1.6').map((p) => p.email), [lama.email]);
+});
+
 test('kiriman gagal bisa diulang, dan izin yang baru dicabut dihormati', async () => {
   const [a, b] = [await akun(true), await akun(true)];
   const tujuan = [];

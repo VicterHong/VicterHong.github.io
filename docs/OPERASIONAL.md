@@ -399,6 +399,11 @@ Setiap akun menerima satu kampanye satu kali, walau perintahnya dijalankan ulang
 Pengiriman yang gagal bisa dicoba lagi. Kampanye baru didaftarkan di
 `backend/src/promosi.mjs`.
 
+Pemberitahuan syarat dan privasi memakai perintah yang sama dengan
+`--kampanye syarat-1.6`. Itu email layanan, jadi terkirim ke semua akun aktif yang
+dibuat sebelum syaratnya tayang, tanpa menunggu izin promosi. Tanggal berlakunya
+31 hari setelah hari pengiriman.
+
 ---
 
 ## Keamanan

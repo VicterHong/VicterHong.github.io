@@ -379,6 +379,26 @@ export const TEMPLATE = {
     berhenti: '{{situs}}/keamanan#panelNotif',
   }),
 
+  perubahan_syarat: email({
+    subjek: 'Syarat VIVASTIC berubah mulai {{berlaku}}',
+    preheader: 'Tidak ada yang perlu Anda lakukan. Sleeve Plan tetap gratis.',
+    variabelWajib: ['berlaku'],
+    blok: [
+      p('{{sapaan}}'),
+      p('Syarat dan ketentuan serta kebijakan privasi VIVASTIC sudah diperbarui. Untuk akun Anda, syarat barunya berlaku mulai <strong>{{berlaku}}</strong>, atau sejak Anda membeli paket kalau itu lebih dulu. Tidak ada yang perlu Anda lakukan, dan Sleeve Plan tetap gratis.'),
+      subjudul('Yang berubah'),
+      bagian('Jaminan uang kembali', 'Pembelian pertama tetap bisa dikembalikan penuh dalam 7 hari. Jaminan itu kini berakhir lebih awal kalau PDF seluruh kode sumber diunduh, atau saat undangan repositori Studio Plan dikirim.'),
+      bagian('PDF terkunci', 'PDF yang Anda unduh boleh disimpan untuk dibaca sendiri. Email dan nomor token Anda tercetak di dalamnya, jadi berkas dan sandinya tidak boleh dibagikan.'),
+      bagian('Nama dan isi paket', 'Standar menjadi Tracklist Plan, Profesional menjadi Master Plan, dan Enterprise menjadi Studio Plan. Hak memakai ulang kode di Studio Plan kini hanya untuk proyek yang tertulis di penawaran.'),
+      bagian('Pembayaran', 'Paket dibayar di muka dan tidak ditagih otomatis. Kalau tidak diperpanjang, aksesnya berhenti sendiri.'),
+      bagian('Privasi', 'Kebijakan privasi yang baru berlaku sejak 23 Desember 2026. Catatan akses disimpan sampai 365 hari, sebelumnya 90 hari. Perkiraan lokasi dari alamat IP dipakai untuk menampilkan sesi aktif dan menjelaskan asal permintaan di email keamanan.'),
+      tombol('Baca syarat lengkap', '{{situs}}/syarat'),
+      p('Versi lengkap kebijakan privasi ada di <a href="{{situs}}/privasi">halaman privasi</a>. Kalau Anda tidak setuju, akun bisa <a href="{{situs}}/keamanan#panelMasuk">dihapus di pengaturan</a> sebelum tanggal itu. Kalau ada yang kurang jelas, tulis ke <a href="mailto:' + BANTUAN + '">' + BANTUAN + '</a>.'),
+      p('Salam,<br>Kael Anderson'),
+    ],
+    alasan: 'Email ini dikirim ke semua pemilik akun karena memengaruhi hak Anda. Ini bukan email promosi.',
+  }),
+
   akses_disetujui: email({
     subjek: 'Akses {{proyek}} Anda disetujui',
     preheader: 'Token Anda berlaku sampai {{berlaku_sampai}}.',
