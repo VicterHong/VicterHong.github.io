@@ -7,7 +7,12 @@
       {"jenis":"baru","topik":"Proyek","teks":"Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.","aksi":"Mengunduh PDF","href":"/docs#pdf-terkunci"},
       {"jenis":"keamanan","topik":"Proyek","teks":"Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman."},
       {"jenis":"baru","topik":"Pembayaran","teks":"Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh.","aksi":"Syarat pengembalian","href":"/syarat#pengembalian"},
-      {"jenis":"perbaikan","topik":"Proyek","teks":"Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci."}
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci."},
+      {"jenis":"baru","topik":"Akun","teks":"Pengaturan akun menyebut perangkat, lokasi dan cara masuk yang sedang dipakai, bukan hanya jumlahnya, lalu menyarankan satu langkah pengamanan.","aksi":"Pengaturan akun","href":"/keamanan"},
+      {"jenis":"baru","topik":"Akun","teks":"Pilih tetap masuk selama 24 jam, 7 hari atau 30 hari. Memilih waktu yang lebih pendek langsung berlaku di semua perangkat.","aksi":"Atur perangkat","href":"/keamanan#panelSesi"},
+      {"jenis":"baru","topik":"Akun","teks":"Passkey bisa diberi nama, riwayat aktivitas bisa disaring dan dibuka sampai catatan paling lama."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Akun yang dibuat lewat Google dan layanan lain tidak lagi tercatat punya sandi. Sandi cadangannya bisa dibuat dari tab Keamanan.","aksi":"Mengatur sandi","href":"/docs#lupa-sandi"},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru."}
     ]
   },
   {

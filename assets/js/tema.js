@@ -10,6 +10,7 @@
   if (window.vivasticTema) return;
 
   const KUNCI = 'vivastic.tema';
+  const KUNCI_GERAK = 'vivastic.gerak';
   const PILIHAN = ['terang', 'gelap', 'perangkat'];
   const perangkatGelap = window.matchMedia('(prefers-color-scheme: dark)');
   let pilihan = 'gelap';
@@ -30,6 +31,8 @@
     document.querySelector('meta[name="theme-color"][data-tema-ikut]')
       ?.setAttribute('content', tema === 'terang' ? '#f6f6f6' : '#121212');
     for (const el of document.querySelectorAll('input[data-tema-pilihan]')) el.checked = el.value === pilihan;
+    try { if (localStorage.getItem(KUNCI_GERAK) === 'tenang') document.documentElement.dataset.gerak = 'tenang'; } catch { /* tanpa penyimpanan */ }
+    document.getElementById('kamGerak')?.setAttribute('aria-checked', String(document.documentElement.dataset.gerak === 'tenang'));
   }
 
   window.vivasticTema = {
@@ -46,6 +49,14 @@
   perangkatGelap.addEventListener('change', terapkan);
   window.addEventListener('storage', (e) => { if (e.key === KUNCI) terapkan(); });
   document.addEventListener('DOMContentLoaded', terapkan);
+  document.addEventListener('click', (e) => {
+    if (e.target.id !== 'kamGerak') return;
+    const tenang = document.documentElement.dataset.gerak !== 'tenang';
+    if (tenang) document.documentElement.dataset.gerak = 'tenang';
+    else delete document.documentElement.dataset.gerak;
+    e.target.setAttribute('aria-checked', String(tenang));
+    try { localStorage.setItem(KUNCI_GERAK, tenang ? 'tenang' : 'biasa'); } catch { /* berlaku sampai halaman ditutup */ }
+  });
   document.addEventListener('change', (e) => {
     if (e.target.matches?.('input[data-tema-pilihan]')) window.vivasticTema.atur(e.target.value);
   });

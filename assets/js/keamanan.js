@@ -103,6 +103,33 @@
     return btoa(biner).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
+  // ── Gerak ──────────────────────────────────────────────────────────────────
+  // Pegas dengan sedikit lewat batas. Peramban lama tanpa linear() memakai kurva
+  // biasa. Yang digerakkan hanya translate, scale dan opacity.
+
+  const PEGAS = CSS.supports('transition-timing-function', 'linear(0, 1)')
+    ? 'linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.052, 1.061 24%, 1.052 27.4%, 1.012 36.2%, .996 44%, 1)'
+    : 'cubic-bezier(.22, 1, .36, 1)';
+  const gerakSistem = matchMedia('(prefers-reduced-motion: reduce)');
+  const diam = () => gerakSistem.matches || document.documentElement.dataset.gerak === 'tenang';
+  const gerak = (el, dari, { durasi = 620, tunda = 0, ...lain } = {}) => (diam() ? null
+    : el.animate([dari, {}], { duration: durasi, delay: tunda, easing: PEGAS, fill: 'backwards', ...lain }));
+
+  /** Munculkan elemen berurutan. Yang jauh di bawah layar tidak ikut menunggu. */
+  function masuk(elemen, { x = 0, y = 14 } = {}) {
+    [...elemen].forEach((el, i) => gerak(el, { opacity: 0, translate: `${x}px ${y}px` }, { tunda: Math.min(i, 9) * 45 }));
+  }
+
+  /** Lepas satu baris: ia memudar, lalu baris di bawahnya naik ke tempatnya. */
+  async function lepasBaris(el) {
+    const sesudah = [];
+    for (let s = el.nextElementSibling; s; s = s.nextElementSibling) sesudah.push(s);
+    const tinggi = el.offsetHeight;
+    if (!diam()) await el.animate([{}, { opacity: 0, translate: '24px 0' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished;
+    el.remove();
+    for (const s of sesudah) gerak(s, { translate: `0 ${tinggi}px` });
+  }
+
   // ── Pesan status ───────────────────────────────────────────────────────────
 
   let timerPesan = null;
@@ -675,7 +702,7 @@
    * Menyebutnya "Perkiraan lokasi" membuat pengguna tahu bahwa selisih wajar.
    */
   function teksLokasi(x) {
-    const bagian = [x.kota, x.wilayah].filter(Boolean);
+    const bagian = [...new Set([x.kota, x.wilayah])].filter(Boolean); // Jakarta, Jakarta
     if (bagian.length) return bagian.join(', ');
     // Negara saja masih berguna kalau kota tidak tersedia.
     if (x.negara) return x.negara;
@@ -685,8 +712,11 @@
   daftarPemuat('panelSesi', async () => {
     const d = await ambil('/api/auth/sesi');
     if (!Array.isArray(d.sesi)) return;
-    const sesi = d.sesi;
-    $('#kamRingkasanSesi').textContent = String(sesi.length);
+    // Perangkat yang sedang dipakai selalu paling atas.
+    const sesi = d.sesi.sort((a, b) => b.sekarang - a.sekarang);
+    isiAmanSesi(d);
+    isiSlot(sesi, d.batas);
+    pasangLama(d.lama_jam);
 
     const daftar = $('#kamSesi');
     const kosong = $('#kamSesiKosong');
@@ -738,7 +768,7 @@
       const kapan = x.sekarang
         ? 'Sedang dipakai'
         : x.terakhir_aktif ? `Terakhir aktif ${waktuRelatif(x.terakhir_aktif)}` : 'Belum pernah dipakai';
-      for (const teks of [tempat, x.ip ? `${kapan}, IP ${x.ip}` : kapan]) {
+      for (const teks of [tempat, `${kapan}, masuk sejak ${waktuRingkas(x.dibuat_pada, { jam: false })}`]) {
         if (!teks) continue;
         const ket = document.createElement('p');
         ket.className = 'kam-item-ket';
@@ -764,12 +794,54 @@
         btn.className = 'kam-tombol-kecil';
         btn.textContent = 'Cabut';
         btn.setAttribute('aria-label', `Cabut sesi ${x.perangkat || 'ini'}`);
-        btn.addEventListener('click', () => konfirmasiCabutSesi(x, li, daftar, kosong));
+        btn.addEventListener('click', () => konfirmasiCabutSesi(x, li));
         li.appendChild(btn);
       }
       daftar.appendChild(li);
     }
+    masuk(daftar.children);
   }, '#kamSesi');
+
+  /** Satu kotak per jatah perangkat. Yang terisi memuat ikon perangkatnya. */
+  function isiSlot(sesi, batas) {
+    const jatah = Math.max(batas, sesi.length);
+    $('#kamSlotAngka').textContent = `${sesi.length} dari ${jatah} perangkat dipakai`;
+    // Akun dengan jatah sangat besar cukup membaca angkanya.
+    $('#kamSlot').replaceChildren(...Array.from({ length: Math.min(jatah, 6) }, (_, i) => {
+      const kotak = buat('span', sesi[i] ? 'is-terisi' : '');
+      if (sesi[i]) {
+        kotak.innerHTML = ikonPerangkat(sesi[i].jenis || sesi[i].perangkat);
+        gerak(kotak.firstElementChild, { opacity: 0, scale: 0.4 }, { tunda: 120 + i * 90 });
+      }
+      return kotak;
+    }));
+  }
+
+  let lamaJam = 0;
+  function pasangLama(jam) {
+    lamaJam = jam;
+    for (const p of document.querySelectorAll('#kamLama input')) p.checked = Number(p.value) === jam;
+  }
+
+  /** Simpan pilihan seketika, kembalikan kalau server menolak. */
+  function initLamaSesi() {
+    const wadah = $('#kamLama');
+    wadah.addEventListener('change', async (e) => {
+      const jam = Number(e.target.value);
+      const lebihPendek = jam < lamaJam;
+      wadah.disabled = true;
+      const { ok } = await kirim('/api/auth/sesi/lama', { jam }).catch(() => ({}));
+      wadah.disabled = false;
+      pasangLama(ok ? jam : lamaJam);
+      wadah.querySelector(':checked')?.focus();
+      if (!ok) {
+        toast('Belum tersimpan. Coba lagi.', 'galat');
+        return;
+      }
+      toast(lebihPendek ? 'Tersimpan. Berlaku sekarang di semua perangkat.' : 'Tersimpan. Berlaku mulai masuk berikutnya.', 'sukses');
+      if (lebihPendek) await muatUlangSesi();
+    });
+  }
 
   /**
    * Konfirmasi sebelum mencabut sesi.
@@ -781,7 +853,7 @@
    * dihindari bukan klik yang salah, tapi klik yang BENAR pada perangkat
    * yang salah.
    */
-  function konfirmasiCabutSesi(x, li, daftar, kosong) {
+  function konfirmasiCabutSesi(x, li) {
     const nama = x.perangkat || 'perangkat ini';
     const tempat = [x.negara, x.ip].filter(Boolean).join(', ');
     bukaDialog(
@@ -801,11 +873,10 @@
           const d = await r.json().catch(() => ({}));
           if (r.ok) {
             pesanPanel('#kamPesanSesi', d.message || 'Sesi dicabut.', 'sukses');
-            li.remove();
-            if (!daftar.children.length && kosong) kosong.hidden = false;
-            // Tombol massal ikut menyesuaikan jumlah — kalau tidak, ia
-            // menawarkan "cabut 2 perangkat" padahal tinggal satu.
-            segarkanTombolMassal();
+            tutupDialog();
+            await lepasBaris(li);
+            // Jumlah, jatah dan tombol massal dihitung ulang dari server.
+            await muatUlangSesi();
           } else {
             pesanPanel('#kamPesanSesi', d.message || 'Gagal mencabut sesi.', 'galat');
           }
@@ -826,23 +897,6 @@
    * sebelum emailnya dibaca, sedangkan perambannya masih dikenal.
    */
   const labelCabutSemua = (lain) => (lain ? `Cabut ${lain} perangkat lain` : 'Lupakan browser lain');
-
-  /**
-   * Segarkan label tombol massal dari jumlah baris yang tersisa di DOM.
-   *
-   * ── KENAPA MENGHITUNG DOM, BUKAN MENYIMPAN ANGKA ──────────────────────────
-   * Angka yang disimpan di variabel harus dijaga sinkron di setiap jalur yang
-   * menghapus baris — dan satu jalur yang terlewat membuat labelnya berbohong.
-   * Menghitung ulang dari DOM selalu benar, dan biayanya nol pada daftar
-   * sependek ini.
-   */
-  function segarkanTombolMassal() {
-    $('#kamRingkasanSesi').textContent = String(document.querySelectorAll('#kamSesi .kam-item-sesi').length);
-    const tombol = $('#kamCabutSemua');
-    if (!tombol) return;
-    const lain = document.querySelectorAll('#kamSesi .kam-item-sesi:not(.is-sekarang)').length;
-    tombol.textContent = labelCabutSemua(lain);
-  }
 
   /** Muat ulang daftar sesi dari server (dipakai setelah aksi massal). */
   async function muatUlangSesi() {
@@ -869,18 +923,47 @@
   };
 
   // ── AKTIVITAS ──────────────────────────────────────────────────────────────
-  daftarPemuat('panelAktivitas', async () => {
-    const d = await ambil('/api/auth/aktivitas');
-    const akt = Array.isArray(d.aktivitas) ? d.aktivitas : [];
+  const aktivitas = { jenis: '', lanjut: null, urut: 0, hari: '', senarai: null };
 
+  async function muatAktivitas(tambah = false) {
+    const wadah = $('#kamAktivitas');
+    const lagi = $('#kamAktivitasLagi');
+    const urut = ++aktivitas.urut;
+    const cari = new URLSearchParams({ jenis: aktivitas.jenis });
+    if (tambah) cari.set('sebelum', aktivitas.lanjut);
+    lagi.disabled = true;
+    try {
+      const d = await ambil(`/api/auth/aktivitas?${cari}`);
+      // Saringan sudah diganti lagi sebelum jawaban ini datang.
+      if (urut !== aktivitas.urut) return;
+      aktivitas.lanjut = d.lanjut;
+      if (!tambah) {
+        wadah.replaceChildren();
+        aktivitas.hari = '';
+      }
+      masuk(gambarAktivitas(d.aktivitas));
+      $('#kamAktivitasKosong').hidden = wadah.children.length > 0;
+      lagi.hidden = !d.lanjut;
+    } finally {
+      if (urut === aktivitas.urut) lagi.disabled = false;
+    }
+  }
+  daftarPemuat('panelAktivitas', muatAktivitas, '#kamAktivitas');
+
+  function initAktivitas() {
+    $('#kamSaring').addEventListener('change', (e) => {
+      aktivitas.jenis = e.target.value;
+      muatAktivitas().catch(() => toast('Aktivitas belum bisa dimuat. Coba lagi.', 'galat'));
+    });
+    $('#kamAktivitasLagi').addEventListener('click', () => {
+      muatAktivitas(true).catch(() => toast('Aktivitas belum bisa dimuat. Coba lagi.', 'galat'));
+    });
+  }
+
+  /** Tambahkan catatan ke daftar, dikelompokkan per hari. Mengembalikan baris barunya. */
+  function gambarAktivitas(akt) {
     const daftar = $('#kamAktivitas');
-    const kosong = $('#kamAktivitasKosong');
-    if (!daftar) return;
-
-    daftar.innerHTML = '';
-    if (!akt.length) { if (kosong) kosong.hidden = false; return; }
-    if (kosong) kosong.hidden = true;
-
+    const baru = [];
     // ── Nama aksi teknis → kalimat yang bisa dibaca ──────────────────────────
     //
     // ── KENAPA DAFTAR INI HARUS LENGKAP ─────────────────────────────────────────
@@ -913,6 +996,7 @@
       // Sesi
       auth_sesi_cabut: 'Sesi dicabut',
       auth_sesi_cabut_semua: 'Semua sesi dicabut',
+      auth_sesi_lama: 'Lama tetap masuk diubah',
       // 2FA
       totp_verify: 'Verifikasi dua langkah',
       totp_nonaktif: 'Verifikasi dua langkah dinonaktifkan',
@@ -922,6 +1006,7 @@
       avatar_unggah: 'Foto profil diunggah',
       avatar_hapus: 'Foto profil dihapus',
       auth_identitas_hapus: 'Cara masuk dihapus',
+      auth_identitas_nama: 'Nama passkey diubah',
       // Media
       media_unggah: 'Berkas diunggah',
       media_hapus: 'Berkas dihapus',
@@ -950,21 +1035,20 @@
 
     const hariIni = new Date().toDateString();
     const kemarin = new Date(Date.now() - 86_400_000).toDateString();
-    let hari = '';
-    let senarai = null;
     for (const a of akt) {
       const waktu = new Date(a.pada);
-      if (waktu.toDateString() !== hari) {
-        hari = waktu.toDateString();
+      const hari = waktu.toDateString();
+      if (hari !== aktivitas.hari) {
+        aktivitas.hari = hari;
         const kelompok = document.createElement('section');
         kelompok.className = 'kam-hari';
         const judulHari = document.createElement('h3');
         judulHari.textContent = hari === hariIni ? 'Hari ini' : hari === kemarin ? 'Kemarin' : tanggalPanjang(a.pada);
         const kartu = document.createElement('div');
         kartu.className = 'kam-kartu';
-        senarai = document.createElement('ul');
-        senarai.className = 'kam-senarai';
-        kartu.append(senarai);
+        aktivitas.senarai = document.createElement('ul');
+        aktivitas.senarai.className = 'kam-senarai';
+        kartu.append(aktivitas.senarai);
         kelompok.append(judulHari, kartu);
         daftar.append(kelompok);
       }
@@ -989,9 +1073,11 @@
       jam.dateTime = waktu.toISOString();
       jam.textContent = 'pukul ' + waktu.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       li.append(isi, jam);
-      senarai.append(li);
+      aktivitas.senarai.append(li);
+      baru.push(li);
     }
-  }, '#kamAktivitas');
+    return baru;
+  }
 
   // ── PREFERENSI NOTIFIKASI ──────────────────────────────────────────────────
   //
@@ -1234,7 +1320,7 @@
       memuat.hidden = true;
       isi.hidden = false;
       tengahkanTab($('.kam-sisi-item.is-aktif'));
-      $('#kamRingkasan').hidden = false;
+      masuk(document.querySelectorAll('#panelProfil:not([hidden]) :is(.kam-atas > *, .kam-aman .kam-item)'));
       if ($('#panelMasuk').hidden) segarkanStatus2fa();
       if ($('#panelSesi').hidden) muatRingkasanSesi();
 
@@ -1250,17 +1336,45 @@
     }
   }
 
+  // ── Ringkasan keamanan di tab Profil ───────────────────────────────────────
+
+  function isiAmanSesi({ sesi, batas }) {
+    const ini = sesi.find((x) => x.sekarang) ?? sesi[0];
+    const lain = sesi.length - 1;
+    const jatah = Math.max(batas, sesi.length);
+    $('#kamAmanSesiStatus').textContent = `${sesi.length} dari ${jatah}`;
+    $('#kamAmanSesi').textContent = ini
+      ? [ini.perangkat || 'Perangkat ini', teksLokasi(ini)].filter(Boolean).join(', ') + (lain > 0 ? `, dan ${lain} perangkat lain` : '')
+      : 'Tidak ada perangkat yang sedang masuk.';
+  }
+
+  function isiAmanMasuk(item) {
+    const nama = [...new Set(item.map((it) => LABEL[it.provider]?.nama ?? it.provider))];
+    const terakhir = item.filter((it) => it.dipakai_terakhir).sort((a, b) => b.dipakai_terakhir - a.dipakai_terakhir)[0];
+    $('#kamAmanMasuk').textContent = new Intl.ListFormat('id-ID').format(nama)
+      + (terakhir ? `. Terakhir lewat ${LABEL[terakhir.provider]?.nama ?? terakhir.provider}, ${waktuRelatif(terakhir.dipakai_terakhir)}.` : '');
+    isiSaran();
+  }
+
+  /** Satu saran, yang paling melindungi akun ini lebih dulu. */
+  function isiSaran() {
+    if (!status2fa) return;
+    const passkey = identitasCache.some((it) => it.jenis === 'passkey');
+    const cara = identitasCache.length + (punyaSandi ? 1 : 0);
+    $('#kamAmanSaran').textContent = cara < 2
+      ? 'Anda hanya punya satu cara masuk. Tambahkan passkey supaya akun tidak terkunci kalau cara itu bermasalah.'
+      : !status2fa.aktif && punyaSandi
+        ? 'Aktifkan verifikasi dua langkah, supaya sandi yang bocor saja tidak cukup untuk masuk.'
+        : !passkey
+          ? 'Tambahkan passkey supaya bisa masuk dengan sidik jari, wajah atau PIN.'
+          : 'Akun ini punya cara masuk cadangan dan passkey.';
+  }
+
   async function muatRingkasanSesi() {
-    const jumlah = $('#kamRingkasanSesi');
     try {
-      const res = await fetch('/api/auth/sesi', { credentials: 'same-origin' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data.sesi) && !jumlah.textContent) {
-        jumlah.textContent = String(data.sesi.length);
-      }
+      isiAmanSesi(await ambil('/api/auth/sesi'));
     } catch {
-      return;
+      $('#kamAmanSesi').textContent = 'Belum bisa dimuat. Buka tab Perangkat untuk mencoba lagi.';
     }
   }
 
@@ -1329,7 +1443,7 @@
     }
 
     const total = item.length;
-    $('#kamRingkasanMasuk').textContent = String(total);
+    isiAmanMasuk(item);
 
     // Server menolak menghapus cara masuk terakhir kalau tidak ada sandi.
     // Tombolnya dinonaktifkan lebih dulu supaya pengguna tidak perlu mencoba
@@ -1370,6 +1484,14 @@
         || label.ket;
 
       isi.append(judul, ket);
+      if (it.dipakai_terakhir) isi.append(buat('p', 'kam-item-ket', `Dipakai ${waktuRelatif(it.dipakai_terakhir)}`));
+      if (it.jenis === 'passkey') {
+        const ubah = buat('button', 'kam-tautan', 'Ubah nama');
+        ubah.type = 'button';
+        ubah.setAttribute('aria-label', `Ubah nama passkey ${it.nama_perangkat || ''}`.trim());
+        ubah.addEventListener('click', () => bukaNama(it));
+        isi.append(ubah);
+      }
       li.append(ikon, isi);
 
       if (it.hapus) {
@@ -1380,7 +1502,7 @@
         tombol.disabled = !bolehHapus;
 
         if (!bolehHapus) {
-          tombol.title = 'Ini satu-satunya cara masuk Anda. Buat sandi dulu supaya akun tidak terkunci.';
+          isi.append(buat('p', 'kam-item-ket', 'Belum bisa dihapus karena ini satu-satunya cara masuk.'));
         } else {
           tombol.addEventListener('click', () => konfirmasiHapus(it, label.nama));
         }
@@ -1396,6 +1518,22 @@
       }
 
       senarai.appendChild(li);
+    }
+
+    // Akun dari Google dan sejenisnya bisa membuat sandi sebagai cadangan.
+    // Email sintetis tidak punya kotak masuk untuk menerima tautannya.
+    if (!punyaSandi && !profilCache.email.endsWith('.invalid')) {
+      const li = buat('li', 'kam-item');
+      const ikon = buat('span', 'kam-ikon');
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.innerHTML = IKON.kunciSandi;
+      const isi = buat('div', 'kam-item-isi');
+      isi.append(buat('p', 'kam-item-judul', 'Sandi'), buat('p', 'kam-item-ket', 'Belum dibuat. Tautan untuk membuatnya dikirim ke email Anda.'));
+      const tautan = buat('a', 'kam-tombol-kecil', 'Buat');
+      tautan.href = '/lupa-sandi';
+      tautan.setAttribute('aria-label', 'Buat sandi');
+      li.append(ikon, isi, tautan);
+      senarai.append(li);
     }
 
     // Kalau tidak ada apa-apa (seharusnya tidak terjadi — minimal sandi atau
@@ -1505,6 +1643,47 @@
       identitasCache = Array.isArray(data.identitas) ? data.identitas : [];
       gambarSenarai();
     }
+  }
+
+  // ── Ubah nama passkey ──────────────────────────────────────────────────────
+
+  let passkeyDiubah = null;
+
+  function bukaNama(it) {
+    passkeyDiubah = it.id;
+    pembukaDialog = document.activeElement;
+    pesanPanel('#kamPesanNama', '');
+    $('#kamInputPasskey').value = it.nama_perangkat || '';
+    $('#kamDialogNama').hidden = false;
+    $('#kamInputPasskey').select();
+  }
+
+  function initNama() {
+    const dialog = $('#kamDialogNama');
+    const tutup = () => {
+      dialog.hidden = true;
+      (pembukaDialog?.isConnected ? pembukaDialog : $('#tabMasuk')).focus();
+      pembukaDialog = null;
+    };
+    for (const el of dialog.querySelectorAll('[data-tutup-nama]')) el.addEventListener('click', tutup);
+    dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+    $('#kamFormNama').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tombol = e.target.querySelector('[type="submit"]');
+      if (tombol.disabled) return;
+      tombol.disabled = true;
+      const { ok, data } = await kirim('/api/auth/identitas/nama', { id: passkeyDiubah, nama: $('#kamInputPasskey').value })
+        .catch(() => ({ data: {} }));
+      tombol.disabled = false;
+      if (!ok) {
+        pesanPanel('#kamPesanNama', data.message || 'Nama belum tersimpan. Coba lagi.', 'galat');
+        $('#kamInputPasskey').focus();
+        return;
+      }
+      tutup();
+      toast('Nama passkey disimpan.', 'sukses');
+      await muatUlangIdentitas();
+    });
   }
 
   // ── Tambah passkey ─────────────────────────────────────────────────────────
@@ -1684,6 +1863,7 @@
     isiJatah(d.kuota);
     $('#kamTokenProyek').replaceChildren(new Option('Semua proyek', ''), ...d.proyek.map((p) => new Option(p.nama, p.slug)));
     $('#kamToken').replaceChildren(...d.token.map(barisToken));
+    masuk($('#kamToken').children);
     $('#kamTokenKosong').hidden = d.token.length > 0;
   }
   const muatUlangToken = () => Promise.all(pemuat.panelToken.map((m) => m(true)));
@@ -1855,13 +2035,25 @@
 
   // ── Salinan data ───────────────────────────────────────────────────────────
 
+  /** Seluruh riwayat, 200 catatan sekali minta. */
+  async function semuaAktivitas() {
+    const catatan = [];
+    let lanjut = '';
+    do {
+      const d = await ambil(`/api/auth/aktivitas?banyak=200${lanjut && `&sebelum=${lanjut}`}`);
+      catatan.push(...d.aktivitas);
+      lanjut = d.lanjut;
+    } while (lanjut);
+    return catatan;
+  }
+
   async function unduhData() {
     const tombol = $('#kamUnduhData');
     tombol.disabled = true;
     tombol.textContent = 'Menyiapkan…';
     const sumber = {
       profil: '/api/auth/profil', cara_masuk: '/api/auth/identitas', perangkat: '/api/auth/sesi',
-      preferensi_email: '/api/auth/preferensi-notifikasi', pembelian: '/api/auth/pembelian', aktivitas: '/api/auth/aktivitas',
+      preferensi_email: '/api/auth/preferensi-notifikasi', pembelian: '/api/auth/pembelian',
       token: '/api/klien/token', tersimpan: '/api/klien/tersimpan', komunitas: '/api/klien/komunitas',
     };
     try {
@@ -1869,6 +2061,7 @@
         const { ok, ...data } = await ambil(url);
         return [nama, data];
       }));
+      isi.push(['aktivitas', await semuaAktivitas()]);
       const berkas = new Blob([JSON.stringify({ diunduh_pada: new Date().toISOString(), ...Object.fromEntries(isi) }, null, 2)], { type: 'application/json' });
       const tautan = buat('a');
       tautan.href = URL.createObjectURL(berkas);
@@ -2110,6 +2303,9 @@
   $('#kamProfilEdit')?.addEventListener('submit', simpanProfil);
 
     initToken();
+    initNama();
+    initAktivitas();
+    initLamaSesi();
     $('#kamUnduhData').addEventListener('click', unduhData);
     muat();
 
@@ -2133,8 +2329,11 @@
     if (!tab.length) return;
 
     const panelDari = (id) => tab.some((t) => t.dataset.panel === id);
+    let siap = false;
 
     function pilih(id, { fokus = false } = {}) {
+      const lama = tab.findIndex((t) => t.classList.contains('is-aktif'));
+      const baru = tab.findIndex((t) => t.dataset.panel === id);
       for (const t of tab) {
         const aktif = t.dataset.panel === id;
         t.classList.toggle('is-aktif', aktif);
@@ -2151,6 +2350,14 @@
         const aktif = p.id === id;
         p.hidden = !aktif;
         p.classList.toggle('is-aktif', aktif);
+      }
+      if (siap && lama !== baru) {
+        // Garis bawah meluncur dari tab lama, dan isinya datang dari arah yang sama.
+        const [dari, ke] = [tab[lama], tab[baru]];
+        gerak(ke, { translate: `${dari.offsetLeft - ke.offsetLeft}px 0`, scale: `${dari.offsetWidth / ke.offsetWidth} 1` }, { durasi: 520, pseudoElement: '::after' });
+        const isi = $('#kamIsi').getBoundingClientRect().top;
+        if (isi < 0) scrollBy({ top: isi, behavior: 'instant' });
+        masuk(document.querySelectorAll(`#${id} > *`), { x: baru > lama ? 28 : -28, y: 0 });
       }
       // ── PEMUATAN MALAS ───────────────────────────────────────────────────────
       // Isi tab dimuat saat tabnya DIBUKA, bukan saat halaman dimuat. Profil
@@ -2190,21 +2397,15 @@
     const dariHash = location.hash.slice(1);
     const awal = panelDari(dariHash) ? dariHash : tab[0].dataset.panel;
     pilih(awal);
+    siap = true;
     // Tautan ke tab lain saat halamannya sudah terbuka.
     window.addEventListener('hashchange', () => {
       const id = location.hash.slice(1);
       if (panelDari(id)) pilih(id);
     });
 
-    // ── PETAK RINGKASAN → PINDAH TAB ────────────────────────────────────────
-    // Ringkasan di tab Profil menampilkan status (jumlah cara masuk, 2FA,
-    // perangkat) dan setiap petaknya adalah PINTU ke tab tempat mengubahnya.
-    // Tanpa ini, angkanya hanya memberi tahu ada masalah tanpa jalan ke sana —
-    // dan pengguna harus mencari sendiri tab yang benar.
-    //
-    // Dipasang di dalam initSisi() karena `pilih()` hidup di sini; memanggilnya
-    // dari luar berarti mengekspos state tab ke lingkup global.
-    document.querySelectorAll('.kam-petak[data-panel-tujuan]').forEach((p) => {
+    // Setiap baris ringkasan di tab Profil membuka tab tempat mengubahnya.
+    document.querySelectorAll('[data-panel-tujuan]').forEach((p) => {
       p.addEventListener('click', () => {
         const tujuan = p.dataset.panelTujuan;
         if (panelDari(tujuan)) pilih(tujuan, { fokus: true });
@@ -2303,6 +2504,7 @@
 
     el.append(ikon, isi, tutup);
     wadah.append(el);
+    gerak(el, { opacity: 0, translate: '0 24px', scale: 0.96 });
     toastSekarang = el;
 
     // ── HILANG SENDIRI ───────────────────────────────────────────────────────
@@ -2837,9 +3039,14 @@
       const d = await res.json().catch(() => ({}));
 
       if (typeof d.aktif !== 'boolean') return;
-      const ringkasan = $('#kamRingkasan2fa');
-      ringkasan.textContent = d.aktif ? 'Aktif' : 'Belum aktif';
-      ringkasan.classList.toggle('is-aktif', d.aktif);
+      status2fa = d;
+      const aman = $('#kamAman2faStatus');
+      aman.textContent = d.aktif ? 'Aktif' : 'Belum aktif';
+      aman.className = 'kam-lencana ' + (d.aktif ? 'is-sukses' : 'is-menunggu');
+      $('#kamAman2fa').textContent = d.aktif
+        ? `Kode pemulihan tersisa ${Number(d.kode_pemulihan_tersisa ?? 0)} dari 8.`
+        : 'Kode dari ponsel diminta saat masuk dengan sandi, membayar, dan menghapus akun.';
+      isiSaran();
       const lencana = $('#kamLencana2fa');
       const teks = $('#kamTeks2fa');
       const tombol = $('#kamAktifkan2fa');
@@ -2853,7 +3060,6 @@
           ? `Aktif sejak ${waktuRingkas(d.dibuat_pada, { jam: false })}`
           : 'Bisa dengan Google Authenticator, Authy, atau 1Password.';
       }
-      status2fa = d;
       if (tombol) {
         tombol.dataset.aktif = d.aktif ? '1' : '0';
         tombol.textContent = d.aktif ? 'Kelola' : 'Aktifkan';

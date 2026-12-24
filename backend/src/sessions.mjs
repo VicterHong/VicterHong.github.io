@@ -19,6 +19,29 @@ import { getDb, now, transaction } from './db.mjs';
  */
 export const SUDO_MS = 30 * 60 * 1000;
 
+/** Pilihan lama tetap masuk, dalam jam: sehari, seminggu, sebulan. */
+export const PILIHAN_SESI = [24, 168, 720];
+
+/** Lama sesi akun ini. Pilihan pemiliknya, atau bawaan server. */
+export const jamSesi = (pengguna, bawaan) => (PILIHAN_SESI.includes(pengguna?.sesi_jam) ? pengguna.sesi_jam : bawaan);
+
+/**
+ * Simpan pilihan lama sesi.
+ *
+ * Memperpendek langsung berlaku untuk semua sesi. Memperpanjang baru berlaku saat
+ * masuk berikutnya, supaya cookie yang dicuri tidak bisa memperpanjang dirinya.
+ */
+export function aturLamaSesi({ userId, tokenId, jam, sesiIni = '' }) {
+  const lama = jam * 3_600_000;
+  transaction(() => {
+    getDb().prepare('UPDATE users SET sesi_jam = ? WHERE id = ?').run(jam, userId);
+    getDb().prepare(`
+      UPDATE sessions SET expires_at = min(expires_at, CASE WHEN id = ? THEN ? ELSE created_at END + ?)
+      WHERE token_id = ?
+    `).run(sesiIni, now(), lama, tokenId);
+  });
+}
+
 /** ID acak untuk sesi (256-bit, hex). */
 function sessionId() {
   return 'sess_' + randomBytes(32).toString('hex');
@@ -46,13 +69,16 @@ export function hashSession(id, secret) {
 /**
  * Buat sesi baru untuk token.
  * Kalau sudah mencapai maxDevices, hapus sesi paling lama (FIFO).
+ *
+ * `gantikan` adalah ID sesi lama dari cookie peramban ini. Tanpa itu, peramban
+ * yang masuk dua kali tercatat sebagai dua perangkat dan memakan dua jatah.
  */
 export function createSession({
   tokenId, secret, deviceFp = '', ip = '', country = '', userAgent = '',
   kota = '', wilayah = '', asn = '', zonaWaktu = '', org = '',
   platform = '', model = '', jenis = '',
   durationHours = 24, maxDevices = null,
-  sudoMs = 0,
+  sudoMs = 0, gantikan = '',
 }) {
   const id = sessionId();
   const at = now();
@@ -73,6 +99,9 @@ export function createSession({
   }
 
   transaction(() => {
+    if (gantikan) {
+      getDb().prepare('DELETE FROM sessions WHERE id = ? AND token_id = ?').run(hashSession(gantikan, secret), tokenId);
+    }
     // Hitung sesi aktif token ini (yang belum expired)
     const at = now();
     const active = getDb().prepare(
