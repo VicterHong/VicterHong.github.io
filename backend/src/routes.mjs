@@ -46,7 +46,7 @@ import {
 import {
   createSession, validateSession, destroySession, cleanupExpiredSessions,
   validateAccountSession,
-  setSudoUntil, sudoAktif, SUDO_MS,
+  setSudoUntil, sudoAktif, SUDO_MS, jamSesi,
 } from './sessions.mjs';
 import { recordEvent, recentEvents, recordLead, listLeads, updateLeadStatus } from './audit.mjs';
 import { isAdmin, sudahYakin } from './admin-sesi.mjs';
@@ -2231,6 +2231,7 @@ export const routes = [
       // Geo dari header Cloudflare — hanya tersedia saat request berlangsung.
       const geo = clientGeo(req);
       const det = deteksiDariBody(body);
+      const jam = jamSesi(user, config.sessionDurationHours);
       const session = createSession({
         tokenId: tokenRow.id,
         secret: config.secret,
@@ -2246,12 +2247,13 @@ export const routes = [
         platform: det.platform,
         model: det.model,
         jenis: det.jenis,
-        durationHours: config.sessionDurationHours,
+        durationHours: jam,
+        gantikan: parseCookies(req).portfolio_session ?? '',
         maxDevices: tokenRow.max_devices ?? config.maxDevices,
       });
 
       setCookie(res, 'portfolio_session', session.id, {
-        maxAgeSeconds: config.sessionDurationHours * 3600,
+        maxAgeSeconds: jam * 3600,
         httpOnly: true, secure: true, sameSite: 'Lax',
       });
 
@@ -2385,6 +2387,7 @@ export const routes = [
       // Geo dari header Cloudflare — hanya tersedia saat request berlangsung.
       const geo = clientGeo(req);
       const det = deteksiDariBody(body);
+      const jam = jamSesi(user, config.sessionDurationHours);
       const session = createSession({
         tokenId: tokenRow.id, secret: config.secret,
         deviceFp: String(body.device_fp ?? '').slice(0, 200),
@@ -2398,14 +2401,15 @@ export const routes = [
         platform: det.platform,
         model: det.model,
         jenis: det.jenis,
-        durationHours: config.sessionDurationHours,
+        durationHours: jam,
+        gantikan: parseCookies(req).portfolio_session ?? '',
         maxDevices: tokenRow.max_devices ?? config.maxDevices,
         // Login ini BARU melewati 2FA — lihat catatan di /api/token/2fa.
         sudoMs: SUDO_MS,
       });
 
       setCookie(res, 'portfolio_session', session.id, {
-        maxAgeSeconds: config.sessionDurationHours * 3600,
+        maxAgeSeconds: jam * 3600,
         httpOnly: true, secure: true, sameSite: 'Lax',
       });
 

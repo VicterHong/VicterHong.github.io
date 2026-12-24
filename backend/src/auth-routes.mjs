@@ -80,7 +80,9 @@ const terlaluSering = (res) => sendJson(res, 429, {
 });
 import { sendJson, setCookie, clientIp, clientCountry, clientGeo, ipSamar, readJson, bacaBodyBiner, safe } from './http-util.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
-import { createSession, validateAccountSession as validateSession, destroySession, hashSession } from './sessions.mjs';
+import {
+  createSession, validateAccountSession as validateSession, destroySession, hashSession, jamSesi, aturLamaSesi, PILIHAN_SESI,
+} from './sessions.mjs';
 // ── PENCATATAN PAKET GRATIS ──────────────────────────────────────────────────
 // Dipanggil di buatSesiUntuk() — titik yang dilalui SEMUA cara masuk
 // (sandi, passkey, SSO). Kalau ditaruh di masing-masing alur, salah satu
@@ -112,7 +114,7 @@ import {
 } from './oauth.mjs';
 import {
   simpanStateOauth, pakaiStateOauth, bersihkanStateOauth,
-  cariIdentitas, sambungkanIdentitas, identitasPengguna, hapusIdentitas,
+  cariIdentitas, sambungkanIdentitas, identitasPengguna, hapusIdentitas, namaiPasskey,
   jumlahIdentitas, tandaiDipakai,
   simpanChallenge, pakaiChallenge, bersihkanChallenge,
 } from './auth-identities.mjs';
@@ -172,20 +174,27 @@ const AKSI_PENGGUNA = [
   // Sandi
   'auth_lupa_sandi', 'auth_reset_sandi',
   // Sesi
-  'auth_sesi_cabut', 'auth_sesi_cabut_semua',
+  'auth_sesi_cabut', 'auth_sesi_cabut_semua', 'auth_sesi_lama',
   // 2FA
   'totp_verify', 'totp_nonaktif', 'totp_kode_pemulihan_baru',
   // Profil
   'profil_diperbarui', 'avatar_unggah', 'avatar_hapus',
-  'auth_identitas_hapus',
+  'auth_identitas_hapus', 'auth_identitas_nama',
   // Media
   'media_unggah', 'media_hapus',
   // Token
   'token_validate', 'token_revoke',
 ];
 
-// Placeholder IN (...) — dibangun sekali dari daftar di atas.
-const AKSI_PENGGUNA_IN = AKSI_PENGGUNA.map(() => '?').join(',');
+// Saringan di tab Aktivitas. Yang tidak termasuk keduanya masuk ke 'lain'.
+const JENIS_MASUK = new Set(['auth_masuk', 'auth_masuk_2fa', 'auth_oauth_masuk', 'auth_sso_masuk', 'auth_passkey_masuk']);
+const JENIS_AMAN = /^(totp_|auth_(sesi|identitas|lupa|reset|passkey_daftar|oauth_sambung))/;
+const AKSI_PER_JENIS = {
+  '': AKSI_PENGGUNA,
+  masuk: AKSI_PENGGUNA.filter((a) => JENIS_MASUK.has(a)),
+  keamanan: AKSI_PENGGUNA.filter((a) => JENIS_AMAN.test(a)),
+  lain: AKSI_PENGGUNA.filter((a) => !JENIS_MASUK.has(a) && !JENIS_AMAN.test(a)),
+};
 
 /**
  * Origin yang diizinkan untuk WebAuthn.
@@ -347,6 +356,7 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
   const geo = clientGeo(req);
   const det = deteksiDariBody({ perangkat: hints });
 
+  const jam = jamSesi(pengguna, config.sessionDurationHours);
   const sesi = createSession({
     tokenId: tokenRow.id,
     secret: config.secret,
@@ -362,12 +372,13 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
     platform: det.platform,
     model: det.model,
     jenis: det.jenis,
-    durationHours: config.sessionDurationHours,
+    durationHours: jam,
+    gantikan: parseCookiesLokal(req)[COOKIE_SESI] ?? '',
     maxDevices: tokenRow.max_devices ?? config.maxDevices,
   });
 
   setCookie(res, COOKIE_SESI, sesi.id, {
-    maxAgeSeconds: config.sessionDurationHours * 3600,
+    maxAgeSeconds: jam * 3600,
     httpOnly: true, secure: true, sameSite: 'Lax',
   });
   catatPeramban(req, res, pengguna, namaPerangkat(req.headers['user-agent'], det));
@@ -537,7 +548,8 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
       email: sintetis,
       nama: identitas.nama || provider,
       perusahaan: '',
-      sandi: acak(32), // sandi acak: tidak ada yang tahu, jadi tidak bisa dipakai masuk
+      sandi: acak(32), // tidak ada yang tahu, jadi tidak bisa dipakai masuk
+      sandiAcak: true,
       tokenId: diterbitkan.id,
     });
 
@@ -566,6 +578,7 @@ export async function temukanAtauBuatPengguna({ identitas, provider, req, allowC
     nama: identitas.nama || email.split('@')[0],
     perusahaan: '',
     sandi: acak(32),
+    sandiAcak: true,
     tokenId: diterbitkan.id,
     promosi,
   });
@@ -1121,7 +1134,7 @@ const ruteProfil = {
       masuk_terakhir: pengguna.masuk_terakhir,
       // Apakah akun ini punya sandi? Dipakai halaman keamanan untuk
       // memutuskan apakah cara masuk terakhir boleh dihapus.
-      punya_sandi: Boolean(pengguna.password_hash),
+      punya_sandi: Boolean(pengguna.sandi_pada),
       // ── FOTO PROFIL: URL SIAP PAKAI, ATAU KOSONG ──────────────────────────
       // Yang dikirim URL-nya, bukan kuncinya. Alasannya: frontend tidak perlu
       // tahu bentuk kunci di R2, dan kalau bentuk itu berubah (domain sendiri,
@@ -1220,7 +1233,7 @@ const ruteDaftarIdentitas = {
     return sendJson(res, 200, {
       ok: true,
       identitas: identitasPengguna(pengguna.id),
-      punya_sandi: Boolean(pengguna.password_hash),
+      punya_sandi: Boolean(pengguna.sandi_pada),
     });
   },
 };
@@ -1251,7 +1264,7 @@ const ruteHapusIdentitas = {
       return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan', message: 'Cara masuk itu tidak ada di akun Anda.' });
     }
 
-    const punyaSandi = Boolean(pengguna.password_hash);
+    const punyaSandi = Boolean(pengguna.sandi_pada);
     if (milik.length <= 1 && !punyaSandi) {
       return sendJson(res, 400, {
         ok: false, error: 'cara_masuk_terakhir',
@@ -1269,6 +1282,31 @@ const ruteHapusIdentitas = {
     });
 
     return sendJson(res, 200, { ok: true, message: 'Cara masuk dihapus.' });
+  },
+};
+
+/** Ganti nama passkey, supaya dua perangkat yang sama jenisnya bisa dibedakan. */
+const ruteNamaIdentitas = {
+  method: 'POST',
+  pattern: '/api/auth/identitas/nama',
+  handler: async (req, res) => {
+    const tokenRow = sesiDariRequest(req);
+    const pengguna = tokenRow && penggunaDariToken(tokenRow);
+    if (!pengguna) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
+
+    const body = await readJson(req).catch(() => ({}));
+    const nama = String(body.nama ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
+    if (!nama || nama.length > 60) {
+      return sendJson(res, 400, { ok: false, error: 'nama_tidak_valid', message: 'Nama passkey diisi 1 sampai 60 karakter.' });
+    }
+    if (!namaiPasskey(pengguna.id, String(body.id ?? ''), nama)) {
+      return sendJson(res, 404, { ok: false, error: 'tidak_ditemukan', message: 'Passkey itu tidak ada di akun Anda.' });
+    }
+    recordEvent({
+      userId: pengguna.id, action: 'auth_identitas_nama', outcome: 'ok',
+      ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
+    });
+    return sendJson(res, 200, { ok: true, nama });
   },
 };
 
@@ -1598,6 +1636,7 @@ export function ruteAuth() {
     rutePerbaruiProfil,
     ruteDaftarIdentitas,
     ruteHapusIdentitas,
+    ruteNamaIdentitas,
   ];
 
   // Bungkus SETIAP rute dengan safe() — lihat komentar di atas.
@@ -1946,6 +1985,8 @@ function ruteSso() {
 
         sendJson(res, 200, {
           ok: true,
+          batas: tokenRow.max_devices ?? config.maxDevices,
+          lama_jam: jamSesi(pengguna, config.sessionDurationHours),
           sesi: rows.map((r) => ({
             // Pengenal pendek untuk tombol cabut — BUKAN kunci masuk.
             pengenal: pengenalSesi(r.id),
@@ -1988,6 +2029,30 @@ function ruteSso() {
             kedaluwarsa_pada: r.expires_at,
           })),
         });
+      },
+    },
+
+    // ══ LAMA TETAP MASUK ════════════════════════════════════════════════════════
+    {
+      method: 'POST',
+      pattern: '/api/auth/sesi/lama',
+      handler: async (req, res) => {
+        const tokenRow = sesiDariRequest(req);
+        const pengguna = tokenRow && penggunaDariToken(tokenRow);
+        if (!pengguna) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
+
+        const { jam } = await readJson(req).catch(() => ({}));
+        if (!PILIHAN_SESI.includes(jam)) return sendJson(res, 400, { ok: false, error: 'pilihan_tidak_dikenal' });
+
+        aturLamaSesi({
+          userId: pengguna.id, tokenId: tokenRow.id, jam,
+          sesiIni: hashSession(parseCookiesLokal(req)[COOKIE_SESI] ?? '', config.secret),
+        });
+        recordEvent({
+          userId: pengguna.id, action: 'auth_sesi_lama', outcome: 'ok', detail: String(jam),
+          ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
+        });
+        return sendJson(res, 200, { ok: true, lama_jam: jam });
       },
     },
 
@@ -2410,24 +2475,41 @@ function ruteSso() {
     {
       method: 'GET',
       pattern: '/api/auth/aktivitas',
-      handler: async (req, res) => {
+      handler: async (req, res, _params, url) => {
         const tokenRow = sesiDariRequest(req);
         if (!tokenRow) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
 
         const pengguna = penggunaDariToken(tokenRow);
         if (!pengguna) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
 
-        const rows = getDb().prepare(`
-          SELECT action, outcome, ip, country, detail, at
-          FROM access_events
-          WHERE (user_id = ? OR token_id = ?)
-            AND action IN (${AKSI_PENGGUNA_IN})
-          ORDER BY at DESC, id DESC
-          LIMIT 40
-        `).all(pengguna.id, pengguna.token_id, ...AKSI_PENGGUNA);
+        const minta = (nama) => url?.searchParams?.get(nama) ?? '';
+        const jenis = minta('jenis');
+        const aksi = Object.hasOwn(AKSI_PER_JENIS, jenis) && AKSI_PER_JENIS[jenis];
+        const penanda = /^(\d{1,15})-(\d{1,15})$/.exec(minta('sebelum') || '999999999999999-0');
+        if (!aksi || !penanda) return sendJson(res, 400, { ok: false, error: 'permintaan_tidak_valid' });
+        const banyak = Math.min(200, Math.max(1, Number.parseInt(minta('banyak'), 10) || 40));
+        const [at, id] = [Number(penanda[1]), Number(penanda[2])];
+
+        // Dua cabang, bukan `user_id = ? OR token_id = ?`: OR membuat SQLite
+        // mengumpulkan seluruh riwayat akun lalu mengurutkannya. Tiap cabang
+        // berjalan di indeksnya sendiri dan berhenti setelah satu halaman.
+        // UNION membuang catatan yang muncul di keduanya.
+        const cabang = (milik) => `SELECT * FROM (
+          SELECT id, action, outcome, ip, country, detail, at FROM access_events
+          WHERE ${milik} AND at <= ? AND (at < ? OR id < ?) AND action IN (${aksi.map(() => '?').join(',')})
+          ORDER BY at DESC, id DESC LIMIT ?)`;
+        const batas = [at, at, id, ...aksi, banyak + 1];
+        const semua = getDb().prepare(`
+          ${cabang('user_id = ?')} UNION ${cabang('token_id = ?')}
+          ORDER BY at DESC, id DESC LIMIT ?
+        `).all(pengguna.id, ...batas, pengguna.token_id, ...batas, banyak + 1);
+        const rows = semua.slice(0, banyak);
+        const akhir = rows.at(-1);
 
         sendJson(res, 200, {
           ok: true,
+          // Penanda halaman berikutnya, null kalau sudah habis.
+          lanjut: semua.length > banyak ? `${akhir.at}-${akhir.id}` : null,
           aktivitas: rows.map((r) => ({
             aksi: r.action || '',
             hasil: r.outcome || '',
@@ -2489,8 +2571,8 @@ function ruteSso() {
 
         const row = getDb().prepare(`
           SELECT notif_produk, notif_pembayaran, notif_promosi
-          FROM users WHERE token_id = ?
-        `).get(pengguna.token_id);
+          FROM users WHERE id = ?
+        `).get(pengguna.id);
 
         // Kalau baris tidak ada (token lama tanpa user), kembalikan default —
         // bukan galat. Pengguna tetap bisa membuka tabnya.
@@ -2556,8 +2638,8 @@ function ruteSso() {
           return sendJson(res, 400, { ok: false, error: 'tidak_ada_perubahan' });
         }
 
-        nilai.push(pengguna.token_id);
-        getDb().prepare(`UPDATE users SET ${set.join(', ')} WHERE token_id = ?`).run(...nilai);
+        nilai.push(pengguna.id);
+        getDb().prepare(`UPDATE users SET ${set.join(', ')} WHERE id = ?`).run(...nilai);
 
         sendJson(res, 200, { ok: true, pesan: 'Preferensi disimpan.' });
       },

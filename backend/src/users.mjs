@@ -207,6 +207,7 @@ export function siapkanTabelPengguna() {
       masuk_terakhir INTEGER,
       gagal_masuk   INTEGER NOT NULL DEFAULT 0,
       terkunci_sampai INTEGER,
+      sandi_pada    INTEGER,   -- kosong = sandi acak dari pendaftaran OAuth
       -- ── FOTO PROFIL ───────────────────────────────────────────────────────
       -- Menyimpan KUNCI objek di R2 (avatar/ID-HASH.webp), bukan URL
       -- lengkap dan bukan gambar itu sendiri:
@@ -258,17 +259,17 @@ export function penggunaById(id) {
   return getDb().prepare('SELECT * FROM users WHERE id = ?').get(String(id ?? ''));
 }
 
-/** Buat pengguna baru + baris token identitasnya. */
-export async function buatPengguna({ email, nama, perusahaan, sandi, tokenId, id, promosi = false }) {
+/** Buat pengguna baru + baris token identitasnya. `sandiAcak`: sandinya tidak diketahui pemiliknya. */
+export async function buatPengguna({ email, nama, perusahaan, sandi, tokenId, id, promosi = false, sandiAcak = false }) {
   const userId = id ?? randomBytes(16).toString('hex');
   const hash = await hashPassword(sandi);
   const at = now();
 
   getDb().prepare(`
-    INSERT INTO users (id, email, nama, perusahaan, password_hash, token_id, status, dibuat_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?)
+    INSERT INTO users (id, email, nama, perusahaan, password_hash, token_id, status, dibuat_at, sandi_pada)
+    VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?, ?)
   `).run(userId, normalEmail(email), String(nama ?? '').trim(),
-         String(perusahaan ?? '').trim(), hash, tokenId, at);
+         String(perusahaan ?? '').trim(), hash, tokenId, at, sandiAcak ? null : at);
   if (promosi) aturIzinPromosi(userId, true);
 
   return { id: userId, email: normalEmail(email), tokenId };
@@ -283,7 +284,7 @@ export function aturIzinPromosi(userId, boleh) {
 /** Ubah sandi pengguna. */
 export async function ubahSandi(userId, sandiBaru) {
   const hash = await hashPassword(sandiBaru);
-  getDb().prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, String(userId));
+  getDb().prepare('UPDATE users SET password_hash = ?, sandi_pada = ? WHERE id = ?').run(hash, now(), String(userId));
 }
 
 /**
@@ -399,13 +400,13 @@ export async function pakaiTokenReset(token, sandiBaru) {
     const db = getDb();
     const waktu = now();
     const akun = db.prepare(`
-      UPDATE users SET password_hash = ?, gagal_masuk = 0, terkunci_sampai = NULL
+      UPDATE users SET password_hash = ?, sandi_pada = ?, gagal_masuk = 0, terkunci_sampai = NULL
       WHERE id = ? AND status IN ('aktif', 'dibatasi') AND EXISTS (
         SELECT 1 FROM password_resets
         WHERE user_id = users.id AND token_hash = ? AND dipakai_at IS NULL AND kedaluwarsa > ?
       )
       RETURNING id, email, token_id
-    `).get(hashSandi, konteks.userId, hashToken, waktu);
+    `).get(hashSandi, waktu, konteks.userId, hashToken, waktu);
     if (!akun) return tidakSah;
 
     db.prepare('UPDATE password_resets SET dipakai_at = ? WHERE user_id = ? AND dipakai_at IS NULL')

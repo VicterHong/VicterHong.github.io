@@ -233,6 +233,13 @@ export function hapusIdentitas(userId, identityId) {
   return hasil.changes > 0;
 }
 
+/** Beri nama satu passkey milik akun ini. */
+export function namaiPasskey(userId, identityId, nama) {
+  return getDb()
+    .prepare("UPDATE auth_identities SET nama_perangkat = ? WHERE id = ? AND user_id = ? AND jenis = 'passkey'")
+    .run(nama, identityId, userId).changes > 0;
+}
+
 /**
  * Berapa cara masuk yang dimiliki akun?
  *

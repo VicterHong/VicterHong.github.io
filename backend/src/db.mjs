@@ -1298,6 +1298,39 @@ function migrate(handle) {
   addColumn('access_events', 'user_id', 'TEXT');
   db.exec('CREATE INDEX IF NOT EXISTS idx_events_user ON access_events(user_id, at)');
 
+  // Berapa jam akun ini tetap masuk. Kosong = bawaan server.
+  addColumn('users', 'sesi_jam', 'INTEGER');
+
+  // Kapan pemiliknya membuat sandi. Akun dari Google dan sejenisnya menyimpan
+  // sandi acak yang tidak diketahui siapa pun, jadi password_hash saja tidak
+  // membuktikan ada sandi. Akun OAuth lama dianggap punya sandi hanya kalau
+  // pernah masuk memakainya atau mengatur ulang.
+  if (addColumn('users', 'sandi_pada', 'INTEGER')) {
+    handle.exec(`
+      UPDATE users SET sandi_pada = CASE
+        WHEN COALESCE((SELECT issued_by FROM tokens WHERE id = users.token_id), '') <> 'oauth' THEN dibuat_at
+        ELSE COALESCE(
+          (SELECT MIN(dipakai_at) FROM password_resets WHERE user_id = users.id),
+          (SELECT MIN(at) FROM access_events WHERE user_id = users.id AND outcome = 'ok'
+             AND action IN ('auth_daftar', 'auth_masuk', 'auth_masuk_2fa', 'auth_reset_sandi')))
+      END
+    `);
+  }
+
+  // Pencarian per akun. Tanpa indeks ini setiap halaman pengaturan membaca
+  // seluruh tabel, dan server ini sinkron: semua pengunjung lain ikut menunggu.
+  handle.exec(`
+    CREATE INDEX IF NOT EXISTS idx_tokens_pemilik ON tokens(issued_to, issued_at);
+    CREATE INDEX IF NOT EXISTS idx_tokens_pemilik_kecil ON tokens(lower(issued_to));
+    CREATE INDEX IF NOT EXISTS idx_payments_email_kecil ON payments(lower(email), dibuat_pada);
+  `);
+  if (handle.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").get()) {
+    handle.exec(`
+      CREATE INDEX IF NOT EXISTS idx_users_token ON users(token_id);
+      CREATE INDEX IF NOT EXISTS idx_users_email_kecil ON users(lower(email));
+    `);
+  }
+
   // ══ KOLOM MIDTRANS — MIGRASI DARI SKEMA XENDIT ════════════════════════════
   //
   // ── KENAPA INI ADA ─────────────────────────────────────────────────────────
