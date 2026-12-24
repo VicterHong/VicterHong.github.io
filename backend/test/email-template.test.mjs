@@ -61,6 +61,8 @@ const WAJIB = {
   'struk-pembayaran': [/pembayaran/i, 'pay_4f0c1a9be27d5530c8a1f6e2', 'Master Plan', 'Rp2.250.000', 'Lunas'],
   'akun-dinonaktifkan': [/nonaktif/i, '30 hari', '/sign-in'],
   'kode-masuk': [/kode masuk/i, '998877', '10 menit'],
+  'kode-ganti-email': [/ganti email/i, '640217', '15 menit', 'r***a@contoh.id'],
+  'kabar-akun': [/sandi akun anda diganti/i, 'Perangkat lain otomatis keluar', '10.15 WIB', '103.10.20.30', '/keamanan#panelSesi'],
   'langganan-akan-berakhir': [/berakhir/i, 'Tracklist Plan', '7 hari', '29 Desember 2026', '/pricing'],
   'langganan-berakhir': [/berakhir/i, 'Tracklist Plan', '/pricing'],
   'langganan-diperpanjang': [/aktif/i, 'Studio Plan', '22 Desember 2027'],

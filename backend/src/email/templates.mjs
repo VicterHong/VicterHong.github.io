@@ -119,6 +119,20 @@ export function templateKodeMasuk({ nama, kode, berlakuMenit = 10, asal }) {
   });
 }
 
+/** `keterangan` menjelaskan alamat mana yang disetujui dengan kode ini. */
+export function templateKodeGantiEmail({ nama, kode, berlakuMenit = 15, keterangan, asal }) {
+  return bangun('kode_ganti_email', 'Konfirmasi ganti email', {
+    sapaan: sapaan(nama), kode, berlaku_menit: berlakuMenit, keterangan, info_asal: kalimatAsal(asal),
+  });
+}
+
+/** Satu template untuk semua perubahan keamanan akun. */
+export function templateKabarAkun({ nama, judul, keterangan, lokasi, ip, waktu }) {
+  return bangun('kabar_akun', judul, {
+    sapaan: sapaan(nama), keterangan, lokasi: lokasi || 'Tidak dikenal', ip: ip || 'Tidak dikenal', waktu: waktuLengkap(waktu),
+  });
+}
+
 export function templateLanggananAkanBerakhir({ nama, paket, sisaHari, tanggalBerakhir, jumlah, tautanPerpanjang }) {
   return bangun('langganan_akan_berakhir', 'Akses Anda hampir berakhir', {
     sapaan: sapaan(nama), paket, sisa_hari: sisaHari, tanggal_berakhir: tanggalAtauTeks(tanggalBerakhir),

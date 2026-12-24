@@ -12,7 +12,14 @@
       {"jenis":"baru","topik":"Akun","teks":"Pilih tetap masuk selama 24 jam, 7 hari atau 30 hari. Memilih waktu yang lebih pendek langsung berlaku di semua perangkat.","aksi":"Atur perangkat","href":"/keamanan#panelSesi"},
       {"jenis":"baru","topik":"Akun","teks":"Passkey bisa diberi nama, riwayat aktivitas bisa disaring dan dibuka sampai catatan paling lama."},
       {"jenis":"perbaikan","topik":"Akun","teks":"Akun yang dibuat lewat Google dan layanan lain tidak lagi tercatat punya sandi. Sandi cadangannya bisa dibuat dari tab Keamanan.","aksi":"Mengatur sandi","href":"/docs#lupa-sandi"},
-      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru."}
+      {"jenis":"perbaikan","topik":"Akun","teks":"Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru."},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Begitu pembayaran diterima, muncul tanda langganan berhasil dengan nama Anda, masa aktif, isi paket dan bukti bayarnya. Piringannya diteken untuk Anda, dan Studio Plan dibuka seperti brosur dengan taburan guntingan sampul."},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Bukti pembayaran bisa diunduh sebagai PDF. Masa aktif, sisa token dan batas jaminan uang kembali terlihat di tab Pembayaran.","aksi":"Pembayaran","href":"/keamanan#panelBayar"},
+      {"jenis":"baru","topik":"Akun","teks":"Ganti email akun sendiri. Kodenya dikirim ke alamat baru, dan paket, token serta riwayat pembelian ikut pindah.","aksi":"Mengganti email","href":"/docs#profil"},
+      {"jenis":"baru","topik":"Akun","teks":"Ganti sandi langsung di pengaturan akun, dan sambungkan Google, Microsoft, GitHub atau LinkedIn sebagai cara masuk tambahan.","aksi":"Keamanan akun","href":"/keamanan#panelMasuk"},
+      {"jenis":"baru","topik":"Akun","teks":"Nama di Komunitas bisa dibedakan dari nama profil."},
+      {"jenis":"keamanan","topik":"Akun","teks":"Anda mendapat email setiap kali sandi, email, passkey atau penyedia masuk akun berubah."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Logo di halaman laporan, Proyek Saya dan halaman tidak ditemukan kini sama dengan halaman lain."}
     ]
   },
   {

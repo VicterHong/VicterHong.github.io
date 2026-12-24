@@ -12,6 +12,7 @@ import { applyCors, sendJson, mutationAllowed, clientIp } from './http-util.mjs'
 import { closeDb } from './db.mjs';
 import { tanganiAksesAplikasi } from './akses-halaman.mjs';
 import { cleanupExpiredSessions } from './sessions.mjs';
+import { bersihkanGantiEmail } from './akun-rute.mjs';
 import { recordHeartbeat, cleanupHeartbeats, flushHeartbeats } from './sla.mjs';
 import { pruneAll } from './retention.mjs';
 // ── Worker Sentinel: pengirim webhook berkala ────────────────────────────────
@@ -259,6 +260,7 @@ setInterval(() => {
   try {
     const removed = cleanupExpiredSessions();
     if (removed > 0) console.log(`[cleanup] ${removed} sesi expired dihapus`);
+    bersihkanGantiEmail();
     // Heartbeat disimpan 90 hari (cukup untuk laporan SLA bulanan + margin).
     cleanupHeartbeats(90 * 24 * 3_600_000);
   } catch (err) {

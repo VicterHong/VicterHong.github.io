@@ -39,7 +39,7 @@ export function kirimKomunitas(userId, { topik, isi } = {}) {
 
 export function daftarKomunitas({ topik = '', sebelum = null, batas = 20 } = {}) {
   const baris = getDb().prepare(`
-    SELECT k.id, k.topik, k.isi, k.dibuat_at, u.nama
+    SELECT k.id, k.topik, k.isi, k.dibuat_at, COALESCE(NULLIF(u.nama_tampil, ''), u.nama) AS nama
     FROM komunitas k JOIN users u ON u.id = k.user_id
     WHERE k.status = 'tampil' AND u.status = 'aktif'
       AND (? = '' OR k.topik = ?) AND (? IS NULL OR k.dibuat_at < ?)
@@ -68,7 +68,7 @@ export function hapusKiriman(userId, id) {
 
 export function antreanKomunitas(status = 'menunggu') {
   return getDb().prepare(`
-    SELECT k.id, k.topik, k.isi, k.status, k.dibuat_at AS dibuatPada, u.nama, u.email
+    SELECT k.id, k.topik, k.isi, k.status, k.dibuat_at AS dibuatPada, COALESCE(NULLIF(u.nama_tampil, ''), u.nama) AS nama, u.email
     FROM komunitas k JOIN users u ON u.id = k.user_id
     WHERE k.status = ? ORDER BY k.dibuat_at DESC LIMIT 200
   `).all(status);

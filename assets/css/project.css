@@ -1,5 +1,7 @@
 /* Studi kasus berkode. Kertas dan tinta dari publication.css, sampul dari beranda. */
-.case .paper-head { overflow: clip; }
+/* Judulnya menjorok sedikit ke kiri, jadi sisi itu tidak dipotong tepat di garisnya. */
+main.case { overflow-x: clip; }
+.case .paper-head { clip-path: inset(0 0 0 -8px); }
 .case-record {
   position: relative;
   justify-self: center;

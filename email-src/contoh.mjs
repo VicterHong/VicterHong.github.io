@@ -20,6 +20,8 @@ export const CONTOH = {
   }),
   'akun-dinonaktifkan': T.templateAkunDinonaktifkan({ nama, sisaHari: 30 }),
   'kode-masuk': T.templateKodeMasuk({ nama, kode: '998877', berlakuMenit: 10, asal }),
+  'kode-ganti-email': T.templateKodeGantiEmail({ nama, kode: '640217', berlakuMenit: 15, asal, keterangan: 'Masukkan kode di atas untuk menyetujui penggantian email akun ini ke r***a@contoh.id.' }),
+  'kabar-akun': T.templateKabarAkun({ nama, judul: 'Sandi akun Anda diganti', keterangan: 'Sandi akun VIVASTIC Anda baru saja diganti. Perangkat lain otomatis keluar.', lokasi: 'Bandung, Indonesia', ip: '103.10.20.30', waktu: WAKTU }),
   'langganan-akan-berakhir': T.templateLanggananAkanBerakhir({
     nama, paket: 'Tracklist Plan', sisaHari: 7, tanggalBerakhir: WAKTU + 7 * SEHARI, jumlah: 'Rp63.200 untuk 1 bulan',
   }),

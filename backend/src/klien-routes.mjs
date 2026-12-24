@@ -110,6 +110,7 @@ function penggunaDariRequest(req) {
     id: pengguna.id,
     email: pengguna.email,
     nama: pengguna.nama,
+    namaTampil: pengguna.nama_tampil || pengguna.nama || 'Anggota',
     dibatasi: ringkasanPembatasan(pengguna),
   };
 }
@@ -609,7 +610,7 @@ const ruteKirimanSaya = {
   method: 'GET',
   pattern: '/api/klien/komunitas',
   handler: wajibMasuk(async (_req, res, _params, _url, pengguna) => sendJson(res, 200, {
-    ok: true, nama: pengguna.nama || 'Anggota', kiriman: kirimanSaya(pengguna.id),
+    ok: true, nama: pengguna.namaTampil, kiriman: kirimanSaya(pengguna.id),
   })),
 };
 

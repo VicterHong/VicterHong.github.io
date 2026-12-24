@@ -144,7 +144,7 @@ body.account {
 .kam-bagian > .auth-msg { grid-column: 2; }
 
 /* Baris */
-.kam-senarai > * + *, .kam-senarai:not(:empty) + .kam-tambah { border-top: 1px solid var(--garis); }
+.kam-senarai > * + *, .kam-senarai:not(:empty) + .kam-tambah:not(:empty), .kam-senarai:not(:empty) + .kam-senarai:empty + .kam-tambah { border-top: 1px solid var(--garis); }
 .kam-item { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 16px 20px; }
 .kam-ikon { display: grid; place-items: center; flex: none; width: 44px; aspect-ratio: 1; border-radius: 12px; background: var(--garis); color: var(--teks); }
 .kam-ikon img { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
@@ -164,9 +164,12 @@ body.account {
 .kam-daftar { padding: 6px 20px; }
 .kam-baris { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding: 15px 0; }
 .kam-baris + .kam-baris { border-top: 1px solid var(--garis); }
-.kam-baris:is([hidden]) + .kam-baris { border-top: 0; }
 .kam-baris dt { color: var(--teks-samar); }
 .kam-baris dd { font-weight: 500; overflow-wrap: anywhere; }
+.account .kam-baris .kam-tautan { position: relative; min-height: 24px; margin-inline-start: 8px; }
+.kam-baris .kam-tautan::after { content: ''; position: absolute; inset: -10px 0; }
+.kam-baris .kam-field-catatan { flex-basis: 100%; font-weight: 400; }
+.kam-kartu-aksi { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 20px 20px; }
 .kam-hari-daftar { display: grid; gap: 24px; }
 .kam-hari h3 { margin: 0 0 10px; color: var(--teks-samar); font-size: 1rem; font-weight: 500; }
 .kam-hari .kam-item { min-height: 0; padding-block: 14px; }
@@ -245,6 +248,9 @@ body.account {
 .account .kam-input[readonly] { border-color: var(--garis); color: var(--teks-samar); }
 .account .kam-input[aria-invalid="true"] { border-color: var(--galat); }
 .kam-form-aksi { display: flex; gap: 12px; }
+.account .kam-input-kode { font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.kam-centang { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-block: -8px; cursor: pointer; }
+.kam-centang input { width: 20px; height: 20px; margin: 0; accent-color: var(--teks); }
 .auth-msg { color: var(--teks-kedua); }
 .auth-msg:not(:empty) { margin-top: 14px; }
 .kam-form .auth-msg { margin-top: 0; }
@@ -343,9 +349,14 @@ body:has(.kam-dialog:not([hidden])) { overflow: hidden; }
   .kam-pilihan label > span { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 16px; }
   .kam-pilihan span span { text-align: end; }
   .kam-daftar { padding: 4px 16px; }
+  .kam-kartu-aksi { padding: 4px 16px 18px; }
   .kam-item:has(> .is-bahaya) { flex-wrap: wrap; }
   .kam-item:has(> .is-bahaya) .kam-item-isi { flex-basis: 100%; }
   .kam-ikon:has(img) { width: 48px; }
+  /* Dua tombol turun ke bawah teksnya. */
+  .kam-item:has(> .kam-tombol-kecil + .kam-tombol-kecil) { flex-wrap: wrap; }
+  .kam-item:has(> .kam-tombol-kecil + .kam-tombol-kecil) .kam-item-isi { flex-basis: calc(100% - 62px); }
+  .kam-item:has(> .kam-tombol-kecil + .kam-tombol-kecil) > .kam-item-isi + .kam-tombol-kecil { margin-inline-start: 62px; }
   .kam-item > .kam-tombol-kecil { padding-inline: 15px; }
   .kam-dialog { place-items: end stretch; padding: 0; }
   .kam-dialog-kotak { width: 100%; max-height: 92svh; padding: 26px 20px max(24px, env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 24px 24px 0 0; }

@@ -1,5 +1,6 @@
 /* Daftar harga akses 3D. Kertas dan tipografi berasal dari publication.css. */
-.passes .paper-head { overflow: clip; padding-block: clamp(36px, 4vw, 72px); }
+main.passes { overflow-x: clip; }
+.passes .paper-head { clip-path: inset(0 0 0 -8px); padding-block: clamp(36px, 4vw, 72px); }
 .passes-art { width: min(118%, 640px); height: auto; justify-self: center; margin-block: -9%; }
 .passes-plain { padding-block: clamp(32px, 4vw, 72px); max-width: 60ch; }
 .passes-plain p { margin-block: 12px 4px; }

@@ -60,7 +60,7 @@ async function gambarSampul(slug) {
   return sampul.get(slug);
 }
 
-const jalankan = (data) => new Promise((resolve, reject) => {
+export const jalankan = (data) => new Promise((resolve, reject) => {
   const pekerja = new Worker(new URL('./pdf-pekerja.mjs', import.meta.url), { workerData: data, resourceLimits: { maxOldGenerationSizeMb: 384 } });
   const batas = setTimeout(() => { reject(new Error('PDF tidak selesai dalam 30 detik')); pekerja.terminate(); }, 30_000);
   pekerja.once('message', (isi) => resolve(Buffer.from(isi)));
@@ -72,7 +72,7 @@ const PALING_ANTRE = 6;
 let antre = 0;
 let giliran = Promise.resolve();
 /** Satu PDF disusun pada satu waktu. Null kalau antreannya penuh. */
-async function bergiliran(kerja) {
+export async function bergiliran(kerja) {
   if (antre >= PALING_ANTRE) return null;
   antre += 1;
   const hasil = giliran.then(kerja);

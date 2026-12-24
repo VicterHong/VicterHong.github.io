@@ -1,7 +1,7 @@
 /* Keep covers and their controls in the same order in every view. */
 .library { padding-inline: max(5vw, 20px); }
 .library :is(.library-head, main) { width: min(100%, 78rem); margin-inline: auto; }
-.library :is(.library-head, .library-intro, .library-index, .library-help, nav, #klienTab, #klienPack, #klienPaket, .klien-merek) {
+.library :is(.library-head, .library-intro, .library-index, .library-help, nav, #klienTab, #klienPack, #klienPaket) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9,7 +9,7 @@
 }
 .library :is(.library-head, .library-intro, .library-index) { justify-content: space-between; }
 .library-head { padding-block: 20px; }
-.library .klien-merek { gap: 8px; font-weight: 700; letter-spacing: -.04em; font-size: 1.16rem; }
+.library .klien-merek { gap: 10px; font-weight: 700; letter-spacing: -.04em; font-size: 1.16rem; }
 .library .klien-merek-mark { display: grid; place-items: center; }
 .library-intro { padding-block: clamp(36px, 6vw, 100px); }
 .library-intro h1:focus { outline: none; }
@@ -83,7 +83,7 @@
 }
 @media (max-width: 680px) {
   .library-head { padding-block: 12px; }
-  .library .klien-merek { font-size: 1rem; gap: 4px; }
+  .library .klien-merek { font-size: 1rem; gap: 8px; }
   .library-head .ink-link { font-size: .88rem; }
   .library .library-intro { padding-block: 24px 40px; }
   .library #klienPaket { gap: 32px; }

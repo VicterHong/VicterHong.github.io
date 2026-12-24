@@ -55,7 +55,7 @@ import {
   templateMasukPerangkatBaru,
   templateStrukPembayaran,
   templateAkunDinonaktifkan,
-  templateKodeMasuk,
+  templateKodeMasuk, templateKodeGantiEmail, templateKabarAkun,
   templateLanggananAkanBerakhir,
   templateLanggananBerakhir,
   templateLanggananDiperpanjang,
@@ -443,6 +443,12 @@ export async function kirimKodeMasuk({ ke, nama, kode, berlakuMenit = 10, asal }
     cadangan: `KODE MASUK → ${kode} (berlaku ${berlakuMenit} menit)`,
   });
 }
+
+/** Kode untuk mengganti email akun. Tidak dicatat ke log kalau gagal: pemiliknya bisa meminta lagi. */
+export const kirimKodeGantiEmail = ({ ke, ...isi }) => kirimTemplate({ ke, template: templateKodeGantiEmail(isi), label: 'kode-ganti-email' });
+
+/** Kabar bahwa sandi, email atau cara masuk akun berubah. */
+export const kirimKabarAkun = ({ ke, ...isi }) => kirimTemplate({ ke, template: templateKabarAkun(isi), label: 'kabar-akun' });
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ── SIKLUS LANGGANAN ────────────────────────────────────────────────────────
