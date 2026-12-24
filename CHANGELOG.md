@@ -13,10 +13,17 @@ Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengi
 - **Baru, Akun.** Pengaturan akun menyebut perangkat, lokasi dan cara masuk yang sedang dipakai, bukan hanya jumlahnya, lalu menyarankan satu langkah pengamanan. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
 - **Baru, Akun.** Pilih tetap masuk selama 24 jam, 7 hari atau 30 hari. Memilih waktu yang lebih pendek langsung berlaku di semua perangkat. [Atur perangkat](https://portfolio-victer.pages.dev/keamanan#panelSesi)
 - **Baru, Akun.** Passkey bisa diberi nama, riwayat aktivitas bisa disaring dan dibuka sampai catatan paling lama.
+- **Baru, Pembayaran.** Begitu pembayaran diterima, muncul tanda langganan berhasil dengan nama Anda, masa aktif, isi paket dan bukti bayarnya. Piringannya diteken untuk Anda, dan Studio Plan dibuka seperti brosur dengan taburan guntingan sampul.
+- **Baru, Pembayaran.** Bukti pembayaran bisa diunduh sebagai PDF. Masa aktif, sisa token dan batas jaminan uang kembali terlihat di tab Pembayaran. [Pembayaran](https://portfolio-victer.pages.dev/keamanan#panelBayar)
+- **Baru, Akun.** Ganti email akun sendiri. Kodenya dikirim ke alamat baru, dan paket, token serta riwayat pembelian ikut pindah. [Mengganti email](https://portfolio-victer.pages.dev/docs#profil)
+- **Baru, Akun.** Ganti sandi langsung di pengaturan akun, dan sambungkan Google, Microsoft, GitHub atau LinkedIn sebagai cara masuk tambahan. [Keamanan akun](https://portfolio-victer.pages.dev/keamanan#panelMasuk)
+- **Baru, Akun.** Nama di Komunitas bisa dibedakan dari nama profil.
 - **Perbaikan, Proyek.** Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci.
 - **Perbaikan, Akun.** Akun yang dibuat lewat Google dan layanan lain tidak lagi tercatat punya sandi. Sandi cadangannya bisa dibuat dari tab Keamanan. [Mengatur sandi](https://portfolio-victer.pages.dev/docs#lupa-sandi)
 - **Perbaikan, Akun.** Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru.
+- **Perbaikan, Proyek.** Logo di halaman laporan, Proyek Saya dan halaman tidak ditemukan kini sama dengan halaman lain.
 - **Keamanan, Proyek.** Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman.
+- **Keamanan, Akun.** Anda mendapat email setiap kali sandi, email, passkey atau penyedia masuk akun berubah.
 
 ## 23 Desember 2026: Komputer di beranda bisa dinyalakan
 

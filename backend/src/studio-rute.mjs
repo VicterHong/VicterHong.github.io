@@ -26,6 +26,17 @@ const TERTUTUP = {
 };
 const kirimHasil = (res, hasil) => sendJson(res, hasil.ok ? 200 : 400, hasil);
 
+/** Pembayaran yang mengaktifkan langganan ini, dan apakah ia menyambung paket yang sama. */
+const pembayaranSambutan = (id) => {
+  const l = getDb().prepare(`
+    SELECT p.id, p.jumlah, EXISTS (
+      SELECT 1 FROM langganan s WHERE s.user_id = l.user_id AND s.paket = l.paket AND s.id <> l.id AND s.status = 'diperpanjang' AND s.selesai_at >= l.mulai_at
+    ) AS lanjutan
+    FROM langganan l LEFT JOIN payments p ON p.id = l.payment_id WHERE l.id = ?
+  `).get(id);
+  return { bayar: l.id && { id: l.id, jumlah: l.jumlah }, perpanjangan: Boolean(l.lanjutan) };
+};
+
 /** Yang diisi admin di panel, menjadi isi salah satu email jawaban. */
 const isiPenawaran = (p, pesan) => ({
   ke: p.email, nama: p.nama, pesan, nomor: p.nomor, item: p.item, total: p.total, berlakuSampai: p.berlaku_sampai, tautan: tautanPenawaran(p.id),
@@ -133,8 +144,8 @@ export function ruteStudio({ gerbangBayar }) {
         return sendJson(res, 200, {
           ok: true,
           sambutan: {
-            id: l.id, paket: paket.id, nama: paket.nama, sampai: l.selesai_at,
-            manfaat: paket.fitur.filter((f) => f.termasuk).map((f) => f.teks),
+            id: l.id, paket: paket.id, nama: paket.nama, sampai: l.selesai_at, pembeli: pengguna.nama, ...pembayaranSambutan(l.id),
+            manfaat: paket.fitur.filter((f) => f.termasuk && f.tebal).slice(0, 3).map((f) => f.teks),
             studio: ruangStudio(pengguna),
           },
         });

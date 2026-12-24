@@ -154,6 +154,7 @@ export function hapusAkunPermanen(userId) {
     // ── 4. DATA PRIBADI — ANAK DULU, INDUK TERAKHIR ────────────────────────
     db.prepare('DELETE FROM auth_identities WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(uid);
+    db.prepare('DELETE FROM ganti_email WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM webauthn_challenges WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM kiriman_promosi WHERE user_id = ?').run(uid);
     db.prepare('DELETE FROM peramban_dikenal WHERE user_id = ?').run(uid);

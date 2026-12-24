@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-24",
-  "totalDicatat": 179,
+  "totalDicatat": 186,
   "rilis": [
     {
       "tanggal": "2026-12-24",
       "judul": "Arsitektur dan kode dalam PDF terkunci",
       "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
-      "jumlah": 9,
+      "jumlah": 16,
       "kategori": [
         {
           "kunci": "baru",
@@ -40,6 +40,32 @@
             {
               "topik": "Akun",
               "teks": "Passkey bisa diberi nama, riwayat aktivitas bisa disaring dan dibuka sampai catatan paling lama."
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Begitu pembayaran diterima, muncul tanda langganan berhasil dengan nama Anda, masa aktif, isi paket dan bukti bayarnya. Piringannya diteken untuk Anda, dan Studio Plan dibuka seperti brosur dengan taburan guntingan sampul."
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Bukti pembayaran bisa diunduh sebagai PDF. Masa aktif, sisa token dan batas jaminan uang kembali terlihat di tab Pembayaran.",
+              "aksi": "Pembayaran",
+              "href": "/keamanan#panelBayar"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Ganti email akun sendiri. Kodenya dikirim ke alamat baru, dan paket, token serta riwayat pembelian ikut pindah.",
+              "aksi": "Mengganti email",
+              "href": "/docs#profil"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Ganti sandi langsung di pengaturan akun, dan sambungkan Google, Microsoft, GitHub atau LinkedIn sebagai cara masuk tambahan.",
+              "aksi": "Keamanan akun",
+              "href": "/keamanan#panelMasuk"
+            },
+            {
+              "topik": "Akun",
+              "teks": "Nama di Komunitas bisa dibedakan dari nama profil."
             }
           ]
         },
@@ -60,6 +86,10 @@
             {
               "topik": "Akun",
               "teks": "Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru."
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Logo di halaman laporan, Proyek Saya dan halaman tidak ditemukan kini sama dengan halaman lain."
             }
           ]
         },
@@ -70,6 +100,10 @@
             {
               "topik": "Proyek",
               "teks": "Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman."
+            },
+            {
+              "topik": "Akun",
+              "teks": "Anda mendapat email setiap kali sandi, email, passkey atau penyedia masuk akun berubah."
             }
           ]
         }

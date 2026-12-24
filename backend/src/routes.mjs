@@ -145,6 +145,8 @@ import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { ruteStudio } from './studio-rute.mjs';
 import { ruteUnduhan } from './unduhan.mjs';
+import { ruteAkun } from './akun-rute.mjs';
+import { ruteBukti } from './bukti-bayar.mjs';
 import { kirimJawaban } from './email.mjs';
 import { bolehMasuk, responsPembatasan, segarkanStatusAkun } from './akun-status.mjs';
 // ── SENTINEL: inspector webhook ──────────────────────────────────────────────
@@ -4653,6 +4655,8 @@ export const routes = [
   //   GET  /api/auth/identitas                  → daftar cara masuk
   //   POST /api/auth/identitas/hapus            → cabut satu cara masuk
   ...ruteAuth(),
+  ...ruteAkun(),
+  ruteBukti,
   ...ruteAdmin(),
 
   // ── AREA KLIEN ────────────────────────────────────────────────────────────

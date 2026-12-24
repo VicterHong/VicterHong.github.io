@@ -1,5 +1,6 @@
 import { planName, snapURL, validReceipt } from './billing.js';
 import { initControls, setControlLabel } from './controls.js';
+import { sambut } from './sambutan.js';
 
 initControls();
 
@@ -78,6 +79,8 @@ function show(data) {
   receipt.hidden = false;
   if (moveFocus) title.focus();
   if (!isPending) feedback.textContent = '';
+  // Hanya tampil untuk pembelinya yang sedang masuk, sekali per langganan.
+  if (data.status === 'dibayar') sambut();
 }
 
 // A pending receipt is useful immediately. Recheck in place while the webhook arrives.

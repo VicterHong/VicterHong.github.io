@@ -255,6 +255,37 @@ export const TEMPLATE = {
     alasan: 'Email ini dikirim karena akun Anda dibuka dari peramban baru.',
   }),
 
+  kode_ganti_email: email({
+    subjek: '{{kode}} adalah kode ganti email VIVASTIC',
+    preheader: 'Berlaku {{berlaku_menit}} menit. Jangan bagikan ke siapa pun.',
+    variabelWajib: ['kode', 'berlaku_menit', 'keterangan', 'info_asal'],
+    muka: 'kode',
+    berkode: true,
+    blok: [
+      p('{{sapaan}}'),
+      p('{{keterangan}}'),
+      p(RAHASIA),
+      bagian('Tidak meminta ini?', '{{info_asal}} Abaikan email ini, dan tidak ada yang berubah. Kalau Anda punya akun VIVASTIC, <a href="{{situs}}/keamanan#panelSesi">periksa perangkat yang masuk</a>.'),
+    ],
+    alasan: 'Email ini dikirim karena ada permintaan mengganti email sebuah akun VIVASTIC.',
+  }),
+
+  kabar_akun: email({
+    subjek: '{{judul}}',
+    preheader: '{{keterangan}}',
+    variabelWajib: ['keterangan', 'waktu', 'lokasi', 'ip'],
+    muka: 'masuk',
+    blok: [
+      p('{{sapaan}}'),
+      p('{{keterangan}}'),
+      rincian([['Waktu', '{{waktu}}'], ['Perkiraan lokasi', '{{lokasi}}'], ['Alamat IP', '{{ip}}']]),
+      bagian('Kalau ini Anda', 'Tidak ada yang perlu dilakukan.'),
+      bagian('Kalau ini bukan Anda', '<a href="{{situs}}/keamanan#panelSesi">Cabut perangkat yang tidak Anda kenali</a>, lalu tulis ke <a href="mailto:' + BANTUAN + '">' + BANTUAN + '</a> supaya kami bantu mengamankan akunnya.'),
+      kecil('Kami tidak pernah meminta sandi atau kode verifikasi lewat email, telepon atau pesan.'),
+    ],
+    alasan: 'Email ini dikirim karena ada perubahan keamanan di akun Anda.',
+  }),
+
   struk_pembayaran: email({
     subjek: 'Pembayaran {{paket}} diterima',
     preheader: '{{jumlah}} untuk {{periode}}. Akses Anda sudah aktif.',

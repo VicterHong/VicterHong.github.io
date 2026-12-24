@@ -148,7 +148,8 @@ function salin(dir, rel = '') {
     if (!rel && entry.name.endsWith('.ts')) continue;
 
     mkdirSync(join(DIST, dirname(relPath)), { recursive: true });
-    writeFileSync(join(DIST, relPath), readFileSync(full));
+    // JSON di repo ditulis berbaris supaya enak dibaca di diff. Yang terbit cukup isinya.
+    writeFileSync(join(DIST, relPath), entry.name.endsWith('.json') ? JSON.stringify(JSON.parse(readFileSync(full, 'utf8'))) : readFileSync(full));
   }
 }
 salin(ROOT);

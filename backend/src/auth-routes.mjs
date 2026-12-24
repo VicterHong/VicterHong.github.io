@@ -97,6 +97,7 @@ import { catatPaketGratis, punyaLanggananBerbayar } from './paket-akun.mjs';
 // ini, bukan hanya kode yang dikirim ke email. Tanpa gerbang itu, siapa pun
 // yang menguasai kotak masuk bisa menghapus akun orang lain.
 import { statusTotp, verifikasi2fa, totpAktif } from './totp-service.mjs';
+import { buktiAkun, kabari } from './akun-rute.mjs';
 import { recordEvent } from './audit.mjs';
 import {
   normalEmail, emailValid, cariPengguna, penggunaById, buatPengguna, aturIzinPromosi, perbaruiProfil,
@@ -172,7 +173,9 @@ const AKSI_PENGGUNA = [
   // Pendaftaran
   'auth_daftar', 'auth_oauth_daftar', 'auth_passkey_daftar', 'auth_oauth_sambung',
   // Sandi
-  'auth_lupa_sandi', 'auth_reset_sandi',
+  'auth_lupa_sandi', 'auth_reset_sandi', 'auth_sandi_ganti',
+  // Email
+  'auth_email_minta', 'auth_email_ganti',
   // Sesi
   'auth_sesi_cabut', 'auth_sesi_cabut_semua', 'auth_sesi_lama',
   // 2FA
@@ -188,7 +191,7 @@ const AKSI_PENGGUNA = [
 
 // Saringan di tab Aktivitas. Yang tidak termasuk keduanya masuk ke 'lain'.
 const JENIS_MASUK = new Set(['auth_masuk', 'auth_masuk_2fa', 'auth_oauth_masuk', 'auth_sso_masuk', 'auth_passkey_masuk']);
-const JENIS_AMAN = /^(totp_|auth_(sesi|identitas|lupa|reset|passkey_daftar|oauth_sambung))/;
+const JENIS_AMAN = /^(totp_|auth_(sesi|identitas|lupa|reset|sandi|email|passkey_daftar|oauth_sambung))/;
 const AKSI_PER_JENIS = {
   '': AKSI_PENGGUNA,
   masuk: AKSI_PENGGUNA.filter((a) => JENIS_MASUK.has(a)),
@@ -441,6 +444,7 @@ function buatSesiUntuk(res, req, pengguna, { tujuan = '/', hints = {} } = {}) {
 export function alurOauthDariState(provider, providerState) {
   if (providerState === `${provider}:signup` || providerState === `${provider}:signup:promosi`) return 'signup';
   if (providerState === provider) return 'signin';
+  if (providerState.startsWith(`${provider}:sambung:`)) return 'sambung';
   return '';
 }
 
@@ -650,6 +654,64 @@ function ruteMulai(provider) {
   };
 }
 
+/** Kembali ke tab Keamanan di pengaturan, dengan hasilnya di alamat. */
+function kePengaturan(res, kunci, nilai) {
+  res.writeHead(302, { Location: `/keamanan?${kunci}=${encodeURIComponent(nilai)}#panelMasuk` });
+  res.end();
+}
+
+/**
+ * Mulai menyambungkan penyedia ke akun yang sedang masuk.
+ *
+ * POST, bukan tautan biasa: halaman lain tidak bisa memulainya atas nama
+ * pengguna. Id akunnya ikut di state dan dicocokkan lagi saat kembali.
+ */
+const ruteSambungIdentitas = {
+  method: 'POST',
+  pattern: '/api/auth/identitas/sambung',
+  handler: async (req, res) => {
+    const tokenRow = sesiDariRequest(req);
+    const pengguna = tokenRow && penggunaDariToken(tokenRow);
+    if (!pengguna) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
+    if (!checkRateLimit(`sambung:${pengguna.id}`, { limit: 20, windowMs: 3_600_000 }).allowed) return terlaluSering(res);
+
+    const provider = String((await readJson(req).catch(() => ({}))).provider ?? '');
+    if (!providerDikenal(provider) || !providerSiap(provider, config)) {
+      return sendJson(res, 400, { ok: false, error: 'provider_belum_aktif', message: 'Penyedia ini belum bisa dipakai.' });
+    }
+    if (identitasPengguna(pengguna.id).some((i) => i.provider === provider)) {
+      return sendJson(res, 409, { ok: false, error: 'sudah_tersambung', message: 'Penyedia ini sudah tersambung ke akun Anda.' });
+    }
+    bersihkanStateOauth();
+    const state = acak(32);
+    const { url, codeVerifier } = urlOtorisasi({ provider, config, redirectUri: redirectUri(provider), state });
+    simpanStateOauth({ state, provider: `${provider}:sambung:${pengguna.id}`, codeVerifier, kembaliKe: '/keamanan' });
+    return sendJson(res, 200, { ok: true, url });
+  },
+};
+
+/** Hanya untuk akun yang memulainya, dan hanya kalau identitasnya belum dipakai akun lain. */
+function selesaikanSambung(req, res, { provider, identitas, userId }) {
+  const tokenRow = sesiDariRequest(req);
+  const pengguna = tokenRow && penggunaDariToken(tokenRow);
+  if (!pengguna || pengguna.id !== userId) return kePengaturan(res, 'galat', 'sesi_berganti');
+  const ada = cariIdentitas(provider, identitas.providerUserId);
+  if (ada) return kePengaturan(res, 'galat', ada.user_id === pengguna.id ? 'sudah_tersambung' : 'identitas_dipakai');
+
+  sambungkanIdentitas({
+    userId: pengguna.id, jenis: 'oauth', provider, providerUserId: identitas.providerUserId,
+    email: normalEmail(identitas.email || ''), nama: identitas.nama, avatar: identitas.avatar,
+  });
+  recordEvent({
+    userId: pengguna.id, projectSlug: '', action: 'auth_oauth_sambung', outcome: 'ok', detail: provider,
+    ip: clientIp(req), userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
+  });
+  const nama = NAMA_PENYEDIA[provider] ?? provider;
+  kabari(req, { ke: pengguna.email, nama: pengguna.nama, judul: `${nama} tersambung ke akun Anda`, keterangan: `Akun VIVASTIC Anda sekarang juga bisa dibuka lewat ${nama}.` });
+  return kePengaturan(res, 'tersambung', provider);
+}
+const NAMA_PENYEDIA = { google: 'Google', microsoft: 'Microsoft', github: 'GitHub', linkedin: 'LinkedIn', apple: 'Apple' };
+
 /**
  * Callback OAuth.
  *
@@ -662,12 +724,14 @@ function ruteCallback(provider) {
     const ambil = (nama) => dataForm?.get(nama) ?? url?.searchParams?.get(nama) ?? null;
 
     // Pengguna menolak di halaman provider.
+    const state = ambil('state');
     const galatProvider = ambil('error');
     if (galatProvider) {
+      const asal = state && pakaiStateOauth(state);
+      if (asal && alurOauthDariState(provider, asal.provider) === 'sambung') return kePengaturan(res, 'galat', 'ditolak_pengguna');
       return gagalKe(res, '/sign-in', 'ditolak_pengguna');
     }
 
-    const state = ambil('state');
     const code = ambil('code');
 
     if (!state || !code) return gagalKe(res, '/sign-in', 'callback_tidak_lengkap');
@@ -680,6 +744,7 @@ function ruteCallback(provider) {
     if (!flow) return gagalKe(res, '/sign-in', 'provider_tidak_cocok');
 
     const kembaliKe = tujuanAman(stateRow.kembali_ke);
+    const gagal = (kode) => (flow === 'sambung' ? kePengaturan(res, 'galat', kode) : gagalKe(res, '/sign-in', kode));
 
     // ── Tukar code → token ──────────────────────────────────────────────────
     let token;
@@ -691,7 +756,7 @@ function ruteCallback(provider) {
       });
     } catch (err) {
       console.error(`[auth] tukar code ${provider} gagal:`, err.message);
-      return gagalKe(res, '/sign-in', 'tukar_code_gagal');
+      return gagal('tukar_code_gagal');
     }
 
     // ── Ambil identitas (tanda tangan id_token diverifikasi di dalam) ───────
@@ -703,12 +768,13 @@ function ruteCallback(provider) {
       });
     } catch (err) {
       console.error(`[auth] identitas ${provider} gagal:`, err.message);
-      return gagalKe(res, '/sign-in', 'identitas_gagal');
+      return gagal('identitas_gagal');
     }
 
     if (!identitas.providerUserId) {
-      return gagalKe(res, '/sign-in', 'identitas_kosong');
+      return gagal('identitas_kosong');
     }
+    if (flow === 'sambung') return selesaikanSambung(req, res, { provider, identitas, userId: stateRow.provider.split(':')[2] });
 
     // ── Temukan / buat pengguna ─────────────────────────────────────────────
     let hasil;
@@ -942,6 +1008,7 @@ const rutePasskeyRegistrasiSelesai = {
       ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300),
     });
+    kabari(req, { ke: pengguna.email, nama: pengguna.nama, judul: 'Passkey baru di akun Anda', keterangan: 'Akun VIVASTIC Anda sekarang juga bisa dibuka dengan passkey yang baru didaftarkan.' });
 
     return sendJson(res, 201, {
       ok: true,
@@ -1129,12 +1196,14 @@ const ruteProfil = {
       email: pengguna.email,
       nama: pengguna.nama || '',
       perusahaan: pengguna.perusahaan || '',
+      nama_tampil: pengguna.nama_tampil || '',
       status: pengguna.status,
       dibuat_at: pengguna.dibuat_at,
       masuk_terakhir: pengguna.masuk_terakhir,
       // Apakah akun ini punya sandi? Dipakai halaman keamanan untuk
       // memutuskan apakah cara masuk terakhir boleh dihapus.
       punya_sandi: Boolean(pengguna.sandi_pada),
+      bukti: buktiAkun(pengguna),
       // ── FOTO PROFIL: URL SIAP PAKAI, ATAU KOSONG ──────────────────────────
       // Yang dikirim URL-nya, bukan kuncinya. Alasannya: frontend tidak perlu
       // tahu bentuk kunci di R2, dan kalau bentuk itu berubah (domain sendiri,
@@ -1198,6 +1267,7 @@ const rutePerbaruiProfil = {
     const hasil = perbaruiProfil(pengguna.id, {
       nama: body.nama,
       perusahaan: body.perusahaan,
+      namaTampil: body.nama_tampil,
     });
 
     if (!hasil.ok) {
@@ -1217,6 +1287,7 @@ const rutePerbaruiProfil = {
       message: 'Profil diperbarui.',
       nama: hasil.nama,
       perusahaan: hasil.perusahaan,
+      nama_tampil: hasil.namaTampil,
     });
   },
 };
@@ -1637,6 +1708,7 @@ export function ruteAuth() {
     ruteDaftarIdentitas,
     ruteHapusIdentitas,
     ruteNamaIdentitas,
+    ruteSambungIdentitas,
   ];
 
   // Bungkus SETIAP rute dengan safe() — lihat komentar di atas.

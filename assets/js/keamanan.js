@@ -169,6 +169,8 @@
 
   let identitasCache = [];
   let punyaSandi = false;
+  /** Bukti yang diminta server sebelum emailnya diganti: pemilik, 2fa, sandi, email atau bantuan. */
+  let buktiAkun = '';
 
   /** URL foto profil yang tersimpan di server ('' = belum ada unggahan). */
   let avatarTersimpan = '';
@@ -507,6 +509,13 @@
       isi.append(judul, ket, kapan);
       li.append(sampul, isi);
 
+      if (b.dibayar_pada && ['dibayar', 'dikembalikan'].includes(b.status)) {
+        const bukti = buat('button', 'kam-tombol-kecil', 'Bukti');
+        bukti.type = 'button';
+        bukti.setAttribute('aria-label', `Unduh bukti pembayaran ${NAMA_PAKET[b.tier] || ''} ${kapan.textContent}`);
+        bukti.addEventListener('click', () => unduhBukti(b.id, bukti));
+        li.append(bukti);
+      }
       if (b.id) {
         const rincian = document.createElement('a');
         rincian.className = 'kam-tombol-kecil';
@@ -517,6 +526,60 @@
       }
       daftar.appendChild(li);
     }
+  }
+
+  /** Diunduh lewat fetch, supaya kegagalannya bisa dijelaskan di halaman ini. */
+  async function unduhBukti(id, tombol) {
+    tombol.disabled = true;
+    tombol.textContent = 'Menyiapkan…';
+    try {
+      const res = await fetch(`/api/auth/pembelian/${encodeURIComponent(id)}/bukti`, { credentials: 'same-origin' });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message);
+      simpanBerkas(await res.blob(), `vivastic-bukti-${id.slice(4, 12)}.pdf`);
+      toast('Bukti pembayaran diunduh.', 'sukses');
+    } catch (err) {
+      toast(err.message && !/fetch/i.test(err.message) ? err.message : 'Bukti belum bisa diunduh. Coba lagi.', 'galat');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Bukti';
+    }
+  }
+
+  function simpanBerkas(isi, nama) {
+    const tautan = buat('a');
+    tautan.href = URL.createObjectURL(isi);
+    tautan.download = nama;
+    tautan.click();
+    setTimeout(() => URL.revokeObjectURL(tautan.href), 10_000);
+  }
+
+  /** Paket yang berjalan: masa, jatah token dan jaminan uang kembali di satu tempat. */
+  async function muatRincianPaket() {
+    const { paket, kuota } = await ambil('/api/klien/ringkasan');
+    const berbayar = paketAktif?.paket;
+    const hari = paketAktif?.sisaHari;
+    const baris = [
+      ['Paket', NAMA_PAKET[paket] ?? 'Sleeve Plan'],
+      ['Berlaku sampai', !berbayar ? 'Tanpa batas waktu' : paketAktif.selesai_at ? `${tanggalPanjang(paketAktif.selesai_at)}, ${hari} hari lagi` : 'Tanpa batas waktu'],
+      ['Token akses bulan ini', kuota.total ? `${kuota.sisa} dari ${kuota.total} tersisa` : 'Belum termasuk'],
+      berbayar && ['Jaminan uang kembali', uangKembaliSampai ? `Sampai ${tanggalPanjang(uangKembaliSampai)}` : 'Sudah berakhir'],
+    ].filter(Boolean);
+    const daftar = buat('dl', 'kam-daftar');
+    for (const [label, nilai] of baris) {
+      const b = buat('div', 'kam-baris');
+      b.append(buat('dt', '', label), buat('dd', '', nilai));
+      daftar.append(b);
+    }
+    const aksi = buat('div', 'kam-kartu-aksi');
+    const tautan = (teks, href, utama) => {
+      const a = buat('a', `kam-tombol-kecil${utama ? ' is-utama' : ''}`, teks);
+      a.href = href;
+      aksi.append(a);
+    };
+    if (berbayar === 'enterprise') tautan('Buka Studio', '/studio-plan', true);
+    else tautan(!berbayar ? 'Lihat paket' : hari != null && hari <= 14 ? 'Perpanjang' : 'Bandingkan paket', '/pricing', !berbayar || hari <= 14);
+    if (uangKembaliSampai) tautan('Ajukan pengembalian', '/syarat#pengembalian');
+    $('#kamRincianPaket').replaceChildren(daftar, aksi);
   }
 
   // ══ PEMUATAN MALAS ══════════════════════════════════════════════════════════
@@ -783,6 +846,11 @@
         l.className = 'kam-lencana is-netral';
         l.textContent = 'Perangkat ini';
         judul.append(' ', l);
+        const keluar = buat('button', 'kam-tombol-kecil', 'Keluar');
+        keluar.type = 'button';
+        keluar.setAttribute('aria-label', 'Keluar dari perangkat ini');
+        keluar.addEventListener('click', () => keluarDariSini(keluar));
+        li.append(keluar);
       } else if (x.pengenal) {
         // ── TOMBOL CABUT ────────────────────────────────────────────────────
         // Instruksi "cabut yang tidak Anda kenali" tidak ada artinya tanpa
@@ -801,6 +869,14 @@
     }
     masuk(daftar.children);
   }, '#kamSesi');
+
+  async function keluarDariSini(tombol) {
+    tombol.disabled = true;
+    const { ok } = await kirim('/api/token/logout', {}).catch(() => ({}));
+    if (ok) { location.replace('/sign-in'); return; }
+    tombol.disabled = false;
+    toast('Belum bisa keluar. Periksa koneksi Anda, lalu coba lagi.', 'galat');
+  }
 
   /** Satu kotak per jatah perangkat. Yang terisi memuat ikon perangkatnya. */
   function isiSlot(sesi, batas) {
@@ -993,6 +1069,9 @@
       // Sandi
       auth_lupa_sandi: 'Permintaan atur ulang sandi',
       auth_reset_sandi: 'Sandi diatur ulang',
+      auth_sandi_ganti: 'Sandi diganti',
+      auth_email_minta: 'Permintaan ganti email',
+      auth_email_ganti: 'Email akun diganti',
       // Sesi
       auth_sesi_cabut: 'Sesi dicabut',
       auth_sesi_cabut_semua: 'Semua sesi dicabut',
@@ -1298,6 +1377,7 @@
       }
 
       punyaSandi = Boolean(profil.punya_sandi);
+      buktiAkun = profil.bukti || '';
       identitasCache = Array.isArray(data.identitas) ? data.identitas : [];
 
       // ── ORGANISASI DI MODE LIHAT ──────────────────────────────────────────
@@ -1311,7 +1391,11 @@
         email: profil.email || '',
         nama: profil.nama || '',
         perusahaan: profil.perusahaan || '',
+        nama_tampil: profil.nama_tampil || '',
       };
+      isiEmail();
+      isiNamaTampil();
+      kabarSambung();
 
       gambarSenarai();
       initSisi();
@@ -1509,12 +1593,11 @@
 
         li.appendChild(tombol);
       } else if (it.jenis === 'sandi') {
-        const ganti = document.createElement('a');
-        ganti.className = 'kam-tombol-kecil';
-        ganti.href = '/lupa-sandi';
-        ganti.textContent = 'Ganti';
+        const ganti = buat('button', 'kam-tombol-kecil', 'Ganti');
+        ganti.type = 'button';
         ganti.setAttribute('aria-label', 'Ganti sandi');
-        li.appendChild(ganti);
+        ganti.addEventListener('click', bukaSandi);
+        li.append(ganti);
       }
 
       senarai.appendChild(li);
@@ -1529,12 +1612,15 @@
       ikon.innerHTML = IKON.kunciSandi;
       const isi = buat('div', 'kam-item-isi');
       isi.append(buat('p', 'kam-item-judul', 'Sandi'), buat('p', 'kam-item-ket', 'Belum dibuat. Tautan untuk membuatnya dikirim ke email Anda.'));
-      const tautan = buat('a', 'kam-tombol-kecil', 'Buat');
-      tautan.href = '/lupa-sandi';
-      tautan.setAttribute('aria-label', 'Buat sandi');
-      li.append(ikon, isi, tautan);
+      const tombolBuat = buat('button', 'kam-tombol-kecil', 'Buat');
+      tombolBuat.type = 'button';
+      tombolBuat.setAttribute('aria-label', 'Buat sandi');
+      tombolBuat.addEventListener('click', () => kirimTautanSandi(tombolBuat));
+      li.append(ikon, isi, tombolBuat);
       senarai.append(li);
     }
+
+    gambarPenyedia();
 
     // Kalau tidak ada apa-apa (seharusnya tidak terjadi — minimal sandi atau
     // satu identitas), tampilkan keterangan supaya kartu tidak kosong.
@@ -1685,6 +1771,196 @@
       await muatUlangIdentitas();
     });
   }
+
+  // ── Email, sandi dan penyedia masuk ────────────────────────────────────────
+
+  /** Dialog berisi formulir. Escape, latar dan Batal menutupnya, lalu fokus kembali ke pembukanya. */
+  function dialogForm(dialog, saatTutup) {
+    let pembuka = null;
+    const tutup = () => {
+      dialog.hidden = true;
+      for (const i of dialog.querySelectorAll('input:not([type="checkbox"])')) { i.value = ''; i.removeAttribute('aria-invalid'); }
+      saatTutup?.();
+      (pembuka?.isConnected && pembuka.getClientRects().length ? pembuka : $('.kam-sisi-item.is-aktif')).focus();
+    };
+    for (const el of dialog.querySelectorAll('[data-tutup-form]')) el.addEventListener('click', tutup);
+    dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+    return {
+      tutup,
+      buka() {
+        pembuka = document.activeElement;
+        for (const m of dialog.querySelectorAll('.auth-msg')) m.textContent = '';
+        dialog.hidden = false;
+      },
+    };
+  }
+
+  /** Kirim formulir di dialog. Penolakan server ditulis di `pesan`, dan bidangnya difokuskan. */
+  async function kirimForm(form, url, isi, pesan, sibuk) {
+    const tombol = form.querySelector('[type="submit"]');
+    if (tombol.disabled) return null;
+    const label = tombol.textContent;
+    tombol.disabled = true;
+    tombol.textContent = sibuk;
+    pesanPanel(pesan, '');
+    for (const i of form.querySelectorAll('[aria-invalid]')) i.removeAttribute('aria-invalid');
+    const { ok, data } = await kirim(url, isi).catch(() => ({ data: { message: 'Koneksi terputus. Coba lagi.' } }));
+    tombol.disabled = false;
+    tombol.textContent = label;
+    if (ok) return data;
+    // Verifikasi dua langkah bisa saja baru diaktifkan dari perangkat lain.
+    if (data.error === 'perlu_2fa') form.querySelector('[data-bukti="2fa"]').hidden = false;
+    pesanPanel(pesan, data.message || 'Belum berhasil. Coba lagi.', 'galat');
+    const salah = form.querySelector(`[data-bidang="${data.bidang || (data.error === 'perlu_2fa' ? 'kode_2fa' : '')}"]`);
+    salah?.setAttribute('aria-invalid', 'true');
+    salah?.focus();
+    return data.error === 'kode_kedaluwarsa' ? { ulang: true, message: data.message } : null;
+  }
+
+  function isiEmail() {
+    const tanpaEmail = profilCache.email.endsWith('.invalid');
+    $('#kamEmailAkun').textContent = tanpaEmail ? 'Belum ada' : profilCache.email;
+    $('#kamGantiEmail').hidden = tanpaEmail || buktiAkun === 'pemilik';
+    const catatan = $('#kamEmailCatatan');
+    catatan.textContent = tanpaEmail ? 'Penyedia masuk Anda tidak membagikan email. Tulis ke vivastic.id@gmail.com untuk menambahkannya.'
+      : buktiAkun === 'pemilik' ? 'Email pemilik situs diatur di server.' : '';
+    catatan.hidden = !catatan.textContent;
+  }
+  const isiNamaTampil = () => { $('#kamNamaTampil').textContent = profilCache.nama_tampil || profilCache.nama || 'Anggota'; };
+
+  function initEmail() {
+    const dialog = $('#kamDialogEmail');
+    const [awal, akhir] = [$('#kamFormEmail'), $('#kamFormEmailKode')];
+    let baru = '';
+    const langkah = (kedua) => { awal.hidden = kedua; akhir.hidden = !kedua; };
+    const { buka, tutup } = dialogForm(dialog, () => langkah(false));
+
+    $('#kamGantiEmail').addEventListener('click', () => {
+      for (const b of awal.querySelectorAll('[data-bukti]')) b.hidden = b.dataset.bukti !== buktiAkun;
+      $('#kamEmailTeks').textContent = buktiAkun === 'email'
+        ? `Kami mengirim kode ke alamat baru dan ke ${profilCache.email}, supaya hanya Anda yang bisa menggantinya.`
+        : `Sekarang memakai ${profilCache.email}. Kami mengirim kode ke alamat baru untuk memastikan alamat itu milik Anda.`;
+      buka();
+      $('#kamEmailBaru').focus();
+    });
+    awal.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hasil = await kirimForm(awal, '/api/auth/email/mulai', {
+        email: $('#kamEmailBaru').value, sandi: $('#kamEmailSandi').value, kode_2fa: $('#kamEmail2fa').value,
+      }, '#kamPesanEmail', 'Mengirim…');
+      if (!hasil?.email) return;
+      baru = hasil.email;
+      $('#kamEmailKodeTeks').textContent = `Kode enam angka sudah dikirim ke ${baru}${hasil.kode_lama ? ` dan ${hasil.email_lama}` : ''}. Berlaku ${hasil.berlaku_menit} menit. Periksa juga folder spam.`;
+      $('#kamEmailLamaBidang').hidden = !hasil.kode_lama;
+      pesanPanel('#kamPesanEmailKode', '');
+      langkah(true);
+      $('#kamEmailKode').focus();
+    });
+    $('#kamEmailKembali').addEventListener('click', () => { langkah(false); $('#kamEmailBaru').focus(); });
+    akhir.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hasil = await kirimForm(akhir, '/api/auth/email/selesai', { kode: $('#kamEmailKode').value, kode_lama: $('#kamEmailKodeLama').value }, '#kamPesanEmailKode', 'Memeriksa…');
+      if (hasil?.ulang) {
+        langkah(false);
+        for (const i of akhir.querySelectorAll('input')) i.value = '';
+        pesanPanel('#kamPesanEmail', hasil.message, 'galat');
+        $('#kamEmailBaru').focus();
+        return;
+      }
+      if (!hasil) return;
+      profilCache.email = hasil.email;
+      isiEmail();
+      isiIdentitas(profilCache.nama, profilCache.email);
+      kabariMenu();
+      tutup();
+      toast('Email akun diganti.', 'sukses');
+    });
+  }
+
+  let bukaSandi = () => {};
+  function initSandi() {
+    const form = $('#kamFormSandi');
+    const { buka, tutup } = dialogForm($('#kamDialogSandi'), () => lihat(false));
+    function lihat(tampak) {
+      $('#kamSandiLihat').checked = tampak;
+      for (const id of ['#kamSandiLama', '#kamSandiBaru']) $(id).type = tampak ? 'text' : 'password';
+    }
+    bukaSandi = () => {
+      $('#kamSandiAkun').value = profilCache.email;
+      form.querySelector('[data-bukti="2fa"]').hidden = !status2fa?.aktif;
+      buka();
+      $('#kamSandiLama').focus();
+    };
+    $('#kamSandiLihat').addEventListener('change', (e) => lihat(e.target.checked));
+    $('#kamSandiLupa').addEventListener('click', async (e) => { if (await kirimTautanSandi(e.target)) tutup(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const hasil = await kirimForm(form, '/api/auth/sandi/ganti', {
+        sandi_lama: $('#kamSandiLama').value, sandi_baru: $('#kamSandiBaru').value, kode_2fa: $('#kamSandi2fa').value,
+      }, '#kamPesanSandi', 'Menyimpan…');
+      if (!hasil) return;
+      tutup();
+      toast(hasil.perangkat_keluar ? `Sandi diganti. ${hasil.perangkat_keluar} perangkat lain sudah keluar.` : 'Sandi diganti.', 'sukses');
+      muatRingkasanSesi();
+      muatUlangSesi();
+    });
+  }
+
+  /** Tautan untuk membuat atau mengatur ulang sandi, ke email akun ini. */
+  async function kirimTautanSandi(tombol) {
+    tombol.disabled = true;
+    const { ok, data } = await kirim('/api/auth/sandi/tautan', {}).catch(() => ({ data: {} }));
+    tombol.disabled = false;
+    toast(ok ? `Tautannya dikirim ke ${data.email}. Berlaku satu jam.` : data.message || 'Tautannya belum bisa dikirim. Coba lagi.', ok ? 'sukses' : 'galat', 7000);
+    return ok;
+  }
+
+  /** Penyedia yang aktif di server dan belum tersambung ke akun ini. */
+  let penyediaAktif = [];
+  async function muatPenyedia() {
+    const { sso } = await ambil('/api/config');
+    penyediaAktif = ['google', 'microsoft', 'github', 'linkedin'].filter((p) => sso[p]);
+    gambarPenyedia();
+  }
+  function gambarPenyedia() {
+    const punya = new Set(identitasCache.map((i) => i.provider));
+    $('#kamPenyedia').replaceChildren(...penyediaAktif.filter((p) => !punya.has(p)).map((p) => {
+      const li = buat('li', 'kam-item');
+      const ikon = buat('span', 'kam-ikon');
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.innerHTML = LOGO[p];
+      const isi = buat('div', 'kam-item-isi');
+      isi.append(buat('p', 'kam-item-judul', LABEL[p].nama), buat('p', 'kam-item-ket', 'Belum tersambung'));
+      const tombol = buat('button', 'kam-tombol-kecil', 'Sambungkan');
+      tombol.type = 'button';
+      tombol.setAttribute('aria-label', `Sambungkan ${LABEL[p].nama}`);
+      tombol.addEventListener('click', async () => {
+        tombol.disabled = true;
+        const { ok, data } = await kirim('/api/auth/identitas/sambung', { provider: p }).catch(() => ({ data: {} }));
+        if (ok) { location.assign(data.url); return; }
+        tombol.disabled = false;
+        toast(data.message || 'Belum bisa menghubungkan. Coba lagi.', 'galat');
+      });
+      li.append(ikon, isi, tombol);
+      return li;
+    }));
+  }
+
+  /** Hasil dari halaman penyedia ada di alamat. Dibaca sekali, lalu dibuang dari sana. */
+  function kabarSambung() {
+    const cari = new URLSearchParams(location.search);
+    const [jadi, galat] = [cari.get('tersambung'), cari.get('galat')];
+    if (!jadi && !galat) return;
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (LABEL[jadi]) toast(`${LABEL[jadi].nama} tersambung. Anda bisa masuk lewat sana.`, 'sukses', 7000);
+    else if (galat) toast(SAMBUNG_GAGAL[galat] || 'Belum tersambung. Coba lagi.', 'galat', 9000);
+  }
+  const SAMBUNG_GAGAL = {
+    ditolak_pengguna: 'Penyambungan dibatalkan.',
+    identitas_dipakai: 'Akun itu sudah tersambung ke akun VIVASTIC lain.',
+    sudah_tersambung: 'Akun itu sudah tersambung di sini.',
+    sesi_berganti: 'Sesi Anda berganti di tengah jalan. Coba sambungkan lagi.',
+  };
 
   // ── Tambah passkey ─────────────────────────────────────────────────────────
 
@@ -1985,7 +2261,9 @@
     }));
   }
 
+  daftarPemuat('panelBayar', muatRincianPaket, '#kamRincianPaket');
   daftarPemuat('panelBayar', muatPembelian, '#kamPembelian');
+  daftarPemuat('panelMasuk', muatPenyedia);
   daftarPemuat('panelToken', muatToken, '#kamToken');
   daftarPemuat('panelToken', muatPaketToken, '#kamPaketToken');
 
@@ -2063,11 +2341,7 @@
       }));
       isi.push(['aktivitas', await semuaAktivitas()]);
       const berkas = new Blob([JSON.stringify({ diunduh_pada: new Date().toISOString(), ...Object.fromEntries(isi) }, null, 2)], { type: 'application/json' });
-      const tautan = buat('a');
-      tautan.href = URL.createObjectURL(berkas);
-      tautan.download = 'data-akun-vivastic.json';
-      tautan.click();
-      setTimeout(() => URL.revokeObjectURL(tautan.href), 10_000);
+      simpanBerkas(berkas, 'data-akun-vivastic.json');
       toast('Data akun diunduh.', 'sukses');
     } catch {
       toast('Data belum bisa disiapkan. Coba lagi.', 'galat');
@@ -2183,10 +2457,10 @@
     // Isi form dengan data yang sedang tampil — pengguna mengedit dari
     // keadaan sekarang, bukan dari form kosong.
     const inpNama = $('#kamInputNama');
-    const inpEmail = $('#kamInputEmail');
     const inpPerusahaan = $('#kamInputPerusahaan');
     if (inpNama) inpNama.value = profilCache.nama;
-    if (inpEmail) inpEmail.value = profilCache.email;
+    $('#kamInputTampil').value = profilCache.nama_tampil;
+    $('#kamInputTampil').placeholder = profilCache.nama;
     if (inpPerusahaan) inpPerusahaan.value = profilCache.perusahaan;
 
     lihat.hidden = true;
@@ -2248,7 +2522,7 @@
         credentials: 'same-origin',
         // `perusahaan` ikut dikirim — backend sudah menerimanya sejak dulu
         // (users.mjs: perbaruiProfil), lengkap dengan validasinya sendiri.
-        body: JSON.stringify({ nama, perusahaan }),
+        body: JSON.stringify({ nama, perusahaan, nama_tampil: $('#kamInputTampil').value }),
       });
       const hasil = await res.json().catch(() => ({}));
 
@@ -2275,7 +2549,9 @@
       // gagal, padahal berhasil.
       profilCache.nama = hasil.nama ?? nama;
       profilCache.perusahaan = hasil.perusahaan ?? perusahaan;
+      profilCache.nama_tampil = hasil.nama_tampil ?? '';
       isiPerusahaan(profilCache.perusahaan);
+      isiNamaTampil();
 
       // Avatar dibangun dari NAMA — jadi ia harus diperbarui juga. Tanpa ini,
       // pengguna yang mengubah nama melihat inisial lama sampai halaman
@@ -2304,6 +2580,8 @@
 
     initToken();
     initNama();
+    initEmail();
+    initSandi();
     initAktivitas();
     initLamaSesi();
     $('#kamUnduhData').addEventListener('click', unduhData);

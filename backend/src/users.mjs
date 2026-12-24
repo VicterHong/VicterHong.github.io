@@ -37,6 +37,7 @@
 
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import { config } from './config.mjs';
 import { getDb, transaction } from './db.mjs';
 import { bolehMasuk, segarkanStatusAkun } from './akun-status.mjs';
 
@@ -220,7 +221,8 @@ export function siapkanTabelPengguna() {
       -- Kosong = pengguna belum mengunggah foto. Halaman lalu jatuh ke
       -- avatar OAuth, lalu ke inisial otomatis — jadi kosong adalah keadaan
       -- yang sah, bukan data yang hilang.
-      avatar_key    TEXT NOT NULL DEFAULT ''
+      avatar_key    TEXT NOT NULL DEFAULT '',
+      nama_tampil   TEXT NOT NULL DEFAULT ''   -- kosong = memakai nama profil
     );
 
     CREATE INDEX IF NOT EXISTS idx_users_email  ON users(email);
@@ -457,7 +459,18 @@ export function bersihkanTokenReset() {
  *
  * Organisasi opsional (boleh dikosongkan), tapi kalau diisi minimal 3 huruf.
  */
-export function perbaruiProfil(userId, { nama, perusahaan } = {}) {
+const NAMA_RESMI = /vivastic|admin|kael\s*anderson/i;
+
+/** Nama di Komunitas. Undefined berarti tidak diubah, kosong berarti memakai nama profil. */
+function periksaNamaTampil(nilai, email) {
+  const nama = String(nilai).replace(/[\p{C}\s]+/gu, ' ').trim();
+  const panjang = Array.from(nama).length;
+  if (nama && (panjang < 2 || panjang > 40)) return { ok: false, pesan: 'Nama tampilan diisi 2 sampai 40 karakter.' };
+  if (NAMA_RESMI.test(nama) && !config.ownerEmails.includes(email)) return { ok: false, pesan: 'Nama itu dipakai pengelola situs. Pilih nama lain.' };
+  return { ok: true, nama };
+}
+
+export function perbaruiProfil(userId, { nama, perusahaan, namaTampil } = {}) {
   if (!userId) return { ok: false, pesan: 'Pengguna tidak dikenal.' };
 
   const namaBaru = String(nama ?? '').trim();
@@ -473,13 +486,15 @@ export function perbaruiProfil(userId, { nama, perusahaan } = {}) {
     return { ok: false, pesan: 'Nama organisasi minimal 3 huruf.' };
   }
 
-  const info = getDb().prepare(
-    'UPDATE users SET nama = ?, perusahaan = ? WHERE id = ?'
-  ).run(namaBaru.slice(0, 200), perusahaanBaru.slice(0, 200), userId);
+  const akun = penggunaById(userId);
+  if (!akun) return { ok: false, pesan: 'Profil tidak ditemukan.' };
+  const tampil = namaTampil === undefined ? { ok: true, nama: akun.nama_tampil } : periksaNamaTampil(namaTampil, akun.email);
+  if (!tampil.ok) return tampil;
 
-  if (!info.changes) return { ok: false, pesan: 'Profil tidak ditemukan.' };
+  getDb().prepare('UPDATE users SET nama = ?, perusahaan = ?, nama_tampil = ? WHERE id = ?')
+    .run(namaBaru.slice(0, 200), perusahaanBaru.slice(0, 200), tampil.nama, userId);
 
-  return { ok: true, nama: namaBaru, perusahaan: perusahaanBaru };
+  return { ok: true, nama: namaBaru, perusahaan: perusahaanBaru, namaTampil: tampil.nama };
 }
 
 /**

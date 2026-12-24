@@ -986,6 +986,16 @@ function migrate(handle) {
     CREATE INDEX IF NOT EXISTS idx_komunitas_status ON komunitas(status, dibuat_at);
     CREATE INDEX IF NOT EXISTS idx_komunitas_user   ON komunitas(user_id, dibuat_at);
 
+    -- Permintaan ganti email yang menunggu kode (akun-rute.mjs). Satu per akun.
+    CREATE TABLE IF NOT EXISTS ganti_email (
+      user_id        TEXT PRIMARY KEY,
+      email_baru     TEXT NOT NULL,
+      kode_hash      TEXT NOT NULL,
+      kode_lama_hash TEXT,          -- diisi kalau pemilik email lama juga harus setuju
+      salah          INTEGER NOT NULL DEFAULT 0,
+      kedaluwarsa    INTEGER NOT NULL
+    );
+
     -- Studio Plan (studio.mjs). Nomor WhatsApp dan harga ada di pengaturan
     -- karena repo ini publik.
     CREATE TABLE IF NOT EXISTS pengaturan (
@@ -1300,6 +1310,8 @@ function migrate(handle) {
 
   // Berapa jam akun ini tetap masuk. Kosong = bawaan server.
   addColumn('users', 'sesi_jam', 'INTEGER');
+  // Nama di Komunitas. Kosong = memakai nama profil.
+  addColumn('users', 'nama_tampil', "TEXT NOT NULL DEFAULT ''");
 
   // Kapan pemiliknya membuat sandi. Akun dari Google dan sejenisnya menyimpan
   // sandi acak yang tidak diketahui siapa pun, jadi password_hash saja tidak
