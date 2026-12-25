@@ -46,7 +46,7 @@ function halaman({ judul, deskripsi, jalur, jenis, kelas, kepala = '', isi, skri
 <title>${escHtml(judul)} | VIVASTIC</title>
 <meta name="description" content="${escHtml(deskripsi)}">
 <meta name="author" content="${PENULIS}">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="Blog VIVASTIC" href="/blog/feed.xml">
 
@@ -68,8 +68,9 @@ function halaman({ judul, deskripsi, jalur, jenis, kelas, kepala = '', isi, skri
 <meta name="twitter:description" content="${escHtml(deskripsi)}">
 <meta name="twitter:image" content="${GAMBAR_BERBAGI}">
 ${kepala}
-<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="/assets/css/main.css">
 <link rel="stylesheet" href="/assets/css/logo.css">
 <link rel="stylesheet" href="/assets/css/skip-link.css">
@@ -113,7 +114,7 @@ const keterangan = (a) => `<p class="blog-ket">
       </p>`;
 
 const sampul = (a, { alt = '', muat = 'loading="lazy"', kelas = '' } = {}) => `<div class="blog-sampul${kelas}">
-        <img src="${a.sampul}" alt="${escHtml(alt)}" width="2000" height="1250" ${muat} decoding="async">
+        <img src="${a.sampul}" alt="${escHtml(alt)}" width="2400" height="1500" ${muat} decoding="async">
       </div>`;
 
 const barisArtikel = (a, tingkat = 'h2') => `<li class="blog-item" data-topik="${jadiSlug(a.topik)}">

@@ -7,7 +7,7 @@
 <title>Selisih stok selalu punya cerita | VIVASTIC</title>
 <meta name="description" content="Di sistem gudang, angka sisa stok hanya kesimpulan. Yang perlu disimpan adalah semua kejadian yang membentuknya.">
 <meta name="author" content="Kael Anderson">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="canonical" href="https://portfolio-victer.pages.dev/blog/stok-yang-bisa-ditelusuri">
 <link rel="alternate" type="application/rss+xml" title="Blog VIVASTIC" href="/blog/feed.xml">
 
@@ -53,8 +53,9 @@
   }
 }
 </script>
-<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="/assets/css/main.css">
 <link rel="stylesheet" href="/assets/css/logo.css">
 <link rel="stylesheet" href="/assets/css/skip-link.css">
@@ -96,6 +97,10 @@
         </div>
       </details>
     </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
     <!-- Grup akun — TERPISAH dari nav. -->
       <div class="nav-akun" id="navAkun">
         <a class="nav-signin" href="/sign-in">Masuk</a>
@@ -125,7 +130,7 @@
         <button type="button" id="salinTautan" hidden>Salin tautan</button>
       </div>
       <div class="blog-sampul foto-tumbuh">
-        <img src="/assets/img/panggung/spareparts.webp" alt="Tiga rak suku cadang bersusun dengan beberapa kotak menyala biru, gambar proyek Spareparts Inventory" width="2000" height="1250" fetchpriority="high" decoding="async">
+        <img src="/assets/img/panggung/spareparts.webp" alt="Tiga rak suku cadang bersusun dengan beberapa kotak menyala biru, gambar proyek Spareparts Inventory" width="2400" height="1500" fetchpriority="high" decoding="async">
       </div>
     </header>
 
@@ -181,7 +186,7 @@
     <ul class="blog-daftar">
     <li class="blog-item" data-topik="proyek">
       <div class="blog-sampul">
-        <img src="/assets/img/panggung/mina.webp" alt="" width="2000" height="1250" loading="lazy" decoding="async">
+        <img src="/assets/img/panggung/mina.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
       </div>
       <div>
         <h3><a href="/blog/laptop-lama-mina">Laptop lama yang menyalakan komputer rumah</a></h3>
@@ -195,7 +200,7 @@
     </li>
     <li class="blog-item" data-topik="untuk-klien">
       <div class="blog-sampul">
-        <img src="/assets/img/panggung/situs.webp" alt="" width="2000" height="1250" loading="lazy" decoding="async">
+        <img src="/assets/img/panggung/situs.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
       </div>
       <div>
         <h3><a href="/blog/brief-website">Menyusun brief website yang bisa dihitung</a></h3>
@@ -209,7 +214,7 @@
     </li>
     <li class="blog-item" data-topik="rekayasa">
       <div class="blog-sampul">
-        <img src="/assets/img/pressing.webp" alt="" width="2000" height="1250" loading="lazy" decoding="async">
+        <img src="/assets/img/pressing.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
       </div>
       <div>
         <h3><a href="/blog/satu-pembayaran">Satu pembelian, satu tagihan</a></h3>
