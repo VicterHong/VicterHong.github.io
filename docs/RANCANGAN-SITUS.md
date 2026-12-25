@@ -43,6 +43,27 @@ sumber isinya, dan aturan yang diuji otomatis.
 
 Di bawah 760 piksel semua kolom menjadi satu. Daftar isi artikel terlipat.
 
+## Warna, tema dan huruf
+
+Semua warna halaman berasal dari satu daftar di awal `assets/css/atelier.css`,
+sekali untuk tema terang dan sekali untuk gelap. Halaman hanya memakai namanya,
+jadi mengganti tema cukup di sana. Latarnya abu mineral, bukan krem.
+
+`assets/js/tema.js` memilih tema sebelum halaman digambar. Pengunjung baru
+mengikuti setelan perangkatnya, lalu pilihannya disimpan di perangkat itu.
+Kaki halaman, sampul proyek dan foto berwarna sama di kedua tema.
+
+Judul memakai Bricolage Grotesque, teks isi memakai Instrument Sans. Untuk
+mencoba huruf judul lain, ganti `--display` dan `@font-face` di berkas yang sama.
+
+## Judul pembuka beranda
+
+"Biar sistem yang" tetap, kata kerjanya berganti. Daftarnya ada di `kerja` pada
+`assets/js/editions.js`, satu proyek satu atau dua kata kerja, sehingga layar
+komputer selalu menampilkan proyek yang sedang disebut. Isi hanya dengan hal
+yang memang dikerjakan proyeknya. Geraknya berhenti saat judul tidak terlihat,
+saat dijeda, dan saat perangkat meminta gerak dikurangi.
+
 ## Pembuka proyek di beranda
 
 ```

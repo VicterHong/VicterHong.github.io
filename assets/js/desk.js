@@ -2,6 +2,7 @@ import { canAnimate, destination, editions as slides, reduced as motion, showEdi
 import { createPhosphor } from './phosphor.js';
 import { pasangDisket } from './disket.js';
 import { pasangLayar } from './layar.js';
+import { pasangKataPembuka } from './kata-pembuka.js';
 import { pantauRilis } from './rilis.js';
 
 const gallery = document.querySelector('.computer');
@@ -95,6 +96,10 @@ const disks = pasangDisket(gallery, slides, i => {
 pantauRilis(list => { soon = list; describe(); });
 watchEdition(renderEdition);
 motion.addEventListener('change', () => renderEdition(index));
+pasangKataPembuka(gallery.closest('.desk').querySelector('.desk-judul'), gallery.querySelector('.computer-jeda'), next => {
+  note.removeAttribute('aria-live');
+  showEdition(next);
+});
 gallery.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();

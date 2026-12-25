@@ -12,7 +12,7 @@ const beranda = baca('home.html');
 
 test('layar pertama menyebut hasil untuk klien, lalu siapa pembuatnya', () => {
   const pembuka = beranda.match(/<section class="desk"[\s\S]*?<\/section>/)[0];
-  const judul = pembuka.match(/<h1[^>]*>([^<]+)<\/h1>/)[1];
+  const judul = pembuka.match(/<h1[^>]*>([\s\S]+?)<\/h1>/)[1].replace(/<[^>]*>/g, '');
   assert.doesNotMatch(judul, /Kael|Anderson/);
   assert.ok(judul.length <= 75, judul);
   assert.match(pembuka, /<a href="#s6ahns">Kael Anderson<\/a>/);
