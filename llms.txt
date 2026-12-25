@@ -24,10 +24,10 @@ Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1Ã
 
 - **Otomasi alur kerja**: Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.
 - **Bot dan integrasi**: Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.
-- **Sistem self-hosted**: Jalankan aplikasi di perangkat atau server Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.
-- **Audit aplikasi**: Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.
 - **Web 3D dan animasi**: Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.
+- **Sistem di perangkat Anda**: Jalankan aplikasi di komputer atau server Anda sendiri, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.
 - **API dan layanan data**: Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.
+- **Audit aplikasi**: Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.
 
 ## Halaman penting
 

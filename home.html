@@ -21,11 +21,11 @@
 <meta property="og:description" content="VIVASTIC membangun sistem inventaris, bot, integrasi API, dan website 3D untuk pemilik usaha dan tim operasional. Lihat studi kasus dan minta penawaran.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/home">
-<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/kael-studio.jpg">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/beranda-berbagi.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kael Anderson, pendiri VIVASTIC, dan komputer retro dengan ilustrasi kucing di layar.">
-<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/kael-studio.jpg">
+<meta property="og:image:alt" content="Stok gudang bisa dicek tim Anda lewat satu pesan Telegram. Komputer retro VIVASTIC menjawab perintah cek stok.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/beranda-berbagi.jpg">
 <meta property="og:locale" content="id_ID">
 
 <!-- Twitter Card -->
@@ -80,7 +80,7 @@
       "itemListElement": [
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Otomasi alur kerja" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Bot dan integrasi" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sistem self-hosted" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sistem di perangkat Anda" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Audit aplikasi" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web 3D dan animasi" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "API dan layanan data" } }
@@ -134,10 +134,10 @@
       <span class="brand-text">VIVASTIC</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-      <a href="#s6ahns">Tentang</a>
       <a href="#utqvwf">Proyek</a>
       <a href="#cckxsk">Layanan</a>
       <a href="#5nfyzw">Proses</a>
+      <a href="#s6ahns">Tentang</a>
       <a href="#89fk39">Kontak</a>
       <details class="nav-more">
         <summary>Lainnya</summary>
@@ -171,16 +171,13 @@
   <section class="desk" id="studio" tabindex="-1" aria-labelledby="hero-title">
     <div class="desk-layout">
       <div class="desk-copy">
-        <p class="desk-role">Founder Vivastic</p>
-        <h1 class="desk-name" id="hero-title" aria-label="Kael Anderson">
-          <span>Kael</span>
-          <span>Anderson</span>
-        </h1>
-        <p class="desk-intro">Saya membuat website 3D dan otomasi bisnis, dari bot Telegram sampai sistem inventaris.</p>
+        <h1 class="desk-judul" id="hero-title">Stok gudang bisa dicek tim Anda lewat satu pesan Telegram</h1>
+        <p class="desk-intro">Saya membuat sistem stok yang mencatat alasan setiap barang keluar masuk, bot untuk pekerjaan harian, dan situs yang menampilkan produk Anda dalam 3D.</p>
         <div class="desk-actions">
+          <a class="desk-contact" href="#89fk39" data-brief="kerja-sama">Ceritakan kebutuhan Anda</a>
           <a class="desk-work" href="#utqvwf">Lihat proyek</a>
-          <a class="desk-contact" href="#89fk39" data-brief="kerja-sama">Hubungi saya</a>
         </div>
+        <p class="desk-pembuat">Saya <a href="#s6ahns">Kael Anderson</a>, pendiri VIVASTIC. Anda bisa bertanya tanpa membuat akun.</p>
       </div>
       <template id="mail-art">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -190,8 +187,8 @@
           <path class="flap" d="M2 6l10 7 10-7" fill="none" stroke="var(--paper)" stroke-width="1.6"/>
         </svg>
       </template>
-      <figure class="computer" aria-label="Pilih proyek lewat komputer Kael" data-project="mina">
-        <a class="computer-art" href="#case-mina" aria-label="Buka studi kasus MINA" draggable="false">
+      <figure class="computer" aria-label="Jalankan contoh proyek lewat disket" data-project="spareparts">
+        <a class="computer-art" href="#case-spareparts" aria-label="Buka studi kasus Spareparts Inventory" draggable="false">
           <img src="/assets/img/workstation.webp" width="1600" height="1440" fetchpriority="high"
                alt="Komputer VIVASTIC KA-01 bergaya retro dengan layar jingga, keyboard, dan mouse." draggable="false">
           <canvas hidden aria-hidden="true"></canvas>
@@ -217,14 +214,14 @@
                 <path d="M60 70h18v44H60v-7H49V77h11zm62 0h18v7h11v30h-11v7h-18z"/>
               </g>
             </svg>
-            <span class="crt-title">MINA</span>
           </span>
+          <span class="mesin-lampu" aria-hidden="true"></span>
+          <span class="mesin-celah" aria-hidden="true"></span>
         </a>
         <figcaption class="computer-bar">
-          <div class="computer-keys" role="group" aria-label="Pilih tampilan komputer" hidden></div>
-          <span class="computer-caption" aria-live="polite" aria-atomic="true">
-            <a href="#case-mina" aria-label="Buka studi kasus MINA">Buka</a>
-          </span>
+          <div class="computer-keys" role="group" aria-label="Pilih disket" aria-describedby="computerNote" hidden></div>
+          <p class="computer-note"><span id="computerNote"></span>
+            <a href="#case-spareparts" aria-label="Buka studi kasus Spareparts Inventory">Buka studi kasus</a></p>
         </figcaption>
       </figure>
     </div>
@@ -232,7 +229,7 @@
 
   <!-- Dunia di balik layar komputer. Hanya tampil saat alamatnya #cahaya, sama seperti demo AURA.
        Tanpa skrip atau WebGL, isinya terbaca sebagai daftar biasa. -->
-  <section class="cahaya" id="cahaya" tabindex="-1" aria-label="Di balik layar komputer Kael">
+  <section class="cahaya" id="cahaya" tabindex="-1" aria-label="Di balik layar komputer">
     <div class="cahaya-layar">
       <canvas aria-hidden="true" data-kucing="/assets/cahaya/kucing.dat" data-bulu="/assets/img/kucing-bulu.webp" data-aura="/assets/cahaya/aura.dat"></canvas>
       <div class="cahaya-pita" aria-hidden="true">
@@ -318,89 +315,15 @@
     </div>
   </section>
 
-  <section class="section profile-story" id="s6ahns" aria-labelledby="about-title">
-    <div class="story-copy" data-cine-clip>
-      <div>
-        <p class="chapter">Tentang</p>
-        <h2 class="display-title" id="about-title">Di balik Vivastic</h2>
-      </div>
-      <div id="aboutBody"></div>
-    </div>
-    <figure class="showcase" id="showcase" aria-label="Sampul proyek Vivastic">
-      <div class="orbit">
-        <div class="orbit-mark" aria-hidden="true">
-          <img src="assets/img/monogram.webp" width="960" height="960" loading="lazy" decoding="async" alt="">
-          <canvas width="640" height="640"></canvas>
-        </div>
-        <ul class="orbit-ring">
-          <li style="--slot:0"><a href="#case-mina" aria-label="Studi kasus MINA"><img src="assets/img/sleeve-mina.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
-          <li style="--slot:1"><a href="#case-spareparts" aria-label="Studi kasus Spareparts Inventory"><img src="assets/img/sleeve-spareparts.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
-          <li style="--slot:2"><a href="#case-whatsapp-bot" aria-label="Studi kasus WhatsApp Family Assistant"><img src="assets/img/sleeve-whatsapp-bot.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
-          <li style="--slot:3"><a href="#aura" aria-label="Buka demo AURA X1"><img src="assets/img/sleeve-aura.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
-        </ul>
-      </div>
-      <img class="tide" src="assets/img/tide.webp" width="2600" height="884" loading="lazy" decoding="async" alt="">
-    </figure>
-    <div class="tool-strip" id="aboutSkills" role="group" aria-label="Teknologi pilihan"></div>
-  </section>
-
   <section class="section portfolio-work" id="utqvwf" aria-labelledby="work-title">
     <div class="chapter-heading" data-cine-clip>
       <div>
         <p class="chapter">Portofolio</p>
-        <h2 class="display-title" id="work-title">Proyek pilihan</h2>
+        <h2 class="display-title" id="work-title">Empat proyek buatan saya</h2>
       </div>
-      <p>Pilih sampul untuk membaca studi kasus atau mencoba demo AURA. Keduanya bisa dibuka tanpa akun.</p>
-    </div>
-    <div class="record-wall" hidden>
-      <div class="shelf">
-        <a class="pressing">
-          <span class="disc" aria-hidden="true"><i></i></span>
-          <span class="sleeves"></span>
-        </a>
-      </div>
-      <div class="tracklist">
-        <div role="group" aria-label="Pilih sampul proyek"></div>
-        <a class="play-record" aria-live="polite"></a>
-      </div>
+      <p>Keempatnya milik saya sendiri, dari sistem stok sampai headphone konsep yang bisa Anda bongkar dan ganti warnanya di browser.</p>
     </div>
     <div id="featuredProjects">
-      <article class="case-panel project-entry" id="case-mina">
-        <figure class="device" aria-hidden="true">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina1.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina2.webp" alt="">
-        </figure>
-        <div class="project-copy" data-cine-clip>
-          <p class="chapter">Kendali jarak jauh</p>
-          <h3>MINA</h3>
-          <p class="project-intro">Komputer rumah tetap bisa Anda pakai saat sedang bepergian.</p>
-          <ul class="project-gains">
-            <li>Nyalakan komputer, buka aplikasi, dan periksa statusnya dari Telegram atau Discord.</li>
-            <li>Hanya pengirim yang Anda izinkan yang bisa memberi perintah.</li>
-            <li>Cukup dipasang di laptop lama yang masih terhubung ke jaringan.</li>
-          </ul>
-          <div class="project-links">
-            <a class="service-quote" href="#89fk39" data-brief="Sistem self-hosted" data-rilis="mina">Bahas kendali perangkat</a>
-            <p class="project-soon" data-segera="mina" hidden>Segera hadir</p>
-            <button class="text-link" type="button" data-simpan="mina" aria-label="Simpan MINA">Simpan</button>
-          </div>
-          <details>
-            <summary>Baca studi kasus</summary>
-            <div class="case-story">
-            <p><strong>Masalah.</strong> Saya ingin menyalakan komputer rumah saat bepergian. Laptop lama yang masih terhubung ke jaringan bisa meneruskan perintah dari ponsel.</p>
-            <p><strong>Peran.</strong> Saya menulis layanan yang memeriksa siapa pengirimnya dan meneruskan perintah ke perangkat tujuan.</p>
-            <p><strong>Keluaran.</strong> Dari Telegram, Discord, atau HTTP, saya bisa memeriksa status, menyalakan komputer dan membuka aplikasi.</p>
-            <p><strong>Batas.</strong> Untuk menyalakan komputer dari jauh, perangkat dan jaringan harus mendukung Wake-on-LAN.</p>
-            <div class="case-plan">
-              <h4>Cara menilai hasilnya</h4>
-              <p>Kirim perintah yang sama dari akun pemilik dan akun tanpa izin. Hanya perintah pemilik yang boleh berjalan.</p>
-              <p>Putuskan koneksi perangkat. Periksa apakah pengguna bisa membedakan perintah yang gagal dari yang sudah dijalankan.</p>
-            </div>
-            </div>
-          </details>
-        </div>
-      </article>
       <article class="case-panel project-entry" id="case-spareparts">
         <figure class="device" aria-hidden="true">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts0.webp" alt="">
@@ -432,6 +355,62 @@
               <h4>Cara menilai hasilnya</h4>
               <p>Terima satu jenis suku cadang, keluarkan sebagian, lalu telusuri kedua transaksi di riwayat.</p>
               <p>Cocokkan sisanya dengan stok fisik. Catat waktu yang diperlukan petugas untuk menemukan asal selisih.</p>
+            </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="project-entry aura-entry">
+        <a href="#aura" class="aura-art" aria-label="Buka demo AURA X1" tabindex="-1">
+          <img src="/assets/img/aura-x1.webp" width="1080" height="1080" loading="lazy" decoding="async" alt="Headphone AURA X1">
+        </a>
+        <div class="project-copy" data-cine-clip>
+          <p class="chapter">Website produk 3D</p>
+          <h3>AURA <span>X1</span></h3>
+          <p class="project-intro">Biarkan calon pembeli melihat isi produk sebelum bertanya.</p>
+          <ul class="project-gains">
+            <li>Gulir untuk membuka cangkang dan melihat komponennya.</li>
+            <li>Ganti warna rangka langsung di model 3D.</li>
+            <li>Headphone ini konsep. Demonya bisa disesuaikan untuk produk Anda.</li>
+          </ul>
+          <div class="project-links">
+            <a class="service-quote" href="#89fk39" data-brief="Web 3D dan animasi">Bahas website produk</a>
+              <button class="text-link" type="button" data-simpan="aura" aria-label="Simpan AURA X1">Simpan</button>
+            <a class="text-link" href="#aura">Buka demo</a>
+          </div>
+        </div>
+      </article>
+      <article class="case-panel project-entry" id="case-mina">
+        <figure class="device" aria-hidden="true">
+          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt="">
+          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina1.webp" alt="">
+          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina2.webp" alt="">
+        </figure>
+        <div class="project-copy" data-cine-clip>
+          <p class="chapter">Kendali jarak jauh</p>
+          <h3>MINA</h3>
+          <p class="project-intro">Komputer rumah tetap bisa Anda pakai saat sedang bepergian.</p>
+          <ul class="project-gains">
+            <li>Nyalakan komputer, buka aplikasi, dan periksa statusnya dari Telegram atau Discord.</li>
+            <li>Hanya pengirim yang Anda izinkan yang bisa memberi perintah.</li>
+            <li>Cukup dipasang di laptop lama yang masih terhubung ke jaringan.</li>
+          </ul>
+          <div class="project-links">
+            <a class="service-quote" href="#89fk39" data-brief="Sistem di perangkat Anda" data-rilis="mina">Bahas kendali perangkat</a>
+            <p class="project-soon" data-segera="mina" hidden>Segera hadir</p>
+            <button class="text-link" type="button" data-simpan="mina" aria-label="Simpan MINA">Simpan</button>
+          </div>
+          <details>
+            <summary>Baca studi kasus</summary>
+            <div class="case-story">
+            <p><strong>Masalah.</strong> Saya ingin menyalakan komputer rumah saat bepergian. Laptop lama yang masih terhubung ke jaringan bisa meneruskan perintah dari ponsel.</p>
+            <p><strong>Peran.</strong> Saya menulis layanan yang memeriksa siapa pengirimnya dan meneruskan perintah ke perangkat tujuan.</p>
+            <p><strong>Keluaran.</strong> Dari Telegram, Discord, atau HTTP, saya bisa memeriksa status, menyalakan komputer dan membuka aplikasi.</p>
+            <p><strong>Batas.</strong> Untuk menyalakan komputer dari jauh, perangkat dan jaringan harus mendukung Wake-on-LAN.</p>
+            <div class="case-plan">
+              <h4>Cara menilai hasilnya</h4>
+              <p>Kirim perintah yang sama dari akun pemilik dan akun tanpa izin. Hanya perintah pemilik yang boleh berjalan.</p>
+              <p>Putuskan koneksi perangkat. Periksa apakah pengguna bisa membedakan perintah yang gagal dari yang sudah dijalankan.</p>
             </div>
             </div>
           </details>
@@ -474,42 +453,6 @@
         </div>
       </article>
     </div>
-    <article class="project-entry aura-entry">
-      <a href="#aura" class="aura-art" aria-label="Buka demo AURA X1" tabindex="-1">
-        <img src="/assets/img/aura-x1.webp" width="1080" height="1080" loading="lazy" decoding="async" alt="Headphone AURA X1">
-      </a>
-      <div class="project-copy" data-cine-clip>
-        <p class="chapter">Website produk 3D</p>
-        <h3>AURA <span>X1</span></h3>
-        <p class="project-intro">Biarkan calon pembeli melihat isi produk sebelum bertanya.</p>
-        <ul class="project-gains">
-          <li>Gulir untuk membuka cangkang dan melihat komponennya.</li>
-          <li>Ganti warna rangka langsung di model 3D.</li>
-          <li>Headphone ini konsep. Demonya bisa disesuaikan untuk produk Anda.</li>
-        </ul>
-        <div class="project-links">
-          <a class="service-quote" href="#89fk39" data-brief="Web 3D dan animasi">Bahas website produk</a>
-            <button class="text-link" type="button" data-simpan="aura" aria-label="Simpan AURA X1">Simpan</button>
-          <a class="text-link" href="#aura">Buka demo</a>
-        </div>
-      </div>
-    </article>
-    <div class="project-access" id="akses-proyek">
-      <div class="access-intro" data-cine-clip>
-        <div>
-          <p class="chapter">Akses proyek</p>
-          <h3 class="display-title">Kapan perlu token?</h3>
-        </div>
-        <div>
-          <p>Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, buka laporan tiap proyek di <a href="/klien">Proyek Saya</a> untuk membaca hasil uji, mengikuti alur sistemnya dan mencoba demo inventaris.</p>
-          <p>Pelanggan membuat token untuk bagian privat di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Izin membaca dan memakai ulang kode mengikuti paket Anda.</p>
-          <div class="access-links">
-            <a class="text-link" href="/docs#menggunakan-token">Gunakan token</a>
-            <a class="text-link" href="/pricing">Bandingkan paket</a>
-          </div>
-        </div>
-      </div>
-    </div>
     <div id="spotlightHost" data-style="assets/css/spotlight.css"></div>
   </section>
 
@@ -551,7 +494,34 @@
       <details><summary>Bagaimana revisi dan permintaan fitur tambahan?</summary><p>Jumlah tahap revisi dan batas pekerjaan disepakati di awal. Permintaan di luar lingkup perlu persetujuan biaya serta jadwal sebelum dikerjakan.</p></details>
       <details><summary>Apakah saya mendapat kode dan hak pakai ulang?</summary><p>Hak akses, kepemilikan, lisensi, dan hak pakai ulang dijelaskan tertulis. Melihat kode melalui paket langganan tidak otomatis memindahkan kepemilikan atau hak pakai ulang.</p></details>
       <details><summary>Berapa lama pengerjaannya?</summary><p>Estimasi diberikan setelah kebutuhan dan integrasi diperiksa. Sertakan tenggat Anda dalam brief agar kelayakannya bisa dibahas, bukan dijanjikan tanpa peninjauan.</p></details>
+      <details id="akses-proyek"><summary>Kapan perlu token?</summary><p>Hanya untuk bagian privat proyek, misalnya PDF arsitektur dan kodenya. Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, laporan tiap proyek ada di <a href="/klien">Proyek Saya</a>.</p><p>Pelanggan membuat token di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Baca <a href="/docs#menggunakan-token">cara memakai token</a> atau <a href="/pricing">bandingkan paketnya</a>.</p></details>
     </div>
+  </section>
+
+  <section class="section profile-story" id="s6ahns" aria-labelledby="about-title">
+    <div class="story-copy" data-cine-clip>
+      <div>
+        <p class="chapter">Tentang</p>
+        <h2 class="display-title" id="about-title">Anda bicara langsung dengan pembuatnya</h2>
+      </div>
+      <div id="aboutBody"></div>
+    </div>
+    <figure class="showcase" id="showcase" aria-label="Sampul proyek Vivastic">
+      <div class="orbit">
+        <div class="orbit-mark" aria-hidden="true">
+          <img src="assets/img/monogram.webp" width="960" height="960" loading="lazy" decoding="async" alt="">
+          <canvas width="640" height="640"></canvas>
+        </div>
+        <ul class="orbit-ring">
+          <li style="--slot:0"><a href="#case-mina" aria-label="Studi kasus MINA"><img src="assets/img/sleeve-mina.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
+          <li style="--slot:1"><a href="#case-spareparts" aria-label="Studi kasus Spareparts Inventory"><img src="assets/img/sleeve-spareparts.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
+          <li style="--slot:2"><a href="#case-whatsapp-bot" aria-label="Studi kasus WhatsApp Family Assistant"><img src="assets/img/sleeve-whatsapp-bot.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
+          <li style="--slot:3"><a href="#aura" aria-label="Buka demo AURA X1"><img src="assets/img/sleeve-aura.webp" width="800" height="800" loading="lazy" decoding="async" draggable="false" alt=""></a></li>
+        </ul>
+      </div>
+      <img class="tide" src="assets/img/tide.webp" width="2600" height="884" loading="lazy" decoding="async" alt="">
+    </figure>
+    <div class="tool-strip" id="aboutSkills" role="group" aria-label="Teknologi pilihan"></div>
   </section>
 
   <section class="section principles" id="prinsip-kerja" aria-labelledby="visi-title">
@@ -592,9 +562,8 @@
       </div>
     </div>
     <details class="brief-panel">
-      <summary>Siapkan brief proyek atau permintaan akses</summary>
+      <summary>Ceritakan kebutuhan Anda</summary>
       <form id="briefForm" tabindex="-1" action="mailto:vivastic.id@gmail.com" method="get">
-        <p id="briefPrivacy">Draf ini tetap di perangkat Anda. Pesan belum terkirim sampai Anda mengirimnya lewat aplikasi email.</p>
         <div class="brief-fields">
           <label for="briefNama">Nama atau tim <span class="contact-hint">(opsional)</span></label>
           <input id="briefNama" name="nama" autocomplete="name" maxlength="120">
@@ -610,6 +579,7 @@
           <textarea id="briefKebutuhan" name="kebutuhan" rows="4" maxlength="2000" placeholder="Contoh: Dua gudang kami masih mencatat stok di file terpisah. Kami ingin satu laporan harian sebelum cabang baru dibuka." required aria-describedby="briefPrivacy"></textarea>
         </div>
         <p class="brief-legal">Jangan sertakan sandi, token, atau data pelanggan. Baca <a href="/syarat#jasa">ketentuan jasa</a> dan <a href="/privasi#brief">cara brief diproses</a>.</p>
+        <p id="briefPrivacy">Draf ini tetap di perangkat Anda. Pesan belum terkirim sampai Anda mengirimnya lewat aplikasi email.</p>
         <button class="btn btn-ghost" type="submit">Siapkan email</button>
         <p id="briefStatus" role="status" aria-live="polite"></p>
         <a id="briefDraft" class="btn btn-primary" href="mailto:vivastic.id@gmail.com" hidden>Buka aplikasi email</a>

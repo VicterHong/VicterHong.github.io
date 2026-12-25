@@ -4,6 +4,8 @@
     "judul": "Arsitektur dan kode dalam PDF terkunci",
     "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
     "catatan": [
+      {"jenis": "baru", "topik": "Proyek", "teks": "Beranda sekarang dibuka dengan yang bisa saya kerjakan untuk Anda. Pilih disket di bawah komputernya untuk menjalankan contoh perintah tiap proyek.", "aksi": "Coba disketnya", "href": "/home#studio"},
+      {"jenis": "perbaikan", "topik": "Proyek", "teks": "Proyek langsung tampil setelah pembuka beranda, dimulai dari sistem stok. Cara kerja dan cerita tentang pembuatnya menyusul di bawahnya."},
       {"jenis":"baru","topik":"Proyek","teks":"Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.","aksi":"Mengunduh PDF","href":"/docs#pdf-terkunci"},
       {"jenis":"keamanan","topik":"Proyek","teks":"Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman."},
       {"jenis":"baru","topik":"Pembayaran","teks":"Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh.","aksi":"Syarat pengembalian","href":"/syarat#pengembalian"},

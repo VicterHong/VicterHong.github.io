@@ -8,6 +8,7 @@ Perubahan yang sudah dapat digunakan. Untuk detail teknis, lihat riwayat Git.
 
 Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.
 
+- **Baru, Proyek.** Beranda sekarang dibuka dengan yang bisa saya kerjakan untuk Anda. Pilih disket di bawah komputernya untuk menjalankan contoh perintah tiap proyek. [Coba disketnya](https://portfolio-victer.pages.dev/home#studio)
 - **Baru, Proyek.** Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya. [Mengunduh PDF](https://portfolio-victer.pages.dev/docs#pdf-terkunci)
 - **Baru, Pembayaran.** Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh. [Syarat pengembalian](https://portfolio-victer.pages.dev/syarat#pengembalian)
 - **Baru, Akun.** Pengaturan akun menyebut perangkat, lokasi dan cara masuk yang sedang dipakai, bukan hanya jumlahnya, lalu menyarankan satu langkah pengamanan. [Pengaturan akun](https://portfolio-victer.pages.dev/keamanan)
@@ -18,6 +19,7 @@ Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengi
 - **Baru, Akun.** Ganti email akun sendiri. Kodenya dikirim ke alamat baru, dan paket, token serta riwayat pembelian ikut pindah. [Mengganti email](https://portfolio-victer.pages.dev/docs#profil)
 - **Baru, Akun.** Ganti sandi langsung di pengaturan akun, dan sambungkan Google, Microsoft, GitHub atau LinkedIn sebagai cara masuk tambahan. [Keamanan akun](https://portfolio-victer.pages.dev/keamanan#panelMasuk)
 - **Baru, Akun.** Nama di Komunitas bisa dibedakan dari nama profil.
+- **Perbaikan, Proyek.** Proyek langsung tampil setelah pembuka beranda, dimulai dari sistem stok. Cara kerja dan cerita tentang pembuatnya menyusul di bawahnya.
 - **Perbaikan, Proyek.** Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci.
 - **Perbaikan, Akun.** Akun yang dibuat lewat Google dan layanan lain tidak lagi tercatat punya sandi. Sandi cadangannya bisa dibuat dari tab Keamanan. [Mengatur sandi](https://portfolio-victer.pages.dev/docs#lupa-sandi)
 - **Perbaikan, Akun.** Masuk ulang di browser yang sama tidak lagi dihitung sebagai perangkat baru.

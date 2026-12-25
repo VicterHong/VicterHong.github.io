@@ -579,7 +579,7 @@ for (const file of [
   'docs/rilis.json', 'scripts/generate-changelog.mjs', 'scripts/generate-discovery.mjs',
   'scripts/build-studio.mjs', 'assets/img/aura-x1.webp', 'assets/img/contact-sheet.webp', 'package-lock.json',
   ...['mina', 'spareparts', 'whatsapp-bot', 'aura'].map(slug => 'assets/img/sleeve-' + slug + '.webp'),
-  'assets/img/workstation.webp', 'assets/img/workstation-depth.png', 'assets/img/kael-studio.jpg',
+  'assets/img/workstation.webp', 'assets/img/workstation-depth.png', 'assets/img/beranda-berbagi.jpg',
 ]) {
   manifest.berkas[file] = statSync(join(ROOT, file)).mtimeMs;
 }

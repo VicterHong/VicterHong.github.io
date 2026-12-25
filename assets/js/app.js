@@ -41,7 +41,7 @@ function renderServices() {
   for (const service of services) {
     options.append(new Option(service.title, service.title));
     host.append(el('article', { class: 'service-row', 'data-cine-clip': '' },
-      el('canvas', { class: 'service-plate', width: 320, height: 320, 'aria-hidden': 'true' }),
+      el('canvas', { class: 'service-plate', width: 320, height: 320, 'data-gambar': service.gambar, 'aria-hidden': 'true' }),
       el('h3', { text: service.title }),
       el('p', { text: service.body }),
       el('a', {

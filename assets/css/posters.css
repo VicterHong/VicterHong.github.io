@@ -99,10 +99,8 @@
 .portfolio .device { width: 128%; max-width: none; margin-inline-start: -2%; pointer-events: none; }
 .portfolio .project-entry:nth-child(even) .device { margin-inline-start: -26%; }
 .portfolio .device img { filter: drop-shadow(0 34px 26px color-mix(in srgb, var(--panel-ink) 34%, transparent)); }
-.portfolio .aura-entry .aura-art { order: 0; width: 122%; margin-inline-start: -4%; }
+.portfolio .aura-entry .aura-art { order: 0; width: 122%; margin-inline-start: -20%; }
 
-.portfolio .project-access { margin-top: clamp(56px, 7vw, 120px); }
-.portfolio .aura-entry + .project-access { border-top: 0; }
 .side-stack { color: var(--text-faint); }
 
 @media (prefers-reduced-motion: no-preference) {

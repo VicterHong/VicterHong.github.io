@@ -31,7 +31,7 @@ test('dunia cahaya bisa dibaca tanpa skrip dan selalu punya jalan keluar', () =>
   assert.match(css, /\.cahaya:not\(:target\)/);
   assert.doesNotMatch(css.slice(0, css.indexOf('.is-live {')), /visibility: hidden|opacity: 0[;\s]/);
   // Tautan komputer di HTML tetap ke studi kasus. Skrip yang mengubahnya bila gerak diizinkan.
-  assert.match(home, /class="computer-art" href="#case-mina"/);
+  assert.match(home, /class="computer-art" href="#case-spareparts"/);
 });
 
 test('berkas model utuh dan titiknya menempel di badan kucing', () => {

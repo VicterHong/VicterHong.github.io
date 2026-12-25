@@ -154,31 +154,26 @@
   justify-content: space-between;
   margin-top: 12px;
 }
-.project-access { border-top: 1px solid var(--line); scroll-margin-top: 80px; }
-.access-intro, .portfolio .principles {
+.portfolio .principles {
   display: grid;
   grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
   align-items: start;
   gap: 32px var(--column-gap);
 }
-.access-intro { padding-top: clamp(36px, 5vw, 84px); }
-.access-intro p:not(.chapter), .vision-intro > p:last-child {
+.vision-intro > p:last-child {
   margin: 0 0 1em;
   max-width: 52ch;
   font-size: var(--reading);
   line-height: 1.55;
   color: var(--text-dim);
 }
-.access-intro p a { color: var(--accent); text-underline-offset: 4px; text-decoration: underline; }
-.access-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.access-intro .text-link { display: inline-flex; align-items: center; min-height: 46px; }
 .vision-intro .display-title { margin-bottom: .45em; text-wrap: balance; }
 .vision-intro > p:last-child { margin-bottom: 0; }
 @media (min-width: 981px) and (min-height: 760px) {
   .vision-intro { position: sticky; top: 104px; }
 }
 @media (max-width: 980px) {
-  .access-intro, .portfolio .principles { grid-template-columns: minmax(0, 1fr); }
+  .portfolio .principles { grid-template-columns: minmax(0, 1fr); }
   .vision-intro .display-title { max-width: 16ch; }
 }
 .portfolio .portfolio-services { padding-top: 32px; }
@@ -290,6 +285,8 @@
 .work-faq details:first-of-type { padding-top: 0; }
 .work-faq summary { font-size: clamp(1.02rem, 1.3vw, 1.3rem); line-height: 1.45; }
 .work-faq p { font-size: 1rem; }
+.work-faq details { scroll-margin-top: 96px; }
+.work-faq p a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 .portfolio .principles { padding-block: 32px clamp(48px, 6vw, 110px); }
 .principle-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -333,7 +330,8 @@
 .contact-business .contact-hint { margin: 0 0 16px; color: var(--text); }
 .portfolio .brief-panel { max-width: 760px; padding-inline: 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; background: none; }
 .portfolio .brief-panel summary { justify-content: center; text-align: center; font: 400 clamp(1.5rem, 2.4vw, 2.2rem)/1.2 var(--display); letter-spacing: -.02em; background-image: none; }
-#briefForm { scroll-margin-top: 92px; }
+/* Judul panelnya ikut terlihat di bawah kepala halaman. */
+#briefForm { scroll-margin-top: clamp(172px, 8vw + 92px, 204px); }
 #briefDraft[hidden] { display: none; }
 .brief-legal a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .portfolio .contact-link { min-height: 44px; border-radius: var(--radius-ctl); }

@@ -10,6 +10,13 @@ export function susunEmailBrief({ nama = '', kebutuhan = '', tujuan = 'kerja-sam
 }
 
 if (typeof document !== 'undefined') {
+  // Tautan ke satu pertanyaan, misalnya #akses-proyek, langsung membuka jawabannya.
+  const bukaTujuan = () => {
+    const tujuan = document.getElementById(location.hash.slice(1));
+    if (tujuan?.matches('details')) tujuan.open = true;
+  };
+  bukaTujuan();
+  addEventListener('hashchange', bukaTujuan);
   const form = document.getElementById('briefForm');
   const draft = document.getElementById('briefDraft');
   const status = document.getElementById('briefStatus');

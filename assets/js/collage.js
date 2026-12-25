@@ -19,7 +19,7 @@ export function initCollage(list) {
     if (!context) return;
     canvas.dataset.printed = '';
     context.setTransform(size / 320, 0, 0, size / 320, 0, 0);
-    const index = plates.indexOf(canvas);
+    const index = Number(canvas.dataset.gambar);
     const x = index % 3 * 400, y = Math.floor(index / 3) * 400;
     const start = performance.now();
     let last = -Infinity;

@@ -1,18 +1,24 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-24",
-  "totalDicatat": 186,
+  "totalDicatat": 188,
   "rilis": [
     {
       "tanggal": "2026-12-24",
       "judul": "Arsitektur dan kode dalam PDF terkunci",
       "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
-      "jumlah": 16,
+      "jumlah": 18,
       "kategori": [
         {
           "kunci": "baru",
           "label": "Baru",
           "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Beranda sekarang dibuka dengan yang bisa saya kerjakan untuk Anda. Pilih disket di bawah komputernya untuk menjalankan contoh perintah tiap proyek.",
+              "aksi": "Coba disketnya",
+              "href": "/home#studio"
+            },
             {
               "topik": "Proyek",
               "teks": "Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.",
@@ -73,6 +79,10 @@
           "kunci": "perbaikan",
           "label": "Perbaikan",
           "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Proyek langsung tampil setelah pembuka beranda, dimulai dari sistem stok. Cara kerja dan cerita tentang pembuatnya menyusul di bawahnya."
+            },
             {
               "topik": "Proyek",
               "teks": "Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci."
