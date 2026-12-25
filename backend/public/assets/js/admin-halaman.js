@@ -432,7 +432,7 @@ export async function performa() {
       kosong: ['Belum ada data'],
     })),
     kartu('Ukuran berkas situs', 'Halaman terberat dibandingkan dengan batasnya.', null, tabel({
-      baris: [['Semua berkas', audit.bytes.critical ?? audit.bytes.total, audit.budgets.totalBytes], ['JavaScript', audit.heaviestPage?.js, audit.budgets.maxJsBytes], ['Gaya', audit.heaviestPage?.css, audit.budgets.maxCssBytes], ['HTML', audit.heaviestPage?.html, audit.budgets.maxHtmlBytes]].filter(([, n]) => n != null),
+      baris: [['JavaScript', audit.heaviestPage?.js, audit.budgets.maxJsBytes], ['Gaya', audit.heaviestPage?.css, audit.budgets.maxCssBytes], ['HTML', audit.heaviestPage?.html, audit.budgets.maxHtmlBytes]].filter(([, n]) => n != null),
       kolom: [
         { judul: 'Jenis', isi: ([n]) => n },
         { judul: 'Ukuran', kelas: 'angka-kolom', isi: ([, n]) => kb(n) },

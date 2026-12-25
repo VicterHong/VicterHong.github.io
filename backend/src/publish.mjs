@@ -42,7 +42,7 @@ export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) 
         name: 'performance-budget',
         ok: audit.ok,
         detail: audit.ok
-          ? `kritis ${kb(audit.bytes.critical)} (anggaran ${kb(audit.budgets.totalBytes)}), 3D opsional ${kb(audit.bytes.studio)}`
+          ? `kritis ${kb(audit.bytes.critical)}, 3D opsional ${kb(audit.bytes.studio)}`
           : audit.violations.map(v => `${v.rule}: ${kb(v.actual)} > ${kb(v.budget)}`).join('; '),
       });
     } catch (err) {

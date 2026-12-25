@@ -20,76 +20,10 @@ import { getDb } from './db.mjs';
  * Nilai mengacu pada target "Good" Core Web Vitals + ukuran wajar situs statis.
  */
 export const BUDGETS = {
-  // ── 920 KB (dari 900) — DENGAN ALASAN, BUKAN KARENA MENTOK ──────────────────
-  //
-  // ── KENAPA DINAIKKAN ────────────────────────────────────────────────────────
-  // Daftar isi /docs diubah dari 28 tautan sekaligus jadi accordion. Itu
-  // menambah 6 KB (CSS 2.6 + JS 3.4) — dan 900 KB sudah terpakai 899.9 KB
-  // SEBELUM perubahan ini, jadi tidak ada ruang sama sekali.
-  //
-  // Yang ditambahkan bukan hiasan: 28 tautan dalam satu kolom memaksa
-  // pengunjung memindai semuanya untuk menemukan satu bagian. Accordion
-  // memotongnya jadi 7 baris. Itu perbaikan kegunaan yang nyata.
-  //
-  // ── KENAPA 920, BUKAN 950 ATAU 1000 ────────────────────────────────────────
-  // Diukur: yang BENAR-BENAR diunduh pengunjung adalah SATU halaman —
-  // maksimum 216 KB (home.html). Angka 904 KB di sini adalah jumlah SEMUA
-  // berkas di dist/, termasuk halaman yang tidak pernah dibuka bersamaan.
-  //
-  // Jadi angka ini adalah pagar terhadap pertumbuhan yang tidak disadari,
-  // bukan ukuran pengalaman pengguna. 920 KB memberi ruang untuk satu-dua
-  // fitur lagi sebelum pagarnya berbunyi — dan kalau nanti berbunyi lagi,
-  // itu tanda untuk MEMERIKSA, bukan langsung menaikkan.
-  //
-  // Kalau angka ini naik lagi tanpa fitur baru yang jelas, curigai
-  // duplikasi (pernah terjadi: CSS dihitung dua kali, 1166 KB vs 816 KB).
-  // ── 940 KB (dari 920) — DENGAN ALASAN, BUKAN KARENA MENTOK ──────────────────
-  //
-  // ── KENAPA DINAIKKAN ────────────────────────────────────────────────────────
-  // Halaman /keamanan bertambah dari 3 tab jadi 7: Profil, Keamanan,
-  // Pembayaran, Sesi aktif, Token akses, Aktivitas, Verifikasi 2 langkah.
-  //
-  // Yang ditambahkan bukan hiasan — semuanya menampilkan DATA NYATA yang sudah
-  // ada di database, dengan 4 endpoint baru yang masing-masing wajib sesi:
-  //
-  //   /api/auth/sesi        sessions: perangkat, IP, negara, waktu
-  //   /api/auth/token-saya  tokens: paket, cakupan, masa berlaku
-  //   /api/auth/aktivitas   access_events: catatan keamanan
-  //   /api/auth/2fa/status  totp_secrets: status 2FA
-  //
-  // Pertumbuhan terukur: +16.3 KB (HTML 6.5 + JS 9.1 + CSS 1.1).
-  //
-  // ── KENAPA 940, BUKAN 960 ATAU 1000 ─────────────────────────────────────────
-  // Diukur: yang BENAR-BENAR diunduh pengunjung adalah SATU halaman —
-  // maksimum 216 KB (home.html). Angka di sini adalah jumlah SEMUA berkas di
-  // dist/, termasuk halaman yang tidak pernah dibuka bersamaan.
-  //
-  // Jadi ini pagar terhadap pertumbuhan yang tidak disadari, bukan ukuran
-  // pengalaman pengguna. 940 KB memberi ruang untuk satu-dua fitur lagi.
-  //
-  // ── CATATAN: SUDAH DIPANGKAS SEBELUM DINAIKKAN ──────────────────────────────
-  // Komentar panjang di HTML/JS/backend diringkas (komentar bagus untuk dibaca
-  // manusia, tapi tidak perlu dikirim ke browser), dan dua fungsi tanggal yang
-  // duplikat digabung jadi satu.
-  //
-  // Kalau angka ini naik lagi TANPA fitur baru yang jelas, curigai duplikasi —
-  // pernah terjadi: CSS dihitung dua kali (1166 vs 816 KB).
-  //
-  // ── NAIK KE 2048 KB (dari 940 KB) ───────────────────────────────────────────
-  // Diputuskan pemilik proyek untuk memberi ruang sistem langganan: halaman
-  // area klien dengan daftar proyek, tampilan List/Card/Pack, dan tab
-  // pengelolaan token akses.
-  //
-  // ── YANG PERLU DIPERHATIKAN SAAT NAIK ──────────────────────────────────────
-  // Angka ini adalah jumlah SEMUA berkas di dist/, bukan yang diunduh satu
-  // pengunjung. Yang benar-benar diunduh tetap SATU halaman. Jadi naiknya
-  // anggaran ini TIDAK otomatis memperlambat halaman publik — TAPI ia juga
-  // berarti pagar terhadap pertumbuhan jadi jauh lebih longgar.
-  //
-  // Karena itu `maxJsBytes` TIDAK ikut dinaikkan: JS adalah biaya termahal
-  // bagi pengunjung, dan halaman area klien boleh punya lebih banyak berkas
-  // tanpa berarti boleh punya satu berkas JS raksasa.
-  totalBytes: 2048 * 1024,       // 2048 KB total aset kritis (html+css+js, tanpa video)
+  // Jumlah seluruh berkas situs sengaja TIDAK dibatasi (keputusan pemilik, 25 Des 2026).
+  // Angka itu menjumlahkan semua halaman, padahal pengunjung hanya mengunduh satu, jadi
+  // setiap halaman baru, misalnya tulisan blog, dihitung sebagai pelanggaran.
+  // Ukurannya tetap dilaporkan. Yang dibatasi adalah beban per halaman di bawah ini.
   maxRequests: 40,               // jumlah berkas kritis
   maxJsBytes: 250 * 1024,        // JS adalah yang paling mahal
   maxStudioBytes: 1344 * 1024,
@@ -242,7 +176,7 @@ export function auditAssets(rootDir) {
   const studioGzip = studio ? gzipSync(readFileSync(join(rootDir, path))).length : 0;
   const critical = totalBytes - studio;
   const violations = [];
-  for (const [rule, actual] of [['totalBytes', critical], ['maxStudioBytes', studio], ['maxStudioGzipBytes', studioGzip]]) {
+  for (const [rule, actual] of [['maxStudioBytes', studio], ['maxStudioGzipBytes', studioGzip]]) {
     if (actual > BUDGETS[rule]) violations.push({ rule, actual, budget: BUDGETS[rule] });
   }
   if (heaviestPage) {

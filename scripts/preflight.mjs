@@ -71,8 +71,7 @@ const { perPage, heaviestPage, bytes, files } = auditAssets(AUDIT);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 const heaviest = heaviestPage ?? { page: '—', css: 0, js: 0, html: 0 };
 
-check('total-bytes', bytes.critical <= BUDGETS.totalBytes,
-  `${kb(bytes.critical)} kritis (anggaran ${kb(BUDGETS.totalBytes)}), ${kb(bytes.total)} termasuk 3D`);
+console.log(`  seluruh situs: ${kb(bytes.critical)} kritis, ${kb(bytes.total)} termasuk 3D (hanya laporan, tanpa batas)`);
 check('studio-bytes', bytes.studio > 0 && bytes.studio <= BUDGETS.maxStudioBytes,
   `${kb(bytes.studio)} dimuat dinamis (anggaran ${kb(BUDGETS.maxStudioBytes)})`);
 check('studio-gzip', bytes.studioGzip <= BUDGETS.maxStudioGzipBytes,
@@ -210,8 +209,8 @@ try {
     .map((m) => Number(m[2].replace(/\./g, '')))
     .reduce((a, b) => a + b, 0);
 
-  // ── Anggaran aset — dari SATU sumber, sama dengan yang dipakai audit ───────
-  const anggaranKb = Math.round(BUDGETS.totalBytes / 1024);
+  // Batas JavaScript per halaman, dari sumber yang sama dengan audit.
+  const anggaranKb = Math.round(BUDGETS.maxJsBytes / 1024);
 
   check('angka:sistem', Number(diklaim.sistem) === jumlahProyek,
     `halaman bilang ${diklaim.sistem ?? '—'} · projects.js punya ${jumlahProyek}`);
