@@ -430,19 +430,17 @@ export async function performa() {
       kolom: [
         { judul: 'Ukuran', isi: (m) => el('div', {}, m.nama, el('div', { class: 'ket' }, m.k.toUpperCase())) },
         { judul: 'Nilai', kelas: 'angka-kolom', isi: (m) => (m.samples ? nilai(m.p75, m.satuan) : 'Belum ada data') },
-        { judul: 'Batas', kelas: 'angka-kolom', isi: (m) => nilai(m.budget, m.satuan) },
+        { judul: 'Batas', kelas: 'angka-kolom', isi: (m) => nilai(m.ambang, m.satuan) },
         { judul: 'Kunjungan', kelas: 'angka-kolom', isi: (m) => angka(m.samples) },
         { judul: 'Hasil', isi: (m) => (!m.samples || m.pass == null ? '' : m.pass ? lencana('Lolos', 'baik') : lencana('Lewat batas', 'buruk')) },
       ],
       kosong: ['Belum ada data'],
     })),
-    kartu('Ukuran berkas situs', 'Halaman terberat dibandingkan dengan batasnya.', null, tabel({
-      baris: [['JavaScript', audit.heaviestPage?.js, audit.budgets.maxJsBytes], ['Gaya', audit.heaviestPage?.css, audit.budgets.maxCssBytes], ['HTML', audit.heaviestPage?.html, audit.budgets.maxHtmlBytes]].filter(([, n]) => n != null),
+    kartu('Ukuran berkas situs', 'Yang diunduh pengunjung di halaman terberat.', null, tabel({
+      baris: [['JavaScript', audit.heaviestPage?.js], ['Gaya', audit.heaviestPage?.css], ['HTML', audit.heaviestPage?.html]].filter(([, n]) => n != null),
       kolom: [
         { judul: 'Jenis', isi: ([n]) => n },
         { judul: 'Ukuran', kelas: 'angka-kolom', isi: ([, n]) => kb(n) },
-        { judul: 'Batas', kelas: 'angka-kolom', isi: ([, , b]) => kb(b) },
-        { judul: 'Hasil', isi: ([, n, b]) => (n > b ? lencana('Lewat batas', 'buruk') : lencana('Aman', 'baik')) },
       ],
       kosong: ['Belum ada data'],
     })),

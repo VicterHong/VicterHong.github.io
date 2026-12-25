@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { auditAssets, BUDGETS } from '../src/performance.mjs';
+import { auditAssets } from '../src/performance.mjs';
 import { chapterAt, chapters, pose, spring } from '../../studio/app/timeline.js';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -62,7 +62,7 @@ test('poster AURA dan tautan ke layanan tersedia sebelum React berjalan', () => 
   assert.match(css, /\.film-screen\s*\{\s*position: sticky/);
 });
 
-test('anggaran 3D hanya berlaku pada chunk yang diimpor dinamis tanpa pramuat HTML', context => {
+test('ukuran 3D dipisah hanya untuk chunk yang diimpor dinamis tanpa pramuat HTML', context => {
   const dir = mkdtempSync(join(tmpdir(), 'studio-budget-'));
   context.after(() => rmSync(dir, { recursive: true, force: true }));
   const output = join(dir, 'studio/assets');
@@ -71,27 +71,25 @@ test('anggaran 3D hanya berlaku pada chunk yang diimpor dinamis tanpa pramuat HT
   const name = 'Experience-sample.js';
   writeFileSync(join(dir, 'home.html'), html);
   writeFileSync(join(output, 'start.js'), 'import("./' + name + '")');
-  writeFileSync(join(output, name), '0'.repeat(BUDGETS.maxStudioBytes + 1));
+  writeFileSync(join(output, name), '0'.repeat(4096));
   writeFileSync(join(output, 'Experience-unused.js'), '123');
   const optional = auditAssets(dir);
-  assert.equal(optional.bytes.studio, BUDGETS.maxStudioBytes + 1);
+  assert.equal(optional.bytes.studio, 4096);
   assert.equal(optional.bytes.total, optional.bytes.critical + optional.bytes.studio);
-  assert.ok(optional.violations.some(item => item.rule === 'maxStudioBytes'));
   assert.ok(optional.files.some(item => item.path.endsWith(name)));
   writeFileSync(join(dir, 'home.html'), html + '<link rel="modulepreload" href="/studio/assets/' + name + '?v=2">');
   const direct = auditAssets(dir);
   assert.equal(direct.bytes.studio, 0);
   assert.equal(direct.bytes.total, direct.bytes.critical);
-  assert.ok(direct.violations.some(item => item.rule === 'maxJsBytes'));
+  assert.ok(direct.heaviestPage.js > 4096);
 });
 
 const dist = join(root, 'dist');
-test('build menjaga anggaran aset kritis dan 3D serta tidak menyalin sumber JSX', {
+test('build memuat demo 3D secara dinamis dan tidak menyalin sumber JSX', {
   skip: !existsSync(join(dist, '.build-manifest.json')),
 }, () => {
   const { bytes, files } = auditAssets(dist);
-  assert.ok(bytes.studio > 0 && bytes.studio <= BUDGETS.maxStudioBytes);
-  assert.ok(bytes.studioGzip > 0 && bytes.studioGzip <= BUDGETS.maxStudioGzipBytes);
+  assert.ok(bytes.studio > 0);
   assert.ok(files.every(item => !item.path.startsWith('studio/app/')));
   for (const path of ['studio/assets/jakarta.woff2', 'studio/assets/plex.woff2', 'assets/img/aura-x1.webp']) {
     assert.ok(existsSync(join(dist, path)), path);

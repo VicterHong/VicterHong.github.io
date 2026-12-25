@@ -10,7 +10,6 @@ import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ENV_FILE } from './config.mjs';
 import { getDb } from './db.mjs';
-import { auditAssets } from './performance.mjs';
 
 /**
  * Preflight: semua pemeriksaan SEBELUM deploy.
@@ -20,7 +19,7 @@ import { auditAssets } from './performance.mjs';
  * cwd proses — karena service berjalan dengan cwd `backend/`, dan berkas
  * yang diperiksa (home.html, robots.txt, ...) ada di root repo.
  */
-export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) {
+export function preflight(rootDir = defaultSiteRoot()) {
   const checks = [];
 
   // 1. Berkas wajib ada.
@@ -34,23 +33,7 @@ export function preflight(rootDir = defaultSiteRoot(), { budgets = true } = {}) 
     });
   }
 
-  // 2. Anggaran performa.
-  if (budgets) {
-    try {
-      const audit = auditAssets(rootDir);
-      checks.push({
-        name: 'performance-budget',
-        ok: audit.ok,
-        detail: audit.ok
-          ? `kritis ${kb(audit.bytes.critical)}, 3D opsional ${kb(audit.bytes.studio)}`
-          : audit.violations.map(v => `${v.rule}: ${kb(v.actual)} > ${kb(v.budget)}`).join('; '),
-      });
-    } catch (err) {
-      checks.push({ name: 'performance-budget', ok: false, detail: `gagal audit: ${err.message}` });
-    }
-  }
-
-  // 3. Tidak ada rahasia yang bocor ke berkas statis.
+  // 2. Tidak ada rahasia yang bocor ke berkas statis.
   const secretLeak = scanForSecrets(rootDir);
   checks.push({
     name: 'no-secret-leak',
@@ -186,10 +169,6 @@ export function rollbackTarget(currentVersion) {
   return db.prepare(
     `SELECT * FROM releases WHERE version != ? AND ok = 1 ORDER BY created_at DESC LIMIT 1`
   ).get(currentVersion) ?? null;
-}
-
-function kb(n) {
-  return `${Math.round(Number(n) / 1024)} KB`;
 }
 
 /**

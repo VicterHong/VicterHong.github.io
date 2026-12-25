@@ -1,12 +1,12 @@
 /**
- * Performance — pengukuran & anggaran (budget) performa.
+ * Performance — ukuran berkas dan kecepatan situs.
  *
- * Meniru "Performance" Framer: situs punya ANGGARAN yang tidak boleh dilampaui,
- * dan setiap deploy diperiksa terhadap anggaran itu. Bukan sekadar "kelihatan
- * cepat" — ada angka yang bisa gagal.
+ * Ukuran berkas hanya dilaporkan, tidak dibatasi (keputusan pemilik, 25 Des 2026:
+ * kualitas halaman lebih penting daripada angkanya). Yang dinilai adalah kecepatan
+ * yang dirasakan pengunjung, dengan ambang Core Web Vitals dari Google.
  *
  * Dua bagian:
- *   1. Budget statis  — ukuran berkas, jumlah request, kompresi.
+ *   1. Ukuran berkas  — per halaman dan seluruh situs, untuk laporan.
  *   2. Field metrics  — Core Web Vitals dari pengunjung nyata (via /api/vitals).
  */
 
@@ -15,29 +15,8 @@ import { join, extname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { getDb } from './db.mjs';
 
-/**
- * Anggaran performa. Kalau terlampaui → deploy sebaiknya ditinjau.
- * Nilai mengacu pada target "Good" Core Web Vitals + ukuran wajar situs statis.
- */
-export const BUDGETS = {
-  // Jumlah seluruh berkas situs sengaja TIDAK dibatasi (keputusan pemilik, 25 Des 2026).
-  // Angka itu menjumlahkan semua halaman, padahal pengunjung hanya mengunduh satu, jadi
-  // setiap halaman baru, misalnya tulisan blog, dihitung sebagai pelanggaran.
-  // Ukurannya tetap dilaporkan. Yang dibatasi adalah beban per halaman di bawah ini.
-  maxRequests: 40,               // jumlah berkas kritis
-  maxJsBytes: 250 * 1024,        // JS adalah yang paling mahal
-  maxStudioBytes: 1344 * 1024,
-  maxStudioGzipBytes: 384 * 1024,
-  maxCssBytes: 120 * 1024,
-  // HTML: 90 KB — halaman panduan (/docs) berisi banyak teks, itu tujuannya.
-  // Yang dijaga ketat adalah total & JS (dokumentasi tidak menambah JS).
-  maxHtmlBytes: 90 * 1024,
-  // Target Core Web Vitals (persentil 75, "Good" menurut Google)
-  lcpMs: 2500,
-  inpMs: 200,
-  cls: 0.1,
-  ttfbMs: 800,
-};
+/** Ambang "Good" Core Web Vitals menurut Google, untuk persentil 75. */
+const AMBANG = { lcp: 2500, inp: 200, cls: 0.1, ttfb: 800 };
 
 const EXCLUDE = new Set(['.mp4', '.webm', '.jpg', '.jpeg', '.png', '.gif', '.avif', '.webp']);
 
@@ -52,19 +31,10 @@ const EXCLUDE_DIRS = new Set([
 ]);
 
 /**
- * Audit ukuran aset statis terhadap anggaran.
- * Video/gambar dikecualikan — mereka di-lazy-load dan tidak memblokir render.
+ * Ukuran aset statis. Video dan gambar dikecualikan karena tidak menahan tampilan.
  *
- * PENTING — apa yang diukur:
- *   Anggaran per-halaman, bukan jumlah seluruh repo. Yang membebani
- *   pengunjung adalah berkas yang BENAR-BENAR dimuat satu halaman, bukan
- *   total semua berkas yang ada di repo. Menjumlahkan semuanya membuat
- *   laporan menyesatkan: repo punya 22 berkas CSS, tapi tidak ada satu
- *   halaman pun yang memuat lebih dari 20 di antaranya.
- *
- *   Karena itu CSS/JS dihitung per halaman HTML: untuk setiap halaman,
- *   jumlahkan hanya berkas yang dirujuknya. Anggaran dibandingkan
- *   terhadap halaman TERBERAT — itu yang menentukan pengalaman terburuk.
+ * CSS dan JS dihitung per halaman: hanya berkas yang benar-benar dirujuk halaman itu,
+ * karena pengunjung mengunduh satu halaman, bukan seluruh repo.
  */
 export function auditAssets(rootDir) {
   const files = [];
@@ -84,8 +54,7 @@ export function auditAssets(rootDir) {
       //
       // build-css.mjs menulis auth.min.css DAN menyalin auth.css. HTML hanya
       // memuat yang .min. Menghitung keduanya berarti mengukur isi disk,
-      // bukan yang diunduh pengunjung — dan itu membuat anggaran performa
-      // berbohong (terukur: 1166 KB dihitung vs 816 KB nyata).
+      // bukan yang diunduh pengunjung (terukur: 1166 KB vs 816 KB nyata).
       //
       // Kalau .min.css TIDAK ada, .css aslinya tetap dihitung — jadi tidak
       // ada berkas yang lolos dari audit.
@@ -162,7 +131,7 @@ export function auditAssets(rootDir) {
     });
   }
 
-  // Halaman terberat menentukan — itu pengalaman terburuk pengunjung.
+  // Halaman terberat: pengalaman terburuk satu kunjungan.
   const heaviestPage = perPage.reduce(
     (max, p) => (p.total > (max?.total ?? 0) ? p : max),
     null,
@@ -175,57 +144,14 @@ export function auditAssets(rootDir) {
   const studio = chunk && !direct.has(path) ? sizeByPath.get(path) ?? 0 : 0;
   const studioGzip = studio ? gzipSync(readFileSync(join(rootDir, path))).length : 0;
   const critical = totalBytes - studio;
-  const violations = [];
-  for (const [rule, actual] of [['maxStudioBytes', studio], ['maxStudioGzipBytes', studioGzip]]) {
-    if (actual > BUDGETS[rule]) violations.push({ rule, actual, budget: BUDGETS[rule] });
-  }
-  if (heaviestPage) {
-    if (heaviestPage.css > BUDGETS.maxCssBytes) {
-      violations.push({
-        rule: 'maxCssBytes',
-        actual: heaviestPage.css,
-        budget: BUDGETS.maxCssBytes,
-        page: heaviestPage.page,
-      });
-    }
-    if (heaviestPage.js > BUDGETS.maxJsBytes) {
-      violations.push({
-        rule: 'maxJsBytes',
-        actual: heaviestPage.js,
-        budget: BUDGETS.maxJsBytes,
-        page: heaviestPage.page,
-      });
-    }
-  }
-  // ── KENAPA HALAMAN TERBERAT, BUKAN TOTAL ───────────────────────────────────
-  // Anggaran lain (CSS, JS) diukur per halaman — karena pengunjung hanya
-  // mengunduh SATU halaman, bukan seluruh situs.
-  //
-  // HTML dulu diukur sebagai total semua halaman, dan itu tidak sebanding:
-  // menambah halaman baru selalu "melanggar" anggaran, walaupun tidak ada
-  // pengunjung yang mengunduh halaman itu bersamaan.
-  //
-  // Sekarang konsisten: yang dijaga adalah pengalaman terburuk SATU
-  // kunjungan — halaman terberat.
-  const heaviestHtml = perPage.reduce((max, p) => Math.max(max, p.html), 0);
-
-  if (heaviestHtml > BUDGETS.maxHtmlBytes) {
-    violations.push({
-      rule: 'maxHtmlBytes',
-      actual: heaviestHtml,
-      budget: BUDGETS.maxHtmlBytes,
-      page: heaviestPage?.page,
-    });
-  }
 
   // Berkas terbesar — untuk tahu apa yang harus dioptimalkan lebih dulu.
   const heaviest = [...files].sort((a, b) => b.bytes - a.bytes).slice(0, 10);
 
   return {
-    ok: violations.length === 0,
     counts: { files: files.length },
     // bytes.* = total repo (berguna untuk memantau pertumbuhan repo),
-    // perPage.* = yang benar-benar dimuat pengunjung (dipakai anggaran).
+    // perPage.* = yang benar-benar dimuat pengunjung .
     bytes: { total: totalBytes, critical, studio, studioGzip, js: jsBytes, css: cssBytes, html: htmlBytes },
     // Daftar berkas yang IKUT dihitung — dipakai pemindaian rahasia di
     // preflight. Dikembalikan supaya pemanggil tidak perlu menelusuri
@@ -233,8 +159,6 @@ export function auditAssets(rootDir) {
     files,
     perPage,
     heaviestPage,
-    budgets: BUDGETS,
-    violations,
     heaviest,
   };
 }
@@ -268,7 +192,7 @@ export function recordVital({ name, value, rating, path, country, userAgent, con
 
 /**
  * Ringkasan metrik: p75 (persentil yang dipakai Google), p50, jumlah sampel,
- * dan apakah lolos anggaran. Persentil dihitung di SQL supaya tidak memuat
+ * dan apakah lolos ambangnya. Persentil dihitung di SQL supaya tidak memuat
  * seluruh baris ke memori.
  */
 export function vitalsSummary({ days = 7 } = {}) {
@@ -292,13 +216,13 @@ export function vitalsSummary({ days = 7 } = {}) {
     const p75 = percentile(db, name, since, 0.75);
     const p95 = percentile(db, name, since, 0.95);
 
-    const budget = BUDGETS[`${name}Ms`] ?? (name === 'cls' ? BUDGETS.cls : null);
+    const ambang = AMBANG[name] ?? null;
     out[name] = {
       samples: row.n,
       min: round(row.min), max: round(row.max), avg: round(row.avg),
       p50, p75, p95,
-      budget: budget ?? null,
-      pass: budget == null ? null : p75 <= budget,
+      ambang,
+      pass: ambang == null ? null : p75 <= ambang,
     };
   }
 

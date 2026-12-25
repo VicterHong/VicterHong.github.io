@@ -20,7 +20,7 @@ const {
   listVersions, rollback,
 } = await import('../src/cms.mjs');
 const { buildSitemap, buildRobots, buildLlmsTxt, buildJsonLd } = await import('../src/seo.mjs');
-const { auditAssets, recordVital, vitalsSummary, BUDGETS } = await import('../src/performance.mjs');
+const { auditAssets, recordVital, vitalsSummary } = await import('../src/performance.mjs');
 const {
   createBranch, getBranch, listBranches, recordChange, discardBranch, mergeBranch,
   addComment, listComments, resolveComment, moderateComment, commentStats,
@@ -167,30 +167,18 @@ test('Performance: audit aset menghitung ukuran per jenis', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test('Performance: pelanggaran anggaran dilaporkan', () => {
+test('Performance: ukuran dihitung per halaman, termasuk blog, dan tidak dibatasi', () => {
   const dir = mkdtempSync(join(tmpdir(), 'assets-big-'));
-  // JS besar HARUS dirujuk halaman — anggaran dihitung per halaman
-  // (yang benar-benar dimuat pengunjung), bukan total seluruh repo.
-  // Berkas besar yang tidak dirujuk tidak membebani siapa pun.
-  writeFileSync(join(dir, 'index.html'),
-    `<html><script src="big.js"></script></html>`);
-  writeFileSync(join(dir, 'big.js'), 'x'.repeat(BUDGETS.maxJsBytes + 1000));
-
-  const audit = auditAssets(dir);
-  assert.equal(audit.ok, false, 'harus melaporkan pelanggaran');
-  assert.ok(audit.violations.some(v => v.rule === 'maxJsBytes'));
-  rmSync(dir, { recursive: true, force: true });
-});
-
-test('Performance: halaman blog ikut dibatasi, halaman berkode tidak', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'assets-blog-'));
+  writeFileSync(join(dir, 'big.js'), 'x'.repeat(900_000));
+  writeFileSync(join(dir, 'lepas.js'), 'x'.repeat(5000)); // tidak dirujuk halaman mana pun
   for (const folder of ['blog', 's']) {
     mkdirSync(join(dir, folder));
-    writeFileSync(join(dir, folder, 'a.html'), 'x'.repeat(BUDGETS.maxHtmlBytes + 1));
+    writeFileSync(join(dir, folder, 'a.html'), '<script src="/big.js"></script>');
   }
   const audit = auditAssets(dir);
   assert.deepEqual(audit.perPage.map((p) => p.page), ['blog/a.html']);
-  assert.ok(audit.violations.some((v) => v.rule === 'maxHtmlBytes'));
+  assert.equal(audit.heaviestPage.js, 900_000);
+  assert.ok(!('violations' in audit), 'ukuran hanya laporan');
   rmSync(dir, { recursive: true, force: true });
 });
 
