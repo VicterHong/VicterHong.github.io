@@ -21,7 +21,7 @@ body.portfolio {
 
 /* AURA is an opt-in project, reachable directly at /home#aura. */
 .film:not(:target),
-main:has(> .film:target) > :not(.film),
+main:has(> .film:target) > section:not(.film),
 body:has(.film:target) > .site-footer { display: none; }
 
 .film {

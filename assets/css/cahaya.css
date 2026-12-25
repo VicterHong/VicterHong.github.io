@@ -1,6 +1,6 @@
 /* Dunia di balik layar komputer. Alamat #cahaya menggantikan isi halaman, seperti #aura. */
 .cahaya:not(:target),
-main:has(> .cahaya:target) > :not(.cahaya),
+main:has(> .cahaya:target) > section:not(.cahaya),
 body:has(.cahaya:target) > .site-footer { display: none; }
 
 .cahaya {
