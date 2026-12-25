@@ -3,9 +3,8 @@ judul: Selisih stok selalu punya cerita
 ringkasan: Di sistem gudang, angka sisa stok hanya kesimpulan. Yang perlu disimpan adalah semua kejadian yang membentuknya.
 tanggal: 2026-12-25
 topik: Proyek
-sampul: /assets/img/projects/spareparts0.webp
-alt: Blok modul gelap dengan dua kotak menyala biru, gambar proyek Spareparts Inventory
-warna: biru
+sampul: /assets/img/panggung/spareparts.webp
+alt: Tiga rak suku cadang bersusun dengan beberapa kotak menyala biru, gambar proyek Spareparts Inventory
 ---
 Bayangkan catatan gudang menyebut empat filter oli, tetapi di rak hanya ada tiga. Mengubah angkanya menjadi tiga hanya butuh beberapa detik. Masalahnya, besok tidak ada yang tahu ke mana satu filter itu pergi.
 

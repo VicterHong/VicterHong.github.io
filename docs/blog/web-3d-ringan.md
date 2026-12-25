@@ -3,9 +3,8 @@ judul: Halaman 3D yang tahu kapan harus berhenti
 ringkasan: Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.
 tanggal: 2026-12-25
 topik: Rekayasa
-sampul: /assets/img/aura-x1.webp
-alt: Headphone konsep AURA X1 berwarna perak dan abu hangat
-warna: krem
+sampul: /assets/img/panggung/aura.webp
+alt: Headphone konsep AURA X1 dengan cangkang terbuka
 ---
 Model 3D yang bisa diputar membuat produk lebih mudah dipahami. Model yang sama bisa membuat ponsel panas dan halamannya tersendat. Perbedaannya ada pada keputusan kecil tentang kapan 3D boleh berjalan.
 

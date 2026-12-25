@@ -11,7 +11,8 @@ Baca catatan kerja di blog, minta penawaran website dengan atau tanpa paket, dan
 - **Baru, Proyek.** Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS. [Buka blog](https://portfolio-victer.pages.dev/blog/)
 - **Baru, Pembayaran.** Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka. [Jasa website](https://portfolio-victer.pages.dev/jasa-website)
 - **Baru, Proyek.** Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV. [Rekrut saya](https://portfolio-victer.pages.dev/hire)
-- **Baru, Proyek.** Layanan di beranda punya daftar isi bernomor, dan setiap studi kasus dibuka dengan potongan gambar proyeknya.
+- **Baru, Proyek.** Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri.
+- **Perbaikan, Panduan.** Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi.
 
 ## 24 Desember 2026: Arsitektur dan kode dalam PDF terkunci
 

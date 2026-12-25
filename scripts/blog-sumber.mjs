@@ -16,8 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SUMBER = join(ROOT, 'docs', 'blog');
 
 export const TOPIK = ['Untuk klien', 'Proyek', 'Rekayasa', 'Keamanan'];
-const WARNA = ['krem', 'biru', 'jingga', 'hijau'];
-const WAJIB = ['judul', 'ringkasan', 'tanggal', 'topik', 'sampul', 'alt', 'warna'];
+const WAJIB = ['judul', 'ringkasan', 'tanggal', 'topik', 'sampul', 'alt'];
 const KATA_PER_MENIT = 200;
 
 export const escHtml = (teks) => String(teks)
@@ -36,9 +35,11 @@ function sebaris(teks) {
   // Potongan `kode` dipisahkan dulu supaya isinya tidak dibaca sebagai markdown.
   return escHtml(teks).split(/(`[^`]+`)/).map((bagian) => {
     if (/^`[^`]+`$/.test(bagian)) return `<code>${bagian.slice(1, -1)}</code>`;
-    return bagian
+    const jadi = bagian
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, alamat) => tautan(label, alamat))
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    if (/\*\*|\]\(/.test(jadi)) throw Error(`tanda tebal atau tautan tidak lengkap: ${teks.slice(0, 60)}`);
+    return jadi;
   }).join('');
 }
 
@@ -49,7 +50,8 @@ function blok(potongan) {
   if (semua(/^- /)) return `<ul>${butir(/^- /)}</ul>`;
   if (semua(/^\d+\. /)) return `<ol>${butir(/^\d+\. /)}</ol>`;
   if (semua(/^> ?/)) return `<blockquote><p>${sebaris(baris.map((b) => b.replace(/^> ?/, '')).join(' '))}</p></blockquote>`;
-  if (/^(?:#|```|!\[|\|)/.test(potongan)) throw Error(`markdown belum didukung: ${potongan.slice(0, 60)}`);
+  // Baris yang tampak seperti daftar, subjudul atau kutipan di tengah paragraf akan terbit mentah.
+  if (/^(?:#|```|!\[|\||>|[-*+] |\d{1,2}[.)] )/m.test(potongan)) throw Error(`beri baris kosong, atau markdown belum didukung: ${potongan.slice(0, 60)}`);
   return `<p>${sebaris(baris.join(' '))}</p>`;
 }
 
@@ -78,11 +80,9 @@ export function bacaNaskah(nama, mentah) {
     return [baris.slice(0, titik).trim(), baris.slice(titik + 1).trim()];
   }));
   for (const kunci of WAJIB) if (!data[kunci]) throw Error(`${nama}: ${kunci} belum diisi`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.tanggal) || Number.isNaN(Date.parse(data.tanggal))) throw Error(`${nama}: tanggal salah`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.tanggal) || Number.isNaN(Date.parse(data.tanggal))
+    || new Date(data.tanggal).toISOString().slice(0, 10) !== data.tanggal) throw Error(`${nama}: tanggal salah`);
   if (!TOPIK.includes(data.topik)) throw Error(`${nama}: topik "${data.topik}" tidak dikenal`);
-  if (!WARNA.includes(data.warna)) throw Error(`${nama}: warna "${data.warna}" tidak dikenal`);
-
-  if (data.fokus && data.fokus !== 'atas') throw Error(`${nama}: fokus hanya mengenal "atas"`);
 
   const slug = nama.replace(/\.md$/, '');
   if (slug !== jadiSlug(slug) || slug === 'index') throw Error(`${nama}: nama berkas harus huruf kecil dan tanda hubung`);

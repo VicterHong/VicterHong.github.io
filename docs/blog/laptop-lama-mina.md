@@ -3,9 +3,8 @@ judul: Laptop lama yang menyalakan komputer rumah
 ringkasan: MINA berawal dari satu keinginan sederhana. Bagian tersulitnya memastikan hanya saya yang bisa memberi perintah.
 tanggal: 2026-12-25
 topik: Proyek
-sampul: /assets/img/projects/mina0.webp
-alt: Papan sirkuit gelap dengan chip krem di tengah, gambar proyek MINA
-warna: jingga
+sampul: /assets/img/panggung/mina.webp
+alt: Komputer kecil terbuka menjadi tiga lapis berwarna emas, gambar proyek MINA
 ---
 Saya ingin menyalakan komputer rumah saat sedang bepergian. Di rumah ada laptop lama yang sudah tidak sanggup menjalankan aplikasi modern, tetapi masih bisa terhubung ke jaringan sepanjang hari.
 

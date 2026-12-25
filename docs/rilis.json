@@ -7,7 +7,8 @@
       {"jenis":"baru","topik":"Proyek","teks":"Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.","aksi":"Buka blog","href":"/blog/"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka.","aksi":"Jasa website","href":"/jasa-website"},
       {"jenis":"baru","topik":"Proyek","teks":"Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV.","aksi":"Rekrut saya","href":"/hire"},
-      {"jenis":"baru","topik":"Proyek","teks":"Layanan di beranda punya daftar isi bernomor, dan setiap studi kasus dibuka dengan potongan gambar proyeknya."}
+      {"jenis":"baru","topik":"Proyek","teks":"Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."}
     ]
   },
   {

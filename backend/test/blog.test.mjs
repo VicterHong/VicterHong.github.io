@@ -26,6 +26,10 @@ test('naskah yang keliru menghentikan build', () => {
   assert.throws(() => bacaNaskah('a.md', benar.replace(/^alt: .*/m, 'alt:')), /alt/);
   assert.throws(() => bacaNaskah('Nama Salah.md', benar), /nama berkas/);
   assert.throws(() => uraikan('## Satu\n\nisi\n\n## Satu\n\nisi'), /ganda/);
+  assert.throws(() => bacaNaskah('a.md', benar.replace(/^tanggal: .*/m, 'tanggal: 2026-02-31')), /tanggal/);
+  for (const mentah of ['Daftar:\n- satu', '- satu\n  sambungan\n- dua', 'teks\n## Judul\nisi', '* satu\n* dua', '**tebal `k` lagi**', '[`x`](/y)']) {
+    assert.throws(() => uraikan(mentah), Error, mentah);
+  }
 });
 
 test('setiap naskah punya halaman, dan setiap halaman punya naskah', () => {

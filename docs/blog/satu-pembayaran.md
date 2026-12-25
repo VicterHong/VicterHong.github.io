@@ -3,10 +3,8 @@ judul: Satu pembelian, satu tagihan
 ringkasan: Koneksi putus tepat setelah tombol bayar ditekan. Begini cara situs ini memastikan percobaan ulang tidak menjadi tagihan kedua.
 tanggal: 2026-12-25
 topik: Rekayasa
-sampul: /assets/img/edition-profesional.webp
-alt: Sampul bergambar lingkaran bergaris dari seri paket VIVASTIC
-warna: biru
-fokus: atas
+sampul: /assets/img/pressing.webp
+alt: Piringan hitam dengan alur halus yang memantulkan cahaya
 ---
 Anda menekan tombol bayar, lalu sinyalnya hilang. Halamannya diam. Apakah pesanannya sudah masuk? Hampir semua orang akan menekan tombolnya lagi, dan sistem pembayaran harus siap untuk itu.
 

@@ -1,4 +1,4 @@
-# Rancangan halaman blog, jasa website dan rekrut
+# Rancangan beranda, blog, jasa website dan rekrut
 
 Berlaku sejak 25 Desember 2026. Dokumen ini menjelaskan susunan halaman,
 sumber isinya, dan aturan yang diuji otomatis.
@@ -20,11 +20,11 @@ sumber isinya, dan aturan yang diuji otomatis.
 +----------------------------------+ +----------------------------------+
 | Blog              | pengantar    | | Judul, ringkasan                 |
 +----------------------------------+ | penulis, tanggal, waktu baca     |
-| judul utama       | sampul 16:9  | | sampul                           |
+| sampul 8:5        | judul utama  | | sampul                           |
 +----------------------------------+ +-----------+----------------------+
 | saringan topik              RSS  | | isi       | naskah, 66 huruf     |
 +----------------+-----------------+ | artikel   | per baris            |
-| sampul | judul | sampul | judul  | | (menetap) | ajakan               |
+| dua kartu besar, lalu tiga kartu | | (menetap) | ajakan               |
 +----------------+-----------------+ +-----------+----------------------+
                                      | baca juga, tiga tulisan          |
                                      +----------------------------------+
@@ -43,12 +43,34 @@ sumber isinya, dan aturan yang diuji otomatis.
 
 Di bawah 760 piksel semua kolom menjadi satu. Daftar isi artikel terlipat.
 
+## Pembuka proyek di beranda
+
+```
+masuk layar                          digulir (panggung menetap)           selesai
++----------------------------------+ +----------------------------------+ +----------------------------------+
+| warna sampul proyek              | |        .---------------------.   | | foto memenuhi layar              |
+|                     .-------.    | | Selisi/                       \  | |                                  |
+| Selisih stok       /  foto   \   | | jejak|         foto            | | |                                  |
+| ada jejaknya       \        /    | |       \                       /  | |                                  |
+|                     '------'     | |        '---------------------'   | | [Nama proyek]           [1 fakta]|
++----------------------------------+ +----------------------------------+ +----------------------------------+
+lalu: janji untuk klien di kiri, tiga manfaat dan ajakan di kanan
+```
+
+- Geraknya CSS murni (`animation-timeline`). Peramban yang belum mendukung, dan pengunjung
+  yang membatasi gerak, langsung melihat foto utuh dengan kalimat di atasnya.
+- Di layar tegak fotonya membesar sambil lewat dan gulirannya tidak ditahan.
+- Di atas foto hanya ada nama dan satu fakta dari `fakta` di `assets/js/editions.js`.
+- Fotonya dirender dari model situs sendiri: `scripts/render/panggung.py`, lalu
+  `panggung_web.py`. Komponennya `assets/css/foto-proyek.css`, dipakai juga di jasa
+  website dan rekrut.
+
 ## Menulis artikel
 
 1. Buat `docs/blog/nama-artikel.md`. Nama berkas menjadi alamatnya.
-2. Isi data di atas naskah: `judul`, `ringkasan`, `tanggal`, `topik`, `sampul`,
-   `alt`, `warna`. `fokus: atas` dipakai kalau bagian atas sampul tidak boleh terpotong.
-3. Topik: Untuk klien, Proyek, Rekayasa, Keamanan. Warna: krem, biru, jingga, hijau.
+2. Isi data di atas naskah: `judul`, `ringkasan`, `tanggal`, `topik`, `sampul`, `alt`.
+   Sampulnya foto mendatar 8:5, sebaiknya dari `assets/img/panggung`.
+3. Topik: Untuk klien, Proyek, Rekayasa, Keamanan.
 4. Jalankan `npm run build`, lalu commit naskah beserta folder `blog/`.
 
 Yang didukung: `##`, paragraf, daftar, kutipan, `kode`, **tebal**, dan tautan.

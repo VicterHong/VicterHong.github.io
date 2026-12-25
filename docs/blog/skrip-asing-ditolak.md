@@ -3,9 +3,8 @@ judul: Skrip asing berhenti di pintu
 ringkasan: Browser bisa diberi daftar skrip yang boleh berjalan. Yang tidak ada di daftar ditolak, termasuk kalau suatu hari ada yang berhasil menyisipkannya.
 tanggal: 2026-12-25
 topik: Keamanan
-sampul: /assets/img/projects/whatsapp-bot0.webp
-alt: Pelat gelap bergaris hijau dengan pendar tipis di tepinya
-warna: hijau
+sampul: /assets/img/panggung/whatsapp-bot.webp
+alt: Gelombang suara hijau di atas perangkat yang terbuka
 ---
 Situs yang disusupi tidak selalu terlihat rusak. Kadang hanya ada satu baris skrip tambahan yang diam-diam menyalin isi formulir. Pengunjung tidak melihat apa-apa, dan pemilik situsnya juga tidak.
 

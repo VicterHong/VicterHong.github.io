@@ -3,9 +3,8 @@ judul: Menyusun brief website yang bisa dihitung
 ringkasan: Lima hal yang membuat permintaan website bisa saya jawab dengan harga dan jadwal, bukan dengan pertanyaan baru.
 tanggal: 2026-12-25
 topik: Untuk klien
-sampul: /assets/img/monogram.webp
-alt: Monogram V tiga dimensi dari lempeng logam
-warna: krem
+sampul: /assets/img/panggung/situs.webp
+alt: Komputer retro VIVASTIC berwarna krem dengan papan ketiknya
 ---
 "Berapa harga bikin website?" adalah pertanyaan yang wajar, tetapi saya belum bisa menjawabnya. Situs lima halaman untuk katering dan situs yang menerima pesanan katering sama-sama disebut website. Pekerjaannya berbeda jauh.
 

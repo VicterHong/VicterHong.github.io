@@ -76,6 +76,7 @@ ${kepala}
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <link rel="stylesheet" href="/assets/css/publication.css">
 <link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/foto-proyek.css">
 <link rel="stylesheet" href="/assets/css/blog.css">
 <script type="module" src="/assets/js/navigation.js"></script>
 </head>
@@ -111,8 +112,8 @@ const keterangan = (a) => `<p class="blog-ket">
         <span>${a.topik}</span>
       </p>`;
 
-const sampul = (a, { alt = '', muat = 'loading="lazy"' } = {}) => `<div class="blog-sampul" data-warna="${a.warna}"${a.fokus ? ` data-fokus="${a.fokus}"` : ''}>
-        <img src="${a.sampul}" alt="${escHtml(alt)}" width="760" height="760" ${muat} decoding="async">
+const sampul = (a, { alt = '', muat = 'loading="lazy"', kelas = '' } = {}) => `<div class="blog-sampul${kelas}">
+        <img src="${a.sampul}" alt="${escHtml(alt)}" width="2000" height="1250" ${muat} decoding="async">
       </div>`;
 
 const barisArtikel = (a, tingkat = 'h2') => `<li class="blog-item" data-topik="${jadiSlug(a.topik)}">
@@ -143,12 +144,12 @@ function halamanIndeks(artikel) {
   </header>
 
   <article class="blog-utama" data-topik="${jadiSlug(utama.topik)}">
+      ${sampul(utama, { muat: 'fetchpriority="high"' })}
       <div>
         <h2><a href="/blog/${utama.slug}">${escHtml(utama.judul)}</a></h2>
         <p>${escHtml(utama.ringkasan)}</p>
         ${keterangan(utama)}
       </div>
-      ${sampul(utama, { muat: 'fetchpriority="high"' })}
   </article>
 
   <div class="blog-alat">
@@ -160,7 +161,7 @@ function halamanIndeks(artikel) {
   </div>
   <p class="sr-only" id="blogJumlah" role="status"></p>
 
-  <ul class="blog-daftar">
+  <ul class="blog-daftar blog-semua">
     ${sisa.map((a) => barisArtikel(a)).join('\n    ')}
   </ul>`,
   });
@@ -195,7 +196,7 @@ ${dataTerstruktur({
         ${keterangan(a)}
         <button type="button" id="salinTautan" hidden>Salin tautan</button>
       </div>
-      ${sampul(a, { alt: a.alt, muat: 'fetchpriority="high"' })}
+      ${sampul(a, { alt: a.alt, muat: 'fetchpriority="high"', kelas: ' foto-tumbuh' })}
     </header>
 
     <div class="legal-layout">
