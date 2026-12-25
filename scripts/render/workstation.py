@@ -240,24 +240,31 @@ cable([(-1.68, -2.096, .129), (-2.26, -1.76, .041),
        (-2.49, -1.16, .033), (-1.996, -.44, .035), (-1.77, -.15, .183)], grey, .032)
 ground = box((0, 0, -.061), (60, 60, .12), ivory, 0)
 ground.is_shadow_catcher = True
-bpy.context.view_layer.update()
-for x, z in [(-1.4, 3.8), (1.4, 3.8), (-1.4, 1.6), (1.4, 1.6)]:
-    point = world_to_camera_view(scene, cam, Vector((x, -1.33, z)))
-    print('Screen (%)', round(point.x * 100, 4), round((1-point.y)*100, 4), point.z)
-# Export 1 unit of depth per 1/8 of the map's range, independent of lighting.
-scene.view_layers[0].use_pass_z = True
-scene.use_nodes = True
-graph = scene.node_tree
-depth = graph.nodes.new('CompositorNodeMapRange')
-depth.inputs[1].default_value = 11
-depth.inputs[2].default_value = 19
-depth.use_clamp = True
-graph.links.new(graph.nodes['Render Layers'].outputs['Depth'], depth.inputs[0])
-save = graph.nodes.new('CompositorNodeOutputFile')
-save.format.color_mode = 'BW'
-save.file_slots[0].save_as_render = False
-save.base_path = str(Path(output).parent)
-save.file_slots[0].path = 'depth'
-graph.links.new(depth.outputs[0], save.inputs[0])
-Path(output).parent.mkdir(parents=True, exist_ok=True)
-bpy.ops.render.render(write_still=True)
+
+
+def main():
+    bpy.context.view_layer.update()
+    for x, z in [(-1.4, 3.8), (1.4, 3.8), (-1.4, 1.6), (1.4, 1.6)]:
+        point = world_to_camera_view(scene, cam, Vector((x, -1.33, z)))
+        print('Screen (%)', round(point.x * 100, 4), round((1-point.y)*100, 4), point.z)
+    # Export 1 unit of depth per 1/8 of the map's range, independent of lighting.
+    scene.view_layers[0].use_pass_z = True
+    scene.use_nodes = True
+    graph = scene.node_tree
+    depth = graph.nodes.new('CompositorNodeMapRange')
+    depth.inputs[1].default_value = 11
+    depth.inputs[2].default_value = 19
+    depth.use_clamp = True
+    graph.links.new(graph.nodes['Render Layers'].outputs['Depth'], depth.inputs[0])
+    save = graph.nodes.new('CompositorNodeOutputFile')
+    save.format.color_mode = 'BW'
+    save.file_slots[0].save_as_render = False
+    save.base_path = str(Path(output).parent)
+    save.file_slots[0].path = 'depth'
+    graph.links.new(depth.outputs[0], save.inputs[0])
+    Path(output).parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    main()

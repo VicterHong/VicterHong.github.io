@@ -66,7 +66,7 @@ def mat(name,base,metal=0,rough=.2,glow=0,transmission=0,texture=False):
 gold = (1,.54,.082)
 blue = (.085,.47,1)
 mint = (.13,1,.57)
-tint = {'mina':gold,'spareparts':blue,'whatsapp-bot':mint}[kind]
+tint = {'mina':gold,'spareparts':blue,'whatsapp-bot':mint,'aura':(1,.7,.36)}[kind]
 pale = tuple(.24+.76*channel for channel in tint)
 ink=mat('carbon',(.013,.014,.018),.67,.29,texture=True)
 rubber=mat('rubber',(.004,.005,.007),.055,.53)
@@ -246,7 +246,7 @@ elif kind=='spareparts':
                 if not col:
                     for bar in range(11):
                         box((east-.507,north-.33+bar*.066,high+.257),(.019,.032,.22),steel if special else gun,.006)
-else:
+elif kind=='whatsapp-bot':
     layer=0
     baseplate(-.98)
     for index in range(25):
@@ -278,8 +278,10 @@ else:
     for index in range(25):
         disk(((index-12)*.124,-1.13,-.159),.036,.028,lamp if index%3 else steel)
     light('wave',(0,1,1),3.2,tint,64,.63,(0,0,0))
-for selected in range(3):
-    for index,group in enumerate(groups):
-        for obj in group:obj.visible_camera=index==selected
-    scene.render.filepath=os.path.join(folder, f'{kind}{selected}.png')
-    bpy.ops.render.render(write_still=True)
+# Dipanggil langsung: tiga lapisan terpisah. Diimpor panggung.py: hanya modelnya.
+if __name__ == '__main__':
+    for selected in range(3):
+        for index,group in enumerate(groups):
+            for obj in group:obj.visible_camera=index==selected
+        scene.render.filepath=os.path.join(folder, f'{kind}{selected}.png')
+        bpy.ops.render.render(write_still=True)
