@@ -6,9 +6,9 @@ art = Path('assets/img')
 plates = [
     ('projects/spareparts2', '#92b3ea', 1.5, -.11, .15),
     ('sleeve-whatsapp-bot', '#d3ed78', 1.9, .04, -.045),
-    ('workstation', '#ece8dd', 1.47, -.08, .10),
+    ('workstation', '#dfe5e9', 1.47, -.08, .10),
     ('projects/mina0', '#ff7c40', 1.54, .06, -.18),
-    ('aura-x1', '#ccc2af', 1.25, .05, -.08),
+    ('aura-x1', '#b7c1c8', 1.25, .05, -.08),
     ('projects/whatsapp-bot2', '#22473f', 1.78, -.06, .22),
 ]
 size = 400

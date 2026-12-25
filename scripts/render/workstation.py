@@ -68,11 +68,11 @@ def material(name, color, rough=.42, metal=0, emission=0, grain=False):
     return mat
 
 
-abs_shell = material('Warm ABS', (.625, .589, .512), grain=True)
-ivory = material('Keys', (.80, .76, .67), grain=True)
-putty = material('Putty', (.39, .367, .32), grain=True)
-grey = material('Grey', (.214, .207, .181), grain=True)
-graphite = material('Graphite', (.043, .041, .036), grain=True)
+abs_shell = material('ABS', (.545, .580, .602), grain=True)
+ivory = material('Keys', (.715, .750, .772), grain=True)
+putty = material('Putty', (.325, .352, .370), grain=True)
+grey = material('Grey', (.178, .196, .208), grain=True)
+graphite = material('Graphite', (.036, .040, .043), grain=True)
 rubber = material('Rubber', (.014, .013, .012), .63)
 ink = material('Slot', (.002, .002, .002), .72)
 orange = material('Vermilion', (.95, .080, .004), .32, grain=True)
