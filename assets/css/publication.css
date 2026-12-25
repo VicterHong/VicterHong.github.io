@@ -164,6 +164,10 @@
   .paper [id], main.paper { scroll-margin-top: 80px; }
 }
 @media print {
+  /* Skema gelap mewarnai tepi kertas, dan tautan lompat ikut tercetak. */
+  @page { margin: 15mm; }
+  html:root { color-scheme: light; background: #fff; }
+  .skip-link,
   .publication .site-header, .publication .site-footer, .publication .cookie-banner,
   .paper :is(.paper-title nav, .paper-top, button, .print-stack, .journal-tools, .guide-index, .guide-search) { display: none; }
   .publication, main.paper { background: white; color: black; padding: 0; }

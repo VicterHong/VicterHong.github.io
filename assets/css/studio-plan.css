@@ -1,6 +1,6 @@
 /* Studio Plan: permintaan, penawaran, dan ruang pelanggan. Kertas dan tombolnya dari session.css. */
-.sp { color-scheme: light; padding-bottom: clamp(56px, 7vw, 110px); }
-.sp > :is(.sp-dua, #spRuang, .sp-muat, .sp-gagal) { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.sp { --edge: max(var(--gutter), (100% - var(--frame)) / 2 + var(--gutter)); color-scheme: light; padding-bottom: clamp(56px, 7vw, 110px); }
+.sp > :is(.sp-dua, #spRuang, .sp-muat, .sp-gagal) { margin-inline: var(--edge); }
 .sp-muat, .sp-gagal { padding-block: clamp(58px, 8vw, 138px); }
 .sp-gagal { display: grid; justify-items: start; gap: 18px; }
 .sp h1:focus, .sp h2:focus { outline: none; }
@@ -96,7 +96,7 @@
   gap: clamp(28px, 6vw, 110px);
   margin-top: clamp(24px, 4vw, 64px);
   margin-bottom: calc(-1 * clamp(56px, 7vw, 110px));
-  padding: clamp(44px, 6vw, 104px) max(var(--gutter), (100% - 1160px) / 2);
+  padding: clamp(44px, 6vw, 104px) var(--edge);
   overflow: clip;
   background: var(--ink);
   color: var(--paper);

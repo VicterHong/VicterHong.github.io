@@ -326,7 +326,6 @@ body.portfolio {
 .portfolio .display-title { letter-spacing: -.045em; }
 .portfolio .hero-lede { margin: 0; line-height: 1.6; font-size: var(--reading); text-wrap: pretty; }
 .aura-art { display: block; }
-.aura-art img { display: block; width: 100%; height: auto; }
 .portfolio .site-footer-4kolom {
   max-width: var(--frame);
   padding-inline: var(--gutter);
@@ -377,8 +376,6 @@ body.portfolio {
   .printing .signature-dots { animation: press-dots .96s ease-out backwards; }
   .printing .signature-record { animation: settle-record 1.02s var(--ease-studio); }
   .computer-art:hover .crt-eyes { animation: blink .42s steps(2); transform-origin: 50% 50%; }
-  .aura-art img { transition: transform .5s var(--ease-studio); }
-  .aura-art:hover img { transform: scale(1.04) rotate(-3deg); }
   .signature-record, .signature-record .disc { transition: transform .74s var(--ease-studio), translate .74s var(--ease-studio); }
   .footer-signature:is(:focus-visible,:hover) .signature-record { transform: translateX(-8%) rotate(3deg); }
   .footer-signature:is(:focus-visible,:hover) .disc { translate: 51% 0; transform: rotate(106deg); }

@@ -6,6 +6,7 @@ const salin = document.getElementById('salinTautan');
 if (saring) {
   const pilihan = [...saring.querySelectorAll('a')];
   const artikel = [...document.querySelectorAll('.blog-utama, .blog-item')];
+  const daftar = document.querySelector('.blog-daftar');
   const jumlah = document.getElementById('blogJumlah');
 
   const terapkan = (umumkan) => {
@@ -15,6 +16,7 @@ if (saring) {
       if (a.dataset.saring === topik) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     }
+    daftar.classList.toggle('blog-semua', !topik);
     let tampil = 0;
     for (const el of artikel) {
       el.hidden = Boolean(topik) && el.dataset.topik !== topik;

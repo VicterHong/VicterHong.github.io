@@ -1,5 +1,5 @@
-/* Setiap proyek adalah satu poster: warna sampulnya, satu janji, satu ajakan.
-   Bidang dan perangkatnya melewati tepi layar; teks tetap di kolom baca. */
+/* Setiap proyek dibuka satu foto selebar layar, lalu satu poster: warna sampulnya,
+   satu janji, satu ajakan. */
 .portfolio .project-entry {
   --panel: #fb5a22;
   --panel-ink: #1d110b;
@@ -10,77 +10,104 @@
   --accent: var(--panel-ink);
   --accent-light: var(--panel-ink);
   --line: color-mix(in srgb, var(--panel-ink) 34%, transparent);
+  --tepi: max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
+  --kepala: 79px;
   position: relative;
   isolation: isolate;
   overflow: clip;
   width: 100vw;
-  min-height: min(94svh, 960px);
   margin: 0 calc(50% - 50vw);
-  padding: clamp(48px, 5.6vw, 104px) max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-  align-items: center;
-  row-gap: 0;
-  border: 0;
+  padding: 0 0 clamp(56px, 7.4vw, 136px);
   background: url('../img/session-paper.webp'), var(--panel);
   color: var(--text);
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
 }
-.portfolio #case-spareparts { --panel: #a4c3fb; --panel-ink: #101d63; --panel-soft: #26336f; }
-.portfolio #case-whatsapp-bot { --panel: #cbe470; --panel-ink: #191c0f; --panel-soft: #3a4119; }
-.portfolio .aura-entry { --panel: #eee3cd; --panel-ink: #211d16; --panel-soft: #4d4538; }
-.portfolio .project-entry:nth-child(even) { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
-.portfolio .project-entry .project-copy { grid-row: 2; grid-column: 1; padding: 0; position: relative; z-index: 2; }
-.portfolio .project-entry > :is(figure, .aura-art) { grid-row: 2; grid-column: 2; z-index: 1; }
-.portfolio .project-entry:nth-child(even) .project-copy { grid-column: 2; }
-.portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) { grid-column: 1; }
-/* Pembuka studi kasus: render dari dekat, dipotong tak simetris dan menempel di
-   tepi layar. Kalimatnya berdiri di luar gambar, jadi tidak perlu lapisan gelap. */
-.cut-shapes { position: absolute; }
-.case-hero {
-  --tepi: max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
-  grid-area: 1 / 1 / auto / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(20px, 3.4vw, 64px);
-  margin: calc(-1 * clamp(48px, 5.6vw, 104px)) calc(-1 * var(--tepi)) clamp(36px, 5vw, 92px);
+.portfolio #case-spareparts { --panel: #a4c3fb; --panel-ink: #101d63; --panel-soft: #26336f; --tunggu: #04378c; }
+.portfolio #case-whatsapp-bot { --panel: #cbe470; --panel-ink: #191c0f; --panel-soft: #3a4119; --tunggu: #08261f; }
+.portfolio .aura-entry { --panel: #eee3cd; --panel-ink: #211d16; --panel-soft: #4d4538; --tunggu: #2b241c; }
+
+.portfolio .foto-label { --bawah: clamp(20px, 3vw, 48px); }
+.portfolio .foto-label :is(.foto-nama, .foto-fakta) { bottom: var(--bawah); }
+.portfolio .foto-label .foto-nama { font-size: clamp(1.45rem, 2.6vw, 2.7rem); }
+@media (max-aspect-ratio: 4/5) {
+  .portfolio .foto-proyek img { aspect-ratio: 4 / 5; }
+  .portfolio .foto-label .foto-fakta { inset: var(--tepi) var(--tepi) auto auto; }
 }
-.case-cut {
-  height: clamp(300px, 39vw, 680px);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--panel) 38%, var(--paper));
-  clip-path: url(#potongKiri);
-}
-.case-cut img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.24; }
-.case-line {
+/* Pembuka proyek. Potongan foto yang tidak simetris berdiri di samping kalimatnya, lalu
+   membesar sampai memenuhi layar saat digulir. Foto dan labelnya dari foto-proyek.css. */
+.portfolio .case-line {
   margin: 0;
-  padding: 0 var(--tepi) clamp(28px, 5vw, 92px) 0;
-  font: 400 clamp(2.5rem, 4.7vw, 5.6rem)/.96 var(--display);
-  letter-spacing: -.035em;
+  color: var(--panel-ink);
+  padding: clamp(40px, 7vw, 128px) var(--tepi) clamp(28px, 4vw, 72px);
+  font: 400 clamp(2.9rem, 7.6vw, 9rem)/.94 var(--display);
+  letter-spacing: -.045em;
   text-wrap: balance;
 }
-.project-entry:nth-child(even) .case-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
-.project-entry:nth-child(even) .case-cut { order: 1; clip-path: url(#potongKanan); }
-.project-entry:nth-child(even) .case-line { padding-inline: var(--tepi) 0; }
-.portfolio .project-entry .chapter { color: var(--text-dim); margin-bottom: clamp(10px, 1.2vw, 20px); font-weight: 550; }
-.portfolio .project-copy h3 {
-  max-width: none;
-  margin: 0 0 clamp(18px, 2vw, 36px) -.035em;
-  color: inherit;
-  font: 400 clamp(4.4rem, 10.4vw, 12.4rem)/.84 var(--display);
-  letter-spacing: -.055em;
+@media (max-width: 900px) { .portfolio .project-entry { --kepala: 63px; } }
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .case-hero { view-timeline: --buka block; }
+    .foto-proyek { animation: buka-foto linear both; }
+    .foto-proyek img { transform-origin: 64.5% 50%; animation: dekatkan-foto linear both; }
+    .foto-label { animation: tempel-label linear both; }
+    .foto-proyek, .foto-proyek img, .foto-label { animation-timeline: --buka; }
+
+    /* Layar mendatar: panggungnya menetap satu layar selama fotonya membesar. */
+    @media (min-aspect-ratio: 4/5) {
+      .case-hero { height: 215vh; height: 215svh; }
+      .case-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+      .portfolio .case-line { position: absolute; inset: var(--kepala) 50% 0 0; align-content: center; padding: 0 0 0 var(--tepi); }
+      .foto-proyek { position: absolute; inset: var(--kepala) 0 0; }
+      .foto-proyek :is(.aura-art, picture, img) { height: 100%; aspect-ratio: auto; }
+      .foto-proyek, .foto-proyek img { animation-range: contain 6% contain 68%; }
+      .foto-label { animation-range: contain 64% contain 80%; }
+    }
+    /* Layar tegak: fotonya membesar sambil lewat, tanpa menahan gulir. */
+    @media (max-aspect-ratio: 4/5) {
+      .foto-proyek { --potong: inset(9% 13% 15% 19% round 22px); }
+      .foto-proyek img { transform-origin: 50% 50%; }
+      .foto-proyek, .foto-proyek img { animation-range: cover 22% cover 56%; }
+      .foto-label { animation-range: cover 48% cover 60%; }
+    }
+  }
 }
-.portfolio #case-mina h3 { font-size: clamp(7rem, 17vw, 20rem); }
-.portfolio .project-copy h3 > span:not(.type-word) { display: block; font-size: .46em; line-height: 1.02; letter-spacing: -.04em; }
-.portfolio .aura-entry h3 > span:not(.type-word) { display: inline; font-size: inherit; line-height: inherit; }
+/* Lengkungnya dihitung dari seluruh foto: jumlah dua sudut per sisi sama dengan lebar atau tinggi potongannya. */
+.project-entry { --potong: inset(14% 7% 18% 50% round 19% 24% 16% 27% / 38% 28% 40% 30%); }
+.project-entry:nth-child(even) { --potong: inset(17% 9% 16% 48% round 26% 17% 25% 18% / 29% 40% 27% 38%); }
+@keyframes buka-foto { from { clip-path: var(--potong); } to { clip-path: inset(0 round 0); } }
+@keyframes tempel-label { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Sampul proyek yang ditambahkan dari server tampil utuh, apa pun bentuknya. */
+.portfolio .project-art--cover { margin: 0; background: none; }
+.portfolio .project-art--cover .project-uploaded-cover { height: auto; max-height: 80svh; object-fit: contain; }
+
+/* Janji di kiri, buktinya di kanan. Judul di sini hanya untuk proyek yang ditambahkan dari server. */
+.portfolio .project-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: var(--column-gap);
+  padding: clamp(52px, 6.6vw, 124px) var(--tepi) 0;
+}
+.portfolio .project-copy > :is(.chapter, h3, .project-intro) { grid-column: 1; }
+.portfolio .project-copy > .project-intro { grid-row: 2 / -1; align-self: start; }
+.portfolio .project-copy > h3 { margin: 0 0 20px; font: 400 clamp(2.1rem, 3.4vw, 4rem)/1.04 var(--display); }
+.portfolio .project-copy > h3 + .project-intro { grid-row: 3 / -1; }
+.portfolio .project-copy > :is(.project-gains, .project-links, details) { grid-column: 2; }
+.portfolio .project-copy > .project-gains { grid-row: 1 / 3; }
+.portfolio .project-entry .chapter { color: var(--text-dim); margin-bottom: clamp(10px, 1.2vw, 20px); font-weight: 550; }
 .portfolio .project-copy .project-intro {
   margin: 0;
-  max-width: 19em;
+  max-width: 13em;
   color: inherit;
-  font: 400 clamp(1.62rem, 2.55vw, 2.95rem)/1.1 var(--display);
-  letter-spacing: -.022em;
+  font: 400 clamp(2.3rem, 4.5vw, 5.4rem)/1.02 var(--display);
+  letter-spacing: -.036em;
   text-wrap: balance;
 }
-.project-gains { max-width: 36em; margin: clamp(22px, 2.4vw, 42px) 0 0; padding: 0; list-style: none; }
+.project-gains { max-width: 36em; margin: 0; padding: 0; list-style: none; }
+.project-gains li:first-child { padding-top: 0; border-top: 0; }
 .project-gains li {
   padding-block: 12px;
   border-top: 1px solid var(--line);
@@ -123,15 +150,10 @@
 .portfolio .project-copy details[open] summary { color: inherit; }
 .case-story { padding-top: 18px; }
 .case-story p { margin: 0 0 14px; }
+.case-plan { margin: 24px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.case-plan h4 { margin: 0 0 8px; font-weight: 600; }
 .portfolio .case-stack { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* Perangkat lebih besar dari kolomnya dan boleh terpotong tepi poster. */
-.portfolio .device { width: 128%; max-width: none; margin-inline-start: -2%; pointer-events: none; }
-.portfolio .project-entry:nth-child(even) .device { margin-inline-start: -26%; }
-.portfolio .device img { filter: drop-shadow(0 34px 26px color-mix(in srgb, var(--panel-ink) 34%, transparent)); }
-.portfolio .aura-entry .aura-art { order: 0; width: 122%; margin-inline-start: -20%; }
-
-.side-stack { color: var(--text-faint); }
 
 @media (prefers-reduced-motion: no-preference) {
   .portfolio .project-entry .service-quote::before { transition: clip-path .52s var(--ease-studio); }
@@ -144,34 +166,9 @@
   100% { background-position-x: left; background-size: 100% 1px; }
 }
 @media (max-width: 830px) {
-  .portfolio .project-entry, .portfolio .project-entry:nth-child(even) {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    padding-block: 0 44px;
-  }
-  .portfolio .project-entry > :is(figure, .aura-art),
-  .portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) {
-    grid-area: 2 / 1;
-    justify-self: center;
-    width: min(126vw, 660px);
-    margin: -4% calc(50% - min(63vw, 330px)) -9%;
-  }
-  .portfolio .project-entry:nth-child(even) > figure { translate: -7vw 0; }
-  .portfolio .project-entry:nth-child(odd) > figure { translate: 7vw 0; }
-  .portfolio .project-entry .project-copy, .portfolio .project-entry:nth-child(even) .project-copy { grid-area: 3 / 1; }
-  .portfolio .project-copy h3 { font-size: clamp(4.1rem, 23vw, 9rem); }
-  .portfolio #case-mina h3 { font-size: clamp(6.4rem, 37vw, 14rem); }
-  .portfolio .aura-entry h3 { font-size: clamp(4.8rem, 26.5vw, 11rem); }
-  .portfolio #case-spareparts > figure { margin-bottom: 0; }
-  .case-hero, .project-entry:nth-child(even) .case-hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    margin: var(--gutter) 0 28px;
-  }
-  .case-cut, .project-entry:nth-child(even) .case-cut { order: 0; height: 62vw; clip-path: inset(0 round 22px); }
-  .case-line, .project-entry:nth-child(even) .case-line { padding: 0; font-size: clamp(2.2rem, 10vw, 4.4rem); }
-  .portfolio #case-spareparts h3 { font-size: clamp(3.7rem, 20.4vw, 8rem); }
+  .portfolio .project-copy { display: block; padding-top: 40px; }
+  .portfolio .project-copy > .project-gains { margin-top: 28px; }
 }
 @media print {
-  .portfolio .project-entry { background: none; color: #000; min-height: 0; break-inside: avoid; }
+  .portfolio .project-entry { background: none; color: #000; break-inside: avoid; }
 }

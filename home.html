@@ -106,6 +106,7 @@
 <link rel="stylesheet" href="assets/css/desk.css">
 <link rel="stylesheet" href="assets/css/collection.css">
 <link rel="stylesheet" href="assets/css/controls.css">
+<link rel="stylesheet" href="assets/css/foto-proyek.css">
 <link rel="stylesheet" href="assets/css/posters.css">
 <link rel="stylesheet" href="assets/css/cahaya.css">
 <script type="module" src="/studio/assets/start.js"></script>
@@ -326,24 +327,25 @@
       </div>
       <p>Keempatnya milik saya sendiri, dari sistem stok sampai headphone konsep yang bisa Anda bongkar dan ganti warnanya di browser.</p>
     </div>
-    <svg class="cut-shapes" width="0" height="0" aria-hidden="true" focusable="false">
-      <clipPath id="potongKiri" clipPathUnits="objectBoundingBox"><path d="M0 0H.86C1 .13 .9 .33 .95 .51C1 .73 .85 .86 .66 .87C.43 .89 .27 1 0 .93Z"/></clipPath>
-      <clipPath id="potongKanan" clipPathUnits="objectBoundingBox"><path d="M1 0H.2C.03 .1 .13 .27 .06 .44C-.03 .66 .13 .8 .31 .84C.55 .9 .7 .98 1 .9Z"/></clipPath>
-    </svg>
     <div id="featuredProjects">
       <article class="case-panel project-entry" id="case-spareparts">
         <header class="case-hero">
-          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts0.webp" alt=""></div>
-          <p class="case-line">Selisih stok ada jejaknya</p>
+          <div class="case-stage">
+            <p class="case-line" data-cine-clip>Selisih stok ada jejaknya</p>
+            <figure class="foto-proyek">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/assets/img/panggung/spareparts-tegak.webp" width="1000" height="1250">
+                <img src="/assets/img/panggung/spareparts.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="Tiga rak suku cadang bersusun. Beberapa kotaknya menyala biru.">
+              </picture>
+              <figcaption class="foto-label">
+                <h3 class="foto-nama">Spareparts Inventory</h3>
+                <p class="foto-fakta">Dicek lewat Telegram</p>
+              </figcaption>
+            </figure>
+          </div>
         </header>
-        <figure class="device" aria-hidden="true">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts0.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts1.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts2.webp" alt="">
-        </figure>
         <div class="project-copy" data-cine-clip>
           <p class="chapter">Inventaris suku cadang</p>
-          <h3>Spareparts <span>Inventory</span></h3>
           <p class="project-intro">Tim lapangan bisa mengecek stok suku cadang tanpa menelepon gudang.</p>
           <ul class="project-gains">
             <li>Cari barang dan lihat sisa stoknya lewat satu pesan Telegram.</li>
@@ -373,15 +375,22 @@
       </article>
       <article class="project-entry aura-entry">
         <header class="case-hero">
-          <div class="case-cut" aria-hidden="true"><img width="1080" height="1080" loading="lazy" decoding="async" src="/assets/img/aura-x1.webp" alt=""></div>
-          <p class="case-line">Terbuka sampai ke dalam</p>
+          <div class="case-stage">
+            <p class="case-line" data-cine-clip>Terbuka sampai ke dalam</p>
+            <figure class="foto-proyek">
+              <a href="#aura" class="aura-art" aria-label="Buka demo AURA X1" tabindex="-1"><picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/assets/img/panggung/aura-tegak.webp" width="1000" height="1250">
+                <img src="/assets/img/panggung/aura.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="Headphone AURA X1 terbuka: bantalan, pengeras suara dan cangkangnya terpisah.">
+              </picture></a>
+              <figcaption class="foto-label">
+                <h3 class="foto-nama">AURA X1</h3>
+                <p class="foto-fakta">Demo 3D</p>
+              </figcaption>
+            </figure>
+          </div>
         </header>
-        <a href="#aura" class="aura-art" aria-label="Buka demo AURA X1" tabindex="-1">
-          <img src="/assets/img/aura-x1.webp" width="1080" height="1080" loading="lazy" decoding="async" alt="Headphone AURA X1">
-        </a>
         <div class="project-copy" data-cine-clip>
           <p class="chapter">Website produk 3D</p>
-          <h3>AURA <span>X1</span></h3>
           <p class="project-intro">Biarkan calon pembeli melihat isi produk sebelum bertanya.</p>
           <ul class="project-gains">
             <li>Gulir untuk membuka cangkang dan melihat komponennya.</li>
@@ -397,17 +406,22 @@
       </article>
       <article class="case-panel project-entry" id="case-mina">
         <header class="case-hero">
-          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt=""></div>
-          <p class="case-line">Rumah tetap terjangkau</p>
+          <div class="case-stage">
+            <p class="case-line" data-cine-clip>Rumah tetap terjangkau</p>
+            <figure class="foto-proyek">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/assets/img/panggung/mina-tegak.webp" width="1000" height="1250">
+                <img src="/assets/img/panggung/mina.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="Komputer kecil MINA terbuka menjadi tiga lapis, dengan bagian dalam berwarna emas.">
+              </picture>
+              <figcaption class="foto-label">
+                <h3 class="foto-nama">MINA</h3>
+                <p class="foto-fakta">Jalan di laptop lama</p>
+              </figcaption>
+            </figure>
+          </div>
         </header>
-        <figure class="device" aria-hidden="true">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina1.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina2.webp" alt="">
-        </figure>
         <div class="project-copy" data-cine-clip>
           <p class="chapter">Kendali jarak jauh</p>
-          <h3>MINA</h3>
           <p class="project-intro">Komputer rumah tetap bisa Anda pakai saat sedang bepergian.</p>
           <ul class="project-gains">
             <li>Nyalakan komputer, buka aplikasi, dan periksa statusnya dari Telegram atau Discord.</li>
@@ -437,17 +451,22 @@
       </article>
       <article class="case-panel project-entry" id="case-whatsapp-bot">
         <header class="case-hero">
-          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot0.webp" alt=""></div>
-          <p class="case-line">Membantu tanpa menyela</p>
+          <div class="case-stage">
+            <p class="case-line" data-cine-clip>Membantu tanpa menyela</p>
+            <figure class="foto-proyek">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/assets/img/panggung/whatsapp-bot-tegak.webp" width="1000" height="1250">
+                <img src="/assets/img/panggung/whatsapp-bot.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="Gelombang suara hijau melayang di atas perangkat yang terbuka.">
+              </picture>
+              <figcaption class="foto-label">
+                <h3 class="foto-nama">WhatsApp Family Assistant</h3>
+                <p class="foto-fakta">Diam sampai dipanggil</p>
+              </figcaption>
+            </figure>
+          </div>
         </header>
-        <figure class="device" aria-hidden="true">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot0.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot1.webp" alt="">
-          <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot2.webp" alt="">
-        </figure>
         <div class="project-copy" data-cine-clip>
           <p class="chapter">Asisten percakapan</p>
-          <h3>WhatsApp <span>Family Assistant</span></h3>
           <p class="project-intro">Asisten grup yang diam sampai Anda memanggilnya.</p>
           <ul class="project-gains">
             <li>Mendengarkan pesan suara dan membaca tautan yang dibagikan.</li>

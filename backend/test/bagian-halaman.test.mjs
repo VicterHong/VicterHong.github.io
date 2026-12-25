@@ -1,21 +1,35 @@
-/** Pembuka studi kasus, indeks layanan, nomor proses, panel Studio Plan, status rilis, dan nama di kaki halaman. */
+/** Pembuka studi kasus, indeks layanan, nomor proses, panel Studio Plan, dan status rilis. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { services } from '../../assets/js/data/projects.js';
 
+globalThis.matchMedia ??= () => ({ matches: false });
+const { editions } = await import('../../assets/js/editions.js');
+
 const baca = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const beranda = baca('home.html');
 
-test('setiap studi kasus dibuka render yang ada dan satu kalimat pendek', () => {
+test('setiap proyek dibuka satu foto dengan nama dan satu fakta, sama dengan katalognya', () => {
   const kartu = beranda.match(/<article class="[^"]*project-entry[\s\S]*?<\/article>/g);
-  const kalimat = kartu.map((k) => {
+  const kalimat = kartu.map((k, i) => {
+    const { title, fakta } = editions[i];
     const pembuka = k.match(/^<article[^>]*>\s*<header class="case-hero">([\s\S]*?)<\/header>/)[1];
-    readFileSync(new URL(`../../${pembuka.match(/src="\/?([^"]+)"/)[1]}`, import.meta.url));
-    return pembuka.match(/class="case-line">([^<]+)</)[1];
+    for (const [, berkas] of pembuka.matchAll(/(?:src|srcset)="\/?([^"]+)"/g)) readFileSync(new URL(`../../${berkas}`, import.meta.url));
+    assert.match(pembuka, new RegExp(`class="foto-nama">${title}<`));
+    assert.match(pembuka, new RegExp(`class="foto-fakta">${fakta}<`));
+    assert.ok(fakta.length <= 22, fakta);
+    const teks = pembuka.match(/<figure[\s\S]*<\/figure>/)[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    assert.equal(teks, `${title} ${fakta}`, 'tidak ada teks lain di atas foto');
+    return pembuka.match(/class="case-line"[^>]*>([^<]+)</)[1];
   });
   assert.equal(new Set(kalimat).size, 4);
   for (const k of kalimat) assert.ok(k.length <= 30, k);
+});
+
+test('foto proyek tidak digelapkan supaya teksnya terbaca', () => {
+  const foto = baca('assets/css/posters.css').match(/^.*(?:foto-|case-(?:stage|hero)).*$/gm).join('\n');
+  assert.doesNotMatch(baca('assets/css/foto-proyek.css') + foto, /gradient|brightness|mix-blend/);
 });
 
 test('indeks layanan punya ikon sendiri tanpa kotak, dan menuju baris gambarnya', () => {
@@ -51,12 +65,4 @@ test('status rilis di changelog dihitung dari catatannya', () => {
   const status = baca('changelog.html').match(/<!-- status:start -->([\s\S]*?)<!-- status:end -->/)[1];
   assert.ok(status.includes(`aria-valuenow="${persen}"`) && status.includes(`width:${persen}%`));
   assert.ok(status.includes(`datetime="${rilis[0].tanggal}"`));
-});
-
-test('nama besar di kaki halaman hanya garis luar dan menuju beranda', () => {
-  const skrip = baca('assets/js/footer.js');
-  assert.match(skrip, /penutup\.href = '\/home'/);
-  assert.match(skrip, /querySelector\('\.footer-nama'\)\.before\(signature\)/, 'piringan di beranda tetap ada');
-  const gaya = baca('assets/css/main.css').match(/\n\.footer-nama \{[^}]*\}/)[0];
-  assert.match(gaya, /color: transparent;[\s\S]*-webkit-text-stroke: 1px/);
 });

@@ -48,7 +48,6 @@
 
 .profile-story,
 .process-steps,
-.project-entry,
 .service-end {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -98,62 +97,6 @@
 .tech-icon svg { display: block; width: 100%; height: 100%; }
 .tech-item:hover .tech-icon { filter: none; }
 
-.portfolio .project-entry {
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding: clamp(30px, 3vw, 60px) 0;
-  background: none;
-  overflow-wrap: anywhere;
-}
-.project-entry .chapter { margin-bottom: 16px; }
-.project-entry:nth-child(even) figure { order: 1; }
-.project-entry .project-copy:only-child { grid-column: 1 / -1; }
-.project-art--cover { margin: 0; }
-.project-art--cover .project-uploaded-cover { object-fit: contain; height: min(50vw, 480px); }
-
-.device {
-  margin: 0;
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  align-self: center;
-}
-.device img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: translateY(var(--lift, 0%)) rotate(var(--angle, 0deg));
-}
-.device img:first-of-type { --lift: 7%; }
-.device img:last-of-type { --lift: -7%; }
-
-.project-copy { padding: 22px 4vw 22px 0; min-width: 0; }
-.project-entry:nth-child(even) .project-copy { padding-inline: 4vw 0; }
-.project-copy h3 {
-  font-size: clamp(2.55rem, 4.8vw, 5rem);
-  letter-spacing: -.055em;
-  line-height: 1.04;
-  margin-bottom: 22px;
-}
-.project-copy .project-intro { font-size: var(--reading); margin-bottom: 22px; }
-.project-copy details {
-  border-bottom: 1px solid var(--line);
-  font-size: 1rem;
-}
-.project-copy summary { font-size: 1.07rem; }
-.case-plan {
-  margin: 24px 0 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.case-plan h4 { margin: 0 0 8px; font-weight: 600; }
-.project-copy .project-links {
-  gap: 4px 20px;
-  justify-content: space-between;
-  margin-top: 12px;
-}
 .portfolio .principles {
   display: grid;
   grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
@@ -369,9 +312,6 @@
     animation: set-type .58s var(--ease-studio) calc(50ms * var(--order)) backwards;
   }
   .cine-motion .service-row h3 { transition: color .24s; }
-  .cine-motion .device img:first-of-type { --lift: var(--spread, 0%); }
-  .cine-motion .device img:last-of-type { --lift: calc(-1 * var(--spread, 0%)); }
-  .cine-motion .device img { --angle: var(--drift, 0deg); }
   .cine-motion .work-grid { --rail: clamp(0, (var(--progress, 0) - .2) * 1.9, 1); }
   .cine-motion .contact-scene { --offset: calc((var(--progress, .5) - .5) * 22%); }
   .cine-motion .principle-grid article { animation-delay: var(--delay, 0s); animation-fill-mode: backwards; }
@@ -390,8 +330,6 @@
 
 @media (max-width: 1090px) {
   .tech-item { flex-direction: column; gap: 6px; }
-  .project-entry .project-copy,
-  .project-entry:nth-child(even) .project-copy { padding-inline: 0; }
   @media (max-width: 980px) { .principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
 
@@ -399,12 +337,6 @@
   .portfolio .section { --column-gap: 26px; }
   .chapter-heading { align-items: flex-start; flex-direction: column; gap: 18px; }
   .chapter-heading > p { max-width: 52ch; }
-  .portfolio .project-entry { grid-template-columns: minmax(0, 1fr); padding: 32px 0 46px; }
-  .project-entry:nth-child(even) figure { order: 0; }
-  .device { max-width: 456px; justify-self: center; }
-  .project-copy { padding-block: 20px 0; }
-  .project-copy h3 { max-width: 17ch; }
-  .project-copy .project-intro { max-width: 55ch; }
   .service-row { grid-template-columns: auto 1fr auto; gap: 12px 20px; }
   .service-plate { grid-row: 1 / 3; grid-column: 1; width: clamp(72px, 14vw, 104px); }
   .service-row h3 { grid-row: 1; grid-column: 2; }
@@ -429,8 +361,6 @@
   #aboutBody { margin-top: 24px; }
   .tool-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tech-item { font-size: clamp(.68rem, 2.9vw, .86rem); }
-  .project-copy h3 { font-size: clamp(2.1rem, 9.7vw, 3rem); margin-bottom: 16px; }
-  .project-copy .project-links { gap: 0 14px; }
   .portfolio .portfolio-services { padding-top: 10px; }
   .service-row { gap: 12px 14px; }
   .service-row h3 { font-size: clamp(1.2rem, 5.7vw, 1.65rem); }

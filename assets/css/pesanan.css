@@ -1,6 +1,5 @@
 .receipt-layout {
-  width: min(1160px, 100% - 2 * var(--gutter));
-  margin-inline: auto;
+  margin-inline: max(var(--gutter), (100% - var(--frame)) / 2 + var(--gutter));
   display: grid;
   grid-template-columns: 1fr minmax(390px, 46%);
   gap: clamp(32px, 6vw, 96px);
