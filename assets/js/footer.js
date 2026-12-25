@@ -52,6 +52,7 @@
         judul: 'Layanan',
         tautan: [
           { teks: 'Pengembangan sistem', href: '/home#cckxsk' },
+          { teks: 'Jasa website', href: '/jasa-website' },
           { teks: 'Minta penawaran', href: '/home#89fk39' },
           { teks: 'Ketentuan jasa', href: '/syarat#jasa' },
           { teks: 'Harga dan akses', href: '/pricing' },
@@ -65,6 +66,8 @@
           { teks: 'Proyek', href: '/home#utqvwf' },
           { teks: 'Cara kerja', href: '/home#5nfyzw' },
           { teks: 'Tentang', href: '/home#s6ahns' },
+          { teks: 'Rekrut saya', href: '/hire' },
+          { teks: 'Blog', href: '/blog/' },
           { teks: 'Visi dan misi', href: '/home#prinsip-kerja' },
           { teks: 'Komunitas', href: '/komunitas' },
           { teks: 'Arsip', href: '/arsip' },

@@ -4,6 +4,15 @@ Perubahan yang sudah dapat digunakan. Untuk detail teknis, lihat riwayat Git.
 
 [Panduan](https://portfolio-victer.pages.dev/docs) | [RSS](https://portfolio-victer.pages.dev/feed.xml)
 
+## 25 Desember 2026: Blog, jasa website dan halaman rekrut
+
+Baca catatan kerja di blog, minta penawaran website dengan atau tanpa paket, dan lihat ringkasan keahlian saya di satu halaman.
+
+- **Baru, Proyek.** Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS. [Buka blog](https://portfolio-victer.pages.dev/blog/)
+- **Baru, Pembayaran.** Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka. [Jasa website](https://portfolio-victer.pages.dev/jasa-website)
+- **Baru, Proyek.** Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV. [Rekrut saya](https://portfolio-victer.pages.dev/hire)
+- **Baru, Proyek.** Layanan di beranda punya daftar isi bernomor, dan setiap studi kasus dibuka dengan potongan gambar proyeknya.
+
 ## 24 Desember 2026: Arsitektur dan kode dalam PDF terkunci
 
 Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.

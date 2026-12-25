@@ -5,7 +5,7 @@ import { profile } from '../../assets/js/data/projects.js';
 
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-const pages = ['home', 'pricing', 'docs', 'arsip', 'changelog', 'privasi', 'syarat', 'lisensi'].map(name => name + '.html');
+const pages = ['home', 'pricing', 'docs', 'arsip', 'changelog', 'privasi', 'syarat', 'lisensi', 'jasa-website', 'hire', 'blog/index', 'blog/brief-website'].map(name => name + '.html');
 const details = ['s/e7kz4swubfvg/index.html', 's/zsvjp554dkt4/index.html'];
 const home = read('home.html');
 

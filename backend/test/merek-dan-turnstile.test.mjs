@@ -95,6 +95,7 @@ test('setiap halaman publik & privat menampilkan logo VIVASTIC', () => {
   const halaman = [
     'home.html', 'pricing.html', 'docs.html', 'keamanan.html', 'klien.html', 'laporan.html',
     'pesanan.html', 'privasi.html', 'syarat.html', 'lisensi.html', 'arsip.html', 'changelog.html',
+    'jasa-website.html', 'hire.html', 'blog/index.html',
     'sign-in.html', 'sign-up.html', 'lupa-sandi.html', 'reset-sandi.html', '404.html',
   ];
 

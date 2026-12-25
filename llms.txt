@@ -35,6 +35,15 @@ Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1Ã
 - [Visi dan misi](https://portfolio-victer.pages.dev/home#prinsip-kerja): tujuan, cara menguji sistem, dan serah terima.
 - [Panduan Penggunaan](https://portfolio-victer.pages.dev/docs): cara mengakses proyek, menggunakan token, sistem keamanan.
 - [Studio Plan](https://portfolio-victer.pages.dev/studio-plan): permintaan penawaran lisensi untuk memakai kode proyek.
+- [Jasa website](https://portfolio-victer.pages.dev/jasa-website): permintaan penawaran pembuatan website, dengan atau tanpa paket.
+- [Rekrut saya](https://portfolio-victer.pages.dev/hire): keahlian, contoh pekerjaan dan cara menghubungi Kael Anderson.
+- [Blog](https://portfolio-victer.pages.dev/blog/) dan [RSS blog](https://portfolio-victer.pages.dev/blog/feed.xml):
+  - [Menyusun brief website yang bisa dihitung](https://portfolio-victer.pages.dev/blog/brief-website): Lima hal yang membuat permintaan website bisa saya jawab dengan harga dan jadwal, bukan dengan pertanyaan baru.
+  - [Laptop lama yang menyalakan komputer rumah](https://portfolio-victer.pages.dev/blog/laptop-lama-mina): MINA berawal dari satu keinginan sederhana. Bagian tersulitnya memastikan hanya saya yang bisa memberi perintah.
+  - [Satu pembelian, satu tagihan](https://portfolio-victer.pages.dev/blog/satu-pembayaran): Koneksi putus tepat setelah tombol bayar ditekan. Begini cara situs ini memastikan percobaan ulang tidak menjadi tagihan kedua.
+  - [Skrip asing berhenti di pintu](https://portfolio-victer.pages.dev/blog/skrip-asing-ditolak): Browser bisa diberi daftar skrip yang boleh berjalan. Yang tidak ada di daftar ditolak, termasuk kalau suatu hari ada yang berhasil menyisipkannya.
+  - [Selisih stok selalu punya cerita](https://portfolio-victer.pages.dev/blog/stok-yang-bisa-ditelusuri): Di sistem gudang, angka sisa stok hanya kesimpulan. Yang perlu disimpan adalah semua kejadian yang membentuknya.
+  - [Halaman 3D yang tahu kapan harus berhenti](https://portfolio-victer.pages.dev/blog/web-3d-ringan): Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.
 - [Komunitas](https://portfolio-victer.pages.dev/komunitas): pertanyaan dan catatan pengguna tentang proyek.
 - [Catatan rilis](https://portfolio-victer.pages.dev/changelog) dan [RSS](https://portfolio-victer.pages.dev/feed.xml).
 - [Pembayaran](https://portfolio-victer.pages.dev/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.
