@@ -182,6 +182,18 @@ test('Performance: pelanggaran anggaran dilaporkan', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('Performance: halaman blog ikut dibatasi, halaman berkode tidak', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'assets-blog-'));
+  for (const folder of ['blog', 's']) {
+    mkdirSync(join(dir, folder));
+    writeFileSync(join(dir, folder, 'a.html'), 'x'.repeat(BUDGETS.maxHtmlBytes + 1));
+  }
+  const audit = auditAssets(dir);
+  assert.deepEqual(audit.perPage.map((p) => p.page), ['blog/a.html']);
+  assert.ok(audit.violations.some((v) => v.rule === 'maxHtmlBytes'));
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('Performance: vital tercatat dan ringkasan p75 benar', () => {
   for (let i = 1; i <= 10; i++) {
     recordVital({ name: 'lcp', value: i * 100, rating: 'good', path: '/home' });

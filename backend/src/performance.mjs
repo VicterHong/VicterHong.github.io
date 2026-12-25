@@ -119,11 +119,11 @@ export function auditAssets(rootDir) {
   //
   // Yang dikecualikan: 404.html (halaman error, tidak pernah jadi tujuan),
   // dan halaman di dalam folder berkode (/s/<kode>/) karena itu halaman
-  // akses sementara, bukan bagian tetap situs.
+  // akses sementara, bukan bagian tetap situs. Folder blog ikut diperiksa.
   const PAGES = files
     .filter((f) => f.ext === '.html')
     .map((f) => f.path)
-    .filter((p) => !p.includes('/') && p !== '404.html')
+    .filter((p) => (!p.includes('/') || p.startsWith('blog/')) && p !== '404.html')
     .sort();
 
   const sizeByPath = new Map(files.map((f) => [f.path, f.bytes]));
