@@ -17,7 +17,6 @@
     "build:studio": "node scripts/build-studio.mjs",
     "deploy:aman": "node scripts/deploy-aman.mjs",
     "verifikasi": "node scripts/verifikasi-dist.mjs",
-    "tampilan": "node scripts/cek-tampilan.mjs",
     "changelog": "node scripts/generate-changelog.mjs",
     "email:test": "cd backend && node src/admin-cli.mjs email-test",
     "email:domain": "node scripts/setup-domain-email.mjs",
