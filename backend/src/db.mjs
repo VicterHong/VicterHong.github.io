@@ -1380,6 +1380,10 @@ function migrate(handle) {
   addColumn('penawaran', 'versi_lisensi', 'TEXT');
   // Slug yang dipilih di formulir Studio Plan, dipisah koma.
   addColumn('sales_leads', 'minat', "TEXT NOT NULL DEFAULT ''");
+  // Pemesan website yang masuk, beserta paket dan diskonnya saat permintaan dikirim.
+  addColumn('sales_leads', 'user_id', 'TEXT');
+  addColumn('sales_leads', 'paket', "TEXT NOT NULL DEFAULT ''");
+  addColumn('sales_leads', 'diskon_persen', 'INTEGER NOT NULL DEFAULT 0');
 
   // ── INDEX PEMBAYARAN ───────────────────────────────────────────────────────
   //
