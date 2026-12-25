@@ -21,7 +21,9 @@ test('setiap proyek dibuka satu foto dengan nama dan satu fakta, sama dengan kat
     assert.ok(fakta.length <= 22, fakta);
     const teks = pembuka.match(/<figure[\s\S]*<\/figure>/)[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     assert.equal(teks, `${title} ${fakta}`, 'tidak ada teks lain di atas foto');
-    return pembuka.match(/class="case-line"[^>]*>([^<]+)</)[1];
+    const [, nama, baris] = pembuka.match(/class="case-line"[^>]*><small aria-hidden="true">([^<]+)<\/small>([^<]+)</);
+    assert.equal(nama, title, 'nama proyek sudah terbaca sebelum fotonya penuh');
+    return baris;
   });
   assert.equal(new Set(kalimat).size, 4);
   for (const k of kalimat) assert.ok(k.length <= 30, k);

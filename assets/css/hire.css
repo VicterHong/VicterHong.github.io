@@ -1,6 +1,8 @@
 /* Rekrut saya. Kertas dari publication.css, daftar data dari legal.css.
    Versi cetaknya disusun supaya cukup sebagai CV satu atau dua halaman. */
 .hire .paper-title h1 { font-size: clamp(3.6rem, 8.4vw, 9.4rem); }
+.hire .legal-meta > div { grid-template-columns: 4.6rem minmax(0, 1fr); column-gap: 12px; }
+.hire .legal-meta a { white-space: nowrap; }
 .hire-bagian {
   display: grid;
   grid-template-columns: var(--indent) minmax(0, 1fr);

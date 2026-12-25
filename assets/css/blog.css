@@ -18,7 +18,7 @@
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   gap: clamp(24px, 3.4vw, 60px);
   align-items: end;
-  padding-block: clamp(28px, 3.6vw, 60px) clamp(40px, 5vw, 88px);
+  padding-block: clamp(14px, 1.6vw, 26px) clamp(40px, 5vw, 88px);
 }
 .blog-utama h2 { font-size: clamp(2.5rem, 4.4vw, 5rem); }
 .blog-utama h2 + p { margin-block: clamp(14px, 1.4vw, 22px); max-width: 46ch; font-size: 1.12rem; text-wrap: pretty; }
@@ -29,7 +29,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 0 28px;
-  border-top: 1px solid var(--ink);
+  padding-block-start: 10px;
 }
 .blog-saring { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .blog-alat a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 550; }
@@ -42,7 +42,7 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(36px, 4.4vw, 76px) clamp(20px, 2.4vw, 40px);
   margin: 0;
-  padding: clamp(24px, 2.6vw, 44px) 0 0;
+  padding: 0;
   list-style: none;
 }
 .blog-item { grid-column: span 2; }
@@ -70,7 +70,6 @@
 .artikel-ajakan h2 + p { margin-top: .5em; }
 .blog-terkait { padding-block-start: clamp(44px, 5vw, 88px); }
 .blog-terkait > h2 { margin-block-end: clamp(18px, 2vw, 32px); font-size: clamp(2rem, 3vw, 3.2rem); }
-.blog-terkait .blog-daftar { padding: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .blog-sampul img { transition: transform .7s var(--ease-studio); }

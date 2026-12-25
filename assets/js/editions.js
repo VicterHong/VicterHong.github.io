@@ -17,7 +17,7 @@ export const editions = [
     fakta: 'Diam sampai dipanggil', tulisan: 'chat', disket: '#5f7b2a', perintah: 'VIVASTIC help', jawaban: ['Foto dan gambar', 'Berita dan link', 'TANYA APA SAJA'],
     keterangan: 'Contoh balasan. Diam sampai ada yang memanggil.', belumRilis: true },
 ];
-export const destination = id => id === 'aura' ? '#aura' : '#case-' + id;
+export const destination = id => id === 'aura' ? '#aura' : '#kisah-' + id;
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export const canAnimate = () => !reduced.matches && !navigator.connection?.saveData;
 

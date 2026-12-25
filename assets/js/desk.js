@@ -122,9 +122,6 @@ gallery.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
   if (event.detail && link === art && swipe) return event.preventDefault();
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const details = document.getElementById(link.hash.slice(1))?.querySelector('details');
-  if (details) details.open = true;
 });
 
 const desk = gallery.closest('.desk');
