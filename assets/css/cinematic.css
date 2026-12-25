@@ -188,6 +188,31 @@
 }
 .text-link svg { transition: transform .3s var(--ease); }
 .text-link:hover svg { transform: translateX(5px); }
+/* Indeks layanan: enam kolom tanpa kotak, dipisahkan jarak saja. */
+.service-index {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 40px clamp(18px, 2.4vw, 44px);
+  margin: 0 0 clamp(44px, 5.5vw, 96px);
+  padding: 0;
+  list-style: none;
+}
+.service-index a { display: grid; align-content: start; gap: 8px; height: 100%; color: var(--text); }
+.service-index svg {
+  width: clamp(44px, 4vw, 60px);
+  margin: 0 0 12px -4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.service-index strong { font-size: 1.1rem; font-weight: 550; line-height: 1.25; text-wrap: balance; }
+.service-index span { color: var(--text-dim); font-size: .98rem; line-height: 1.45; }
+.service-index a:is(:hover, :focus-visible) :is(svg, strong) { color: var(--accent); }
+.service-row { scroll-margin-top: 96px; }
+@media (max-width: 1090px) { .service-index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .service-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .service-list {
   border-bottom: 1px solid var(--line);
 }

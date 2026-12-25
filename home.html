@@ -323,8 +323,16 @@
       </div>
       <p>Keempatnya milik saya sendiri, dari sistem stok sampai headphone konsep yang bisa Anda bongkar dan ganti warnanya di browser.</p>
     </div>
+    <svg class="cut-shapes" width="0" height="0" aria-hidden="true" focusable="false">
+      <clipPath id="potongKiri" clipPathUnits="objectBoundingBox"><path d="M0 0H.86C1 .13 .9 .33 .95 .51C1 .73 .85 .86 .66 .87C.43 .89 .27 1 0 .93Z"/></clipPath>
+      <clipPath id="potongKanan" clipPathUnits="objectBoundingBox"><path d="M1 0H.2C.03 .1 .13 .27 .06 .44C-.03 .66 .13 .8 .31 .84C.55 .9 .7 .98 1 .9Z"/></clipPath>
+    </svg>
     <div id="featuredProjects">
       <article class="case-panel project-entry" id="case-spareparts">
+        <header class="case-hero">
+          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts0.webp" alt=""></div>
+          <p class="case-line">Selisih stok ada jejaknya</p>
+        </header>
         <figure class="device" aria-hidden="true">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts0.webp" alt="">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/spareparts1.webp" alt="">
@@ -361,6 +369,10 @@
         </div>
       </article>
       <article class="project-entry aura-entry">
+        <header class="case-hero">
+          <div class="case-cut" aria-hidden="true"><img width="1080" height="1080" loading="lazy" decoding="async" src="/assets/img/aura-x1.webp" alt=""></div>
+          <p class="case-line">Terbuka sampai ke dalam</p>
+        </header>
         <a href="#aura" class="aura-art" aria-label="Buka demo AURA X1" tabindex="-1">
           <img src="/assets/img/aura-x1.webp" width="1080" height="1080" loading="lazy" decoding="async" alt="Headphone AURA X1">
         </a>
@@ -381,6 +393,10 @@
         </div>
       </article>
       <article class="case-panel project-entry" id="case-mina">
+        <header class="case-hero">
+          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt=""></div>
+          <p class="case-line">Rumah tetap terjangkau</p>
+        </header>
         <figure class="device" aria-hidden="true">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina0.webp" alt="">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/mina1.webp" alt="">
@@ -417,6 +433,10 @@
         </div>
       </article>
       <article class="case-panel project-entry" id="case-whatsapp-bot">
+        <header class="case-hero">
+          <div class="case-cut" aria-hidden="true"><img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot0.webp" alt=""></div>
+          <p class="case-line">Membantu tanpa menyela</p>
+        </header>
         <figure class="device" aria-hidden="true">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot0.webp" alt="">
           <img width="768" height="768" loading="lazy" decoding="async" src="assets/img/projects/whatsapp-bot1.webp" alt="">
@@ -464,6 +484,7 @@
       </div>
       <a class="text-link" href="#89fk39" data-brief="kerja-sama">Minta penawaran</a>
     </div>
+    <ul class="service-index" id="servicesIndex"></ul>
     <div class="service-list" id="servicesGrid"></div>
     <div class="service-end">
       <div class="service-clarity"><p class="hero-lede">Paket <a href="/pricing">akses kode</a> berbeda dari biaya jasa pembangunan sistem. Biaya server, API, dan integrasi dibahas terpisah sebelum mulai.</p></div>
@@ -479,11 +500,11 @@
         <p>Kita mulai dari satu pekerjaan yang paling menyita waktu. Saya mendampingi Anda dari peninjauan pertama sampai serah terima.</p>
       </div>
       <ol class="work-grid">
-        <li class="work-panel" data-tab="Brief" data-cine-clip><h3>Meninjau kebutuhan</h3><p>Tunjukkan satu contoh pekerjaan yang sering terhambat. Kita petakan siapa yang melakukannya, berapa lama prosesnya, dan bagian mana yang bisa dibantu sistem.</p></li>
-        <li class="work-panel" data-tab="Penawaran" data-cine-clip><h3>Penawaran tertulis</h3><p>Sepakati hasil pekerjaan, kriteria penerimaan, jadwal, biaya, revisi, dan kepemilikan kode. Hosting, API, serta lisensi pihak ketiga disebut terpisah.</p></li>
-        <li class="work-panel" data-tab="Uji coba" data-cine-clip><h3>Pengembangan dan pengujian</h3><p>Tim Anda mencoba versi awal dengan data contoh. Kita cek juga kondisi gagal, seperti koneksi putus atau transaksi ganda, lalu catat perbaikan yang diperlukan.</p></li>
-        <li class="work-panel" data-tab="Serah terima" data-cine-clip><h3>Serah terima dan dukungan</h3><p>Kita ulangi uji penerimaan bersama. Saya serahkan panduan, akses pengelolaan dan kontak dukungan sesuai penawaran. Tim Anda mencoba menjalankannya sendiri.</p></li>
-        <li class="work-panel" data-tab="Evaluasi" data-cine-clip><h3>Evaluasi pekerjaan</h3><p>Bandingkan waktu kerja, kesalahan dan biaya untuk tugas yang sama sebelum dan sesudah uji coba. Dari situ kita putuskan apakah perlu revisi atau perluasan.</p></li>
+        <li class="work-panel" data-tab="Brief" data-cine-clip><span class="work-no" aria-hidden="true">01</span><h3>Meninjau kebutuhan</h3><p>Tunjukkan satu contoh pekerjaan yang sering terhambat. Kita petakan siapa yang melakukannya, berapa lama prosesnya, dan bagian mana yang bisa dibantu sistem.</p></li>
+        <li class="work-panel" data-tab="Penawaran" data-cine-clip><span class="work-no" aria-hidden="true">02</span><h3>Penawaran tertulis</h3><p>Sepakati hasil pekerjaan, kriteria penerimaan, jadwal, biaya, revisi, dan kepemilikan kode. Hosting, API, serta lisensi pihak ketiga disebut terpisah.</p></li>
+        <li class="work-panel" data-tab="Uji coba" data-cine-clip><span class="work-no" aria-hidden="true">03</span><h3>Pengembangan dan pengujian</h3><p>Tim Anda mencoba versi awal dengan data contoh. Kita cek juga kondisi gagal, seperti koneksi putus atau transaksi ganda, lalu catat perbaikan yang diperlukan.</p></li>
+        <li class="work-panel" data-tab="Serah terima" data-cine-clip><span class="work-no" aria-hidden="true">04</span><h3>Serah terima dan dukungan</h3><p>Kita ulangi uji penerimaan bersama. Saya serahkan panduan, akses pengelolaan dan kontak dukungan sesuai penawaran. Tim Anda mencoba menjalankannya sendiri.</p></li>
+        <li class="work-panel" data-tab="Evaluasi" data-cine-clip><span class="work-no" aria-hidden="true">05</span><h3>Evaluasi pekerjaan</h3><p>Bandingkan waktu kerja, kesalahan dan biaya untuk tugas yang sama sebelum dan sesudah uji coba. Dari situ kita putuskan apakah perlu revisi atau perluasan.</p></li>
       </ol>
     </div>
     <div class="work-faq" data-cine-clip>

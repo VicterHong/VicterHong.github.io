@@ -118,6 +118,14 @@
   letter-spacing: -.027em;
   text-wrap: balance;
 }
+/* Nomor urut dibaca dari urutan daftar; angkanya hanya penanda, bukan lencana. */
+.work-no {
+  display: block;
+  margin: 0 0 .12em -.03em;
+  color: color-mix(in srgb, var(--ink) 20%, transparent);
+  font: 400 clamp(4.6rem, 8vw, 8.6rem)/.8 var(--display);
+  letter-spacing: -.04em;
+}
 .handbook p { color: #474239; font: 400 1rem/1.6 var(--sans); margin: 0; }
 
 .turn-leaf {

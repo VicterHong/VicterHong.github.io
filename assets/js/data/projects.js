@@ -49,36 +49,42 @@ export const about = {
 export const services = [
   {
     title: 'Otomasi alur kerja',
+    singkat: 'Data cukup dicatat sekali.',
     body: 'Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.',
     icon: 'activity',
     gambar: 0,
   },
   {
     title: 'Bot dan integrasi',
+    singkat: 'Perintah lewat aplikasi pesan.',
     body: 'Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.',
     icon: 'terminal',
     gambar: 1,
   },
   {
     title: 'Web 3D dan animasi',
+    singkat: 'Produk terlihat cara kerjanya.',
     body: 'Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.',
     icon: 'layers',
     gambar: 4,
   },
   {
     title: 'Sistem di perangkat Anda',
+    singkat: 'Berjalan di server sendiri.',
     body: 'Jalankan aplikasi di komputer atau server Anda sendiri, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
     icon: 'server',
     gambar: 2,
   },
   {
     title: 'API dan layanan data',
+    singkat: 'Data terpisah jadi satu.',
     body: 'Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.',
     icon: 'code',
     gambar: 5,
   },
   {
     title: 'Audit aplikasi',
+    singkat: 'Tahu apa yang diperbaiki dulu.',
     body: 'Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.',
     icon: 'shield',
     gambar: 3,
