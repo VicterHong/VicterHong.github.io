@@ -181,7 +181,7 @@ body { font-family: var(--sans); }
   color: var(--text);
   cursor: pointer;
 }
-.tema-tombol:is(:hover, :focus-visible) { color: var(--accent); }
+.tema-tombol:is(:hover, :focus-visible) { color: var(--accent, var(--merek)); }
 .tema-tombol svg { grid-area: 1 / 1; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tema-tombol .matahari, [data-tema="gelap"] .tema-tombol .bulan { opacity: 0; transform: rotate(-50deg) scale(.5); }
 [data-tema="gelap"] .tema-tombol .matahari { opacity: 1; transform: none; }

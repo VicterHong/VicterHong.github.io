@@ -51,9 +51,9 @@
     const x = kotak.left + kotak.width / 2;
     const y = kotak.top + kotak.height / 2;
     const jauh = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    sebaran = document.startViewTransition(pasang);
-    sebaran.finished.finally(() => { sebaran = undefined; });
-    sebaran.ready.then(() => document.documentElement.animate(
+    const ini = sebaran = document.startViewTransition(pasang);
+    ini.finished.finally(() => { if (sebaran === ini) sebaran = undefined; });
+    ini.ready.then(() => document.documentElement.animate(
       { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jauh}px at ${x}px ${y}px)`] },
       { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' },
     )).catch(() => { /* perpindahannya dilewati, temanya tetap terpasang */ });
@@ -74,13 +74,20 @@
   window.addEventListener('storage', (e) => { if (e.key === KUNCI) terapkan(); });
   document.addEventListener('DOMContentLoaded', terapkan);
   // Selama warnanya menyebar, klik jatuh ke <html>. Sentuhan berikutnya menyudahi
-  // sebarannya, lalu kliknya diteruskan ke tombol atau tautan yang ada di titik itu.
-  let tersela = false;
-  document.addEventListener('pointerdown', () => { tersela = !!sebaran; sebaran?.skipTransition(); });
+  // sebarannya, lalu kliknya diteruskan ke yang ada di titik itu, kecuali kalau diseret.
+  let tekan;
+  document.addEventListener('pointerdown', (e) => {
+    tekan = sebaran && { x: e.clientX, y: e.clientY };
+    sebaran?.skipTransition();
+  });
   document.addEventListener('click', (e) => {
-    if (tersela && e.target === document.documentElement) {
-      tersela = false;
-      return void document.elementFromPoint(e.clientX, e.clientY)?.closest('a, button, summary, label')?.click();
+    if (tekan && e.target === document.documentElement) {
+      const diseret = Math.hypot(e.clientX - tekan.x, e.clientY - tekan.y) > 8;
+      tekan = undefined;
+      const tujuan = diseret ? null : document.elementFromPoint(e.clientX, e.clientY);
+      tujuan?.closest('input, select, textarea')?.focus();
+      tujuan?.dispatchEvent(new MouseEvent('click', e));
+      return;
     }
     const tombol = e.target.closest?.('[data-tema-ganti]');
     if (tombol) return void ganti(tombol);

@@ -116,6 +116,9 @@
 
   document.addEventListener('temaberganti', () => {
     if (widgetId === null) return;
+    const slot = $('turnstileSlot');
+    // Tingginya dikunci supaya kartunya tidak melompat selama widgetnya diganti.
+    slot.style.minHeight = `${slot.offsetHeight}px`;
     window.turnstile.remove(widgetId);
     widgetId = null;
     tokenTurnstile = null;

@@ -213,9 +213,9 @@ main.case { overflow-x: clip; }
 .field select {
   appearance: none;
   padding-inline-end: 28px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23211f1a' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 4px center / 12px 8px no-repeat;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 10px) 52% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 5px) 52% / 5px 5px no-repeat;
 }
-.case .field select { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23211f1a' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-position: right 4px center; background-size: 12px 8px; background-repeat: no-repeat; }
+.case .field select { background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 10px) 52% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 5px) 52% / 5px 5px no-repeat; }
 .field option { background: var(--kertas); color: var(--ink); }
 .field-error { margin-top: 6px; font-size: .9375rem; }
 .field-error:empty { display: none; }

@@ -203,9 +203,8 @@
   border: 1px solid var(--text);
 }
 .cookie-btn--decision:hover {
-  background: #fff;
-  border-color: #fff;
-  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+  border-color: color-mix(in srgb, var(--text) 86%, var(--bg));
 }
 
 /* Tombol netral — untuk aksi yang bukan keputusan (mis. tutup). */
@@ -263,6 +262,7 @@
   --text-dim: var(--tinta-2);
   --text-faint: var(--tinta-3);
   --line: var(--garis-halus);
+  --line-soft: var(--garis-halus);
   --accent: var(--merek);
   --accent-light: var(--merek-terang);
   color: var(--text);
@@ -314,6 +314,7 @@
 }
 .cookie-close {
   flex-shrink: 0;
+  margin-left: auto;
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -438,6 +439,8 @@
   transform: translateX(18px);
   background: #fff;
 }
+.cookie-switch input:checked ~ .cookie-switch-knob .icon { color: #14181b; }
+.cookie-switch input:not(:checked) ~ .cookie-switch-knob .icon { visibility: hidden; }
 .cookie-switch input:focus-visible ~ .cookie-switch-track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

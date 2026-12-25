@@ -44,6 +44,7 @@
   outline: none; appearance: none; border-radius: 0; caret-color: var(--red);
   font: 600 clamp(1.44rem, 2vw, 2rem)/1.2 var(--display); letter-spacing: -.018em;
 }
+.guide-search button { flex: none; white-space: nowrap; }
 .guide-search input::-webkit-search-cancel-button { display: none; }
 .guide-search input::placeholder { color: var(--faint); opacity: 1; }
 .guide-search p { position: absolute; top: calc(100% + 5px); color: var(--red); font-size: .96rem; }

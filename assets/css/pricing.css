@@ -144,7 +144,7 @@
 .term-prices::before {
   top: auto;
   height: 3px;
-  background: var(--grain), var(--spot);
+  background: var(--grain), var(--spot-teks);
   border-radius: 0;
 }
 .term-prices button {
@@ -235,7 +235,7 @@
   line-height: 1.45;
   text-wrap: pretty;
 }
-.benefits li + li { border-top: 1px solid #1b1f2218; }
+.benefits li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .benefits strong { display: block; font-size: 1.025rem; font-weight: 610; color: var(--ink); letter-spacing: -.01em; }
 .benefits svg {
   flex: none;
@@ -473,7 +473,7 @@
   line-height: 1.48;
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 32px 86px -20px #0c0d0e88;
+  box-shadow: 0 0 0 1px var(--garis-halus), 0 32px 86px -20px #0c0d0e88;
 }
 .dialog-bayar::backdrop { background: #101213bd; }
 body:has(.dialog-bayar[open]) { overflow: hidden; }

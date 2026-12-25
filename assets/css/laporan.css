@@ -82,7 +82,7 @@
 }
 .stok select {
   padding-inline-end: 24px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%231a1d18' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right 4px center / 12px 8px no-repeat;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 10px) 52% / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 5px) 52% / 5px 5px no-repeat;
 }
 .laporan .stok :is(input, select):focus-visible { outline: none; box-shadow: 0 1px var(--ink); }
 .stok ::placeholder { color: var(--tinta-3); opacity: 1; font-weight: 400; }

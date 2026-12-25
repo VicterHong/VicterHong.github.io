@@ -48,6 +48,7 @@
 }
 
 .auth-body [hidden] { display: none !important; }
+.auth-tanda { stroke: var(--emas); }
 .auth-tema { position: absolute; top: 14px; right: 14px; z-index: 2; color: var(--teks); }
 .auth-bg,
 .auth-nav-polos {
