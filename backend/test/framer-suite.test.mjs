@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -117,13 +117,14 @@ test('SEO: sitemap memuat item CMS yang published', () => {
   assert.ok(xml.includes('di-sitemap'), 'item published masuk sitemap');
 });
 
-test('SEO: robots.txt mengizinkan bot pencarian dan memblokir halaman token', () => {
-  const robots = buildRobots();
-  assert.ok(robots.includes('Disallow: /s/'), 'halaman token tidak boleh diindeks');
-  assert.ok(robots.includes('GPTBot'), 'GPTBot diizinkan (AEO)');
-  assert.ok(robots.includes('ClaudeBot'), 'ClaudeBot diizinkan (AEO)');
-  assert.ok(robots.includes('PerplexityBot'), 'PerplexityBot diizinkan (AEO)');
-  assert.ok(robots.includes('Sitemap:'), 'harus menunjuk sitemap');
+test('SEO: larangan di robots.txt berlaku untuk setiap bot, di backend dan di situs', () => {
+  for (const robots of [buildRobots(), readFileSync(new URL('../../robots.txt', import.meta.url), 'utf8')]) {
+    const kelompok = robots.replace(/^#.*\n/gm, '').split(/\n{2,}/).filter((k) => k.includes('User-agent:'));
+    assert.equal(kelompok.length, 1, 'bot dengan kelompok sendiri akan mengabaikan aturan umum');
+    for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot']) assert.ok(kelompok[0].includes(`User-agent: ${bot}`), bot);
+    assert.match(kelompok[0].trim(), /\nDisallow: \/s\/\n[\s\S]*\nAllow: \/$/, 'larangan ditulis sebelum izin');
+    assert.ok(robots.includes('Sitemap:'), 'harus menunjuk sitemap');
+  }
 });
 
 test('AEO: llms.txt memuat ringkasan + proyek + panduan membaca studi kasus', () => {
