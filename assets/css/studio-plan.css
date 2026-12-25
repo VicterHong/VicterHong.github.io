@@ -88,7 +88,28 @@
 .sp-lain p { color: var(--soft); }
 .sp-lain form { display: grid; gap: 12px; justify-items: start; width: 100%; }
 
+/* Panel isi paket: memenuhi lebar layar dan menyambung ke kaki halaman. */
+.sp-nilai {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 110px);
+  margin-top: clamp(24px, 4vw, 64px);
+  margin-bottom: calc(-1 * clamp(56px, 7vw, 110px));
+  padding: clamp(44px, 6vw, 104px) max(var(--gutter), (100% - 1160px) / 2);
+  overflow: clip;
+  background: var(--ink);
+  color: var(--paper);
+}
+.sp-nilai[hidden] { display: none; }
+.sp-nilai h2 { font-size: clamp(2.8rem, 5vw, 5.2rem); }
+.sp-nilai ul { margin: clamp(20px, 2.6vw, 40px) 0 0; padding: 0; list-style: none; }
+.sp-nilai li { padding-block: 16px; border-top: 1px solid color-mix(in srgb, var(--paper) 26%, transparent); font-size: clamp(1.05rem, 1.3vw, 1.22rem); line-height: 1.45; text-wrap: pretty; }
+.sp-nilai img { width: 118%; max-width: none; height: auto; }
+
 @media (max-width: 900px) {
+  .sp-nilai { grid-template-columns: minmax(0, 1fr); }
+  .sp-nilai img { order: -1; width: min(82%, 380px); justify-self: center; }
   .sp-dua { grid-template-columns: minmax(0, 1fr); padding-block: 32px 48px; }
   .sp-demo { grid-template-columns: minmax(0, 1fr); margin-inline: calc(-1 * var(--gutter)); padding: 40px var(--gutter); }
   .sp-cetak { grid-row: 1; width: min(76%, 340px); justify-self: center; }

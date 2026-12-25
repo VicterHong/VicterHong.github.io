@@ -16,13 +16,15 @@ const tanggal = (ms) => new Date(ms).toLocaleDateString('id-ID', { dateStyle: 'l
 const SIMPANAN = 'vivastic-penawaran';
 const BAGIAN = ['spMuat', 'spMinta', 'spTawaran', 'spRuang', 'spGagal'];
 const MANFAAT = [
-  'Hak memakai kode proyek di atas di produk Anda sendiri',
+  'Hak memakai kode proyek yang Anda pilih di produk sendiri',
   'Akses repositori privat berisi kodenya',
   '10 token akses per bulan untuk tim Anda',
   'Pendampingan integrasi dan jaminan layanan tertulis',
   'Satu demo web 3D dengan nama dan warna merek Anda',
   'Kontak langsung ke WhatsApp saya',
 ];
+// Kontak WhatsApp sudah disebut di langkah terakhir formulir, tepat di atas panel ini.
+$('spNilaiDaftar').append(...MANFAAT.slice(0, 5).map((t) => buat('li', t)));
 let kunci = '';
 let akun = null;
 
@@ -44,6 +46,7 @@ function buat(tag, teks, kelas) {
 
 function tampilkan(id, fokus = false) {
   for (const b of BAGIAN) $(b).hidden = b !== id;
+  $('spNilai').hidden = id !== 'spMinta';
   if (fokus) $(id).querySelector('h1')?.focus();
 }
 
