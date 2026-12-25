@@ -140,6 +140,18 @@
     <p>Catatan dari proyek yang saya kerjakan: keputusan yang diambil, alasannya, dan yang bisa Anda pakai sebelum memesan website.</p>
   </header>
 
+  <div class="blog-alat">
+    <nav class="blog-saring" id="blogSaring" aria-label="Saring menurut topik" hidden>
+      <a href="/blog/" data-saring="" aria-current="true">Semua</a>
+      <a href="/blog/?topik=untuk-klien" data-saring="untuk-klien">Untuk klien</a>
+      <a href="/blog/?topik=proyek" data-saring="proyek">Proyek</a>
+      <a href="/blog/?topik=rekayasa" data-saring="rekayasa">Rekayasa</a>
+      <a href="/blog/?topik=keamanan" data-saring="keamanan">Keamanan</a>
+    </nav>
+    <p><a href="/blog/feed.xml">Langganan RSS</a></p>
+  </div>
+  <p class="sr-only" id="blogJumlah" role="status"></p>
+
   <article class="blog-utama" data-topik="untuk-klien">
       <div class="blog-sampul">
         <img src="/assets/img/panggung/situs.webp" alt="" width="2000" height="1250" fetchpriority="high" decoding="async">
@@ -154,18 +166,6 @@
       </p>
       </div>
   </article>
-
-  <div class="blog-alat">
-    <nav class="blog-saring" id="blogSaring" aria-label="Saring menurut topik" hidden>
-      <a href="/blog/" data-saring="" aria-current="true">Semua</a>
-      <a href="/blog/?topik=untuk-klien" data-saring="untuk-klien">Untuk klien</a>
-      <a href="/blog/?topik=proyek" data-saring="proyek">Proyek</a>
-      <a href="/blog/?topik=rekayasa" data-saring="rekayasa">Rekayasa</a>
-      <a href="/blog/?topik=keamanan" data-saring="keamanan">Keamanan</a>
-    </nav>
-    <p><a href="/blog/feed.xml">Langganan RSS</a></p>
-  </div>
-  <p class="sr-only" id="blogJumlah" role="status"></p>
 
   <ul class="blog-daftar blog-semua">
     <li class="blog-item" data-topik="proyek">

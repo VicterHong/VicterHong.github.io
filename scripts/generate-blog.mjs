@@ -143,15 +143,6 @@ function halamanIndeks(artikel) {
     <p>Catatan dari proyek yang saya kerjakan: keputusan yang diambil, alasannya, dan yang bisa Anda pakai sebelum memesan website.</p>
   </header>
 
-  <article class="blog-utama" data-topik="${jadiSlug(utama.topik)}">
-      ${sampul(utama, { muat: 'fetchpriority="high"' })}
-      <div>
-        <h2><a href="/blog/${utama.slug}">${escHtml(utama.judul)}</a></h2>
-        <p>${escHtml(utama.ringkasan)}</p>
-        ${keterangan(utama)}
-      </div>
-  </article>
-
   <div class="blog-alat">
     <nav class="blog-saring" id="blogSaring" aria-label="Saring menurut topik" hidden>
       <a href="/blog/" data-saring="" aria-current="true">Semua</a>
@@ -160,6 +151,15 @@ function halamanIndeks(artikel) {
     <p><a href="/blog/feed.xml">Langganan RSS</a></p>
   </div>
   <p class="sr-only" id="blogJumlah" role="status"></p>
+
+  <article class="blog-utama" data-topik="${jadiSlug(utama.topik)}">
+      ${sampul(utama, { muat: 'fetchpriority="high"' })}
+      <div>
+        <h2><a href="/blog/${utama.slug}">${escHtml(utama.judul)}</a></h2>
+        <p>${escHtml(utama.ringkasan)}</p>
+        ${keterangan(utama)}
+      </div>
+  </article>
 
   <ul class="blog-daftar blog-semua">
     ${sisa.map((a) => barisArtikel(a)).join('\n    ')}
@@ -172,6 +172,12 @@ function terkait(artikel, ini) {
   const setopik = lain.filter((a) => a.topik === ini.topik);
   return [...setopik, ...lain.filter((a) => a.topik !== ini.topik)].slice(0, JUMLAH_TERKAIT);
 }
+
+/** Dilewati kalau paragraf terakhir artikelnya sudah mengajak ke halaman yang sama. */
+const ajakan = (a) => (a.bagian.at(-1)?.isi.at(-1)?.includes('href="/jasa-website"') ? '' : `        <aside class="artikel-ajakan">
+          <h2>Butuh website untuk usaha Anda?</h2>
+          <p>Ceritakan kebutuhannya di halaman <a href="/jasa-website">jasa website</a>. Penawaran tertulis dikirim sebelum pekerjaan dimulai.</p>
+        </aside>`);
 
 function halamanArtikel(a, artikel) {
   const url = `${ORIGIN}/blog/${a.slug}`;
@@ -216,10 +222,7 @@ ${dataTerstruktur({
           <h2>${escHtml(b.judul)}</h2>
           ${b.isi.join('\n          ')}
         </section>`).join('\n        ')}
-        <aside class="artikel-ajakan">
-          <h2>Punya pekerjaan serupa?</h2>
-          <p>Ceritakan kebutuhannya di halaman <a href="/jasa-website">jasa website</a>. Penawaran tertulis dikirim sebelum pekerjaan dimulai.</p>
-        </aside>
+${ajakan(a)}
       </div>
     </div>
   </article>
