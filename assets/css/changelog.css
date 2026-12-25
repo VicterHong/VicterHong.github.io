@@ -192,7 +192,7 @@
   .journal-status span { margin: 0 0 10px; }
   .entry-group { display: block; margin-top: 18px; }
   .entry-group h3 { margin-bottom: 4px; }
-  .paper .journal-tools :is(button, select) { font-size: .95rem; }
+  .paper .journal-tools button { font-size: .95rem; }
   .journal-cari input { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -53,3 +53,6 @@
 main:focus {
   outline: none;
 }
+
+/* Tujuan lompatan berhenti di bawah kepala halaman yang menetap. */
+main { scroll-margin-top: 96px; }
