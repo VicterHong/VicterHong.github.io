@@ -292,7 +292,10 @@ body.portfolio {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-items: center;
   gap: 8px;
+  min-height: clamp(47.4px, 16cqw, 74.2px);
 }
+/* Baki mengambil tempat sebelum disketnya dipasang, supaya halaman tidak meloncat. */
+@media (scripting: none) { .computer-keys { display: none; } }
 .computer-keys button {
   position: relative;
   display: grid;
@@ -408,7 +411,7 @@ body.portfolio {
 @media (max-width: 760px), (max-width: 1024px) and (max-aspect-ratio: 4/5) {
   .desk-layout {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    align-content: start;
     padding: 76px 0 max(18px, env(safe-area-inset-bottom));
     gap: 8px;
   }

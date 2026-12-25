@@ -55,7 +55,6 @@ export function pasangDisket(komputer, daftar, pilih) {
     celah.append(diMesin);
     return { kunci, diBaki, diMesin, letak: 'baki' };
   });
-  baki.hidden = false;
 
   /** Letak disket di baki, dihitung dari tata letak supaya tidak terpengaruh gerak gulir. */
   function poseBaki({ diBaki, diMesin }) {

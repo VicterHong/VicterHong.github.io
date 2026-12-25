@@ -86,6 +86,7 @@ async function renderEdition(next) {
 function choose(next) {
   note.setAttribute('aria-live', 'polite');
   showEdition(next);
+  tahan();
 }
 const turn = step => choose((index + step + slides.length) % slides.length);
 
@@ -96,7 +97,7 @@ const disks = pasangDisket(gallery, slides, i => {
 pantauRilis(list => { soon = list; describe(); });
 watchEdition(renderEdition);
 motion.addEventListener('change', () => renderEdition(index));
-pasangKataPembuka(gallery.closest('.desk').querySelector('.desk-judul'), gallery.querySelector('.computer-jeda'), next => {
+const tahan = pasangKataPembuka(gallery.closest('.desk').querySelector('.desk-judul'), gallery.querySelector('.computer-jeda'), next => {
   note.removeAttribute('aria-live');
   showEdition(next);
 });

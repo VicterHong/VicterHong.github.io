@@ -29,7 +29,10 @@ function buatBaris(teks) {
   return baris;
 }
 
-/** `tampilkan(nomor)` memasukkan disket proyek itu ke komputer. */
+/**
+ * `tampilkan(nomor)` memasukkan disket proyek itu ke komputer. Hasilnya fungsi yang
+ * menahan pergantian berikutnya, dipanggil setiap kali pengunjung memilih sendiri.
+ */
 export function pasangKataPembuka(judul, tombol, tampilkan) {
   const wadah = judul.querySelector('.kata-ganti');
   let posisi = 0;
@@ -81,4 +84,5 @@ export function pasangKataPembuka(judul, tombol, tampilkan) {
   document.addEventListener('visibilitychange', () => jadwalkan());
   reduced.addEventListener('change', () => { namaiTombol(); jadwalkan(); });
   namaiTombol();
+  return () => jadwalkan(SETELAH_DIPILIH);
 }
