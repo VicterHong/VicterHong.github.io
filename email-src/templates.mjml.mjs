@@ -12,19 +12,19 @@
  * sebagai teks tanpa tautan. build-email.mjs menolak hasil seperti itu.
  */
 
-const KERTAS = '#f3f0e9';
-const TINTA = '#211f1a';
-const SAMAR = '#5f5b53';
-const GARIS = '#cfcabd';
-const MERAH = '#a43717';
-const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
+const KERTAS = '#eceff1';
+const TINTA = '#14181b';
+const SAMAR = '#566067';
+const GARIS = '#c9d0d4';
+const MERAH = '#b93208';
+const JUDUL = "'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const SANS = "'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 /** Warna kepala email keamanan. `dasar` sama dengan PALETTE di scripts/render/tiles.py. */
 const MUKA = {
-  kode: { dasar: '#1d3f9f', tinta: '#fff6e4' },
-  masuk: { dasar: '#a8371a', tinta: '#fff6e4' },
-  hapus: { dasar: '#1f4a3c', tinta: '#fff6e4' },
-  pulih: { dasar: '#e0a02c', tinta: '#211f1a' },
+  kode: { dasar: '#1d3f9f', tinta: '#f9fafb' },
+  masuk: { dasar: '#a8371a', tinta: '#f9fafb' },
+  hapus: { dasar: '#1f4a3c', tinta: '#f9fafb' },
+  pulih: { dasar: '#e0a02c', tinta: '#14181b' },
 };
 const BANTUAN = 'vivastic.id@gmail.com';
 
@@ -35,7 +35,7 @@ const polos = (html) => html.replace(/<br\s*\/?>/g, '\n')
 
 const p = (html) => ({ mjml: `<mj-text>${html}</mj-text>`, teks: polos(html) });
 const subjudul = (teks) => ({
-  mjml: `<mj-text font-family="${SERIF}" font-size="28px" line-height="1.15" letter-spacing="-0.3px" padding="0 0 12px">${teks}</mj-text>`, teks,
+  mjml: `<mj-text font-family="${JUDUL}" font-weight="600" font-size="23px" line-height="1.2" letter-spacing="-0.6px" padding="0 0 12px">${teks}</mj-text>`, teks,
 });
 const kecil = (html) => ({
   mjml: `<mj-text font-size="14px" line-height="1.55" color="${SAMAR}">${html}</mj-text>`, teks: polos(html),
@@ -77,7 +77,7 @@ const tombolGaris = (label, href) => ({
  */
 function email({ subjek, preheader, variabelWajib, sampul = false, muka = '', berkode = false, blok, poster, alasan, berhenti = '' }) {
   const badan = blok.map((b) => b.mjml).join('\n        ');
-  const judul = `<mj-text padding="0 0 18px" font-family="${SERIF}" font-size="38px" line-height="1.08" letter-spacing="-0.6px">{{judul}}</mj-text>`;
+  const judul = `<mj-text padding="0 0 18px" font-family="${JUDUL}" font-weight="600" font-size="31px" line-height="1.1" letter-spacing="-1px">{{judul}}</mj-text>`;
   const ruang = MUKA[muka];
   const angka = berkode && kode(ruang.tinta);
   const isi = sampul
@@ -128,7 +128,7 @@ function email({ subjek, preheader, variabelWajib, sampul = false, muka = '', be
       <mj-button background-color="${TINTA}" color="${KERTAS}" font-size="16px" font-weight="600" border-radius="3px" padding="8px 0 26px" inner-padding="16px 28px" align="left" />
     </mj-attributes>
     <mj-style>
-      @font-face { font-family: 'Instrument Serif'; src: url('{{situs}}/assets/fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+      @font-face { font-family: 'Bricolage Grotesque'; font-weight: 600; src: url('{{situs}}/assets/fonts/bricolage-grotesque-latin-600-normal.woff2') format('woff2'); }
       @font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url('{{situs}}/assets/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); }
     </mj-style>
     <mj-style inline="inline">
@@ -148,7 +148,7 @@ function email({ subjek, preheader, variabelWajib, sampul = false, muka = '', be
     </mj-section>${ruang ? `
     <mj-section padding="38px 24px 0" background-color="${ruang.dasar}">
       <mj-column width="100%">
-        <mj-text padding="0 0 10px" font-family="${SERIF}" font-size="44px" line-height="1.04" letter-spacing="-0.8px" color="${ruang.tinta}">{{judul}}</mj-text>${angka ? `
+        <mj-text padding="0 0 10px" font-family="${JUDUL}" font-weight="600" font-size="36px" line-height="1.06" letter-spacing="-1.2px" color="${ruang.tinta}">{{judul}}</mj-text>${angka ? `
         ${angka.mjml}
         <mj-text padding="0" font-size="16px" color="${ruang.tinta}">Berlaku {{berlaku_menit}} menit.</mj-text>` : ''}
       </mj-column>
