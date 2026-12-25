@@ -451,6 +451,14 @@
     }
   }
 
+  document.addEventListener('temaberganti', () => {
+    if (turnstileWidgetId === null) return;
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+    turnstileToken = '';
+    siapkanTurnstile();
+  });
+
   // ── TOMBOL SIGN IN / SIGN UP: TIDAK PERNAH DITAHAN DI FRONTEND ───────────────
   //
   // ── KENAPA TIDAK DITAHAN ────────────────────────────────────────────────────

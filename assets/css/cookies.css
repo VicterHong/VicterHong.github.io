@@ -256,6 +256,16 @@
 .cookie-scrim.is-visible { opacity: 1; pointer-events: auto; }
 
 .cookie-panel {
+  --bg: var(--kertas);
+  --bg-soft: var(--kertas-turun);
+  --bg-card: var(--kertas-naik);
+  --text: var(--tinta);
+  --text-dim: var(--tinta-2);
+  --text-faint: var(--tinta-3);
+  --line: var(--garis-halus);
+  --accent: var(--merek);
+  --accent-light: var(--merek-terang);
+  color: var(--text);
   position: fixed;
   z-index: calc(var(--z-float) + 1);
   left: 50%;

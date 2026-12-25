@@ -56,7 +56,7 @@
 }
 .chapter-index button { width: 100%; border-top: 1px solid var(--line); }
 .chapter-index [aria-pressed=true], .chapter-index button:hover,
-.page-controls button:enabled:hover { color: var(--accent); }
+.page-controls button:enabled:hover { color: var(--accent-light); }
 .page-controls {
   display: flex;
   gap: 12px;

@@ -167,7 +167,7 @@
   border-radius: 50%;
   border: 1px solid currentColor;
 }
-.term-prices button[aria-pressed=true] { color: var(--spot); }
+.term-prices button[aria-pressed=true] { color: var(--spot-teks); }
 .term-prices button[aria-pressed=true]::before {
   background: radial-gradient(circle, var(--paper) 13%, var(--disc) 16% 39%, var(--ink) 42%);
   border-color: var(--ink);
@@ -183,7 +183,7 @@
 /* Reuse the printed covers at pocket size when the record stack is out of view. */
 .press-marks { position: absolute; pointer-events: none; }
 .harga-kartu { overflow-anchor: none; }
-.harga-kartu[open] { border-color: var(--spot); }
+.harga-kartu[open] { border-color: var(--spot-teks); }
 .harga-kartu summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -217,7 +217,7 @@
 .harga-kartu[open] .edition-handle span:first-child,
 .harga-kartu:not([open]) .edition-handle span:last-child { display: none; }
 .harga-kartu[open] :is(.edition-name, .edition-handle),
-.harga-kartu summary:is(:hover,:focus-visible) :is(.edition-name,.edition-handle) { color: var(--spot); }
+.harga-kartu summary:is(:hover,:focus-visible) :is(.edition-name,.edition-handle) { color: var(--spot-teks); }
 .plan-notes { padding-bottom: 26px; }
 .benefits {
   margin: 0 0 16px;
@@ -243,7 +243,7 @@
   width: 22px;
   height: 22px;
   fill: none;
-  stroke: var(--spot);
+  stroke: var(--spot-teks);
   stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -370,7 +370,7 @@
 }
 .session-print :is(h2,h3) {
   margin-bottom: 8px;
-  color: var(--spot, var(--ink));
+  color: var(--spot-teks, var(--ink));
   font-size: clamp(1.68rem, 7.28vw, 2.64rem);
   line-height: 1;
 }
@@ -382,7 +382,7 @@
 }
 .invoice-selection[data-edition=custom] .pocket-sleeve { display: none; }
 #billSuggestion { margin-top: 20px; font-size: .94rem; }
-#billApply { color: var(--spot); }
+#billApply { color: var(--spot-teks); }
 #billReference { font-variant-numeric: tabular-nums; }
 #invoiceForm {
   display: grid;
@@ -496,7 +496,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
 }
 #bayarHarga { font-size: 1.38rem; font-weight: 610; letter-spacing: -.025em; }
 #bayarPeriode { margin-left: 4px; }
-#bayarBlokSiap .ink-link { color: var(--spot); }
+#bayarBlokSiap .ink-link { color: var(--spot-teks); }
 #bayarBlokSiap p + p, #bayarGalat:not([hidden]), #bayarKodeBantuan { margin-top: 8px; }
 #bayarGalat { color: var(--red); }
 #bayarKode { font-size: 1.65rem; letter-spacing: .18em; }
@@ -608,7 +608,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
   .pricing-page:not(.still) .studio-demo:focus-within .demo-print img { transform: translateY(3%) rotate(-4deg); }
 }
 @media (hover:hover) {
-  .term-prices button:enabled:hover { color: var(--spot); }
+  .term-prices button:enabled:hover { color: var(--spot-teks); }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .pricing-page:not(.still) .album-stack:hover { transform: rotateY(-5deg) rotateX(1deg); }

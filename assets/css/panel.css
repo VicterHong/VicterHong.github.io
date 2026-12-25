@@ -42,7 +42,7 @@
   display: grid;
   grid-template-rows: 14px 1fr;
   overflow: hidden;
-  color: var(--tinta);
+  color: #14181b;
   background: #fff;
   border-radius: 21px 21px 9px 9px;
   text-align: center;
@@ -81,6 +81,7 @@
   background: url('../img/session-paper.webp'), var(--kertas);
   font: 400 1rem/1.5 var(--sans);
   overflow: hidden;
+  box-shadow: 0 0 0 1px var(--garis-halus);
 }
 .panel[open] { display: flex; flex-direction: column; }
 .panel::backdrop { background: rgb(12 18 22 / 52%); }
@@ -137,7 +138,7 @@
     height: 4px;
     margin-left: -22px;
     border-radius: 2px;
-    background: rgb(40 36 26 / 34%);
+    background: var(--garis-tegas);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

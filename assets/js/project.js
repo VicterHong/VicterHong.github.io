@@ -547,6 +547,22 @@ async function renderRequestTurnstile() {
   });
 }
 
+// Widget yang masih terlihat digambar ulang supaya warnanya ikut tema.
+document.addEventListener('temaberganti', () => {
+  if (gateWidgetId !== null && $('#gateTurnstile')?.offsetParent) {
+    window.turnstile.remove(gateWidgetId);
+    gateWidgetId = null;
+    gateVerified = false;
+    setBusy(false);
+    renderGateTurnstile();
+  }
+  if (requestWidgetId !== null && $('#turnstileSlot')?.offsetParent) {
+    window.turnstile.remove(requestWidgetId);
+    requestWidgetId = null;
+    renderRequestTurnstile();
+  }
+});
+
 // ── Validasi form permintaan ──────────────────────────────────────────────────
 // Pesan berbahasa Indonesia yang spesifik, bukan bawaan peramban
 // ("Harap isi bidang ini") — form pakai novalidate supaya peramban tidak

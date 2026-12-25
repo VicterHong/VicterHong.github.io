@@ -122,7 +122,7 @@
 .journal-kosong { padding-block: 40px 80px; }
 .journal-kosong p { margin-top: 12px; }
 .paper .journal-kosong button { color: var(--red); }
-::highlight(cari) { background-color: #f6cf62; color: var(--tinta); }
+::highlight(cari) { background-color: #f6cf62; color: #14181b; }
 
 /* ── Catatan ── */
 .entry { padding-block: clamp(26px, 3vw, 46px) clamp(36px, 4.4vw, 70px); border-bottom: 1px solid var(--rule); outline-offset: 8px; }

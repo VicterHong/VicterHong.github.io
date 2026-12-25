@@ -114,6 +114,14 @@
     }
   }
 
+  document.addEventListener('temaberganti', () => {
+    if (widgetId === null) return;
+    window.turnstile.remove(widgetId);
+    widgetId = null;
+    tokenTurnstile = null;
+    siapkanTurnstile();
+  });
+
   /** Tunggu token Turnstile, maksimal `timeoutMs`. */
   function tungguToken(timeoutMs = 8000) {
     if (tokenTurnstile) return Promise.resolve(tokenTurnstile);

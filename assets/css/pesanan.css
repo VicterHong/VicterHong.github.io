@@ -44,6 +44,7 @@
   border-radius: 0;
   padding: 12px 0;
 }
+#order-number::placeholder { color: var(--tinta-3); opacity: 1; }
 #order-number:focus-visible { outline: none; box-shadow: 0 2px var(--red); }
 #order-error { margin-bottom: 20px; }
 .receipt-record { display: flex; align-items: center; gap: clamp(36px, 4vw, 56px); }

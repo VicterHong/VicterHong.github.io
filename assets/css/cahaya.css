@@ -6,6 +6,12 @@ body:has(.cahaya:target) > .site-footer { display: none; }
 .cahaya {
   --edge: max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
   --from-floor: calc(100lvh - 100svh);
+  /* Adegannya gelap di kedua tema, sama dengan kepala halamannya di bawah. */
+  --bg: #14181b;
+  --text: #f0f2f3;
+  --text-dim: #c0c5c9;
+  --accent: #ff935e;
+  --line: #3f4346;
   position: relative;
   min-height: 100svh;
   background: var(--bg);

@@ -28,6 +28,7 @@
   function terapkan() {
     pilihan = baca();
     const tema = pilihan === 'perangkat' ? (perangkatGelap.matches ? 'gelap' : 'terang') : pilihan;
+    const berganti = document.documentElement.dataset.tema && document.documentElement.dataset.tema !== tema;
     document.documentElement.dataset.tema = tema;
     document.querySelector('meta[name="theme-color"][data-tema-ikut]')
       ?.setAttribute('content', tema === 'terang' ? '#eceff1' : '#101315');
@@ -35,8 +36,11 @@
     for (const el of document.querySelectorAll('input[data-tema-pilihan]')) el.checked = el.value === pilihan;
     try { if (localStorage.getItem(KUNCI_GERAK) === 'tenang') document.documentElement.dataset.gerak = 'tenang'; } catch { /* tanpa penyimpanan */ }
     document.getElementById('kamGerak')?.setAttribute('aria-checked', String(document.documentElement.dataset.gerak === 'tenang'));
+    // Widget pihak ketiga tidak ikut CSS, jadi pemakainya menggambar ulang.
+    if (berganti) document.dispatchEvent(new Event('temaberganti'));
   }
 
+  let sebaran;
   /** Warna baru menyebar dari tombolnya. Tanpa dukungan atau saat gerak dibatasi, langsung berganti. */
   function ganti(tombol) {
     const tujuan = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap';
@@ -47,9 +51,11 @@
     const x = kotak.left + kotak.width / 2;
     const y = kotak.top + kotak.height / 2;
     const jauh = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    document.startViewTransition(pasang).ready.then(() => document.documentElement.animate(
+    sebaran = document.startViewTransition(pasang);
+    sebaran.finished.finally(() => { sebaran = undefined; });
+    sebaran.ready.then(() => document.documentElement.animate(
       { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jauh}px at ${x}px ${y}px)`] },
-      { duration: 620, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' },
+      { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' },
     )).catch(() => { /* perpindahannya dilewati, temanya tetap terpasang */ });
   }
 
@@ -67,7 +73,15 @@
   perangkatGelap.addEventListener('change', terapkan);
   window.addEventListener('storage', (e) => { if (e.key === KUNCI) terapkan(); });
   document.addEventListener('DOMContentLoaded', terapkan);
+  // Selama warnanya menyebar, klik jatuh ke <html>. Sentuhan berikutnya menyudahi
+  // sebarannya, lalu kliknya diteruskan ke tombol atau tautan yang ada di titik itu.
+  let tersela = false;
+  document.addEventListener('pointerdown', () => { tersela = !!sebaran; sebaran?.skipTransition(); });
   document.addEventListener('click', (e) => {
+    if (tersela && e.target === document.documentElement) {
+      tersela = false;
+      return void document.elementFromPoint(e.clientX, e.clientY)?.closest('a, button, summary, label')?.click();
+    }
     const tombol = e.target.closest?.('[data-tema-ganti]');
     if (tombol) return void ganti(tombol);
     if (e.target.id !== 'kamGerak') return;

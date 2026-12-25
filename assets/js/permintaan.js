@@ -30,9 +30,17 @@ export function pasangTurnstile(wadah) {
     const { data } = await minta('/api/config');
     if (!data.turnstile?.enabled) return;
     for (let i = 0; i < 60 && !window.turnstile?.render; i += 1) await new Promise((r) => { setTimeout(r, 250); });
-    widget = window.turnstile?.render(wadah, {
-      sitekey: data.turnstile.site_key, theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light', language: 'id', action: 'lead_form', 'refresh-expired': 'auto',
-    }) ?? null;
+    const gambar = () => {
+      widget = window.turnstile?.render(wadah, {
+        sitekey: data.turnstile.site_key, theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light', language: 'id', action: 'lead_form', 'refresh-expired': 'auto',
+      }) ?? null;
+    };
+    gambar();
+    document.addEventListener('temaberganti', () => {
+      if (widget === null) return;
+      window.turnstile.remove(widget);
+      gambar();
+    });
   })();
   return {
     kode: () => (widget === null ? '' : window.turnstile.getResponse(widget) ?? ''),

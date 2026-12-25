@@ -64,26 +64,32 @@
   --garis-halus: #c9d0d4;
   --garis-tegas: #78838a;
   --merek: #b93208;
-  --merek-terang: #d8430f;
+  --merek-terang: #93270a;
+  /* Teks di atas isian berwarna merek. */
+  --atas-merek: #ffffff;
   --setuju: #17693a;
   /* Panel yang gelap di kedua tema. */
   --malam: #14181b;
   --malam-teks: #eef2f4;
 }
-:root[data-tema="gelap"] {
-  color-scheme: dark;
-  --kertas: #101315;
-  --kertas-naik: #191d20;
-  --kertas-turun: #242a2e;
-  --tinta: #eef2f4;
-  --tinta-2: #b8c1c7;
-  --tinta-3: #98a2a9;
-  --garis-halus: #2c3338;
-  --garis-tegas: #6d787f;
-  --merek: #ff8455;
-  --merek-terang: #ffa07a;
-  --setuju: #8fdcab;
-  --malam: #191d20;
+/* Kertas cetak selalu terang, jadi warna gelap hanya untuk layar. */
+@media not print {
+  :root[data-tema="gelap"] {
+    color-scheme: dark;
+    --kertas: #101315;
+    --kertas-naik: #191d20;
+    --kertas-turun: #242a2e;
+    --tinta: #eef2f4;
+    --tinta-2: #b8c1c7;
+    --tinta-3: #98a2a9;
+    --garis-halus: #2c3338;
+    --garis-tegas: #6d787f;
+    --merek: #ff8455;
+    --merek-terang: #ffa07a;
+    --atas-merek: #14181b;
+    --setuju: #8fdcab;
+    --malam: #191d20;
+  }
 }
 
 body { font-family: var(--sans); }
@@ -103,6 +109,7 @@ body { font-family: var(--sans); }
   --text-dim: #c1c1b9;
   --text-faint: #a6a69e;
   --line: #383934;
+  --accent-soft: color-mix(in srgb, var(--merek) 10%, transparent);
   color: var(--text);
 }
 
@@ -240,7 +247,7 @@ html:not([data-tema]) .tema-tombol { visibility: hidden; }
 .portfolio .btn-primary:not(.hero-actions *) {
   background: var(--accent);
   box-shadow: none;
-  color: #1c1913;
+  color: var(--atas-merek);
 }
 .portfolio .btn-primary:not(.hero-actions *):hover { background: var(--accent-light); }
 .portfolio .btn-ghost { box-shadow: none; }

@@ -395,7 +395,7 @@ a { color: inherit; text-decoration: none; }
 
 .nav-signin:hover {
   border-color: var(--accent-line);
-  background: rgba(245, 197, 66, 0.06);
+  background: color-mix(in srgb, var(--merek, #f5c542) 6%, transparent);
   color: var(--text);
 }
 
@@ -587,7 +587,7 @@ a { color: inherit; text-decoration: none; }
    interactions.css, sehingga tanpa baris ini tombol "Kembali ke beranda"
    tampil sebagai teks gelap di latar gelap (kontras nyaris nol). Halaman
    yang memuat interactions.css menimpanya dengan gradient (dimuat akhir). */
-.btn-primary { background: var(--accent); color: #1a0d06; }
+.btn-primary { background: var(--accent); color: var(--atas-merek, #1a0d06); }
 /* ── TOMBOL SEKUNDER: BATAS HARUS TERLIHAT (DIUKUR) ────────────────────────
    Sebelumnya `border-color: var(--line)` = #26262c di atas latar #0a0a0b.
    Rasio terukur: 1,32:1. Untuk komponen antarmuka (bukan teks) WCAG 1.4.11

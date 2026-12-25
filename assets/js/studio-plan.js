@@ -186,7 +186,7 @@ $('spCetak').addEventListener('click', () => window.print());
 
 function gambarDemo(demo) {
   $('spKata').textContent = $('spMerek').value.trim() || 'AURA';
-  $('spRuang').style.setProperty('--merek', $('spWarna').value);
+  $('spRuang').style.setProperty('--warna-pelanggan', $('spWarna').value);
   if (!demo) return;
   $('spDemoBuka').href = demo.tautan;
   $('spDemoKhusus').hidden = !demo.khusus;
@@ -206,7 +206,7 @@ function gambarRuang(ruang, tawaran) {
   $('spWa').hidden = !ruang.whatsapp;
   if (ruang.whatsapp) $('spWa').href = ruang.whatsapp;
   $('spMerek').value = ruang.demo.merek;
-  $('spWarna').value = ruang.demo.warna || '#efc58f';
+  $('spWarna').value = ruang.demo.warna || '#ff8455';
   $('spGithub').value = ruang.github;
   $('spLihatTawaran').hidden = !tawaran;
   if (tawaran) $('spLihatTawaran').href = `#penawaran=${tawaran.kunci}`;

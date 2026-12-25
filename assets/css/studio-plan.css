@@ -64,21 +64,21 @@
 .sp-kepala { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 48px; padding-block: clamp(48px, 6.4vw, 100px) clamp(32px, 4vw, 56px); }
 .sp-kepala h1 { margin-block: 12px 18px; }
 .sp-kontak { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
-.sp-demo { --muda: #efc58f; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 80px); align-items: center; padding: clamp(24px, 5vw, 72px); background: var(--grain), #242520; color: var(--kertas); }
-@supports (color: oklch(from red l c h)) { .sp-demo { --muda: oklch(from var(--merek, #efc58f) max(l, .78) c h); } }
+.sp-demo { --muda: #ffa07a; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 80px); align-items: center; padding: clamp(24px, 5vw, 72px); background: var(--grain), #1f2326; color: var(--malam-teks); }
+@supports (color: oklch(from red l c h)) { .sp-demo { --muda: oklch(from var(--warna-pelanggan, #ffa07a) max(l, .78) c h); } }
 .sp-demo h2, .sp-lain h2 { font-size: clamp(1.84rem, 3.04vw, 3.12rem); }
-.sp-demo p { margin-top: 16px; max-width: 46ch; color: #cbcac0; }
+.sp-demo p { margin-top: 16px; max-width: 46ch; color: #c0c8cd; }
 .sp-demo form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; justify-items: start; gap: 14px 20px; margin-top: 26px; }
 .sp-demo form > :is(button, p) { grid-column: 1 / -1; margin: 0; }
-.sp-demo .sp-isian input:not([type=color]) { border-color: #acaea2; color: inherit; font: 600 1.87rem/1.2 var(--display); }
-.sp-demo ::placeholder { color: #b5b5ac; }
+.sp-demo .sp-isian input:not([type=color]) { border-color: #8b969d; color: inherit; font: 600 1.87rem/1.2 var(--display); }
+.sp-demo ::placeholder { color: #a7b1b8; }
 .sp-demo .sp-isian :focus-visible { box-shadow: 0 2px var(--muda); }
-.sp-warna input { width: 64px; height: 48px; padding: 3px; border: 1px solid #acaea2; border-radius: 3px; background: none; cursor: pointer; }
+.sp-warna input { width: 64px; height: 48px; padding: 3px; border: 1px solid #8b969d; border-radius: 3px; background: none; cursor: pointer; }
 .sp-warna input:focus-visible { outline: 2px solid var(--muda); outline-offset: 3px; }
 .session-sheet .sp-demo .ink-link:hover { color: var(--muda); }
-.sp-demo .ink-fill { --button: var(--kertas); --label: var(--tinta); padding-inline: 28px; }
+.sp-demo .ink-fill { --button: var(--malam-teks); --label: #14181b; padding-inline: 28px; }
 .sp-demo-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 26px; }
-.sp-cetak { position: relative; container-type: inline-size; display: grid; aspect-ratio: 1; background: radial-gradient(ellipse closest-side, #55544f, transparent); }
+.sp-cetak { position: relative; container-type: inline-size; display: grid; aspect-ratio: 1; background: radial-gradient(ellipse closest-side, #4b545a, transparent); }
 .sp-cetak img { position: absolute; top: 11%; width: 100%; height: auto; filter: drop-shadow(0 30px 22px #09090780); }
 .sp-cetak-kata { justify-self: center; display: flex; gap: .17em; font: 700 clamp(28px, 13cqw, 72px)/1.18 var(--sans); letter-spacing: -.05em; white-space: nowrap; }
 .sp-cetak-kata span { color: var(--muda); }

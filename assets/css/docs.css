@@ -124,7 +124,7 @@
 .guide-empty { padding-bottom: 60px; }
 .guide-empty h2 { margin-bottom: 16px; }
 .paper .guide-empty button { color: var(--red); }
-::highlight(cari) { background-color: #f6cf62; color: var(--tinta); }
+::highlight(cari) { background-color: #f6cf62; color: #14181b; }
 
 .panel .guide-index { padding-bottom: 6px; }
 .panel .guide-index a { padding-block: 11px; min-height: 44px; font-size: 1rem; }

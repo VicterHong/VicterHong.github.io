@@ -45,31 +45,45 @@
   clip-path: circle(0% at var(--wave-x, 50%) var(--wave-y, 95%));
 }
 .session-page .ink-fill:not(:disabled):is(:focus-visible, :active, .is-down) {
-  color: #fff;
+  color: var(--spot-atas, var(--atas-merek));
 }
 .session-page .ink-fill:not(:disabled):is(:focus-visible, :active, .is-down)::before {
   clip-path: circle(145% at var(--wave-x, 50%) var(--wave-y, 95%));
 }
 .session-page .ink-fill:disabled { background: var(--kertas-turun); color: var(--tinta-2); }
+/* `--spot` mengisi bidang, `--spot-atas` teks di atasnya, `--spot-teks` teks dan garis di atas kertas. */
 [data-tier=gratis], [data-edition=gratis] {
   --cover: url('/assets/img/edition-gratis.webp');
   --spot: #1e543f;
-  --disc: #efdbb1;
+  --spot-atas: #fff;
+  --spot-teks: #1e543f;
+  --disc: #dde4e9;
 }
 [data-tier=standar], [data-edition=standar] {
   --cover: url('/assets/img/edition-standar.webp');
   --spot: var(--merek);
+  --spot-atas: var(--atas-merek);
+  --spot-teks: var(--merek);
   --disc: #fc6326;
 }
 [data-tier=profesional], [data-edition=profesional] {
   --cover: url('/assets/img/edition-profesional.webp');
   --spot: #344f80;
+  --spot-atas: #fff;
+  --spot-teks: #344f80;
   --disc: #b1c8f6;
 }
 [data-tier=enterprise], [data-edition=enterprise] {
   --cover: url('/assets/img/edition-enterprise.webp');
-  --spot: #47402b;
-  --disc: #f1dfbb;
+  --spot: #353e44;
+  --spot-atas: #fff;
+  --spot-teks: #353e44;
+  --disc: #e3eaee;
+}
+@media not print {
+  [data-tema="gelap"] :is([data-tier=gratis], [data-edition=gratis]) { --spot-teks: #8fdcab; }
+  [data-tema="gelap"] :is([data-tier=profesional], [data-edition=profesional]) { --spot-teks: #b1c8f6; }
+  [data-tema="gelap"] :is([data-tier=enterprise], [data-edition=enterprise]) { --spot-teks: #d3dbe0; }
 }
 :is(.plan-actions, .payment-actions, .record-actions) .ink-fill:not(:disabled)::after, .pocket-sleeve::before {
   content: '';
@@ -118,7 +132,7 @@
   .session-page:not(.still) .ink-fill::after { transition: transform .75s var(--ease-studio); }
 }
 @media (hover:hover) {
-  .session-page .ink-fill:not(:disabled):hover { color: #fff; }
+  .session-page .ink-fill:not(:disabled):hover { color: var(--spot-atas, var(--atas-merek)); }
   .session-page .ink-fill:not(:disabled):hover::before { clip-path: circle(145% at var(--wave-x, 50%) var(--wave-y, 95%)); }
   :is(.plan-actions, .payment-actions, .record-actions) .ink-fill:not(:disabled):hover::after { transform: translateX(-9px) rotate(125deg); }
 }
