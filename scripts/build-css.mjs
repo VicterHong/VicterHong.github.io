@@ -50,7 +50,7 @@ if (existsSync(join(ROOT, 'projects'))) {
 }
 
 // Generate release notes before copying public files, including on a shallow checkout.
-for (const generator of ['generate-changelog.mjs', 'generate-discovery.mjs']) {
+for (const generator of ['generate-changelog.mjs', 'generate-blog.mjs', 'generate-discovery.mjs']) {
   execFileSync(process.execPath, [join(ROOT, 'scripts', generator)], { stdio: 'inherit' });
 }
 
@@ -410,6 +410,14 @@ if (existsSync(sDir)) {
   }
 }
 
+// Halaman blog dari generate-blog.mjs. RSS-nya sudah ikut tersalin di langkah 3.
+const blogDir = join(ROOT, 'blog');
+for (const f of readdirSync(blogDir).filter((nama) => nama.endsWith('.html'))) {
+  writeFileSync(join(DIST, 'blog', f), prosesHtml(readFileSync(join(blogDir, f), 'utf8')));
+  htmlFiles.push(`blog/${f}`);
+  nHtml++;
+}
+
 // ── 4b. /akses/: aset hasil build + halaman ─────────────────────────────────
 // Berkas .js/.css di akses/assets/ SENGAJA tidak lewat minifier situs: bundle
 // React sudah diminifikasi esbuild saat dibangun, dan memprosesnya lagi akan
@@ -577,6 +585,8 @@ for (const file of readdirSync(join(ROOT, 'studio/app'))) {
 }
 for (const file of [
   'docs/rilis.json', 'scripts/generate-changelog.mjs', 'scripts/generate-discovery.mjs',
+  'scripts/generate-blog.mjs', 'scripts/blog-sumber.mjs',
+  ...readdirSync(join(ROOT, 'docs/blog')).map(f => `docs/blog/${f}`),
   'scripts/build-studio.mjs', 'assets/img/aura-x1.webp', 'assets/img/contact-sheet.webp', 'package-lock.json',
   ...['mina', 'spareparts', 'whatsapp-bot', 'aura'].map(slug => 'assets/img/sleeve-' + slug + '.webp'),
   'assets/img/workstation.webp', 'assets/img/workstation-depth.png', 'assets/img/beranda-berbagi.jpg',

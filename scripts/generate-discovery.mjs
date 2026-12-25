@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bacaArtikel } from './blog-sumber.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -37,6 +38,8 @@ async function loadData() {
 
 // ── SITEMAP ──────────────────────────────────────────────────────────────────
 
+const artikel = bacaArtikel();
+
 function buildSitemap() {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
@@ -44,6 +47,10 @@ function buildSitemap() {
     { loc: `${ORIGIN}/docs`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
     { loc: `${ORIGIN}/changelog`, lastmod: today, changefreq: 'weekly', priority: '0.6' },
     { loc: `${ORIGIN}/studio-plan`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${ORIGIN}/jasa-website`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${ORIGIN}/hire`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${ORIGIN}/blog/`, lastmod: artikel[0].tanggal, changefreq: 'weekly', priority: '0.7' },
+    ...artikel.map((a) => ({ loc: `${ORIGIN}/blog/${a.slug}`, lastmod: a.tanggal, changefreq: 'yearly', priority: '0.6' })),
     { loc: `${ORIGIN}/komunitas`, lastmod: today, changefreq: 'weekly', priority: '0.5' },
     { loc: `${ORIGIN}/privasi`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
     { loc: `${ORIGIN}/syarat`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
@@ -149,6 +156,10 @@ function buildLlmsTxt({ profile, projects, services }) {
   lines.push(`- [Visi dan misi](${ORIGIN}/home#prinsip-kerja): tujuan, cara menguji sistem, dan serah terima.`);
   lines.push(`- [Panduan Penggunaan](${ORIGIN}/docs): cara mengakses proyek, menggunakan token, sistem keamanan.`);
   lines.push(`- [Studio Plan](${ORIGIN}/studio-plan): permintaan penawaran lisensi untuk memakai kode proyek.`);
+  lines.push(`- [Jasa website](${ORIGIN}/jasa-website): permintaan penawaran pembuatan website, dengan atau tanpa paket.`);
+  lines.push(`- [Rekrut saya](${ORIGIN}/hire): keahlian, contoh pekerjaan dan cara menghubungi Kael Anderson.`);
+  lines.push(`- [Blog](${ORIGIN}/blog/) dan [RSS blog](${ORIGIN}/blog/feed.xml):`);
+  for (const a of artikel) lines.push(`  - [${a.judul}](${ORIGIN}/blog/${a.slug}): ${a.ringkasan}`);
   lines.push(`- [Komunitas](${ORIGIN}/komunitas): pertanyaan dan catatan pengguna tentang proyek.`);
   lines.push(`- [Catatan rilis](${ORIGIN}/changelog) dan [RSS](${ORIGIN}/feed.xml).`);
   lines.push(`- [Pembayaran](${ORIGIN}/docs#pembayaran): pembayaran rupiah melalui Midtrans. Stripe Link dan Bitcoin hanya preferensi pada permintaan invoice internasional lewat email.`);
@@ -190,38 +201,31 @@ function rfc822(iso) {
   return `${hari}, ${String(d).padStart(2, '0')} ${bln} ${y} 00:00:00 +0700`;
 }
 
-function buildRss() {
-  const data = JSON.parse(readFileSync(resolve(ROOT, 'changelog.json'), 'utf8'));
-  const rilis = data.rilis.slice(0, 30);
-  if (!rilis.length) throw Error('Arsip rilis kosong');
-  const items = rilis.map((r) => {
-    return [
-      '    <item>',
-      `      <title>${escXml(r.judul)}</title>`,
-      `      <link>${ORIGIN}/changelog#tgl-${r.tanggal}</link>`,
-      `      <guid isPermaLink="false">changelog-${r.tanggal}</guid>`,
-      `      <pubDate>${rfc822(r.tanggal)}</pubDate>`,
-      `      <description>${escXml(r.ringkasan)}</description>`,
-      '    </item>',
-    ].join('\n');
-  });
-
-  const xml = [
+function buildRss({ judul, deskripsi, halaman, berkas, item }) {
+  if (!item.length) throw Error(`${berkas} tidak punya isi`);
+  return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
-    '    <title>Catatan rilis VIVASTIC</title>',
-    `    <link>${ORIGIN}/changelog</link>`,
-    '    <description>Perubahan pada proyek, akun, pembayaran dan panduan VIVASTIC.</description>',
+    `    <title>${escXml(judul)}</title>`,
+    `    <link>${ORIGIN}${halaman}</link>`,
+    `    <description>${escXml(deskripsi)}</description>`,
     '    <language>id</language>',
-    `    <lastBuildDate>${rfc822(rilis[0].tanggal)}</lastBuildDate>`,
-    `    <atom:link href="${ORIGIN}/feed.xml" rel="self" type="application/rss+xml"/>`,
-    ...items,
+    `    <lastBuildDate>${rfc822(item[0].tanggal)}</lastBuildDate>`,
+    `    <atom:link href="${ORIGIN}/${berkas}" rel="self" type="application/rss+xml"/>`,
+    ...item.map((i) => [
+      '    <item>',
+      `      <title>${escXml(i.judul)}</title>`,
+      `      <link>${ORIGIN}${i.jalur}</link>`,
+      `      <guid isPermaLink="false">${i.guid}</guid>`,
+      `      <pubDate>${rfc822(i.tanggal)}</pubDate>`,
+      `      <description>${escXml(i.ringkasan)}</description>`,
+      '    </item>',
+    ].join('\n')),
     '  </channel>',
     '</rss>',
     '',
   ].join('\n');
-  return { xml, count: items.length };
 }
 
 // ── JALANKAN ─────────────────────────────────────────────────────────────────
@@ -238,10 +242,22 @@ console.log('✓ robots.txt');
 writeFileSync(resolve(ROOT, 'llms.txt'), buildLlmsTxt(data), 'utf8');
 console.log('✓ llms.txt');
 
-const rss = buildRss();
-if (rss) {
-  writeFileSync(resolve(ROOT, 'feed.xml'), rss.xml, 'utf8');
-  console.log(`✓ feed.xml (${rss.count} item)`);
+const rilis = JSON.parse(readFileSync(resolve(ROOT, 'changelog.json'), 'utf8')).rilis.slice(0, 30);
+const umpan = [
+  {
+    berkas: 'feed.xml', halaman: '/changelog', judul: 'Catatan rilis VIVASTIC',
+    deskripsi: 'Perubahan pada proyek, akun, pembayaran dan panduan VIVASTIC.',
+    item: rilis.map((r) => ({ ...r, jalur: `/changelog#tgl-${r.tanggal}`, guid: `changelog-${r.tanggal}` })),
+  },
+  {
+    berkas: 'blog/feed.xml', halaman: '/blog/', judul: 'Blog VIVASTIC',
+    deskripsi: 'Catatan kerja dari proyek VIVASTIC.',
+    item: artikel.map((a) => ({ ...a, jalur: `/blog/${a.slug}`, guid: `blog-${a.slug}` })),
+  },
+];
+for (const u of umpan) {
+  writeFileSync(resolve(ROOT, u.berkas), buildRss(u), 'utf8');
+  console.log(`✓ ${u.berkas} (${u.item.length} item)`);
 }
 
 console.log(`\nOrigin: ${ORIGIN}`);

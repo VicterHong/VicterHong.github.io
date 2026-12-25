@@ -41,7 +41,7 @@ function langkah(judul, perintah, args, env = process.env) {
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 /** Berkas yang ditulis ulang oleh build, atau disusun pengawas projects/. */
-const BOLEH_BERUBAH = /^(?:CHANGELOG\.md|changelog\.(?:html|json)|feed\.xml|sitemap\.xml|robots\.txt|llms\.txt|_headers|assets\/js\/data\/projects\.generated\.js|assets\/projects\/.*)$/;
+const BOLEH_BERUBAH = /^(?:CHANGELOG\.md|changelog\.(?:html|json)|feed\.xml|blog\/(?:feed\.xml|[a-z0-9-]+\.html)|sitemap\.xml|robots\.txt|llms\.txt|_headers|assets\/js\/data\/projects\.generated\.js|assets\/projects\/.*)$/;
 
 function kredensial() {
   const env = { ...process.env };
