@@ -93,14 +93,14 @@
       <ol class="sp-alur" aria-label="Yang terjadi setelah formulir dikirim">
         <li><strong>Saya baca kebutuhannya</strong>Kalau ada yang belum jelas, saya bertanya lewat email.</li>
         <li><strong>Penawaran masuk ke email Anda</strong>Isinya lingkup, jadwal, jumlah revisi, harga, dan yang belum termasuk.</li>
-        <li><strong>Anda mencoba versi awalnya</strong>Pengujian dilakukan di ponsel dan komputer dengan isi yang sebenarnya.</li>
+        <li><strong>Anda mencoba versi awalnya</strong>Diuji di ponsel dan komputer, memakai foto dan teks Anda yang sudah siap.</li>
         <li><strong>Serah terima</strong>Anda menerima panduan dan akses pengelolaan sesuai penawaran.</li>
       </ol>
       <p class="paper-note">Mengirim permintaan tidak menimbulkan tagihan. <a class="ink-link" href="/syarat#jasa">Ketentuan jasa</a></p>
       <p class="paper-note">Lebih suka menulis sendiri? <a class="ink-link" href="mailto:vivastic.id@gmail.com?subject=Permintaan%20website">vivastic.id@gmail.com</a></p>
     </div>
     <div class="sp-kertas record-actions" id="minta">
-      <form id="jwForm" novalidate>
+      <form id="jwForm" method="post" novalidate>
         <h2>Minta penawaran</h2>
         <p class="jw-akun" id="jwAkun" role="status"></p>
         <div class="sp-isian"><label for="jwJenis">Jenis website</label>
@@ -134,9 +134,9 @@
         <div class="sp-umpan" aria-hidden="true"><label for="jwSitus">Situs</label><input id="jwSitus" name="website" tabindex="-1" autocomplete="off"></div>
         <div id="jwTurnstile"></div>
         <p class="paper-error" id="jwFormPesan" role="alert"></p>
-        <button class="ink-fill" type="submit" id="jwKirim">Kirim permintaan</button>
-        <p class="paper-note">Data ini dipakai untuk menyusun penawaran. <a class="ink-link" href="/privasi#brief">Privasi</a></p>
         <noscript><p>Formulir ini memerlukan JavaScript. Tulis ke <a href="mailto:vivastic.id@gmail.com?subject=Permintaan%20website">vivastic.id@gmail.com</a>.</p></noscript>
+        <button class="ink-fill" type="submit" id="jwKirim" disabled>Kirim permintaan</button>
+        <p class="paper-note">Data ini dipakai untuk menyusun penawaran. <a class="ink-link" href="/privasi#brief">Privasi</a></p>
       </form>
       <div class="jw-terkirim" id="jwTerkirim" hidden>
         <h2 tabindex="-1">Permintaan terkirim</h2>

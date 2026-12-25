@@ -10,6 +10,10 @@ const mulai = Date.now();
 const turnstile = pasangTurnstile($('jwTurnstile'));
 let dijanjikan = 0;
 
+// Tautan dari beranda sudah menyebut jenisnya, misalnya ?jenis=Halaman+produk+3D.
+const jenisDiminta = new URLSearchParams(location.search).get('jenis');
+for (const pilihan of $('jwJenis').options) if (pilihan.value === jenisDiminta) pilihan.selected = true;
+
 function tulisPotongan({ diskon, saya }) {
   const daftar = $('jwPotongan');
   daftar.replaceChildren(...diskon.map((d) => {
@@ -58,8 +62,7 @@ $('jwForm').addEventListener('input', (event) => {
 $('jwForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const pesan = $('jwFormPesan');
-  pesan.textContent = periksaIsian(ATURAN);
-  if (pesan.textContent) return;
+  if (!periksaIsian(ATURAN, pesan)) return;
 
   kerjakan($('jwKirim'), 'Mengirim…', async () => {
     const { jenis, message, ...isi } = Object.fromEntries(new FormData($('jwForm')));
@@ -79,3 +82,6 @@ $('jwForm').addEventListener('submit', (event) => {
     $('jwTerkirim').querySelector('h2').focus();
   });
 });
+
+// Di HTML tombolnya mati, supaya data tidak hilang kalau skrip ini gagal dimuat.
+$('jwKirim').disabled = false;

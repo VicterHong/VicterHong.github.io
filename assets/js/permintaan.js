@@ -40,12 +40,19 @@ export function pasangTurnstile(wadah) {
   };
 }
 
-/** Menandai isian pertama yang salah. Mengembalikan pesannya, atau teks kosong. */
-export function periksaIsian(aturan) {
+/** Memindahkan pesan ke bawah isian yang salah, supaya terbaca di ponsel. Tanpa isian, ke atas tombol kirim. */
+export function tulisPesan(pesan, teks, isian) {
+  if (isian) isian.after(pesan);
+  else pesan.closest('form').querySelector('[type=submit]').before(pesan);
+  pesan.textContent = teks;
+}
+
+/** Benar kalau semua isian lolos. Kalau tidak, isian pertama yang salah ditandai dan difokuskan. */
+export function periksaIsian(aturan, pesan) {
   for (const [isian] of aturan) isian.removeAttribute('aria-invalid');
-  const salah = aturan.find(([isian, benar]) => !benar(isian.value.trim()));
-  if (!salah) return '';
-  salah[0].setAttribute('aria-invalid', 'true');
-  salah[0].focus();
-  return salah[2];
+  const [isian, , teks] = aturan.find(([i, benar]) => !benar(i.value.trim())) ?? [];
+  tulisPesan(pesan, teks ?? '', isian);
+  isian?.setAttribute('aria-invalid', 'true');
+  isian?.focus();
+  return !isian;
 }

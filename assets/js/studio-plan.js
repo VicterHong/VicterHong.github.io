@@ -5,7 +5,7 @@
 import { initControls, setControlLabel } from './controls.js';
 import { snapURL } from './billing.js';
 import { editions } from './editions.js';
-import { kerjakan, minta, pasangTurnstile, periksaIsian } from './permintaan.js';
+import { kerjakan, minta, pasangTurnstile, periksaIsian, tulisPesan } from './permintaan.js';
 import { pantauRilis } from './rilis.js';
 import { sambut, salin } from './sambutan.js';
 
@@ -91,12 +91,11 @@ $('spForm').addEventListener('submit', (e) => {
   const pesan = $('spFormPesan');
   const proyek = [...document.querySelectorAll('#spProyek :checked')].map((c) => c.value);
   if (!proyek.length) {
-    pesan.textContent = 'Pilih minimal satu proyek.';
+    tulisPesan(pesan, 'Pilih minimal satu proyek.', $('spProyek'));
     document.querySelector('#spProyek input').focus();
     return;
   }
-  pesan.textContent = periksaIsian(PERIKSA);
-  if (pesan.textContent) return;
+  if (!periksaIsian(PERIKSA, pesan)) return;
   kerjakan($('spKirim'), 'Mengirim…', async () => {
     const isi = Object.fromEntries(new FormData($('spForm')));
     const hasil = await minta('/api/contact/sales', {
@@ -111,6 +110,9 @@ $('spForm').addEventListener('submit', (e) => {
     $('spTerkirim').querySelector('h2').focus();
   });
 });
+
+// Di HTML tombolnya mati, supaya data tidak hilang kalau skrip ini gagal dimuat.
+$('spKirim').disabled = false;
 
 // ── Penawaran ────────────────────────────────────────────────────────────────
 

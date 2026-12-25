@@ -67,6 +67,7 @@ export const services = [
     body: 'Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.',
     icon: 'layers',
     gambar: 4,
+    tautan: '/jasa-website?jenis=Halaman+produk+3D',
   },
   {
     title: 'Sistem di perangkat Anda',

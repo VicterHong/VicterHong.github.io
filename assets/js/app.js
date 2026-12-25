@@ -54,8 +54,8 @@ function renderServices() {
       el('p', { text: service.body }),
       el('a', {
         class: 'service-quote',
-        href: '#89fk39',
-        'data-brief': service.title,
+        // Website dipesan di halamannya sendiri supaya potongan paketnya ikut tercatat.
+        ...(service.tautan ? { href: service.tautan } : { href: '#89fk39', 'data-brief': service.title }),
         'aria-label': 'Bahas ' + service.title,
       }, 'Bahas'),
     ));

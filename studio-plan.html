@@ -99,7 +99,7 @@
       <p class="paper-note">Meminta penawaran tidak menimbulkan tagihan. <a class="ink-link" href="/pricing#paket">Bandingkan paket</a></p>
     </div>
     <div class="sp-kertas record-actions">
-      <form id="spForm" novalidate>
+      <form id="spForm" method="post" novalidate>
         <h2>Minta penawaran</h2>
         <fieldset class="sp-proyek">
           <legend>Kode yang ingin dipakai</legend>
@@ -129,7 +129,7 @@
         <div class="sp-umpan" aria-hidden="true"><label for="spSitus">Situs</label><input id="spSitus" name="website" tabindex="-1" autocomplete="off"></div>
         <div id="spTurnstile"></div>
         <p class="paper-error" id="spFormPesan" role="alert"></p>
-        <button class="ink-fill" type="submit" id="spKirim">Kirim permintaan</button>
+        <button class="ink-fill" type="submit" id="spKirim" disabled>Kirim permintaan</button>
         <p class="paper-note">Data ini dipakai untuk menyusun penawaran. <a class="ink-link" href="/privasi#data">Privasi</a></p>
       </form>
       <div id="spTerkirim" hidden>
