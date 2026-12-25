@@ -52,7 +52,6 @@
         judul: 'Layanan',
         tautan: [
           { teks: 'Pengembangan sistem', href: '/home#cckxsk' },
-          { teks: 'Jasa website', href: '/jasa-website' },
           { teks: 'Minta penawaran', href: '/home#89fk39' },
           { teks: 'Ketentuan jasa', href: '/syarat#jasa' },
           { teks: 'Harga dan akses', href: '/pricing' },
@@ -66,8 +65,6 @@
           { teks: 'Proyek', href: '/home#utqvwf' },
           { teks: 'Cara kerja', href: '/home#5nfyzw' },
           { teks: 'Tentang', href: '/home#s6ahns' },
-          { teks: 'Rekrut saya', href: '/hire' },
-          { teks: 'Blog', href: '/blog/' },
           { teks: 'Visi dan misi', href: '/home#prinsip-kerja' },
           { teks: 'Komunitas', href: '/komunitas' },
           { teks: 'Arsip', href: '/arsip' },
@@ -192,14 +189,6 @@
     }
     footer.appendChild(kanan);
 
-    // Nama besar bergaris tipis, penutup halaman tepat di atas hak cipta.
-    const penutup = document.createElement('a');
-    penutup.className = 'footer-nama';
-    penutup.href = '/home';
-    penutup.setAttribute('aria-label', `Beranda ${DATA.nama}`);
-    penutup.textContent = DATA.nama;
-    footer.appendChild(penutup);
-
     // Baris bawah: copyright + legal
     const bawah = document.createElement('div');
     bawah.className = 'footer-bawah';
@@ -263,8 +252,7 @@
 
   if (lama) {
     const signature = lama.querySelector('.footer-signature');
-    // Piringan tetap milik beranda; nama bergaris menyusul di bawahnya.
-    if (signature) baru.querySelector('.footer-nama').before(signature);
+    if (signature) baru.append(signature);
     lama.replaceWith(baru);
   } else {
     // Tidak ada footer lama → tambahkan sebelum skrip terakhir, atau di

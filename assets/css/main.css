@@ -1334,7 +1334,7 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
   grid-template-columns: repeat(2, 1fr);
 }
 
-.site-footer .footer-kolom-judul {
+.footer-kolom-judul {
   margin: 0 0 1rem;
   font-size: var(--fs-1);
   font-weight: 600;
@@ -1367,23 +1367,6 @@ html:not(.js-ready) [data-stagger] > * { opacity: 1; transform: none; }
   outline-offset: 3px;
   border-radius: var(--radius-hair);
 }
-
-/* Nama besar bergaris tipis. Kaki halaman gelap, jadi garisnya memakai --text:
-   --ink adalah tinta gelap dan tidak terlihat di sini. */
-.footer-nama {
-  grid-column: 1 / -1;
-  justify-self: center;
-  max-width: 100%;
-  padding-block: .04em;
-  font: 400 clamp(48px, 17vw, 160px)/.92 var(--display, Georgia, serif);
-  letter-spacing: .03em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--text-faint);
-  transition: -webkit-text-stroke-color var(--motion-ui) var(--ease);
-}
-.footer-nama:hover { -webkit-text-stroke-color: var(--text); }
-.footer-nama:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 
 /* ── Baris bawah: copyright + legal ─────────────────────────────────────────── */
 
