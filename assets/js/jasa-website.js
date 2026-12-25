@@ -8,6 +8,7 @@ initControls();
 const $ = (id) => document.getElementById(id);
 const mulai = Date.now();
 const turnstile = pasangTurnstile($('jwTurnstile'));
+let dijanjikan = 0;
 
 function tulisPotongan({ diskon, saya }) {
   const daftar = $('jwPotongan');
@@ -28,6 +29,7 @@ function tulisPotongan({ diskon, saya }) {
 
   const status = $('jwAkun');
   if (!saya) return;
+  dijanjikan = saya.persen;
   $('jwNama').value ||= saya.nama ?? '';
   $('jwEmail').value ||= saya.email ?? '';
   if (saya.persen > 0) status.textContent = `${saya.nama_paket} Anda aktif. Potongan ${saya.persen}% dicatat saat permintaan ini dikirim.`;
@@ -41,7 +43,7 @@ minta('/api/layanan/web').then((hasil) => {
 });
 
 const ATURAN = [
-  [$('jwNama'), (v) => v.length >= 3 && !/\d/.test(v), 'Tulis nama Anda, minimal tiga huruf tanpa angka.'],
+  [$('jwNama'), (v) => v.length >= 3 && !/\d/.test(v) && /\p{L}/u.test(v), 'Tulis nama Anda, minimal tiga huruf tanpa angka.'],
   [$('jwEmail'), (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Periksa alamat emailnya.'],
   [$('jwUsaha'), (v) => !v || (v.length >= 3 && /\p{L}/u.test(v)), 'Tulis nama usaha minimal tiga huruf, atau kosongkan.'],
   [$('jwPesan'), (v) => v.length >= 10, 'Ceritakan kebutuhannya, minimal sepuluh karakter.'],
@@ -70,7 +72,9 @@ $('jwForm').addEventListener('submit', (event) => {
 
     $('jwForm').hidden = true;
     $('jwTerkirimKe').textContent = isi.email;
-    $('jwTerkirimPotongan').textContent = hasil.data.diskon > 0 ? `Potongan paket ${hasil.data.diskon}% sudah tercatat untuk permintaan ini.` : '';
+    // Server menghitung ulang. Kalau sesinya sudah habis, potongan yang tadi tampil tidak ikut tercatat.
+    if (hasil.data.diskon > 0) $('jwTerkirimPotongan').textContent = `Potongan paket ${hasil.data.diskon}% sudah tercatat untuk permintaan ini.`;
+    else if (dijanjikan > 0) $('jwTerkirimPotongan').textContent = 'Permintaan ini tercatat tanpa potongan paket. Kalau paket Anda masih aktif, masuk lagi lalu kirim ulang.';
     $('jwTerkirim').hidden = false;
     $('jwTerkirim').querySelector('h2').focus();
   });

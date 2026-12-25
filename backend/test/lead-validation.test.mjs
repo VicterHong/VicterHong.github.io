@@ -15,25 +15,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
-// ── Salinan aturan server (dari routes.mjs) ──────────────────────────────────
-// Diuji di sini supaya kalau aturan berubah, tes ikut menangkap regresi.
-
-function validateLeadFields(body) {
-  const company = String(body.company ?? '').trim();
-  const name = String(body.name ?? '').trim();
-  const message = String(body.message ?? '').trim();
-  const budgetRange = String(body.budget_range ?? '').trim();
-  const urgency = String(body.urgency ?? '').trim();
-
-  const errors = [];
-  if (company.length < 3 || !/[A-Za-zÀ-ÿ]/.test(company)) errors.push('company');
-  if (name.length < 3 || /\d/.test(name) || !/[A-Za-zÀ-ÿ]/.test(name)) errors.push('name');
-  if (!budgetRange) errors.push('budget_range');
-  if (!urgency) errors.push('urgency');
-  if (message.length < 10) errors.push('message');
-  return errors;
-}
+import { periksaLead } from '../src/periksa-lead.mjs';
 
 const VALID = {
   company: 'PT Contoh Teknologi',
@@ -47,76 +29,85 @@ const VALID = {
 // ── Lead valid ───────────────────────────────────────────────────────────────
 
 test('lead lengkap dan valid → tidak ada error', () => {
-  assert.deepEqual(validateLeadFields(VALID), []);
+  assert.deepEqual(periksaLead(VALID), []);
 });
 
 // ── Nama perusahaan ──────────────────────────────────────────────────────────
 
 test('perusahaan 2 karakter → ditolak (tidak realistis)', () => {
-  assert.ok(validateLeadFields({ ...VALID, company: 'PT' }).includes('company'),
+  assert.ok(periksaLead({ ...VALID, company: 'PT' }).includes('company'),
     'nama perusahaan 2 huruf harus ditolak');
 });
 
 test('perusahaan tanpa huruf (angka saja) → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, company: '12345' }).includes('company'));
+  assert.ok(periksaLead({ ...VALID, company: '12345' }).includes('company'));
 });
 
 test('perusahaan 3 karakter dengan huruf → diterima', () => {
-  assert.deepEqual(validateLeadFields({ ...VALID, company: 'Ace' }), []);
+  assert.deepEqual(periksaLead({ ...VALID, company: 'Ace' }), []);
 });
 
 test('perusahaan dengan simbol legal (&, ., -) → diterima', () => {
-  assert.deepEqual(validateLeadFields({ ...VALID, company: 'PT Maju & Jaya, Tbk.' }), []);
+  assert.deepEqual(periksaLead({ ...VALID, company: 'PT Maju & Jaya, Tbk.' }), []);
 });
 
 // ── Nama orang ───────────────────────────────────────────────────────────────
 
 test('nama 2 karakter → ditolak (tidak realistis)', () => {
-  assert.ok(validateLeadFields({ ...VALID, name: 'Al' }).includes('name'),
+  assert.ok(periksaLead({ ...VALID, name: 'Al' }).includes('name'),
     'nama 2 huruf harus ditolak');
 });
 
 test('nama berisi angka → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, name: 'Budi123' }).includes('name'));
+  assert.ok(periksaLead({ ...VALID, name: 'Budi123' }).includes('name'));
 });
 
 test('nama tanpa huruf (angka saja) → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, name: '12345' }).includes('name'));
+  assert.ok(periksaLead({ ...VALID, name: '12345' }).includes('name'));
+});
+
+test('nama dan usaha dengan aksara selain Latin → diterima', () => {
+  assert.deepEqual(periksaLead({ ...VALID, name: 'محمد علي', company: '鼎泰豐餐廳' }), []);
+});
+
+test('usaha boleh kosong untuk permintaan website, tetapi tetap diperiksa kalau diisi', () => {
+  assert.deepEqual(periksaLead({ ...VALID, company: '' }, { usahaWajib: false }), []);
+  assert.deepEqual(periksaLead({ ...VALID, company: '12' }, { usahaWajib: false }), ['company']);
 });
 
 test('nama 3 huruf → diterima', () => {
-  assert.deepEqual(validateLeadFields({ ...VALID, name: 'Ari' }), []);
+  assert.deepEqual(periksaLead({ ...VALID, name: 'Ari' }), []);
 });
 
 test('nama dengan gelar/garis (Dr., S.T., O\'Brien) → diterima', () => {
-  assert.deepEqual(validateLeadFields({ ...VALID, name: "Dr. O'Brien" }), []);
-  assert.deepEqual(validateLeadFields({ ...VALID, name: 'Siti Nurhaliza' }), []);
+  assert.deepEqual(periksaLead({ ...VALID, name: "Dr. O'Brien" }), []);
+  assert.deepEqual(periksaLead({ ...VALID, name: 'Siti Nurhaliza' }), []);
 });
 
 // ── Budget & urgensi ─────────────────────────────────────────────────────────
 
 test('budget kosong → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, budget_range: '' }).includes('budget_range'));
+  assert.ok(periksaLead({ ...VALID, budget_range: '' }).includes('budget_range'));
 });
 
 test('urgensi kosong → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, urgency: '' }).includes('urgency'));
+  assert.ok(periksaLead({ ...VALID, urgency: '' }).includes('urgency'));
 });
 
 // ── Keperluan ────────────────────────────────────────────────────────────────
 
 test('keperluan < 10 karakter → ditolak', () => {
-  assert.ok(validateLeadFields({ ...VALID, message: 'singkat' }).includes('message'));
+  assert.ok(periksaLead({ ...VALID, message: 'singkat' }).includes('message'));
 });
 
 test('keperluan 10 karakter → diterima', () => {
-  assert.deepEqual(validateLeadFields({ ...VALID, message: '1234567890' }), []);
+  assert.deepEqual(periksaLead({ ...VALID, message: '1234567890' }), []);
 });
 
 // ── Beberapa error sekaligus ─────────────────────────────────────────────────
 
 test('semua field kosong → semua error terlaporkan', () => {
-  const errors = validateLeadFields({});
+  const errors = periksaLead({});
   assert.equal(errors.length, 5, 'harus melaporkan semua 5 field bermasalah');
   assert.ok(errors.includes('company'));
   assert.ok(errors.includes('name'));

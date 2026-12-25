@@ -122,7 +122,7 @@ test('persen diubah hanya lewat admin dengan passkey, dan nilainya dibatasi', as
 
 test('menghapus akun ikut menghapus permintaan yang dikirim dengan email lain', async () => {
   const a = akun('standar');
-  await panggil(a.cookie, '/api/contact/sales', brief({ email: 'kantor@example.invalid' }));
+  assert.equal((await panggil(a.cookie, '/api/contact/sales', brief({ email: 'kantor@example.invalid' }))).status, 200);
   hapusAkunPermanen(a.id);
   assert.equal(getDb().prepare('SELECT COUNT(*) n FROM sales_leads WHERE user_id = ?').get(a.id).n, 0);
 });

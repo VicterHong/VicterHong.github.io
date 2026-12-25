@@ -91,6 +91,7 @@ import { recordAnalytics, getFunnel, recentAnalytics, uniqueVisitors } from './a
 import { notifyLead } from './notify.mjs';
 import { checkRateLimit } from './rate-limit.mjs';
 import { scoreLead } from './spam-guard.mjs';
+import { periksaLead } from './periksa-lead.mjs';
 import { verifyTurnstile, turnstileMessage } from './turnstile.mjs';
 import { slaSummary, slaReport } from './sla.mjs';
 import { liveness, readiness } from './health.mjs';
@@ -3100,27 +3101,15 @@ export const routes = [
       // Klien sudah memvalidasi, tapi klien bisa dilewati (request langsung,
       // JavaScript dimatikan). Server memeriksa ulang dengan aturan yang sama
       // supaya lead sampah tidak pernah masuk database.
-      const company = String(body.company ?? '').trim();
-      const name = String(body.name ?? '').trim();
-      const message = String(body.message ?? '').trim();
-      const budgetRange = String(body.budget_range ?? '').trim();
-      const urgency = String(body.urgency ?? '').trim();
-
       // Website juga dipesan perorangan, jadi nama usahanya boleh kosong.
       const untukWebsite = body.project === PERMINTAAN_WEB;
-      const fieldErrors = [];
-      if ((company || !untukWebsite) && (company.length < 3 || !/[A-Za-zÀ-ÿ]/.test(company))) fieldErrors.push('company');
-      if (name.length < 3 || /\d/.test(name) || !/[A-Za-zÀ-ÿ]/.test(name)) fieldErrors.push('name');
-      if (!budgetRange) fieldErrors.push('budget_range');
-      if (!urgency) fieldErrors.push('urgency');
-      if (message.length < 10) fieldErrors.push('message');
-
+      const fieldErrors = periksaLead(body, { usahaWajib: !untukWebsite });
       if (fieldErrors.length) {
         return sendJson(res, 400, {
           ok: false,
           error: 'field_tidak_lengkap',
           fields: fieldErrors,
-          message: 'Lengkapi kolom bertanda * sebelum mengirim.',
+          message: 'Periksa lagi nama, nama usaha, dan pesan Anda.',
         });
       }
 
