@@ -189,6 +189,14 @@
     }
     footer.appendChild(kanan);
 
+    // Nama besar bergaris tipis, penutup halaman tepat di atas hak cipta.
+    const penutup = document.createElement('a');
+    penutup.className = 'footer-nama';
+    penutup.href = '/home';
+    penutup.setAttribute('aria-label', `Beranda ${DATA.nama}`);
+    penutup.textContent = DATA.nama;
+    footer.appendChild(penutup);
+
     // Baris bawah: copyright + legal
     const bawah = document.createElement('div');
     bawah.className = 'footer-bawah';
@@ -252,7 +260,8 @@
 
   if (lama) {
     const signature = lama.querySelector('.footer-signature');
-    if (signature) baru.append(signature);
+    // Piringan tetap milik beranda; nama bergaris menyusul di bawahnya.
+    if (signature) baru.querySelector('.footer-nama').before(signature);
     lama.replaceWith(baru);
   } else {
     // Tidak ada footer lama → tambahkan sebelum skrip terakhir, atau di
