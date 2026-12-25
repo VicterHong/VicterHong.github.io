@@ -7,9 +7,9 @@
 .foto-label .foto-nama {
   left: var(--jarak);
   padding: .26em .5em .34em;
-  background: #f3f0e8;
-  color: #20211e;
-  font: 400 clamp(1.45rem, 2vw, 2.1rem)/1.1 var(--display);
+  background: #f9fafb;
+  color: #14181b;
+  font: 600 clamp(1.23rem, 1.7vw, 1.78rem)/1.1 var(--display);
   letter-spacing: -.025em;
 }
 .foto-label .foto-fakta {

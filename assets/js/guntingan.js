@@ -20,11 +20,11 @@ const BENTUK = {
 };
 /** Kertas dan tintanya, diambil dari keempat sampul. */
 const KERTAS = {
-  jingga: ['#f15a24', '#16150f', '#fbf3df'],
-  biru: ['#a6bff0', '#161d34', '#fbf3df'],
-  gading: ['#f2e8d2', '#171a13', '#ef6637'],
+  jingga: ['#f15a24', '#16150f', '#f9fafb'],
+  biru: ['#a6bff0', '#161d34', '#f9fafb'],
+  gading: ['#eef2f4', '#171a13', '#ef6637'],
   hijau: ['#1f5a44', '#efdbb1', '#ef6637'],
-  hitam: ['#23271f', '#f2e8d2', '#ef6637'],
+  hitam: ['#23271f', '#eef2f4', '#ef6637'],
 };
 /** Terselip di balik kartu: bentuk, kertas, lebar, letak dari kiri dan atas kartu (%), putaran. */
 const SELIP = [

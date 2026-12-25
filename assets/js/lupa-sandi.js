@@ -96,7 +96,7 @@
     try {
       widgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        theme: 'dark',
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
         language: 'id',
         size: slot.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
         callback: (t) => { tokenTurnstile = t; },

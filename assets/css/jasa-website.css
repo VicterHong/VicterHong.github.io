@@ -6,8 +6,8 @@
   border-top: 1px solid var(--ink);
   gap: clamp(24px, 4vw, 64px);
 }
-.jw > section > h2 { font-size: clamp(2.3rem, 3.8vw, 3.9rem); }
-.jw h3 { font-size: clamp(1.7rem, 2.2vw, 2.2rem); line-height: 1.1; }
+.jw > section > h2 { font-size: clamp(1.84rem, 3.04vw, 3.12rem); }
+.jw h3 { font-size: clamp(1.44rem, 1.87vw, 1.87rem); line-height: 1.1; }
 .jw .sp-kertas { scroll-margin-top: 96px; }
 .jw-akun { width: 100%; padding-block: 12px; border-block: 1px solid var(--rule); }
 .jw-terkirim { display: grid; gap: 20px; justify-items: start; }
@@ -24,7 +24,7 @@
 
 /* Satu foto selebar layar, lalu dua di bawahnya. Kolom tepinya sejajar dengan logo. */
 .jw .jw-contoh { margin-inline: 0; border: 0; gap: clamp(20px, 2.8vw, 48px); }
-.jw .jw-contoh > h2 { padding-inline: var(--edge); font-size: clamp(2.9rem, 7vw, 8rem); }
+.jw .jw-contoh > h2 { padding-inline: var(--edge); font-size: clamp(2.32rem, 5.6vw, 6.4rem); }
 .jw-contoh ul {
   display: grid;
   grid-template-columns: var(--edge) minmax(0, 1fr) clamp(20px, 2.4vw, 40px) minmax(0, 1fr) var(--edge);

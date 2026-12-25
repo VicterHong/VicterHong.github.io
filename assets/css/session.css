@@ -1,11 +1,11 @@
 /* Sampul + Tinta: shared paper, plan covers and controls. */
 .session-page {
-  --paper: #f7f5ee;
-  --ink: #1a1d18;
+  --paper: var(--kertas);
+  --ink: var(--tinta);
   --grain: url('/assets/img/session-paper.webp');
-  --red: #a73713;
-  --soft: #56574f;
-  --rule: #c8c7be;
+  --red: var(--merek);
+  --soft: var(--tinta-2);
+  --rule: var(--garis-halus);
   --disc: #fc6326;
 }
 .session-page :is(.ink-fill, .ink-link) {
@@ -41,16 +41,16 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--grain), var(--spot, #a73713);
+  background: var(--grain), var(--spot, var(--merek));
   clip-path: circle(0% at var(--wave-x, 50%) var(--wave-y, 95%));
 }
 .session-page .ink-fill:not(:disabled):is(:focus-visible, :active, .is-down) {
-  color: #fffaf3;
+  color: #fff;
 }
 .session-page .ink-fill:not(:disabled):is(:focus-visible, :active, .is-down)::before {
   clip-path: circle(145% at var(--wave-x, 50%) var(--wave-y, 95%));
 }
-.session-page .ink-fill:disabled { background: #deddd4; color: #4a4d42; }
+.session-page .ink-fill:disabled { background: var(--kertas-turun); color: var(--tinta-2); }
 [data-tier=gratis], [data-edition=gratis] {
   --cover: url('/assets/img/edition-gratis.webp');
   --spot: #1e543f;
@@ -58,7 +58,7 @@
 }
 [data-tier=standar], [data-edition=standar] {
   --cover: url('/assets/img/edition-standar.webp');
-  --spot: #a73713;
+  --spot: var(--merek);
   --disc: #fc6326;
 }
 [data-tier=profesional], [data-edition=profesional] {
@@ -118,7 +118,7 @@
   .session-page:not(.still) .ink-fill::after { transition: transform .75s var(--ease-studio); }
 }
 @media (hover:hover) {
-  .session-page .ink-fill:not(:disabled):hover { color: #fffaf3; }
+  .session-page .ink-fill:not(:disabled):hover { color: #fff; }
   .session-page .ink-fill:not(:disabled):hover::before { clip-path: circle(145% at var(--wave-x, 50%) var(--wave-y, 95%)); }
   :is(.plan-actions, .payment-actions, .record-actions) .ink-fill:not(:disabled):hover::after { transform: translateX(-9px) rotate(125deg); }
 }
@@ -134,7 +134,7 @@
 body:has(.session-page) .portfolio-header {
   max-width: none;
   padding-inline: 0;
-  --accent: #a73713;
+  --accent: var(--merek);
 }
 body:has(.session-page) .portfolio-header :is(.nav-signin, .nav-toggle) {
   background: transparent;
@@ -160,7 +160,7 @@ body:has(.session-page) .portfolio-header .brand-text { font-size: 1.2rem; font-
 .session-sheet :where(h1, h2, h3, p, dd, dl, ul) { margin: 0; }
 .session-sheet :is(h1, h2, h3) {
   color: inherit;
-  font: 400 clamp(3.45rem, 7.8vw, 7.4rem)/.98 var(--display);
+  font: 600 clamp(2.76rem, 6.24vw, 5.92rem)/1 var(--display);
   letter-spacing: -.038em;
   text-wrap: balance;
 }
@@ -183,7 +183,7 @@ body:has(.session-page) .portfolio-header .brand-text { font-size: 1.2rem; font-
 .session-sheet [aria-disabled=true], .session-sheet :disabled { cursor: progress; }
 .session-sheet .ink-link:hover { color: var(--red); }
 .session-sheet .paper-note { color: var(--soft); font-size: .96rem; }
-.session-sheet .paper-error { color: #913817; }
+.session-sheet .paper-error { color: var(--merek); }
 @media (max-width: 365px) {
   .session-sheet .ink-fill { padding-inline: 14px 54px; }
 }

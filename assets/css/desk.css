@@ -5,28 +5,39 @@
   src: url('../fonts/covered-by-your-grace-latin-400-normal.woff2') format('woff2');
 }
 body.portfolio {
-  --paper: #f3f0e8;
-  --ink: #20211e;
+  --paper: var(--kertas);
+  --ink: var(--tinta);
   --signal: #ee511c;
   --bg: #191a18;
   --bg-soft: #20211e;
   --accent: #ff935e;
   --accent-light: #ffac82;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  background: var(--bg);
+  background: var(--kertas);
 }
-.portfolio .portfolio-header,
-.desk {
-  --bg: var(--paper);
-  --text: var(--ink);
-  --text-dim: #4b4c46;
-  --accent: #a9340e;
-  --accent-line: #af4019;
-  --line: #d2cfc5;
-  --line-soft: #dad7cf;
-  --line-strong: #85847c;
-  color: var(--ink);
-  background: var(--paper);
+/* Kaki halaman tetap sama di kedua tema. */
+.portfolio .site-footer {
+  --paper: #f3f0e8;
+  --ink: #20211e;
+  background: #191a18;
+}
+.portfolio :is(main, .portfolio-header) {
+  --bg: var(--kertas);
+  --bg-soft: var(--kertas-turun);
+  --bg-card: var(--kertas-naik);
+  --surface-1: var(--kertas-naik);
+  --surface-3: var(--kertas-turun);
+  --text: var(--tinta);
+  --text-dim: var(--tinta-2);
+  --text-faint: var(--tinta-3);
+  --accent: var(--merek);
+  --accent-light: var(--merek-terang);
+  --accent-line: var(--merek);
+  --line: var(--garis-halus);
+  --line-soft: var(--garis-halus);
+  --line-strong: var(--garis-tegas);
+  color: var(--text);
+  background: var(--bg);
 }
 .portfolio .portfolio-header {
   position: fixed;
@@ -37,16 +48,16 @@ body.portfolio {
 .portfolio .portfolio-header.is-scrolled { border-color: var(--line); }
 .portfolio .site-header-inner { padding-block: 17px; }
 .portfolio .brand-text { font-size: 1.22rem; letter-spacing: -.047em; font-weight: 700; }
-.portfolio .site-nav { font-weight: 500; color: #353632; }
+.portfolio .site-nav { font-weight: 500; color: var(--text); }
 .portfolio:has(.film:target) .portfolio-header {
-  --bg: #111110;
-  --surface-1: #191918;
-  --surface-3: #2e2e2d;
-  --line: #393936;
+  --bg: #0e1113;
+  --surface-1: #171b1e;
+  --surface-3: #242a2e;
+  --line: #31383d;
   --line-strong: #ffffff54;
-  --text: #faf8f3;
-  --text-dim: #c6c5be;
-  --accent: #efc58f;
+  --text: #f3f6f8;
+  --text-dim: #b8c1c7;
+  --accent: #ff9a6e;
   background: var(--bg);
   color: var(--text);
 }
@@ -55,27 +66,32 @@ body.portfolio {
 .desk {
   overflow: clip;
   isolation: isolate;
-  background: #191a18;
+  background: var(--kertas);
 }
 .desk-layout {
   background: var(--paper);
   display: grid;
-  grid-template-columns: 45fr 55fr;
+  grid-template-columns: 48fr 52fr;
   align-items: center;
   --bleed: max(0px, (100% - var(--frame)) / 2);
   padding: 84px calc(2.5% + var(--bleed)) 44px calc(var(--gutter) + var(--bleed));
   min-height: min(100svh - clamp(20px, 5svh, 52px), 1060px);
 }
-.desk-copy { min-width: 0; position: relative; z-index: 1; }
+.desk-copy { min-width: 0; position: relative; z-index: 1; container-type: inline-size; }
 .desk-judul {
   margin: 0 0 0 -.022em;
   color: var(--ink);
-  font: 400 min(6.1vw, 12.4svh, 112px)/.95 var(--display);
+  font: 600 min(10.1cqi, 12svh, 104px)/1.02 var(--display);
   letter-spacing: -.036em;
-  text-wrap: balance;
 }
+/* Kata yang berganti. Tiap kata punya bingkai sendiri supaya naik dan turunnya terpotong
+   rapi, dengan ruang di bawah untuk kaki huruf g, p, dan y. */
+.kata-ganti { display: grid; color: var(--accent); white-space: nowrap; }
+.kata-baris { grid-area: 1 / 1; }
+.kata-baris > span { display: inline-block; overflow: clip; padding-bottom: .22em; margin-bottom: -.22em; vertical-align: top; }
+.kata-baris > span > span { display: block; }
 .desk-intro {
-  color: #3b3c37;
+  color: var(--tinta-2);
   margin: clamp(22px, 2.3vw, 38px) 0 clamp(22px, 2.2vw, 36px);
   font-size: clamp(1rem, 1.32vw, 1.35rem);
   max-width: 46ch;
@@ -89,7 +105,7 @@ body.portfolio {
 }
 .desk-actions { gap: clamp(18px, 2.35vw, 44px); flex-wrap: wrap; }
 .desk-actions a {
-  font: 400 clamp(1.4rem, 2.2vw, 2.3rem)/1.2 var(--display);
+  font: 600 clamp(1.19rem, 1.87vw, 1.95rem)/1.2 var(--display);
   letter-spacing: -.018em;
   min-height: 48px;
 }
@@ -117,7 +133,7 @@ body.portfolio {
 @media (prefers-reduced-motion: no-preference) {
   .sleeve-stack img { transition: transform .46s var(--ease-studio); }
 }
-.desk-pembuat { margin: clamp(18px, 1.9vw, 30px) 0 0; max-width: 46ch; color: #4b4c46; font-size: clamp(.9rem, 1vw, 1rem); line-height: 1.5; text-wrap: pretty; }
+.desk-pembuat { margin: clamp(18px, 1.9vw, 30px) 0 0; max-width: 46ch; color: var(--tinta-2); font-size: clamp(.9rem, 1vw, 1rem); line-height: 1.5; text-wrap: pretty; }
 .desk-pembuat a { color: var(--ink); font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; }
 .desk-pembuat a:hover { color: var(--accent); }
 .computer-note a:hover { color: var(--accent); }
@@ -248,12 +264,12 @@ body.portfolio {
 .disket-badan { background: linear-gradient(135deg, #fff3, transparent 30% 72%, #0002), var(--badan); }
 .disket-sisi { visibility: hidden; filter: brightness(.55); translate: 5.6cqw 11cqw; }
 .di-dalam .disket-sisi { visibility: visible; }
-.disket-penutup { inset: 0 24% 68% 27%; border-radius: 0 0 3cqw 3cqw; background: linear-gradient(90deg, #b9b7b0, #f1efe8 22%, #d3d1ca 58%, #a9a7a0); }
+.disket-penutup { inset: 0 24% 68% 27%; border-radius: 0 0 3cqw 3cqw; background: linear-gradient(90deg, #b1b7bc, #eef1f3 22%, #ccd2d6 58%, #a1a8ad); }
 .disket-penutup::after { content: ''; position: absolute; inset: 14% 14% 16% 58%; background: var(--badan); filter: brightness(.42); }
 .disket-label {
   inset: 43% 9% 0;
   padding-top: 7cqw;
-  background: linear-gradient(transparent 66%, #c9431b66 66% 68%, transparent 68% 84%, #27418a40 84% 86%, transparent 86%), #f8f2e3;
+  background: linear-gradient(transparent 66%, #c9431b66 66% 68%, transparent 68% 84%, #27418a40 84% 86%, transparent 86%), #f7f9fa;
   color: #1d2447;
   font: 400 34cqw/1 'Covered By Your Grace', cursive;
   text-align: center;
@@ -293,9 +309,9 @@ body.portfolio {
 .computer-keys button:nth-child(even) .disket { rotate: 2.4deg; }
 /* Bekas tempat disketnya di baki: lekukan yang sama bentuknya, dengan namanya. */
 .computer-keys [data-kosong] .disket { filter: none; }
-.computer-keys [data-kosong] .disket-badan { background: linear-gradient(#35230926, transparent 8%), linear-gradient(90deg, #35230914, transparent 6%), #e4dfd1; }
+.computer-keys [data-kosong] .disket-badan { background: linear-gradient(#35230926, transparent 8%), linear-gradient(90deg, #35230914, transparent 6%), var(--kertas-turun); }
 .computer-keys [data-kosong] .disket-penutup { display: none; }
-.computer-keys [data-kosong] .disket-label { background: none; color: #7b7566; }
+.computer-keys [data-kosong] .disket-label { background: none; color: var(--tinta-3); }
 @media (hover:hover) {
   .computer-keys button:not([data-kosong]):hover .disket { translate: 0 -7%; }
 }
@@ -311,13 +327,16 @@ body.portfolio {
   flex: 0 0 100%;
   min-height: 4.2em;
   margin: 0;
-  color: #4b4c46;
+  color: var(--tinta-2);
   font-size: clamp(.82rem, 2.3cqw, .92rem);
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
 }
-.computer-note a { display: inline-block; padding-block: 6px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+.computer-note :is(a, button) { display: inline-block; padding-block: 6px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+.computer-note button { margin-left: 12px; padding-inline: 0; border: 0; background: none; font-family: inherit; font-size: inherit; line-height: inherit; font-weight: 500; color: var(--tinta-2); cursor: pointer; }
+.computer-note button[hidden] { display: none; }
+.computer-note button:hover { color: var(--accent); }
 .computer-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (max-width: 345px) {
   .computer-keys { gap: 4px; }
@@ -343,7 +362,7 @@ body.portfolio {
   min-width: 0;
   align-items: center;
   grid-column: 1 / -1;
-  font: 400 min(26vw, 420px)/1 var(--display);
+  font: 400 min(26vw, 420px)/1 var(--tanda-tangan);
   font-size: 29.5cqw;
   letter-spacing: -.045em;
   color: var(--paper);
@@ -394,10 +413,10 @@ body.portfolio {
     gap: 8px;
   }
   .desk-copy { margin-inline: auto; padding-inline: var(--gutter); width: min(100%, 520px); }
-  .desk-judul { font-size: min(12.6vw, 6.7svh, 68px); }
+  .desk-judul { font-size: min(10.1cqi, 7.4svh); }
   .desk-intro { margin: 16px 0 14px; }
   .desk-actions { gap: 10px clamp(14px, 4.6vw, 30px); }
-  .desk-actions a { font-size: clamp(1.3rem, 5.7vw, 1.9rem); }
+  .desk-actions a { font-size: clamp(1.06rem, 4.6vw, 1.5rem); }
   .desk-actions .sleeve-stack { display: none; }
   .desk-pembuat { margin-top: 14px; }
   /* Layarnya berisi tulisan, jadi komputernya tidak boleh ikut mengecil di ponsel pendek. */
@@ -411,13 +430,12 @@ body.portfolio {
 }
 @media (max-width: 760px) and (max-height: 795px), (max-width: 374px) and (max-height: 856px) {
   .desk-layout { padding-top: 72px; }
-  .desk-judul { font-size: min(12vw, 6.7svh); }
   .desk-intro { margin: 12px 0; font-size: .938rem; }
 }
 /* Ponsel mendatar: judul dan tombolnya muat di satu layar. */
 @media (max-height: 480px) and (min-aspect-ratio: 4/3) {
   .desk-layout { align-items: start; padding-top: 66px; }
-  .desk-judul { font-size: min(5.4vw, 11svh); }
+  .desk-judul { font-size: min(10.1cqi, 11svh); }
   .desk-intro { margin-block: 10px 12px; font-size: .938rem; line-height: 1.4; }
   .desk-actions .sleeve-stack { display: none; }
   .desk-pembuat { margin-top: 10px; }
@@ -431,11 +449,11 @@ body.portfolio {
 /* Reserve space for the consent choices without shrinking text or hit areas. */
 .portfolio .cookie-banner {
   --text: var(--ink);
-  --text-dim: #474741;
-  --accent: #883310;
-  --line: #d1cec5;
+  --text-dim: var(--tinta-2);
+  --accent: var(--merek);
+  --line: var(--garis-halus);
   --bg: var(--paper);
-  background: #ebe8df;
+  background: var(--kertas-naik);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;

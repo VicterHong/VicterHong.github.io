@@ -6,6 +6,14 @@
 }
 
 @font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/bricolage-grotesque-latin-600-normal.woff2') format('woff2');
+}
+
+/* Hanya untuk tanda tangan di kaki halaman beranda. */
+@font-face {
   font-family: 'Instrument Serif';
   font-weight: 400;
   font-display: swap;
@@ -14,23 +22,24 @@
 
 :root {
   --sans: 'Instrument Sans', system-ui, sans-serif;
-  --display: 'Instrument Serif', Georgia, serif;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --tanda-tangan: 'Instrument Serif', Georgia, serif;
   --ease-studio: cubic-bezier(.22, 1, .36, 1);
 
   /* Nilai mentah untuk halaman pengaturan akun dan menu akun. */
-  --raw-neutral-950: #121212;
-  --raw-neutral-900: #1b1b1b;
-  --raw-neutral-850: #242424;
-  --raw-neutral-800: #2f2f2f;
-  --raw-neutral-700: #3d3d3d;
-  --raw-neutral-600: #5c5c5c;
-  --raw-neutral-500: #757575;
-  --raw-neutral-400: #a3a3a3;
-  --raw-neutral-200: #d6d6d6;
-  --raw-neutral-150: #e2e2e2;
-  --raw-neutral-100: #ededed;
-  --raw-neutral-50: #fafafa;
-  --raw-neutral-25: #f6f6f6;
+  --raw-neutral-950: #101315;
+  --raw-neutral-900: #191d20;
+  --raw-neutral-850: #20262a;
+  --raw-neutral-800: #2c3338;
+  --raw-neutral-700: #3a4248;
+  --raw-neutral-600: #566067;
+  --raw-neutral-500: #6a757c;
+  --raw-neutral-400: #98a2a9;
+  --raw-neutral-200: #d0d7db;
+  --raw-neutral-150: #d8dfe3;
+  --raw-neutral-100: #e4e9ec;
+  --raw-neutral-50: #f9fafb;
+  --raw-neutral-25: #eceff1;
   --raw-neutral-0: #ffffff;
   --raw-red-300: #ff9d8a;
   --raw-red-700: #b3261e;
@@ -42,6 +51,39 @@
   --raw-amber-700: #7d5200;
   --raw-duration-fast: 160ms;
   --raw-duration-normal: 260ms;
+
+  /* Warna situs. Halaman hanya memakai nama ini, jadi mengganti tema cukup di sini.
+     Sleeve, poster dan foto tetap berwarna sama di kedua tema. */
+  color-scheme: light;
+  --kertas: #eceff1;
+  --kertas-naik: #f9fafb;
+  --kertas-turun: #dde2e5;
+  --tinta: #14181b;
+  --tinta-2: #454d53;
+  --tinta-3: #566067;
+  --garis-halus: #c9d0d4;
+  --garis-tegas: #78838a;
+  --merek: #b93208;
+  --merek-terang: #d8430f;
+  --setuju: #17693a;
+  /* Panel yang gelap di kedua tema. */
+  --malam: #14181b;
+  --malam-teks: #eef2f4;
+}
+:root[data-tema="gelap"] {
+  color-scheme: dark;
+  --kertas: #101315;
+  --kertas-naik: #191d20;
+  --kertas-turun: #242a2e;
+  --tinta: #eef2f4;
+  --tinta-2: #b8c1c7;
+  --tinta-3: #98a2a9;
+  --garis-halus: #2c3338;
+  --garis-tegas: #6d787f;
+  --merek: #ff8455;
+  --merek-terang: #ffa07a;
+  --setuju: #8fdcab;
+  --malam: #191d20;
 }
 
 body { font-family: var(--sans); }
@@ -70,17 +112,17 @@ body { font-family: var(--sans); }
 
 .portfolio-header,
 .hero {
-  --bg: #f7f5ee;
-  --surface-1: #fffef9;
-  --surface-3: #edeae2;
-  --line: #d4d2c9;
-  --line-soft: #dedbd2;
-  --line-strong: #89877e;
-  --text: #21221e;
-  --text-dim: #504f47;
-  --text-faint: #615f56;
-  --accent: #82511e;
-  --accent-line: #a3784a;
+  --bg: var(--kertas);
+  --surface-1: var(--kertas-naik);
+  --surface-3: var(--kertas-turun);
+  --line: var(--garis-halus);
+  --line-soft: var(--garis-halus);
+  --line-strong: var(--garis-tegas);
+  --text: var(--tinta);
+  --text-dim: var(--tinta-2);
+  --text-faint: var(--tinta-3);
+  --accent: var(--merek);
+  --accent-line: var(--merek);
   color: var(--text);
   background: var(--bg);
 }
@@ -101,7 +143,7 @@ body { font-family: var(--sans); }
 .portfolio-header .nav-more-links {
   background: var(--surface-1);
   border-color: var(--line);
-  box-shadow: 0 12px 28px rgb(47 39 21 / 12%);
+  box-shadow: 0 12px 28px rgb(12 18 22 / 12%);
 }
 
 .footer-legal .cookie-fab {
@@ -117,6 +159,31 @@ body { font-family: var(--sans); }
   animation: none;
 }
 .footer-legal .cookie-fab:hover { color: var(--accent); }
+
+/* Tombol tema: matahari saat gelap, bulan saat terang. Ikonnya menunjukkan tema yang akan dipasang. */
+.tema-tombol {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.tema-tombol:is(:hover, :focus-visible) { color: var(--accent); }
+.tema-tombol svg { grid-area: 1 / 1; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tema-tombol .matahari, [data-tema="gelap"] .tema-tombol .bulan { opacity: 0; transform: rotate(-50deg) scale(.5); }
+[data-tema="gelap"] .tema-tombol .matahari { opacity: 1; transform: none; }
+html:not([data-tema]) .tema-tombol { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .tema-tombol svg { transition: opacity .3s, transform .5s var(--ease-studio); }
+}
+/* Warna baru menyebar dari tombolnya (tema.js). */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* One line of live type. The shadow becomes the next line of the roller. */
 .type-reel {
@@ -155,7 +222,7 @@ body { font-family: var(--sans); }
   .portfolio-header .site-nav {
     gap: 0;
     background: var(--bg);
-    box-shadow: 0 16px 20px rgb(47 39 21 / 12%);
+    box-shadow: 0 16px 20px rgb(12 18 22 / 12%);
   }
   .portfolio-header .nav-more-links { box-shadow: none; }
   .portfolio-header .nav-signin { gap: 8px; padding-inline: 12px; }

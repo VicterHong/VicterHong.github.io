@@ -20,7 +20,7 @@
   align-items: end;
   padding-block: clamp(14px, 1.6vw, 26px) clamp(40px, 5vw, 88px);
 }
-.blog-utama h2 { font-size: clamp(2.5rem, 4.4vw, 5rem); }
+.blog-utama h2 { font-size: clamp(2rem, 3.52vw, 4rem); }
 .blog-utama h2 + p { margin-block: clamp(14px, 1.4vw, 22px); max-width: 46ch; font-size: 1.12rem; text-wrap: pretty; }
 
 .blog-alat {
@@ -48,12 +48,12 @@
 .blog-item { grid-column: span 2; }
 .blog-semua .blog-item:nth-child(-n + 2) { grid-column: span 3; }
 .blog-item > div + div { margin-top: 18px; }
-.blog-item :is(h2, h3) { font: 400 clamp(1.7rem, 2.1vw, 2.3rem)/1.08 var(--display); letter-spacing: -.026em; }
-.blog-semua .blog-item:nth-child(-n + 2) h2 { font-size: clamp(1.7rem, 2.9vw, 3.3rem); }
+.blog-item :is(h2, h3) { font: 600 clamp(1.44rem, 1.78vw, 1.95rem)/1.08 var(--display); letter-spacing: -.026em; }
+.blog-semua .blog-item:nth-child(-n + 2) h2 { font-size: clamp(1.36rem, 2.32vw, 2.64rem); }
 .blog-item :is(h2, h3) + p { max-width: 52ch; margin-block: 10px 12px; text-wrap: pretty; }
 
 .artikel-kepala { padding-block-start: clamp(20px, 2.4vw, 40px); }
-.artikel-kepala h1 { max-width: 19ch; margin-block-start: 10px; font-size: clamp(2.75rem, 6vw, 6.2rem); line-height: 1; }
+.artikel-kepala h1 { max-width: 19ch; margin-block-start: 10px; font-size: clamp(2.2rem, 4.8vw, 4.96rem); line-height: 1; }
 .artikel-kepala .artikel-ringkas { max-width: 52ch; margin-block-start: clamp(16px, 1.8vw, 28px); font-size: clamp(1.12rem, 1.4vw, 1.38rem); line-height: 1.45; text-wrap: pretty; }
 .artikel-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-block: clamp(14px, 1.6vw, 24px); }
 .artikel-info button { margin-inline-start: auto; }
@@ -62,14 +62,14 @@
 .artikel-pembuka { max-width: 66ch; padding-block-end: clamp(26px, 2.8vw, 44px); }
 .artikel-pembuka > * + * { margin-top: .85em; }
 .artikel .legal-bagian { padding-block: 0 clamp(26px, 2.8vw, 44px); border: 0; }
-.artikel .legal-bagian h2 { font-size: clamp(1.8rem, 2.4vw, 2.5rem); line-height: 1.1; }
+.artikel .legal-bagian h2 { font-size: clamp(1.44rem, 1.92vw, 2rem); line-height: 1.1; }
 .artikel .legal-bagian h2 + * { margin-top: .6em; }
-.artikel blockquote { margin: 1.4em 0; max-width: 34ch; color: var(--red); font: 400 clamp(1.5rem, 2vw, 2rem)/1.24 var(--display); letter-spacing: -.016em; }
+.artikel blockquote { margin: 1.4em 0; max-width: 34ch; color: var(--red); font: 600 clamp(1.27rem, 1.7vw, 1.7rem)/1.24 var(--display); letter-spacing: -.016em; }
 .artikel-ajakan { max-width: 66ch; padding-block: clamp(22px, 2.4vw, 36px); border-block: 1px solid var(--ink); }
 .artikel-ajakan h2 { font-size: clamp(1.8rem, 2.4vw, 2.5rem); }
 .artikel-ajakan h2 + p { margin-top: .5em; }
 .blog-terkait { padding-block-start: clamp(44px, 5vw, 88px); }
-.blog-terkait > h2 { margin-block-end: clamp(18px, 2vw, 32px); font-size: clamp(2rem, 3vw, 3.2rem); }
+.blog-terkait > h2 { margin-block-end: clamp(18px, 2vw, 32px); font-size: clamp(1.6rem, 2.4vw, 2.56rem); }
 
 @media (prefers-reduced-motion: no-preference) {
   .blog-sampul img { transition: transform .7s var(--ease-studio); }

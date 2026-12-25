@@ -123,11 +123,11 @@ test('logo di halaman privat & error memakai SVG inline, bukan gambar eksternal'
 
 // ══ 3. TURNSTILE ═════════════════════════════════════════════════════════════
 
-test('widget Turnstile: tema gelap dan bahasa Indonesia', () => {
+test('widget Turnstile: tema situs dan bahasa Indonesia', () => {
   const render = authJs.slice(authJs.indexOf('window.turnstile.render'));
   const blok = render.slice(0, render.indexOf('slot.classList.add'));
 
-  assert.match(blok, /theme:\s*'dark'/, 'widget harus bertema gelap');
+  assert.match(blok, /theme: document\.documentElement\.dataset\.tema === 'gelap' \? 'dark' : 'light'/, 'widget harus mengikuti tema situs');
   assert.match(blok, /language:\s*'id'/, 'widget harus berbahasa Indonesia');
   assert.match(blok, /appearance:\s*'always'/, 'widget harus terlihat (bukan interaction-only)');
 });
@@ -139,7 +139,7 @@ test('slot Turnstile punya bingkai yang menyatu dengan kartu', () => {
   );
   assert.match(blok, /border:\s*1px solid/, 'slot butuh garis rambut');
   assert.match(blok, /border-radius/, 'slot butuh radius seperti input');
-  assert.match(blok, /color-scheme:\s*dark/, 'iframe perlu tahu konteksnya gelap');
+  assert.doesNotMatch(blok, /color-scheme/, 'slot mewarisi skema warna dari tema situs');
   assert.match(blok, /iframe\s*\{[\s\S]*?width:\s*100%/, 'iframe harus mengisi slot');
 });
 

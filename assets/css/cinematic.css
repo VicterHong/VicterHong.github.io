@@ -21,7 +21,7 @@
 
 .section .display-title {
   margin: 0;
-  font: 400 clamp(3.25rem, 6.4vw, 6.65rem)/1.02 var(--display);
+  font: 600 clamp(2.6rem, 5.12vw, 5.32rem)/1.02 var(--display);
   letter-spacing: -.03em;
 }
 
@@ -293,11 +293,11 @@
   mask-image: linear-gradient(black 40%, transparent 92%);
   transform: translateY(var(--offset, 0)) scaleX(-1);
 }
-.contact-copy .display-title { font-size: clamp(3.1rem, 9vw, 10rem); }
+.contact-copy .display-title { font-size: clamp(2.48rem, 7.2vw, 8rem); }
 .contact-copy .contact-lede { font-size: var(--reading); margin-top: 22px; color: var(--text); }
 .contact-business .contact-hint { margin: 0 0 16px; color: var(--text); }
 .portfolio .brief-panel { max-width: 760px; padding-inline: 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; background: none; }
-.portfolio .brief-panel summary { justify-content: center; text-align: center; font: 400 clamp(1.5rem, 2.4vw, 2.2rem)/1.2 var(--display); letter-spacing: -.02em; background-image: none; }
+.portfolio .brief-panel summary { justify-content: center; text-align: center; font: 600 clamp(1.27rem, 2.04vw, 1.87rem)/1.2 var(--display); letter-spacing: -.02em; background-image: none; }
 /* Judul panelnya ikut terlihat di bawah kepala halaman. */
 #briefForm { scroll-margin-top: clamp(172px, 8vw + 92px, 204px); }
 #briefDraft[hidden] { display: none; }
@@ -355,7 +355,7 @@
 
 @media (max-width: 680px) {
   .portfolio .chapter { font-size: .8125rem; margin-bottom: 14px; }
-  .section .display-title { font-size: clamp(2.48rem, 11.2vw, 3.7rem); }
+  .section .display-title { font-size: clamp(1.98rem, 8.96vw, 2.96rem); }
   .profile-story { grid-template-columns: minmax(0, 1fr); }
   .portfolio .profile-story { padding-top: 64px; }
   #aboutBody { margin-top: 24px; }
@@ -372,7 +372,7 @@
   .work-grid .work-panel { padding-block: 24px; }
   .portfolio .principles { padding-top: 12px; }
   .principle-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .contact-copy .display-title { font-size: clamp(3rem, 14.5vw, 5.4rem); }
+  .contact-copy .display-title { font-size: clamp(2.4rem, 11.6vw, 4.32rem); }
   .portfolio .section-contact { padding-top: 92px; }
   .contact-business .btn { white-space: normal; }
   .portfolio .contact-links { gap: 8px; }

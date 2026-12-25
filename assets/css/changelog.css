@@ -1,7 +1,7 @@
 /* Kalender dinding di kiri, catatan di kanan. Pena hanya menandai tanggal rilis. */
 .journal, .panel { --pena: #cb3a12; }
 .journal-head { padding-block: clamp(36px, 4vw, 66px) clamp(26px, 3vw, 48px); }
-.journal-head h1 { font-size: clamp(3.6rem, 9.2vw, 9.6rem); line-height: .96; letter-spacing: -.044em; margin-inline-start: -.03em; }
+.journal-head h1 { font-size: clamp(2.88rem, 7.36vw, 7.68rem); line-height: .96; letter-spacing: -.044em; margin-inline-start: -.03em; }
 .journal-head em { font-style: normal; color: var(--red); }
 .journal-head p { margin-top: clamp(14px, 1.4vw, 24px); max-width: 46ch; font-size: clamp(1.04rem, 1.3vw, 1.28rem); line-height: 1.45; text-wrap: pretty; }
 .journal-head nav { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 8px; }
@@ -20,17 +20,17 @@
 
 /* ── Kalender ── */
 .kalender { position: relative; padding-top: 34px; }
-.kalender-tali { position: absolute; top: 0; left: 50%; width: 176px; height: 36px; margin-left: -88px; fill: none; stroke: #6d675a; stroke-width: 1.4; }
-.kalender-tali circle { fill: #8f887a; stroke: none; }
+.kalender-tali { position: absolute; top: 0; left: 50%; width: 176px; height: 36px; margin-left: -88px; fill: none; stroke: var(--tinta-3); stroke-width: 1.4; }
+.kalender-tali circle { fill: var(--garis-tegas); stroke: none; }
 .kalender-jilid {
   position: relative;
   z-index: 3;
   height: 17px;
   margin: 0 14px -9px;
-  background: radial-gradient(ellipse 4.5px 9px at center, transparent 58%, #45423a 62% 92%, transparent 96%) 0 0 / 15px 17px round;
+  background: radial-gradient(ellipse 4.5px 9px at center, transparent 58%, #434b50 62% 92%, transparent 96%) 0 0 / 15px 17px round;
 }
-.kalender-lembar { position: relative; perspective: 1150px; perspective-origin: 50% 42%; box-shadow: 0 1px 2px rgb(52 38 16 / 26%), 0 20px 30px -8px rgb(52 38 16 / 26%); }
-.lembar { position: relative; background: #fbf8f0; color: #211f1a; }
+.kalender-lembar { position: relative; perspective: 1150px; perspective-origin: 50% 42%; box-shadow: 0 1px 2px rgb(12 18 22 / 26%), 0 20px 30px -8px rgb(12 18 22 / 26%); }
+.lembar { position: relative; background: var(--kertas-naik); color: var(--tinta); }
 .lembar + .lembar { position: absolute; inset: 0; }
 .lembar-gambar { position: relative; aspect-ratio: 960 / 680; overflow: hidden; background: var(--latar); color: var(--tulis); }
 .lembar-gambar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -41,20 +41,20 @@
   align-items: baseline;
   gap: 12px;
   padding: 9% 5.5% 0;
-  font: 400 clamp(1.9rem, 11.4cqi, 4.4rem)/.92 var(--display);
+  font: 600 clamp(1.52rem, 9.12cqi, 3.52rem)/.96 var(--display);
   letter-spacing: -.035em;
 }
 .dinding-isi { container-type: inline-size; }
 .lembar-gambar p span:last-child { font-size: .5em; letter-spacing: -.01em; }
 .lembar table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.lembar thead th { padding: 12px 0 3px; font: 550 .79rem/1.3 var(--sans); color: #5b564b; text-align: center; }
+.lembar thead th { padding: 12px 0 3px; font: 550 .79rem/1.3 var(--sans); color: var(--tinta-3); text-align: center; }
 .lembar tbody::after { content: ''; display: block; height: 12px; }
 .lembar td { padding: 0; height: clamp(50px, 13.6cqi, 58px); text-align: center; vertical-align: middle; }
 .lembar :is(td > a, td > span) { position: relative; display: grid; place-content: center; height: 100%; }
-.lembar td b { position: relative; z-index: 1; font: 400 clamp(1.3rem, 6.4cqi, 1.62rem)/1 var(--display); font-variant-numeric: lining-nums; }
-.lembar td small { position: relative; z-index: 1; margin-top: 6px; font: 450 .625rem/1.1 var(--sans); color: #69645a; }
-.lembar .merah, .lembar .merah :is(b, small) { color: #b2300c; }
-.lembar .luar b { color: #777164; font-size: 1.05rem; }
+.lembar td b { position: relative; z-index: 1; font: 600 clamp(1.1rem, 5.44cqi, 1.38rem)/1 var(--display); font-variant-numeric: lining-nums; }
+.lembar td small { position: relative; z-index: 1; margin-top: 6px; font: 450 .625rem/1.1 var(--sans); color: var(--tinta-3); }
+.lembar .merah, .lembar .merah :is(b, small) { color: var(--merek); }
+.lembar .luar b { color: var(--tinta-3); font-size: .89rem; }
 .lembar svg {
   position: absolute;
   left: 50%;
@@ -73,8 +73,8 @@
 .lembar td:nth-child(3n) svg { scale: 1.05 .95; }
 .lembar .ada a { cursor: pointer; }
 .lembar .ada a[aria-current] svg { fill: var(--pena); }
-.lembar .ada a[aria-current] b { color: #fff7ea; }
-.lembar .ada a.tersaring svg { stroke: #b5ae9f; fill: transparent; }
+.lembar .ada a[aria-current] b { color: #fff; }
+.lembar .ada a.tersaring svg { stroke: var(--garis-tegas); fill: transparent; }
 .lembar .ada a.tersaring[aria-current] b { color: inherit; }
 .lembar .ada a:focus-visible { outline-offset: -3px; }
 .lembar.polos svg { visibility: hidden; }
@@ -82,15 +82,15 @@
 .kertas, .ruas { transform-style: preserve-3d; }
 .kertas { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ruas { position: absolute; left: 0; width: 100%; transform-origin: 50% 0; }
-.muka, .punggung { position: absolute; inset: 0 0 -1px; overflow: hidden; backface-visibility: hidden; background: #fbf8f0; }
-.punggung { transform: rotateX(180deg); background: #ece6d8; }
+.muka, .punggung { position: absolute; inset: 0 0 -1px; overflow: hidden; backface-visibility: hidden; background: var(--kertas-naik); }
+.punggung { transform: rotateX(180deg); background: var(--kertas-turun); }
 .muka > i, .bayangan { position: absolute; inset: 0; pointer-events: none; }
 .bayangan { background: #1b1609; opacity: 0; }
 
 .kalender-kaki { display: grid; gap: 4px; padding-top: 24px; }
 .paper .kalender-judul { min-height: 2.8em; font: 550 1rem/1.4 var(--sans); text-wrap: balance; text-align: center; }
 .kalender-geser { display: flex; justify-content: space-between; }
-.paper .kalender-geser button, .panel .kalender-geser button { min-width: 96px; text-align: left; font: 400 1.36rem/1.2 var(--display); background: none; text-decoration: none; }
+.paper .kalender-geser button, .panel .kalender-geser button { min-width: 96px; text-align: left; font: 600 1.16rem/1.2 var(--display); background: none; text-decoration: none; }
 .paper .kalender-geser button:last-child, .panel .kalender-geser button:last-child { text-align: right; }
 .kalender-geser button:hover { color: var(--red); }
 .kalender-geser button:disabled { visibility: hidden; }
@@ -106,14 +106,14 @@
   justify-content: space-between;
   gap: 0 30px;
   padding-block: 8px;
-  background: url('../img/session-paper.webp'), #f3f0e9;
+  background: url('../img/session-paper.webp'), var(--kertas);
   border-block: 1px solid var(--ink);
 }
 .journal-jenis, .journal-cari { display: flex; align-items: center; gap: 0 22px; }
 .paper .journal-jenis button { --length: 0%; color: var(--faint); white-space: nowrap; }
 .paper .journal-jenis button:is([aria-pressed=true], :hover, :focus-visible) { color: var(--red); --length: 100%; }
-.journal-tools select { appearance: none; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
-.journal-tools option { background: #f3f0e9; color: var(--ink); }
+.paper .journal-tools select { appearance: none; font-size: 1rem; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.journal-tools option { background: var(--kertas); color: var(--ink); }
 .journal-cari input { width: 142px; min-height: 44px; border-bottom: 1px solid var(--rule); border-radius: 0; outline-offset: 0; }
 .journal-cari input:focus { border-color: var(--red); outline: none; box-shadow: 0 1px var(--red); }
 .journal-cari input::placeholder { color: var(--faint); opacity: 1; }
@@ -122,7 +122,7 @@
 .journal-kosong { padding-block: 40px 80px; }
 .journal-kosong p { margin-top: 12px; }
 .paper .journal-kosong button { color: var(--red); }
-::highlight(cari) { background-color: #f6cf62; color: #211f1a; }
+::highlight(cari) { background-color: #f6cf62; color: var(--tinta); }
 
 /* ── Catatan ── */
 .entry { padding-block: clamp(26px, 3vw, 46px) clamp(36px, 4.4vw, 70px); border-bottom: 1px solid var(--rule); outline-offset: 8px; }
@@ -131,14 +131,14 @@
 .entry-date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; color: var(--faint); font-size: .98rem; }
 .paper .entry-date a { display: inline-flex; align-items: center; min-height: 44px; gap: .32em; font-weight: 550; text-decoration-color: transparent; }
 .paper .entry-date a:hover { text-decoration-color: currentColor; }
-.entry h2 { font-size: clamp(2.2rem, 3.7vw, 4rem); }
+.entry h2 { font-size: clamp(1.76rem, 2.96vw, 3.2rem); }
 .entry-intro { margin-top: 14px !important; max-width: 58ch; font-size: clamp(1.06rem, 1.2vw, 1.2rem); line-height: 1.5; text-wrap: pretty; }
 .entry-group { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 6px 22px; margin-top: 24px; }
-.entry-group h3 { font: 400 1.45rem/1.16 var(--display); letter-spacing: -.01em; }
+.entry-group h3 { font: 600 1.23rem/1.16 var(--display); letter-spacing: -.01em; }
 .entry-group[data-jenis=baru] h3 { color: var(--red); }
 .entry-group ul { margin: 0; padding: 0; list-style: none; }
 .entry-group li { max-width: 62ch; padding-bottom: 11px; text-wrap: pretty; }
-.entry-group li a { color: var(--red); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgb(164 55 23 / 55%); text-underline-offset: .17em; }
+.entry-group li a { color: var(--red); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--merek) 55%, transparent); text-underline-offset: .17em; }
 .entry-group li a:hover { text-decoration-color: currentColor; }
 .disaring .entry-intro { display: none; }
 
@@ -170,7 +170,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    background: url('../img/session-paper.webp'), #f3f0e9;
+    background: url('../img/session-paper.webp'), var(--kertas);
     border-block: 1px solid var(--rule);
   }
   .journal-jenis::-webkit-scrollbar { display: none; }

@@ -1,7 +1,7 @@
 /* Panduan: piringan di pembuka, daftar isi di kiri, jawaban di kanan. */
 .guide-head { position: relative; overflow: clip; border-bottom: 1px solid var(--ink); margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); }
 .guide-title { position: relative; z-index: 2; padding-block: clamp(38px, 4.4vw, 74px) clamp(34px, 3.6vw, 60px); }
-.guide-title h1 { font-size: clamp(3.6rem, 10vw, 10.4rem); line-height: .9; letter-spacing: -.044em; margin-inline-start: -.03em; }
+.guide-title h1 { font-size: clamp(2.88rem, 8vw, 8.32rem); line-height: .9; letter-spacing: -.044em; margin-inline-start: -.03em; }
 .guide-title h1 em { display: block; font-style: normal; color: var(--red); }
 .guide-title > p { max-width: 34ch; margin-top: clamp(18px, 2vw, 32px); font-size: clamp(1.04rem, 1.3vw, 1.28rem); line-height: 1.45; text-wrap: pretty; }
 .guide-title nav { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 30px; }
@@ -18,11 +18,11 @@
   display: grid;
   place-items: center;
 }
-.dek::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 2px 5px rgb(40 26 8 / 34%), 0 26px 44px -8px rgb(40 26 8 / 32%); }
+.dek::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 2px 5px rgb(12 18 22 / 34%), 0 26px 44px -8px rgb(12 18 22 / 32%); }
 .dek svg { width: 37.6%; fill: #d9481e; }
-.dek text { fill: #fbefd6; font: 400 34px var(--display); letter-spacing: -.02em; text-anchor: middle; }
+.dek text { fill: #fff; font: 600 28.9px var(--display); letter-spacing: -.02em; text-anchor: middle; }
 .dek text.kecil { font: 500 11px var(--sans); letter-spacing: 0; }
-.dek .lubang { fill: #f3f0e9; }
+.dek .lubang { fill: var(--kertas); }
 .dek-lengan {
   position: absolute;
   width: 88%;
@@ -42,7 +42,7 @@
   flex: auto; min-width: 0; width: 100%; min-height: 54px; padding-block: 6px;
   scroll-margin-block: 120px;
   outline: none; appearance: none; border-radius: 0; caret-color: var(--red);
-  font: 400 clamp(1.8rem, 2.5vw, 2.5rem)/1.2 var(--display); letter-spacing: -.018em;
+  font: 600 clamp(1.44rem, 2vw, 2rem)/1.2 var(--display); letter-spacing: -.018em;
 }
 .guide-search input::-webkit-search-cancel-button { display: none; }
 .guide-search input::placeholder { color: var(--faint); opacity: 1; }
@@ -53,8 +53,8 @@
 .guide-index { position: relative; }
 .guide-index ul { margin: 0; padding: 0; list-style: none; }
 .guide-index > ul > li { padding-bottom: 16px; }
-.guide-index a { display: block; padding: 5px 10px 5px 0; min-height: 0; color: var(--faint, #5f5b53); font: 450 .95rem/1.35 var(--sans); text-decoration: none; text-wrap: pretty; }
-.guide-index > ul > li > a { padding-bottom: 6px; color: var(--ink); font: 400 1.34rem/1.2 var(--display); }
+.guide-index a { display: block; padding: 5px 10px 5px 0; min-height: 0; color: var(--faint, var(--tinta-3)); font: 450 .95rem/1.35 var(--sans); text-decoration: none; text-wrap: pretty; }
+.guide-index > ul > li > a { padding-bottom: 6px; color: var(--ink); font: 600 1.14rem/1.2 var(--display); }
 .guide-index a:hover { color: var(--red); }
 .guide-index a[aria-current] { color: var(--red); }
 .guide-index li li a[aria-current] { font-weight: 600; }
@@ -74,7 +74,7 @@
 .guide-copy :is(p, dl, ol, ul, .tabel, .kode) + :is(p, .kode) { margin-top: .9em; }
 .guide-copy :not(pre) > code { font: 500 .88em/1.4 ui-monospace, 'SFMono-Regular', Menlo, monospace; overflow-wrap: anywhere; }
 .guide-copy dl { margin: 6px 0 0; }
-.guide-copy dt { color: var(--red); margin: 20px 0 3px; font: 400 1.44rem/1.25 var(--display); }
+.guide-copy dt { color: var(--red); margin: 20px 0 3px; font: 600 1.22rem/1.25 var(--display); }
 .guide-copy dt:first-child { margin-top: 10px; }
 .guide-copy div > ul { margin: 6px 0 0; padding-left: 1.15em; }
 .guide-copy div > ul li { padding-block: 3px; }
@@ -82,7 +82,7 @@
 .langkah { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: langkah; }
 .langkah li { position: relative; padding: 0 0 20px 50px; counter-increment: langkah; }
 .langkah li:last-child { padding-bottom: 4px; }
-.langkah li::before { content: counter(langkah); position: absolute; left: 0; top: -.1em; width: 32px; color: var(--red); font: 400 2.1rem/1 var(--display); text-align: center; }
+.langkah li::before { content: counter(langkah); position: absolute; left: 0; top: -.1em; width: 32px; color: var(--red); font: 600 1.78rem/1 var(--display); text-align: center; }
 /* Garis menghubungkan langkah, karena urutannya memang harus diikuti. */
 .langkah li:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 38px; bottom: 6px; width: 1px; background: var(--rule); }
 .langkah strong { font-weight: 600; }
@@ -97,32 +97,34 @@
 .tabel td:first-child { font-weight: 550; }
 .tabel code { white-space: nowrap; }
 #tabelPaket table { min-width: 640px; table-layout: fixed; }
-#tabelPaket :is(th, td):first-child { position: sticky; left: 0; z-index: 1; width: 31%; background: #f3f0e9; }
+#tabelPaket :is(th, td):first-child { position: sticky; left: 0; z-index: 1; width: 31%; background: var(--kertas); }
 #tabelPaket td { height: 47px; }
-#tabelPaket .judul td { font: 400 1.3rem/1.2 var(--display); padding-top: 20px; color: var(--red); }
-#tabelPaket .tidak { color: #6b675d; }
-.tunggu i { display: block; width: 68%; height: 13px; border-radius: 2px; background: #ddd8cb; }
+#tabelPaket .judul td { font: 600 1.1rem/1.2 var(--display); padding-top: 20px; color: var(--red); }
+#tabelPaket .tidak { color: var(--tinta-3); }
+.tunggu i { display: block; width: 68%; height: 13px; border-radius: 2px; background: var(--kertas-turun); }
 .tunggu td:first-child i { width: 88%; }
 .tunggu tr:nth-child(3n) td:first-child i { width: 62%; }
 .tabel-catatan button { color: var(--red); text-decoration: underline; }
 
 /* ── Kode ── */
-.kode { position: relative; margin-top: 10px; color: #f1ead9; background: #1d1c18; border-radius: 3px; }
-.kode pre { margin: 0; padding: 18px 20px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #5b574b transparent; font: 450 .875rem/1.62 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; tab-size: 2; }
+.kode { position: relative; margin-top: 10px; color: var(--malam-teks); background: var(--malam); border-radius: 3px; }
+.kode pre { margin: 0; padding: 18px 20px 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #4c565c transparent; font: 450 .875rem/1.62 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; tab-size: 2; }
 .kode pre code { font: inherit; }
-.kode-atas { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 20px 0; border-bottom: 1px solid #3b392f; }
+.kode-atas { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 20px 0; border-bottom: 1px solid #343c42; }
 .kode-atas [role=tablist] { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
-.paper .kode button { color: #bdb6a5; font-size: .9rem; white-space: nowrap; background-image: none; }
-.paper .kode button:is(:hover, [aria-selected=true]) { color: #fff7e6; }
+.paper .kode button { color: #aab4bb; font-size: .9rem; white-space: nowrap; background-image: none; }
+.paper .kode button:is(:hover, [aria-selected=true]) { color: #fff; }
 .paper .kode button[aria-selected=true] { box-shadow: inset 0 -2px #ee5a2b; }
 .paper .kode :focus-visible { outline-color: #ff9068; outline-offset: -2px; }
-.kode > .kode-salin { position: absolute; top: 5px; right: 18px; padding-left: 14px; background: #1d1c18; }
+.kode > .kode-salin { position: absolute; top: 5px; right: 18px; padding-left: 14px; background: var(--malam); }
+/* Kode yang panjang bergulir di samping tombolnya, bukan di bawahnya. */
+.kode:has(> .kode-salin) pre { margin-right: 84px; }
 .kode .petik { color: #f5bd7c; }
 
 .guide-empty { padding-bottom: 60px; }
 .guide-empty h2 { margin-bottom: 16px; }
 .paper .guide-empty button { color: var(--red); }
-::highlight(cari) { background-color: #f6cf62; color: #211f1a; }
+::highlight(cari) { background-color: #f6cf62; color: var(--tinta); }
 
 .panel .guide-index { padding-bottom: 6px; }
 .panel .guide-index a { padding-block: 11px; min-height: 44px; font-size: 1rem; }
@@ -159,7 +161,7 @@
   .langkah li::before { width: 26px; font-size: 1.86rem; }
   .langkah li:not(:last-child)::after { left: 13px; }
   .kode { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
-  .guide-title h1 { font-size: clamp(4rem, 21vw, 6.6rem); }
+  .guide-title h1 { font-size: clamp(3.2rem, 16.8vw, 5.28rem); }
   .tabel table { font-size: .95rem; }
   /* Tabel lebar menembus tepi layar, jadi terlihat bahwa isinya masih berlanjut. */
   .tabel:has(th:nth-child(3)) { margin-right: calc(var(--gutter) * -1); padding-right: var(--gutter); }

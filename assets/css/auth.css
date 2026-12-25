@@ -1407,9 +1407,6 @@ select.auth-input {
   border: 1px solid var(--garis, #232329);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
-  /* `color-scheme: dark` memberi tahu iframe Turnstile bahwa konteksnya
-     gelap — ia memakai palet gelapnya sendiri, bukan memaksa putih. */
-  color-scheme: dark;
 }
 
 .auth-turnstile.is-ada iframe {

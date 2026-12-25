@@ -477,7 +477,7 @@ async function renderGateTurnstile() {
     try {
       gateWidgetId = window.turnstile.render(slot, {
         sitekey: cfg.site_key,
-        theme: 'light',
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
         // ── BAHASA & TAMPILAN: SAMA DENGAN HALAMAN AUTH ─────────────────────
         // Widget berbahasa Inggris di halaman berbahasa Indonesia adalah
         // detail yang membuat situs terasa dirakit, bukan dirancang.
@@ -533,7 +533,7 @@ async function renderRequestTurnstile() {
     slot.hidden = false;
     requestWidgetId = window.turnstile.render(slot, {
       sitekey: cfg.site_key,
-      theme: 'light',
+      theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
       language: 'id',
       appearance: 'always',
       action: 'lead_form',

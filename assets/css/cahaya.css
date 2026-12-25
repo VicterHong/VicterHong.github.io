@@ -14,12 +14,12 @@ body:has(.cahaya:target) > .site-footer { display: none; }
 }
 .portfolio:has(.cahaya:target) .portfolio-header {
   --bg: transparent;
-  --surface-1: #20211e;
-  --surface-3: #2f302c;
-  --line: #45463f;
+  --surface-1: #1e2021;
+  --surface-3: #2c2e30;
+  --line: #3f4346;
   --line-soft: transparent;
-  --text: #f6f4ed;
-  --text-dim: #c9c8c0;
+  --text: #f0f2f3;
+  --text-dim: #c0c5c9;
   --accent: #ff935e;
   background: transparent;
   border-color: transparent;
@@ -29,7 +29,7 @@ body:has(.cahaya:target) > .site-footer { display: none; }
 
 .cahaya :is(h2, p) { margin: 0; }
 .cahaya h2 {
-  font: 400 clamp(2.9rem, 5.7vw, 6.4rem)/1 var(--display);
+  font: 600 clamp(2.32rem, 4.56vw, 5.12rem)/1 var(--display);
   letter-spacing: -.035em;
   text-wrap: balance;
 }
@@ -59,14 +59,14 @@ body:has(.cahaya:target) > .site-footer { display: none; }
 .cahaya:not(.is-live) :is(canvas, .cahaya-gulir) { display: none; }
 .cahaya ul { margin: 0; padding: 0; list-style: none; }
 .cahaya-pita ul { display: flex; gap: 14px; overflow: clip; margin-bottom: clamp(40px, 5vw, 80px); }
-.cahaya-pita li { flex: 0 0 clamp(120px, 17vw, 250px); aspect-ratio: 1; overflow: hidden; background: #11120f; }
+.cahaya-pita li { flex: 0 0 clamp(120px, 17vw, 250px); aspect-ratio: 1; overflow: hidden; background: #0f1112; }
 .cahaya-pita img { display: block; width: 100%; height: 100%; }
 .cahaya:not(.is-live) .cahaya-teks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   gap: 48px 40px;
 }
-.cahaya:not(.is-live) h2 { font-size: clamp(2.2rem, 3.3vw, 3.4rem); }
+.cahaya:not(.is-live) h2 { font-size: clamp(1.76rem, 2.64vw, 2.72rem); }
 
 /* Hidup: satu layar dipin, guliran menggerakkan titik, teks, dan dinding sampul. */
 .is-live { height: 660svh; }

@@ -39,7 +39,7 @@
   align-items: center;
 }
 .with-book .process-heading { position: static; }
-.with-book .display-title { font-size: clamp(3rem, 5.4vw, 6.4rem); }
+.with-book .display-title { font-size: clamp(2.4rem, 4.32vw, 5.12rem); }
 .chapter-index { margin-top: 32px; }
 .chapter-index button, .page-controls button {
   display: flex;
@@ -72,8 +72,11 @@
   padding: 7px 9px 13px;
   box-shadow: 1px 4px #7f270a, 12px 28px 36px #0005;
   border-radius: 6px;
+  /* Bukunya benda cetak, jadi kertas dan tintanya sama di kedua tema. */
+  --ink: #14181b;
+  --text: var(--ink);
   color: var(--ink);
-  --binding: #6d280f;
+  --binding: #a8330f;
 }
 .spread {
   display: grid;
@@ -81,7 +84,7 @@
   position: relative;
   touch-action: pan-y pinch-zoom;
   perspective: 1850px;
-  box-shadow: 0 2px #aea99c, 0 4px #e7decc, 0 5px #aca394, 0 6px #e2dbc9;
+  box-shadow: 0 2px #a3abb0, 0 4px #dde3e6, 0 5px #9ca5ab, 0 6px #d7dee2;
 }
 
 .book-print {
@@ -94,7 +97,7 @@
   color: var(--binding);
   font: 600 .81rem/1 var(--sans);
   letter-spacing: .17em;
-  background: linear-gradient(90deg,#e9e2d4,#f7f2e6 83%,#e8e2d3 93%,#bbb09d 99%,#867962);
+  background: linear-gradient(90deg,#e3e8eb,#f6f8f9 83%,#e2e7ea 93%,#aab3b9 99%,#747e85);
 }
 .book-print svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .handbook .work-grid, .book-text {
@@ -102,7 +105,7 @@
   border: 0;
   align-content: center;
   padding: clamp(30px, 3.3vw, 52px) clamp(20px, 2.25vw, 38px);
-  background: linear-gradient(90deg,#918570,#d7cbb6 3%,#fffdf6 18%,#f5efdf 97%,#e9e1d2);
+  background: linear-gradient(90deg,#7f898f,#ccd4d8 3%,#fcfdfd 18%,#f1f4f5 97%,#e0e6e9);
 }
 .handbook .work-grid::before { display: none; }
 .handbook .work-grid .work-panel {
@@ -114,7 +117,7 @@
 .handbook h3 {
   margin: 0 0 22px;
   color: var(--ink);
-  font: 400 clamp(2rem, 3vw, 3.25rem)/1.03 var(--display);
+  font: 600 clamp(1.6rem, 2.4vw, 2.6rem)/1.03 var(--display);
   letter-spacing: -.027em;
   text-wrap: balance;
 }
@@ -123,10 +126,10 @@
   display: block;
   margin: 0 0 .12em -.03em;
   color: color-mix(in srgb, var(--ink) 20%, transparent);
-  font: 400 clamp(4.6rem, 8vw, 8.6rem)/.8 var(--display);
+  font: 600 clamp(3.68rem, 6.4vw, 6.88rem)/.84 var(--display);
   letter-spacing: -.04em;
 }
-.handbook p { color: #474239; font: 400 1rem/1.6 var(--sans); margin: 0; }
+.handbook p { color: #454d53; font: 400 1rem/1.6 var(--sans); margin: 0; }
 
 .turn-leaf {
   position: absolute;
@@ -152,7 +155,7 @@
   .turn-leaf { left: 0; }
   .handbook .work-grid, .book-text { min-height: 320px; padding: 32px clamp(22px, 7vw, 40px); }
   .handbook .work-panel p { text-wrap: pretty; }
-  .handbook h3, .book-text h3 { font-size: 2.1rem; overflow-wrap: anywhere; }
+  .handbook h3, .book-text h3 { font-size: 1.78rem; overflow-wrap: anywhere; }
   .page-controls button { font-size: .875rem; }
   .reader { overflow: clip; padding: 0 1px; }
 }

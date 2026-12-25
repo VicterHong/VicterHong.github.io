@@ -4,10 +4,12 @@ Perubahan yang sudah dapat digunakan. Untuk detail teknis, lihat riwayat Git.
 
 [Panduan](https://portfolio-victer.pages.dev/docs) | [RSS](https://portfolio-victer.pages.dev/feed.xml)
 
-## 25 Desember 2026: Blog, jasa website dan halaman rekrut
+## 25 Desember 2026: Tema terang dan gelap, blog, dan jasa website
 
-Baca catatan kerja di blog, minta penawaran website dengan atau tanpa paket, dan lihat ringkasan keahlian saya di satu halaman.
+Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan minta penawaran website dengan atau tanpa paket.
 
+- **Baru, Akun.** Seluruh situs punya tema terang dan gelap. Ganti dari tombol bulan atau matahari di kepala halaman. Kalau belum memilih, situs mengikuti setelan perangkat Anda. [Buka beranda](https://portfolio-victer.pages.dev/home)
+- **Baru, Proyek.** Judul beranda sekarang menyebut pekerjaan yang bisa ditangani sistem, bergantian dengan layar komputernya. Geraknya bisa dijeda.
 - **Baru, Proyek.** Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS. [Buka blog](https://portfolio-victer.pages.dev/blog/)
 - **Baru, Pembayaran.** Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka. [Jasa website](https://portfolio-victer.pages.dev/jasa-website)
 - **Baru, Proyek.** Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV. [Rekrut saya](https://portfolio-victer.pages.dev/hire)

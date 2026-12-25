@@ -161,7 +161,8 @@ komputer pada ukuran 1200 × 630. Perbarui saat judul beranda atau render beruba
 Disket di beranda digambar dengan CSS, bukan render. Bidang `.mesin-celah` di
 `assets/css/desk.css` dan `BIDANG` di `assets/js/disket.js` dihitung dari kamera
 `workstation.py`. Kalau kameranya berubah, hitung ulang keduanya.
-Font Instrument Sans dan Instrument Serif beserta lisensi OFL berada di
+Font Bricolage Grotesque (judul), Instrument Sans (isi) dan Instrument Serif
+(logo Vivastic di sampul dan kaki halaman) beserta lisensi OFL berada di
 `assets/fonts/`. Tidak perlu memuat font dari CDN.
 
 ## Memeriksa perilaku

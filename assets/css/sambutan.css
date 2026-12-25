@@ -7,14 +7,14 @@
 .session-page .sambutan {
   --alas: #f15a24;      /* latar gambar */
   --piring: #16150f;    /* piringan */
-  --label: #fbf3df;
+  --label: #f9fafb;
   --label-tinta: #16150f;
   --kertas: #f15a24;    /* latar isi */
   --tinta: #16150f;
   --samar: #16150f;
   --garis: rgb(22 21 15 / 28%);
   --tombol: #16150f;
-  --tombol-teks: #fff6e6;
+  --tombol-teks: #f9fafb;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -38,11 +38,11 @@
   --tinta: #161d34; --samar: #161d34; --garis: rgb(22 29 52 / 26%); --tombol: #161d34;
 }
 .session-page .sambutan[data-edition=enterprise] {
-  --alas: #171a13; --piring: #f2e8d2; --label: #ef6637; --label-tinta: #171a13; --spidol: #171a13;
-  --kertas: #f2e8d2; --tinta: #171a13; --samar: #57533f; --garis: rgb(23 26 19 / 20%); --tombol: #171a13;
+  --alas: #171a13; --piring: #eef2f4; --label: #ef6637; --label-tinta: #171a13; --spidol: #171a13;
+  --kertas: #eef2f4; --tinta: #171a13; --samar: #4a545b; --garis: rgb(23 26 19 / 20%); --tombol: #171a13;
 }
 /* Sampul Studio hampir sehitam latarnya, jadi tepinya diberi garis tipis. */
-[data-edition=enterprise] .sambutan-lembar { box-shadow: 0 0 0 1px rgb(242 232 210 / 17%), 0 30px 70px -20px #0b0a06cc; }
+[data-edition=enterprise] .sambutan-lembar { box-shadow: 0 0 0 1px rgb(238 242 244 / 17%), 0 30px 70px -20px #0b0a06cc; }
 .session-page .sambutan::backdrop { background: rgb(18 16 10 / 95%); }
 .session-page .sambutan[data-edition=profesional]::backdrop { background: rgb(13 17 32 / 95%); }
 
@@ -135,7 +135,7 @@
 .brosur-sampul { position: absolute; inset: 0; bottom: auto; height: 100%; display: flex; flex-direction: column; padding: 18px 22px 0; overflow: hidden; border-radius: 22px 22px 0 0; background: var(--grain), var(--alas); background-blend-mode: soft-light; color: var(--piring); backface-visibility: hidden; transform: rotateX(180deg); box-shadow: 0 34px 70px -26px #000c; }
 .is-buku .brosur-sampul { transform: rotateY(180deg); padding: 24px 28px 0; border-radius: 0 22px 22px 0; }
 .brosur-sampul p { display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid currentColor; font-size: .9375rem; letter-spacing: -.01em; }
-.brosur-sampul strong { font: 400 clamp(5rem, 27vw, 8.4rem)/.9 var(--display); letter-spacing: -.04em; margin-top: 10px; }
+.brosur-sampul strong { font: 600 clamp(4rem, 21.6vw, 6.72rem)/.94 var(--display); letter-spacing: -.04em; margin-top: 10px; }
 .brosur-sampul .piringan, .is-buku .brosur-sampul .piringan { display: block; inset: auto 0 0; height: 58%; }
 
 /* Guntingan sampul di sekitar kartunya. */
