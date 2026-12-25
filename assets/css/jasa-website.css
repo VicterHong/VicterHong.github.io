@@ -1,0 +1,59 @@
+/* Jasa website. Formulir dan kertasnya dari studio-plan.css. */
+.jw > section {
+  display: grid;
+  margin-inline: var(--edge);
+  padding-block: clamp(36px, 4.6vw, 76px);
+  border-top: 1px solid var(--ink);
+  gap: clamp(24px, 4vw, 64px);
+}
+.jw > section > h2 { font-size: clamp(1.84rem, 3.04vw, 3.12rem); }
+.jw h3 { font-size: clamp(1.44rem, 1.87vw, 1.87rem); line-height: 1.1; }
+.jw .sp-kertas { scroll-margin-top: 96px; }
+.jw-akun { width: 100%; padding-block: 12px; border-block: 1px solid var(--rule); }
+.jw-terkirim { display: grid; gap: 20px; justify-items: start; }
+.jw-terkirim p:empty { display: none; }
+.jw :is(details, .paper-note) p a, .jw noscript a { display: inline; min-height: 0; text-decoration: underline; text-underline-offset: .2em; }
+
+.jw .jw-jalur { grid-template-columns: minmax(0, .9fr) repeat(2, minmax(0, 1fr)); }
+.jw-jalur > div { display: grid; align-content: start; justify-items: start; gap: 12px; }
+.jw-jalur > div > p:not(.paper-note) { max-width: 38ch; color: var(--soft); }
+.jw-potongan { width: 100%; font-variant-numeric: tabular-nums; }
+.jw-potongan > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+.jw-potongan dd { font-weight: 600; }
+.jw-tautan { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+/* Satu foto selebar layar, lalu dua di bawahnya. Kolom tepinya sejajar dengan logo. */
+.jw .jw-contoh { margin-inline: 0; border: 0; gap: clamp(20px, 2.8vw, 48px); }
+.jw .jw-contoh > h2 { padding-inline: var(--edge); font-size: clamp(2.32rem, 5.6vw, 6.4rem); }
+.jw-contoh ul {
+  display: grid;
+  grid-template-columns: var(--edge) minmax(0, 1fr) clamp(20px, 2.4vw, 40px) minmax(0, 1fr) var(--edge);
+  row-gap: clamp(32px, 4vw, 72px);
+  padding: 0;
+  list-style: none;
+}
+.jw-contoh li { grid-column: 2; }
+.jw-contoh li:last-child { grid-column: 4; }
+.jw-contoh li:first-child { grid-column: 1 / -1; }
+.jw-contoh li:first-child .foto-proyek { --jarak: var(--edge); }
+.jw-contoh li:first-child img { aspect-ratio: 16 / 9; max-height: 92svh; }
+.jw-contoh li > p { max-width: 56ch; margin-top: 16px; color: var(--soft); text-wrap: pretty; }
+.jw-contoh li:first-child > p { margin-inline: var(--edge); }
+
+.jw .jw-tanya { grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); }
+.jw-tanya details { border-bottom: 1px solid var(--rule); }
+.jw-tanya details:first-child { border-top: 1px solid var(--rule); }
+.jw-tanya summary { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-block: 16px; font-weight: 560; font-size: 1.0625rem; list-style: none; cursor: pointer; }
+.jw-tanya summary::-webkit-details-marker { display: none; }
+.jw-tanya summary::after { content: 'Buka' / ''; flex: none; white-space: nowrap; color: var(--soft); font-weight: 450; font-size: .94rem; }
+.jw-tanya details[open] summary::after { content: 'Tutup' / ''; }
+.jw-tanya summary:hover { color: var(--red); }
+.jw-tanya details p { max-width: 62ch; padding-bottom: 20px; color: var(--soft); }
+
+@media (max-width: 900px) {
+  .jw :is(.jw-jalur, .jw-tanya) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .jw-contoh li:not(:first-child) { grid-column: 2 / 5; }
+  .jw-contoh li:first-child img { aspect-ratio: 8 / 5; }
+}

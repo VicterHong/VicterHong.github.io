@@ -1,0 +1,42 @@
+/* Foto proyek dengan nama di kiri bawah dan satu fakta di sudut lain. Dipakai di beranda,
+   jasa website, dan rekrut. Platnya solid, jadi fotonya tidak perlu digelapkan. */
+.foto-proyek { --jarak: var(--tepi, clamp(12px, 1.5vw, 24px)); container-type: inline-size; position: relative; margin: 0; overflow: clip; background: var(--tunggu, #1d110b); }
+.foto-proyek > a, .foto-proyek picture { display: block; }
+.foto-proyek img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.foto-label :is(.foto-nama, .foto-fakta) { position: absolute; bottom: var(--bawah, clamp(12px, 1.5vw, 24px)); margin: 0; white-space: nowrap; }
+.foto-label .foto-nama {
+  left: var(--jarak);
+  padding: .26em .5em .34em;
+  background: #f9fafb;
+  color: #14181b;
+  font: 600 clamp(1.23rem, 1.7vw, 1.78rem)/1.1 var(--display);
+  letter-spacing: -.025em;
+}
+.foto-label .foto-fakta {
+  right: var(--jarak);
+  padding: .36em .7em;
+  pointer-events: none;
+  background: #ff762b;
+  color: #1d0c03;
+  font: 700 clamp(.88rem, 1vw, 1.05rem)/1.42 var(--mono, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace);
+  letter-spacing: 0;
+}
+.foto-label .foto-nama a { display: inline; min-height: 0; color: inherit; text-decoration: none; }
+/* Seluruh foto bisa ditekan lewat tautan namanya. */
+.foto-label .foto-nama a::after { content: ''; position: absolute; inset: -100vh -100vw; }
+/* Nama terpanjang dan faktanya baru muat sebaris mulai 600 piksel. */
+@container (max-width: 600px) {
+  .foto-label .foto-fakta { inset: var(--jarak) var(--jarak) auto auto; }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .foto-tumbuh {
+      animation: tumbuhkan-foto linear both;
+      animation-timeline: view();
+      animation-range: entry 12% cover 42%;
+    }
+    .foto-tumbuh img { animation: dekatkan-foto linear both; animation-timeline: view(); animation-range: entry 12% cover 42%; }
+  }
+}
+@keyframes tumbuhkan-foto { from { clip-path: inset(9% 15% 13% 11% round 22px 60px 30px 74px); } to { clip-path: inset(0 round 0); } }
+@keyframes dekatkan-foto { from { transform: scale(.86); } to { transform: none; } }

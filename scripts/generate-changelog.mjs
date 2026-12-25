@@ -13,7 +13,8 @@ const TOPIK = ['Proyek', 'Akun', 'Pembayaran', 'Panduan'];
 const TUJUAN = /^\/[a-z][a-z0-9/-]*(?:\.xml)?(?:#[\w-]+)?$/;
 
 const dates = new Set();
-const rilis = JSON.parse(read('docs/rilis.json')).map(({ tanggal, judul, ringkasan, catatan }) => {
+const sumber = JSON.parse(read('docs/rilis.json'));
+const rilis = sumber.map(({ tanggal, judul, ringkasan, catatan }) => {
   if (!/^\d{4}-\d\d-\d\d$/.test(tanggal) || new Date(tanggal).toISOString().slice(0, 10) !== tanggal ||
       dates.has(tanggal) || !judul || !ringkasan || !catatan?.length) {
     throw Error('Periksa tanggal dan isi rilis: ' + tanggal);
@@ -62,8 +63,19 @@ const daftar = [...perBulan].map(([kunci, isi]) => `<div><p>${namaBulan(kunci)} 
   `<li><a href="#tgl-${r.tanggal}"><b>${+r.tanggal.slice(8)}</b> <span>${esc(r.judul)}</span></a></li>`).join('')}</ul></div>`).join('\n');
 const terbaru = kunciBulan(rilis[0].tanggal);
 
+// Status di atas daftar: rilis terakhir, lalu ramainya bulan itu dibanding rata-rata semua bulan.
+// Bulannya mengikuti rilis terakhir, bukan jam mesin, supaya hasil build selalu sama.
+const catatanPerBulan = [...perBulan.values()].map(isi => isi.reduce((n, r) => n + r.jumlah, 0));
+const bulanIni = perBulan.get(terbaru).reduce((n, r) => n + r.jumlah, 0);
+const rataRata = json.totalDicatat / catatanPerBulan.length;
+const persen = Math.min(100, Math.max(0, Math.round(bulanIni / rataRata * 100)));
+const jenisTerbaru = JENIS.get(sumber.find(r => r.tanggal === rilis[0].tanggal).catatan[0].jenis);
+const uraian = `${bulanIni} catatan di ${namaBulan(terbaru)}, rata-rata ${Math.round(rataRata)} per bulan`;
+const status = `<p><strong>${jenisTerbaru}</strong> <a href="#tgl-${rilis[0].tanggal}"><time datetime="${rilis[0].tanggal}">${tanggalPanjang(rilis[0].tanggal)}</time></a> <span>${uraian}</span></p>
+    <div class="status-garis" role="meter" aria-label="Catatan bulan ini dibanding rata-rata" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${persen}" aria-valuetext="${uraian}"><i style="width:${persen}%"></i></div>`;
 
 const bagian = {
+  status,
   rilis: articles.join('\n  '),
   kalender: lembar(terbaru, new Map(rilis.map(r => [r.tanggal, r]))),
   tanggal: daftar,

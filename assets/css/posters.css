@@ -1,5 +1,5 @@
-/* Setiap proyek adalah satu poster: warna sampulnya, satu janji, satu ajakan.
-   Bidang dan perangkatnya melewati tepi layar; teks tetap di kolom baca. */
+/* Setiap proyek dibuka satu foto selebar layar, lalu satu poster: warna sampulnya,
+   satu janji, satu ajakan. */
 .portfolio .project-entry {
   --panel: #fb5a22;
   --panel-ink: #1d110b;
@@ -10,47 +10,100 @@
   --accent: var(--panel-ink);
   --accent-light: var(--panel-ink);
   --line: color-mix(in srgb, var(--panel-ink) 34%, transparent);
+  --tepi: max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
+  --kepala: 79px;
   position: relative;
   isolation: isolate;
   overflow: clip;
   width: 100vw;
-  min-height: min(94svh, 960px);
   margin: 0 calc(50% - 50vw);
-  padding: clamp(48px, 5.6vw, 104px) max(var(--gutter), (100vw - var(--frame)) / 2 + var(--gutter));
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-  align-items: center;
-  border: 0;
+  padding: 0 0 clamp(56px, 7.4vw, 136px);
   background: url('../img/session-paper.webp'), var(--panel);
   color: var(--text);
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
 }
-.portfolio #case-spareparts { --panel: #a4c3fb; --panel-ink: #101d63; --panel-soft: #26336f; }
-.portfolio #case-whatsapp-bot { --panel: #cbe470; --panel-ink: #191c0f; --panel-soft: #3a4119; }
-.portfolio .aura-entry { --panel: #eee3cd; --panel-ink: #211d16; --panel-soft: #4d4538; }
-.portfolio .project-entry:nth-child(even) { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
-.portfolio .project-entry .project-copy { grid-row: 1; grid-column: 1; padding: 0; position: relative; z-index: 2; }
-.portfolio .project-entry > :is(figure, .aura-art) { grid-row: 1; grid-column: 2; z-index: 1; }
-.portfolio .project-entry:nth-child(even) .project-copy { grid-column: 2; }
-.portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) { grid-column: 1; }
-.portfolio .project-entry .chapter { color: var(--text-dim); margin-bottom: clamp(10px, 1.2vw, 20px); font-weight: 550; }
-.portfolio .project-copy h3 {
-  max-width: none;
-  margin: 0 0 clamp(18px, 2vw, 36px) -.035em;
-  color: inherit;
-  font: 400 clamp(4.4rem, 10.4vw, 12.4rem)/.84 var(--display);
-  letter-spacing: -.055em;
+.portfolio #case-spareparts { --panel: #a4c3fb; --panel-ink: #101d63; --panel-soft: #26336f; --tunggu: #04378c; }
+.portfolio #case-whatsapp-bot { --panel: #cbe470; --panel-ink: #191c0f; --panel-soft: #3a4119; --tunggu: #08261f; }
+.portfolio .aura-entry { --panel: #cfd7dd; --panel-ink: #14191d; --panel-soft: #3c454c; --tunggu: #2b241c; }
+
+.portfolio .foto-proyek { --bawah: clamp(20px, 3vw, 48px); }
+.portfolio .foto-label .foto-nama { font-size: clamp(1.16rem, 2.08vw, 2.16rem); }
+@media (max-aspect-ratio: 4/5) {
+  .portfolio .foto-proyek img { aspect-ratio: 4 / 5; }
+  .portfolio .foto-label .foto-fakta { inset: var(--tepi) var(--tepi) auto auto; }
 }
-.portfolio #case-mina h3 { font-size: clamp(7rem, 17vw, 20rem); }
-.portfolio .project-copy h3 > span:not(.type-word) { display: block; font-size: .46em; line-height: 1.02; letter-spacing: -.04em; }
-.portfolio .aura-entry h3 > span:not(.type-word) { display: inline; font-size: inherit; line-height: inherit; }
-.portfolio .project-copy .project-intro {
+/* Pembuka proyek. Potongan foto yang tidak simetris berdiri di samping kalimatnya, lalu
+   membesar sampai memenuhi layar saat digulir. Foto dan labelnya dari foto-proyek.css. */
+.portfolio .case-line {
   margin: 0;
-  max-width: 19em;
-  color: inherit;
-  font: 400 clamp(1.62rem, 2.55vw, 2.95rem)/1.1 var(--display);
-  letter-spacing: -.022em;
+  color: var(--panel-ink);
+  padding: clamp(40px, 7vw, 128px) var(--tepi) clamp(28px, 4vw, 72px);
+  font: 600 clamp(2.32rem, 6.08vw, 7.2rem)/.98 var(--display);
+  letter-spacing: -.045em;
   text-wrap: balance;
 }
-.project-gains { max-width: 36em; margin: clamp(22px, 2.4vw, 42px) 0 0; padding: 0; list-style: none; }
+.case-line small { display: block; margin-bottom: 1.1em; font: 550 clamp(.95rem, 1.2vw, 1.15rem)/1.3 var(--sans); letter-spacing: 0; }
+@media (max-width: 900px) { .portfolio .project-entry { --kepala: 63px; } }
+@supports (animation-timeline: view()) {
+  /* Layar mendatar: panggungnya menetap satu layar selama fotonya membesar. */
+  @media screen and (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 4/5) and (min-height: 320px) {
+    .case-hero { view-timeline: --buka block; height: 225vh; height: 225svh; }
+    .case-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+    .portfolio .case-line { position: absolute; inset: var(--kepala) 50% 0 0; align-content: center; padding: 0 0 0 var(--tepi); }
+    .portfolio .foto-proyek { position: absolute; inset: var(--kepala) 0 0; animation: buka-foto linear both; }
+    .portfolio .foto-proyek :is(.aura-art, picture, img) { height: 100%; aspect-ratio: auto; }
+    .portfolio .foto-proyek img { transform-origin: 64.5% 50%; animation: dekatkan-foto linear both; }
+    .portfolio .foto-label > * { animation: tempel-label linear both; }
+    .portfolio .foto-proyek, .portfolio .foto-proyek img { animation-timeline: --buka; animation-range: contain 16% contain 70%; }
+    .portfolio .foto-label > * { animation-timeline: --buka; animation-range: contain 66% contain 80%; }
+  }
+  /* Layar tegak: fotonya membesar sambil lewat, tanpa menahan gulir. */
+  @media screen and (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
+    .case-hero { view-timeline: --buka block; }
+    .portfolio .foto-proyek { --potong: inset(9% 13% 15% 19% round 22px); animation: buka-foto linear both; }
+    .portfolio .foto-proyek img { animation: dekatkan-foto linear both; }
+    .portfolio .foto-label > * { animation: tempel-label linear both; }
+    .portfolio .foto-proyek, .portfolio .foto-proyek img { animation-timeline: --buka; animation-range: cover 16% cover 38%; }
+    .portfolio .foto-label > * { animation-timeline: --buka; animation-range: cover 30% cover 39%; }
+  }
+}
+/* Lengkungnya dihitung dari seluruh foto: jumlah dua sudut per sisi sama dengan lebar atau tinggi potongannya. */
+.project-entry { --potong: inset(14% 7% 18% 50% round 19% 24% 16% 27% / 38% 28% 40% 30%); }
+.project-entry:nth-child(even) { --potong: inset(17% 5% 16% 52% round 26% 17% 25% 18% / 29% 40% 27% 38%); }
+@keyframes buka-foto { from { clip-path: var(--potong); } to { clip-path: inset(0 round 0); } }
+@keyframes tempel-label { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Sampul proyek yang ditambahkan dari server tampil utuh, apa pun bentuknya. */
+.portfolio .project-art--cover { margin: 0; background: none; }
+.portfolio .project-art--cover .project-uploaded-cover { height: auto; max-height: 80svh; object-fit: contain; }
+
+/* Janji di kiri, buktinya di kanan. Judul di sini hanya untuk proyek yang ditambahkan dari server. */
+.portfolio .project-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: var(--column-gap);
+  padding: clamp(52px, 6.6vw, 124px) var(--tepi) 0;
+}
+.portfolio .project-copy > :is(.chapter, h3, .project-intro) { grid-column: 1; }
+.portfolio .project-copy > .project-intro { grid-row: 2 / -1; align-self: start; position: sticky; top: calc(var(--kepala) + 32px); }
+.portfolio .project-copy > h3 { margin: 0 0 20px; font: 600 clamp(1.68rem, 2.72vw, 3.2rem)/1.04 var(--display); }
+.portfolio .project-copy > h3 + .project-intro { grid-row: 3 / -1; }
+.portfolio .project-copy > :is(.project-gains, .project-links, details) { grid-column: 2; }
+.portfolio .project-copy > .project-gains { grid-row: 1 / 3; }
+.portfolio .project-entry .chapter { color: var(--text-dim); margin-bottom: clamp(10px, 1.2vw, 20px); font-weight: 550; }
+.portfolio .project-copy .project-intro {
+  margin: 0;
+  max-width: 13em;
+  color: inherit;
+  font: 600 clamp(1.84rem, 3.6vw, 4.32rem)/1.02 var(--display);
+  letter-spacing: -.036em;
+  text-wrap: balance;
+}
+.project-gains { max-width: 36em; margin: 0; padding: 0; list-style: none; }
+.project-gains li:first-child { padding-top: 0; border-top: 0; }
 .project-gains li {
   padding-block: 12px;
   border-top: 1px solid var(--line);
@@ -71,7 +124,7 @@
   background: var(--panel-ink);
   color: var(--panel);
   --on-wave: var(--panel-ink);
-  --wave: color-mix(in srgb, var(--panel) 40%, #fffdf6);
+  --wave: color-mix(in srgb, var(--panel) 40%, #ffffff);
 }
 .portfolio .project-entry .project-links .service-quote { color: var(--panel); }
 .portfolio .project-entry .service-quote::before { background: var(--wave); }
@@ -91,19 +144,13 @@
 .portfolio .project-copy details { max-width: 44em; margin-top: clamp(16px, 1.6vw, 28px); border: 0; }
 .portfolio .project-copy summary { display: inline-flex; width: auto; min-height: 44px; padding: 0; font-size: 1rem; background-size: 100% 1px; background-position: left calc(50% + .84em); background-image: linear-gradient(currentColor, currentColor); }
 .portfolio .project-copy details[open] summary { color: inherit; }
+.portfolio .project-copy details { scroll-margin-top: calc(var(--kepala) + 20px); }
 .case-story { padding-top: 18px; }
 .case-story p { margin: 0 0 14px; }
+.case-plan { margin: 24px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.case-plan h4 { margin: 0 0 8px; font-weight: 600; }
 .portfolio .case-stack { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* Perangkat lebih besar dari kolomnya dan boleh terpotong tepi poster. */
-.portfolio .device { width: 128%; max-width: none; margin-inline-start: -2%; pointer-events: none; }
-.portfolio .project-entry:nth-child(even) .device { margin-inline-start: -26%; }
-.portfolio .device img { filter: drop-shadow(0 34px 26px color-mix(in srgb, var(--panel-ink) 34%, transparent)); }
-.portfolio .aura-entry .aura-art { order: 0; width: 122%; margin-inline-start: -4%; }
-
-.portfolio .project-access { margin-top: clamp(56px, 7vw, 120px); }
-.portfolio .aura-entry + .project-access { border-top: 0; }
-.side-stack { color: var(--text-faint); }
 
 @media (prefers-reduced-motion: no-preference) {
   .portfolio .project-entry .service-quote::before { transition: clip-path .52s var(--ease-studio); }
@@ -116,27 +163,10 @@
   100% { background-position-x: left; background-size: 100% 1px; }
 }
 @media (max-width: 830px) {
-  .portfolio .project-entry, .portfolio .project-entry:nth-child(even) {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    padding-block: 0 44px;
-  }
-  .portfolio .project-entry > :is(figure, .aura-art),
-  .portfolio .project-entry:nth-child(even) > :is(figure, .aura-art) {
-    grid-area: 1 / 1;
-    justify-self: center;
-    width: min(126vw, 660px);
-    margin: -4% calc(50% - min(63vw, 330px)) -9%;
-  }
-  .portfolio .project-entry:nth-child(even) > figure { translate: -7vw 0; }
-  .portfolio .project-entry:nth-child(odd) > figure { translate: 7vw 0; }
-  .portfolio .project-entry .project-copy, .portfolio .project-entry:nth-child(even) .project-copy { grid-area: 2 / 1; }
-  .portfolio .project-copy h3 { font-size: clamp(4.1rem, 23vw, 9rem); }
-  .portfolio #case-mina h3 { font-size: clamp(6.4rem, 37vw, 14rem); }
-  .portfolio .aura-entry h3 { font-size: clamp(4.8rem, 26.5vw, 11rem); }
-  .portfolio #case-spareparts > figure { margin-bottom: 0; }
-  .portfolio #case-spareparts h3 { font-size: clamp(3.7rem, 20.4vw, 8rem); }
+  .portfolio .project-copy { display: block; padding-top: 40px; }
+  .portfolio .project-copy > .project-intro { position: static; }
+  .portfolio .project-copy > .project-gains { margin-top: 28px; }
 }
 @media print {
-  .portfolio .project-entry { background: none; color: #000; min-height: 0; break-inside: avoid; }
+  .portfolio .project-entry { background: none; color: #000; break-inside: avoid; }
 }

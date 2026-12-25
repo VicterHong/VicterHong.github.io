@@ -11,7 +11,7 @@
 .pricing-page :where(p, h1, h2, h3, fieldset) { margin: 0; }
 .pricing-page :is(h1, h2, h3) {
   color: inherit;
-  font: 400 clamp(3.25rem, 6.6vw, 7.3rem)/.95 var(--display);
+  font: 600 clamp(2.6rem, 5.28vw, 5.84rem)/.99 var(--display);
   letter-spacing: -.04em;
 }
 .pricing-page :is(summary, a, button, label:has([type=radio])) {
@@ -32,7 +32,7 @@
 .pricing-page button:disabled { cursor: default; }
 .pricing-page .ink-fill.tombol--aktif {
   background: #234533;
-  color: #faf9ed;
+  color: #f2f4f5;
 }
 .catalogue, .invoice-chapter, .dialog-bayar {
   color: var(--ink);
@@ -50,7 +50,7 @@
   padding-bottom: clamp(30px, 3.6vw, 62px);
   border-bottom: 1px solid var(--ink);
 }
-.price-intro h1 { font-size: clamp(4rem, 7.4vw, 8.7rem); }
+.price-intro h1 { font-size: clamp(3.2rem, 5.92vw, 6.96rem); }
 .price-intro h1 em { font-style: normal; color: var(--red); }
 .price-intro p { color: var(--soft); line-height: 1.42; max-width: 38ch; }
 .price-intro .ink-link { align-self: center; justify-self: end; }
@@ -86,7 +86,7 @@
   height: auto;
   position: absolute;
   inset: 0;
-  box-shadow: -1px 2px 1px #16150d73, -2px 7px 14px #171d1530, -7px 28px 36px -13px #1c190d47;
+  box-shadow: -1px 2px 1px #0f121473, -2px 7px 14px #171d1530, -7px 28px 36px -13px #12151747;
   transform-origin: 44% 78%;
 }
 .album-stack img:nth-of-type(1) { transform: rotate(12deg) translate(1%, -2%); }
@@ -98,9 +98,9 @@
   border-radius: 50%;
   background:
     radial-gradient(circle, var(--red) 16%, transparent 16.3%),
-    repeating-radial-gradient(circle, #06060599 0, #1514149e .6px, transparent 1.1px 2.3px),
-    conic-gradient(#111, #171717 8%, #595851 14%, #151516 20%, #343434 30%, #0d0d0e 32%, #53534d 43%, #111 50%, #494943 63%, #111 73%, #31312e 85%, #111);
-  border: 3px solid #191917;
+    repeating-radial-gradient(circle, #05060699 0, #1514149e .6px, transparent 1.1px 2.3px),
+    conic-gradient(#111, #171717 8%, #50565a 14%, #151516 20%, #343434 30%, #0d0d0e 32%, #4c5154 43%, #111 50%, #42474a 63%, #111 73%, #2d3032 85%, #111);
+  border: 3px solid #171819;
 }
 
 .term-row, .term-switch {
@@ -119,7 +119,7 @@
   gap: 0;
   position: relative;
   isolation: isolate;
-  border: 1px solid #a5a699;
+  border: 1px solid var(--garis-tegas);
   border-radius: 3px;
 }
 .term-switch::before {
@@ -144,7 +144,7 @@
 .term-prices::before {
   top: auto;
   height: 3px;
-  background: var(--grain), var(--spot);
+  background: var(--grain), var(--spot-teks);
   border-radius: 0;
 }
 .term-prices button {
@@ -167,7 +167,7 @@
   border-radius: 50%;
   border: 1px solid currentColor;
 }
-.term-prices button[aria-pressed=true] { color: var(--spot); }
+.term-prices button[aria-pressed=true] { color: var(--spot-teks); }
 .term-prices button[aria-pressed=true]::before {
   background: radial-gradient(circle, var(--paper) 13%, var(--disc) 16% 39%, var(--ink) 42%);
   border-color: var(--ink);
@@ -183,7 +183,7 @@
 /* Reuse the printed covers at pocket size when the record stack is out of view. */
 .press-marks { position: absolute; pointer-events: none; }
 .harga-kartu { overflow-anchor: none; }
-.harga-kartu[open] { border-color: var(--spot); }
+.harga-kartu[open] { border-color: var(--spot-teks); }
 .harga-kartu summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -194,10 +194,10 @@
 }
 .edition-name {
   grid-area: title;
-  font: 400 clamp(2.1rem, 3.2vw, 3.6rem)/1 var(--display);
+  font: 600 clamp(1.68rem, 2.56vw, 2.88rem)/1 var(--display);
   letter-spacing: -.035em;
 }
-.edition-use { grid-area: hook; color: #474940; font-size: .97rem; line-height: 1.4; text-wrap: pretty; }
+.edition-use { grid-area: hook; color: var(--tinta-2); font-size: .97rem; line-height: 1.4; text-wrap: pretty; }
 .price-tag {
   grid-area: price;
   font: 550 clamp(.9rem, 1.18vw, 1.21rem)/1.35 var(--sans);
@@ -205,9 +205,9 @@
   letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
-.price-tag s { display: block; color: #56574f; font-size: .84rem; font-weight: 450; letter-spacing: 0; }
+.price-tag s { display: block; color: var(--tinta-2); font-size: .84rem; font-weight: 450; letter-spacing: 0; }
 .price-tag s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.price-tag small { display: block; color: #474940; font-size: .84rem; font-weight: 450; letter-spacing: 0; }
+.price-tag small { display: block; color: var(--tinta-2); font-size: .84rem; font-weight: 450; letter-spacing: 0; }
 .edition-handle {
   grid-area: action;
   font: 540 .875rem/1.55 var(--sans);
@@ -217,7 +217,7 @@
 .harga-kartu[open] .edition-handle span:first-child,
 .harga-kartu:not([open]) .edition-handle span:last-child { display: none; }
 .harga-kartu[open] :is(.edition-name, .edition-handle),
-.harga-kartu summary:is(:hover,:focus-visible) :is(.edition-name,.edition-handle) { color: var(--spot); }
+.harga-kartu summary:is(:hover,:focus-visible) :is(.edition-name,.edition-handle) { color: var(--spot-teks); }
 .plan-notes { padding-bottom: 26px; }
 .benefits {
   margin: 0 0 16px;
@@ -235,7 +235,7 @@
   line-height: 1.45;
   text-wrap: pretty;
 }
-.benefits li + li { border-top: 1px solid #24261718; }
+.benefits li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .benefits strong { display: block; font-size: 1.025rem; font-weight: 610; color: var(--ink); letter-spacing: -.01em; }
 .benefits svg {
   flex: none;
@@ -243,7 +243,7 @@
   width: 22px;
   height: 22px;
   fill: none;
-  stroke: var(--spot);
+  stroke: var(--spot-teks);
   stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -285,14 +285,14 @@
 }
 .pricing-page h2 + p { margin-top: 24px; }
 .chapter-intro .ink-link, .support-notes .ink-link, .demo-message .ink-link, .commission .ink-link {
-  color: #f4d5ab;
+  color: #ffa07a;
   margin-right: 14px;
 }
 .support-chapter, .commission, .studio-demo {
-  --rule: #494a43;
-  background-image: var(--grain);
-  --button: var(--paper);
-  --label: var(--ink);
+  --rule: #43474a;
+  background: var(--grain), #14181b;
+  --button: var(--malam-teks);
+  --label: #14181b;
 }
 .support-notes details[open] { padding-bottom: 20px; }
 .support-notes details:last-child { border-bottom: 1px solid var(--rule); }
@@ -302,7 +302,7 @@
   letter-spacing: -.036em;
 }
 .support-notes :is([open] summary,summary:hover,summary:focus-visible),
-.calculator:is([open], :hover) summary { color: #f1cc98; }
+.calculator:is([open], :hover) summary { color: #ffa07a; }
 .support-notes p { font-size: 1rem; }
 .commission .ink-fill { margin-top: 12px; }
 .calculator { margin-top: clamp(44px, 5vw, 90px); border-block: 1px solid var(--rule); }
@@ -312,7 +312,7 @@
 /* The Studio proof can be edited before loading the WebGL scene. */
 .studio-demo {
   overflow: clip;
-  background-color: #22231f;
+  background-color: #1f2123;
 }
 .studio-demo .price-columns { align-items: center; }
 .demo-print {
@@ -322,14 +322,14 @@
   isolation: isolate;
   place-items: center;
   aspect-ratio: 1;
-  background: radial-gradient(ellipse closest-side, #55544f, transparent);
+  background: radial-gradient(ellipse closest-side, #4e5356, transparent);
 }
 .demo-print img {
   width: 100%;
   height: auto;
   position: absolute;
   top: 11%;
-  filter: drop-shadow(0 30px 22px #09090780);
+  filter: drop-shadow(0 30px 22px #07080980);
 }
 .demo-type {
   display: flex;
@@ -341,7 +341,7 @@
   letter-spacing: -.056em;
 }
 .demo-type b { white-space: pre; }
-.demo-type span { color: #efc58f; letter-spacing: 0; }
+.demo-type span { color: #ffa07a; letter-spacing: 0; }
 .demo-message label { display: block; margin-top: 28px; font-size: .9rem; }
 #demoName {
   display: block;
@@ -349,15 +349,15 @@
   color: inherit;
   background: none;
   border: 0;
-  border-bottom: 1px solid #acaea2;
-  font: 400 2.4rem/1.2 var(--display);
+  border-bottom: 1px solid #a2a9ae;
+  font: 600 2.04rem/1.2 var(--display);
   padding: 9px 0;
   border-radius: 0;
 }
-#demoName::placeholder { color: #bcbcb5; }
+#demoName::placeholder { color: #b5b9bc; }
 #brandHint, #demoStatus { font-size: .86rem; margin-block: 10px 24px; }
 #demoStatus:empty, #draftStatus:empty { display: none; }
-.invoice-chapter { --muted: var(--soft); color-scheme: light; }
+.invoice-chapter { --muted: var(--soft); }
 .invoice-chapter:focus, .draft h3:focus { outline: none; }
 /* The selected sleeve stays visible through the order and invoice request. */
 .session-print {
@@ -370,8 +370,8 @@
 }
 .session-print :is(h2,h3) {
   margin-bottom: 8px;
-  color: var(--spot, var(--ink));
-  font-size: clamp(2.1rem, 9.1vw, 3.3rem);
+  color: var(--spot-teks, var(--ink));
+  font-size: clamp(1.68rem, 7.28vw, 2.64rem);
   line-height: 1;
 }
 .pricing-page .session-print h2 + p { margin: 0; }
@@ -382,7 +382,7 @@
 }
 .invoice-selection[data-edition=custom] .pocket-sleeve { display: none; }
 #billSuggestion { margin-top: 20px; font-size: .94rem; }
-#billApply { color: var(--spot); }
+#billApply { color: var(--spot-teks); }
 #billReference { font-variant-numeric: tabular-nums; }
 #invoiceForm {
   display: grid;
@@ -392,7 +392,7 @@
 #invoiceForm :is(label, legend), .dialog-bayar label {
   display: block;
   font-size: .94rem;
-  color: #474b42;
+  color: var(--tinta-2);
 }
 #invoiceForm :is(input:not([type=radio]), select, textarea), .dialog-bayar input {
   width: 100%;
@@ -402,7 +402,7 @@
   color: var(--ink);
   background: var(--paper);
   border: 0;
-  border-bottom: 1px solid #77786f;
+  border-bottom: 1px solid var(--garis-tegas);
   border-radius: 0;
   padding: 10px 0;
 }
@@ -451,7 +451,7 @@
   font-size: .94rem;
 }
 .draft-address .ink-link { font-size: inherit; }
-.draft h3 { font-size: clamp(2.4rem, 4vw, 4rem); }
+.draft h3 { font-size: clamp(1.92rem, 3.2vw, 3.2rem); }
 .draft p { margin-block: 12px 22px; }
 #invoiceForm #draftBody {
   border: 1px solid var(--rule);
@@ -459,7 +459,7 @@
   field-sizing: content;
   resize: none;
   min-height: 12rem;
-  background: #fffdf8;
+  background: var(--kertas-naik);
   font-weight: 400;
   font-size: 1rem;
 }
@@ -470,13 +470,12 @@
   padding: 0 clamp(20px, 6vw, 36px) 12px;
   margin: auto;
   border: 0;
-  color-scheme: light;
   line-height: 1.48;
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 32px 86px -20px #0e0e0c88;
+  box-shadow: 0 0 0 1px var(--garis-halus), 0 32px 86px -20px #0c0d0e88;
 }
-.dialog-bayar::backdrop { background: #13140fbd; }
+.dialog-bayar::backdrop { background: #101213bd; }
 body:has(.dialog-bayar[open]) { overflow: hidden; }
 .payment-top {
   display: flex;
@@ -497,7 +496,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
 }
 #bayarHarga { font-size: 1.38rem; font-weight: 610; letter-spacing: -.025em; }
 #bayarPeriode { margin-left: 4px; }
-#bayarBlokSiap .ink-link { color: var(--spot); }
+#bayarBlokSiap .ink-link { color: var(--spot-teks); }
 #bayarBlokSiap p + p, #bayarGalat:not([hidden]), #bayarKodeBantuan { margin-top: 8px; }
 #bayarGalat { color: var(--red); }
 #bayarKode { font-size: 1.65rem; letter-spacing: .18em; }
@@ -511,17 +510,17 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
 @media (max-width: 1180px) {
   .price-intro { grid-template-columns: 1fr auto; gap: 16px 24px; }
   .price-intro p { grid-area: 2 / 1 / 3 / -1; max-width: 70ch; }
-  .price-intro h1 { font-size: clamp(4rem, 9.1vw, 7.2rem); }
+  .price-intro h1 { font-size: clamp(3.2rem, 7.28vw, 5.76rem); }
   .price-columns, .catalogue-spread { grid-template-columns: 38fr 54fr; gap: 5vw; }
   .album-art { min-height: 39vw; }
-  .price-columns h2 { font-size: 6.3vw; }
+  .price-columns h2 { font-size: 5.04vw; }
 }
 @media (min-width: 861px) and (max-width: 1090px) {
   #invoiceForm { grid-template-columns: minmax(0,1fr); gap: 20px; }
 }
 @media (max-width: 860px) {
   .price-columns, .catalogue-spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .price-columns h2 { font-size: clamp(3.25rem, 9.1vw, 5rem); }
+  .price-columns h2 { font-size: clamp(2.6rem, 7.28vw, 4rem); }
   .catalogue-spread { gap: 20px; padding-top: 14px; }
   .album-art { position: relative; top: auto; width: min(55vw, 310px); margin-inline: auto; min-height: auto; padding-block: 28px; }
   .album-stack { margin-left: 1%; }
@@ -542,10 +541,10 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
     aspect-ratio: 1;
     background: var(--cover) center / cover;
     transform: rotate(-5deg);
-    box-shadow: 0 1px 1px #100e084a, -1px 4px 6px #170f0c32;
+    box-shadow: 0 1px 1px #0b0c0d4a, -1px 4px 6px #170f0c32;
   }
   .harga-kartu[open] summary::before { transform: rotate(2deg) scale(1.08); }
-  .edition-name { font-size: clamp(2rem, 5.6vw, 2.6rem); }
+  .edition-name { font-size: clamp(1.6rem, 4.48vw, 2.08rem); }
   .edition-use { font-size: .95rem; }
   .price-tag { font-size: 1rem; }
   .demo-message p, .chapter-intro p { max-width: 64ch; }
@@ -555,7 +554,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
   .catalogue { padding-block: 26px 46px; }
   .price-intro { grid-template-columns: minmax(0,1fr); gap: 12px; padding-bottom: 8px; }
   .price-intro .ink-link { justify-self: start; margin-top: -9px; font-size: .9rem; }
-  .price-intro h1 { font-size: 12.65vw; }
+  .price-intro h1 { font-size: 10.12vw; }
   .price-intro p { font-size: .95rem; max-width: 44ch; }
   .term-row { font-size: .89rem; padding-bottom: 12px; }
   .term-row .term-switch button { width: clamp(78px, 23vw, 98px); }
@@ -568,7 +567,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
   .demo-message > p:not([id]) { font-size: .96rem; margin-bottom: 12px; }
   #brandHint { margin-bottom: 16px; }
   .draft .ink-fill, .demo-message .ink-fill { margin-bottom: 6px; }
-  .price-columns h2 { font-size: clamp(2.8rem, 12vw, 4.5rem); }
+  .price-columns h2 { font-size: clamp(2.24rem, 9.6vw, 3.6rem); }
   #demoName { font-size: 2rem; }
   .support-notes summary { padding-block: 20px; }
   .pricing-page :not(.plan-actions, .payment-actions) > .ink-fill { padding-inline: 18px; }
@@ -583,7 +582,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
 @media (max-width: 370px) {
   .harga-kartu summary { grid-template-columns: 35px minmax(0,1fr) auto; gap: 9px; }
   .harga-kartu summary::before { width: 33px; }
-  .edition-name { font-size: 1.78rem; }
+  .edition-name { font-size: 1.51rem; }
   .plan-actions .ink-fill { width: 100%; padding-inline: 46px; }
   .session-print { gap: 24px; }
   .session-print :is(h2,h3) { font-size: 1.9rem; }
@@ -609,7 +608,7 @@ body:has(.dialog-bayar[open]) { overflow: hidden; }
   .pricing-page:not(.still) .studio-demo:focus-within .demo-print img { transform: translateY(3%) rotate(-4deg); }
 }
 @media (hover:hover) {
-  .term-prices button:enabled:hover { color: var(--spot); }
+  .term-prices button:enabled:hover { color: var(--spot-teks); }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .pricing-page:not(.still) .album-stack:hover { transform: rotateY(-5deg) rotateX(1deg); }

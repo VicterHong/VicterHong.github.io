@@ -155,9 +155,14 @@ download.href = canvas.toDataURL('image/webp', 0.94);
 download.click();
 ```
 
-Gambar berbagi beranda `assets/img/kael-studio.jpg` menampilkan nama Kael
-dan komputer pada ukuran 1200 × 630. Perbarui saat identitas atau render berubah.
-Font Instrument Sans dan Instrument Serif beserta lisensi OFL berada di
+Gambar berbagi beranda `assets/img/beranda-berbagi.jpg` menampilkan judul dan
+komputer pada ukuran 1200 × 630. Perbarui saat judul beranda atau render berubah.
+
+Disket di beranda digambar dengan CSS, bukan render. Bidang `.mesin-celah` di
+`assets/css/desk.css` dan `BIDANG` di `assets/js/disket.js` dihitung dari kamera
+`workstation.py`. Kalau kameranya berubah, hitung ulang keduanya.
+Font Bricolage Grotesque (judul), Instrument Sans (isi) dan Instrument Serif
+(logo Vivastic di sampul dan kaki halaman) beserta lisensi OFL berada di
 `assets/fonts/`. Tidak perlu memuat font dari CDN.
 
 ## Memeriksa perilaku

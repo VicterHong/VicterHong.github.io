@@ -19,7 +19,7 @@ export function initCollage(list) {
     if (!context) return;
     canvas.dataset.printed = '';
     context.setTransform(size / 320, 0, 0, size / 320, 0, 0);
-    const index = plates.indexOf(canvas);
+    const index = Number(canvas.dataset.gambar);
     const x = index % 3 * 400, y = Math.floor(index / 3) * 400;
     const start = performance.now();
     let last = -Infinity;
@@ -46,7 +46,7 @@ export function initCollage(list) {
         const dx = col * 80 + (row % 2 ? offset : 0);
         const dy = row * 80 + (row % 2 ? 0 : offset);
         if (t < .16) {
-          context.fillStyle = ['#e95520', '#ebe2cd', '#363734', '#9ab7e6'][(i + index) % 4];
+          context.fillStyle = ['#e95520', '#dfe6ea', '#363734', '#9ab7e6'][(i + index) % 4];
           context.fillRect(dx, dy, 80, 80);
         } else context.drawImage(sheet, x + col * 100, y + row * 100, 100, 100, dx, dy, 80, 80);
       }

@@ -186,7 +186,8 @@ export function hapusAkunPermanen(userId) {
     db.prepare('DELETE FROM totp_attempts WHERE identity = ?').run(email);
 
     // ── 6. SALES LEADS ─────────────────────────────────────────────────────
-    db.prepare('DELETE FROM sales_leads WHERE lower(email) = ?').run(email);
+    // Permintaan website bisa dikirim dengan email lain selama pengirimnya masuk.
+    db.prepare('DELETE FROM sales_leads WHERE lower(email) = ? OR user_id = ?').run(email, uid);
 
     // ── 7. TOKEN AKSES ─────────────────────────────────────────────────────
     //

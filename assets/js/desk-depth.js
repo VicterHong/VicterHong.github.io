@@ -33,7 +33,7 @@ void main() {
   color = texture(art, source);
 }`;
 
-export async function createDesk(canvas, picture, screen) {
+export async function createDesk(canvas, picture, screen, slot) {
   const depth = new Image();
   depth.src = '/assets/img/workstation-depth.png';
   await Promise.all([picture.decode(), depth.decode()]);
@@ -83,5 +83,7 @@ export async function createDesk(canvas, picture, screen) {
       1 + u * dx, .151 + v * dx * .9, u * dy / .9, 1 + v * dy,
       -.084 * u * w, -.084 * v * w * .9,
     ].join(',') + ')';
+    // Celah disket ada di kedalaman .486.
+    slot.style.translate = -.126 * u * w + 'px ' + -.126 * v * w * .9 + 'px';
   };
 }

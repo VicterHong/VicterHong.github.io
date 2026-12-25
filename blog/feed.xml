@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog VIVASTIC</title>
+    <link>https://portfolio-victer.pages.dev/blog/</link>
+    <description>Catatan kerja dari proyek VIVASTIC.</description>
+    <language>id</language>
+    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0700</lastBuildDate>
+    <atom:link href="https://portfolio-victer.pages.dev/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Menyusun brief website yang bisa dihitung</title>
+      <link>https://portfolio-victer.pages.dev/blog/brief-website</link>
+      <guid isPermaLink="false">blog-brief-website</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Lima hal yang membuat permintaan website bisa saya jawab dengan harga dan jadwal, bukan dengan pertanyaan baru.</description>
+    </item>
+    <item>
+      <title>Laptop lama yang menyalakan komputer rumah</title>
+      <link>https://portfolio-victer.pages.dev/blog/laptop-lama-mina</link>
+      <guid isPermaLink="false">blog-laptop-lama-mina</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>MINA berawal dari satu keinginan sederhana. Bagian tersulitnya memastikan hanya saya yang bisa memberi perintah.</description>
+    </item>
+    <item>
+      <title>Satu pembelian, satu tagihan</title>
+      <link>https://portfolio-victer.pages.dev/blog/satu-pembayaran</link>
+      <guid isPermaLink="false">blog-satu-pembayaran</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Koneksi putus tepat setelah tombol bayar ditekan. Begini cara situs ini memastikan percobaan ulang tidak menjadi tagihan kedua.</description>
+    </item>
+    <item>
+      <title>Skrip asing berhenti di pintu</title>
+      <link>https://portfolio-victer.pages.dev/blog/skrip-asing-ditolak</link>
+      <guid isPermaLink="false">blog-skrip-asing-ditolak</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Browser bisa diberi daftar skrip yang boleh berjalan. Yang tidak ada di daftar ditolak, termasuk kalau suatu hari ada yang berhasil menyisipkannya.</description>
+    </item>
+    <item>
+      <title>Selisih stok selalu punya cerita</title>
+      <link>https://portfolio-victer.pages.dev/blog/stok-yang-bisa-ditelusuri</link>
+      <guid isPermaLink="false">blog-stok-yang-bisa-ditelusuri</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Di sistem gudang, angka sisa stok hanya kesimpulan. Yang perlu disimpan adalah semua kejadian yang membentuknya.</description>
+    </item>
+    <item>
+      <title>Halaman 3D yang tahu kapan harus berhenti</title>
+      <link>https://portfolio-victer.pages.dev/blog/web-3d-ringan</link>
+      <guid isPermaLink="false">blog-web-3d-ringan</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.</description>
+    </item>
+  </channel>
+</rss>

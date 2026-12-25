@@ -6,7 +6,7 @@
 <title>Status pesanan | VIVASTIC</title>
 <meta name="description" content="Status pembayaran dan rincian pesanan langganan VIVASTIC.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#f7f5ee">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <!--
   ── noindex ─────────────────────────────────────────────────────────────────
   Halaman ini hanya berarti bagi orang yang punya nomor pesanan. Ia juga
@@ -22,6 +22,7 @@
 <link rel="manifest" href="/assets/site.webmanifest">
 
 <meta name="referrer" content="no-referrer">
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
 
@@ -58,14 +59,17 @@
       <span class="brand-text">VIVASTIC</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-      <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
       <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/blog/">Blog</a>
       <a href="/home#89fk39">Kontak</a>
       <details class="nav-more">
         <summary>Lainnya</summary>
         <div class="nav-more-links">
+          <a href="/jasa-website">Jasa website</a>
+          <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
           <a href="/docs">Dokumentasi</a>
@@ -76,6 +80,10 @@
         </div>
       </details>
     </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
         <div class="nav-akun" id="navAkun">
         <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>

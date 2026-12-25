@@ -71,6 +71,7 @@
   padding: 0;
 }
 .portfolio .story-copy #aboutBody { margin: 0; max-width: 50ch; }
+.story-links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 18px 0 0; }
 .portfolio .tool-strip { margin-top: 0; }
 @media (max-width: 760px) {
   .portfolio .story-copy { display: block; }

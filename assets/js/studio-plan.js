@@ -5,6 +5,7 @@
 import { initControls, setControlLabel } from './controls.js';
 import { snapURL } from './billing.js';
 import { editions } from './editions.js';
+import { kerjakan, minta, pasangTurnstile, periksaIsian, tulisPesan } from './permintaan.js';
 import { pantauRilis } from './rilis.js';
 import { sambut, salin } from './sambutan.js';
 
@@ -16,24 +17,17 @@ const tanggal = (ms) => new Date(ms).toLocaleDateString('id-ID', { dateStyle: 'l
 const SIMPANAN = 'vivastic-penawaran';
 const BAGIAN = ['spMuat', 'spMinta', 'spTawaran', 'spRuang', 'spGagal'];
 const MANFAAT = [
-  'Hak memakai kode proyek di atas di produk Anda sendiri',
+  'Hak memakai kode proyek yang Anda pilih di produk sendiri',
   'Akses repositori privat berisi kodenya',
   '10 token akses per bulan untuk tim Anda',
   'Pendampingan integrasi dan jaminan layanan tertulis',
   'Satu demo web 3D dengan nama dan warna merek Anda',
   'Kontak langsung ke WhatsApp saya',
 ];
+// Kontak WhatsApp sudah disebut di langkah terakhir formulir, tepat di atas panel ini.
+$('spNilaiDaftar').append(...MANFAAT.slice(0, 5).map((t) => buat('li', t)));
 let kunci = '';
 let akun = null;
-
-async function minta(url, isi) {
-  const res = await fetch(url, {
-    credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(30_000),
-    ...(isi && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) }),
-  }).catch(() => null);
-  const data = await res?.json().catch(() => ({})) ?? {};
-  return { ok: Boolean(res?.ok && data.ok), status: res?.status ?? 0, data, pesan: data.pesan || data.message || 'Layanan belum bisa dihubungi. Periksa koneksi Anda, lalu coba lagi.' };
-}
 
 function buat(tag, teks, kelas) {
   const n = document.createElement(tag);
@@ -44,6 +38,7 @@ function buat(tag, teks, kelas) {
 
 function tampilkan(id, fokus = false) {
   for (const b of BAGIAN) $(b).hidden = b !== id;
+  $('spNilai').hidden = id !== 'spMinta';
   if (fokus) $(id).querySelector('h1')?.focus();
 }
 
@@ -54,22 +49,10 @@ function gagal(judul, teks, bisaUlang = true) {
   tampilkan('spGagal');
 }
 
-/** Tombol yang sedang bekerja tidak bisa ditekan dua kali. */
-async function kerjakan(tombol, sibuk, jalankan) {
-  if (tombol.getAttribute('aria-disabled') === 'true') return;
-  const teks = tombol.getAttribute('aria-label') || tombol.textContent;
-  tombol.setAttribute('aria-disabled', 'true');
-  setControlLabel(tombol, sibuk);
-  try { await jalankan(); } finally {
-    tombol.removeAttribute('aria-disabled');
-    setControlLabel(tombol, teks);
-  }
-}
-
 // ── Minta penawaran ──────────────────────────────────────────────────────────
 
 const mulai = Date.now();
-let widget = null;
+let turnstile = null;
 
 function siapkanForm() {
   tampilkan('spMinta');
@@ -93,50 +76,33 @@ function siapkanForm() {
     label.append(kotak, sampul, isi);
     return label;
   }));
-  pasangTurnstile();
-}
-
-async function pasangTurnstile() {
-  const { data } = await minta('/api/config');
-  if (!data.turnstile?.enabled) return;
-  for (let i = 0; i < 60 && !window.turnstile?.render; i += 1) await new Promise((r) => { setTimeout(r, 250); });
-  widget = window.turnstile?.render($('spTurnstile'), {
-    sitekey: data.turnstile.site_key, theme: 'light', language: 'id', action: 'lead_form', 'refresh-expired': 'auto',
-  }) ?? null;
+  turnstile = pasangTurnstile($('spTurnstile'));
 }
 
 const PERIKSA = [
-  ['spNama', (v) => v.length >= 3 && !/\d/.test(v), 'Tulis nama Anda, minimal tiga huruf.'],
-  ['spPerusahaan', (v) => v.length >= 3 && /\p{L}/u.test(v), 'Tulis nama perusahaan atau tim, minimal tiga huruf.'],
-  ['spEmail', (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Periksa alamat emailnya.'],
-  ['spPesan', (v) => v.length >= 10, 'Ceritakan rencana pemakaiannya, minimal sepuluh karakter.'],
+  [$('spNama'), (v) => v.length >= 3 && !/\d/.test(v), 'Tulis nama Anda, minimal tiga huruf.'],
+  [$('spPerusahaan'), (v) => v.length >= 3 && /\p{L}/u.test(v), 'Tulis nama perusahaan atau tim, minimal tiga huruf.'],
+  [$('spEmail'), (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Periksa alamat emailnya.'],
+  [$('spPesan'), (v) => v.length >= 10, 'Ceritakan rencana pemakaiannya, minimal sepuluh karakter.'],
 ];
 
 $('spForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const pesan = $('spFormPesan');
   const proyek = [...document.querySelectorAll('#spProyek :checked')].map((c) => c.value);
-  for (const [id] of PERIKSA) $(id).removeAttribute('aria-invalid');
   if (!proyek.length) {
-    pesan.textContent = 'Pilih minimal satu proyek.';
+    tulisPesan(pesan, 'Pilih minimal satu proyek.', $('spProyek'));
     document.querySelector('#spProyek input').focus();
     return;
   }
-  const salah = PERIKSA.find(([id, benar]) => !benar($(id).value.trim()));
-  if (salah) {
-    pesan.textContent = salah[2];
-    $(salah[0]).setAttribute('aria-invalid', 'true');
-    $(salah[0]).focus();
-    return;
-  }
-  pesan.textContent = '';
+  if (!periksaIsian(PERIKSA, pesan)) return;
   kerjakan($('spKirim'), 'Mengirim…', async () => {
     const isi = Object.fromEntries(new FormData($('spForm')));
     const hasil = await minta('/api/contact/sales', {
       ...isi, projects: proyek, project: 'studio', elapsed_ms: Date.now() - mulai,
-      'cf-turnstile-response': widget === null ? '' : window.turnstile.getResponse(widget) ?? '',
+      'cf-turnstile-response': turnstile.kode(),
     });
-    if (widget !== null) window.turnstile.reset(widget);
+    turnstile.ulang();
     if (!hasil.ok) { pesan.textContent = hasil.pesan; return; }
     $('spForm').hidden = true;
     $('spTerkirimKe').textContent = isi.email;
@@ -144,6 +110,9 @@ $('spForm').addEventListener('submit', (e) => {
     $('spTerkirim').querySelector('h2').focus();
   });
 });
+
+// Di HTML tombolnya mati, supaya data tidak hilang kalau skrip ini gagal dimuat.
+$('spKirim').disabled = false;
 
 // ── Penawaran ────────────────────────────────────────────────────────────────
 
@@ -217,7 +186,7 @@ $('spCetak').addEventListener('click', () => window.print());
 
 function gambarDemo(demo) {
   $('spKata').textContent = $('spMerek').value.trim() || 'AURA';
-  $('spRuang').style.setProperty('--merek', $('spWarna').value);
+  $('spRuang').style.setProperty('--warna-pelanggan', $('spWarna').value);
   if (!demo) return;
   $('spDemoBuka').href = demo.tautan;
   $('spDemoKhusus').hidden = !demo.khusus;
@@ -237,7 +206,7 @@ function gambarRuang(ruang, tawaran) {
   $('spWa').hidden = !ruang.whatsapp;
   if (ruang.whatsapp) $('spWa').href = ruang.whatsapp;
   $('spMerek').value = ruang.demo.merek;
-  $('spWarna').value = ruang.demo.warna || '#efc58f';
+  $('spWarna').value = ruang.demo.warna || '#ff8455';
   $('spGithub').value = ruang.github;
   $('spLihatTawaran').hidden = !tawaran;
   if (tawaran) $('spLihatTawaran').href = `#penawaran=${tawaran.kunci}`;

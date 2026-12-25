@@ -24,13 +24,13 @@ export const profile = {
 };
 
 /**
- * Bagian "Tentang" — memperkenalkan siapa pemilik portofolio SEBELUM
- * menampilkan proyek. Pembaca perlu tahu ini siapa dan bisa apa dulu.
+ * Bagian "Tentang", sesudah proyek dan cara kerja. Pengunjung baru belum mengenal
+ * namanya, jadi hasil kerjanya ditunjukkan lebih dulu.
  */
 export const about = {
   paragraphs: [
-    'Apa yang masih bisa dikerjakan laptop lama di rumah? Di proyek MINA, saya membuatnya bisa menerima perintah lewat Telegram. Mesinnya tetap di rumah, kendalinya ada di ponsel.',
-    'Saya membuat portofolio ini agar Anda bisa menilai cara saya bekerja sebelum menghubungi saya. Pilih satu proyek, lihat keputusan yang saya ambil, lalu coba alurnya sendiri.',
+    'Saya Kael Anderson, dan VIVASTIC saya jalankan sendiri. Pesan Anda saya baca sendiri, dan saya juga yang membuat sistem atau situsnya.',
+    'MINA saya buat karena ingin menyalakan komputer di rumah saat bepergian. Laptop lama yang masih terhubung ke jaringan cukup untuk menjalankannya.',
   ],
   skills: [
     { group: 'Bahasa', items: ['Python', 'JavaScript', 'TypeScript', 'SQL'] },
@@ -44,37 +44,51 @@ export const about = {
 /**
  * Bagian "Layanan" — apa yang bisa dikerjakan untuk calon klien.
  * Ditulis sebagai hasil yang bisa dibayangkan, bukan daftar teknologi.
+ * `gambar` adalah nomor petaknya di contact-sheet.webp.
  */
 export const services = [
   {
     title: 'Otomasi alur kerja',
+    singkat: 'Data cukup dicatat sekali.',
     body: 'Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.',
     icon: 'activity',
+    gambar: 0,
   },
   {
     title: 'Bot dan integrasi',
+    singkat: 'Perintah lewat aplikasi pesan.',
     body: 'Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.',
     icon: 'terminal',
-  },
-  {
-    title: 'Sistem self-hosted',
-    body: 'Jalankan aplikasi di perangkat atau server Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
-    icon: 'server',
-  },
-  {
-    title: 'Audit aplikasi',
-    body: 'Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.',
-    icon: 'shield',
+    gambar: 1,
   },
   {
     title: 'Web 3D dan animasi',
+    singkat: 'Produk terlihat cara kerjanya.',
     body: 'Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.',
     icon: 'layers',
+    gambar: 4,
+    tautan: '/jasa-website?jenis=Halaman+produk+3D',
+  },
+  {
+    title: 'Sistem di perangkat Anda',
+    singkat: 'Berjalan di server sendiri.',
+    body: 'Jalankan aplikasi di komputer atau server Anda sendiri, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
+    icon: 'server',
+    gambar: 2,
   },
   {
     title: 'API dan layanan data',
+    singkat: 'Data terpisah jadi satu.',
     body: 'Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.',
     icon: 'code',
+    gambar: 5,
+  },
+  {
+    title: 'Audit aplikasi',
+    singkat: 'Tahu apa yang diperbaiki dulu.',
+    body: 'Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.',
+    icon: 'shield',
+    gambar: 3,
   },
 ];
 

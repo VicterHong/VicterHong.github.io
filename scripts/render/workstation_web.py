@@ -38,7 +38,7 @@ mask = smooth(x/.185) * smooth((1-x)/.15) * smooth((1-y)/.094) * smooth((y-.44)/
 shade = np.maximum(soft, shadow(2.1)*.94) * mask
 alpha = np.where(solid, 255, np.maximum(shade, alpha * smooth((alpha-162)/90)))
 art.putalpha(Image.fromarray(alpha.astype('uint8')))
-# Warm studio contrast and a light grain are retained in the plastic.
+# Studio contrast and a light grain are retained in the plastic.
 art.save(output/'workstation.webp', quality=92, method=6)
 # Blur depth discontinuities, then reduce to a single 8-bit channel.
 depth = np.asarray(z, dtype=float)

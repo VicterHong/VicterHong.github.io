@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,7 +20,7 @@ const {
   listVersions, rollback,
 } = await import('../src/cms.mjs');
 const { buildSitemap, buildRobots, buildLlmsTxt, buildJsonLd } = await import('../src/seo.mjs');
-const { auditAssets, recordVital, vitalsSummary, BUDGETS } = await import('../src/performance.mjs');
+const { auditAssets, recordVital, vitalsSummary } = await import('../src/performance.mjs');
 const {
   createBranch, getBranch, listBranches, recordChange, discardBranch, mergeBranch,
   addComment, listComments, resolveComment, moderateComment, commentStats,
@@ -117,13 +117,14 @@ test('SEO: sitemap memuat item CMS yang published', () => {
   assert.ok(xml.includes('di-sitemap'), 'item published masuk sitemap');
 });
 
-test('SEO: robots.txt mengizinkan bot pencarian dan memblokir halaman token', () => {
-  const robots = buildRobots();
-  assert.ok(robots.includes('Disallow: /s/'), 'halaman token tidak boleh diindeks');
-  assert.ok(robots.includes('GPTBot'), 'GPTBot diizinkan (AEO)');
-  assert.ok(robots.includes('ClaudeBot'), 'ClaudeBot diizinkan (AEO)');
-  assert.ok(robots.includes('PerplexityBot'), 'PerplexityBot diizinkan (AEO)');
-  assert.ok(robots.includes('Sitemap:'), 'harus menunjuk sitemap');
+test('SEO: larangan di robots.txt berlaku untuk setiap bot, di backend dan di situs', () => {
+  for (const robots of [buildRobots(), readFileSync(new URL('../../robots.txt', import.meta.url), 'utf8')]) {
+    const kelompok = robots.replace(/^#.*\n/gm, '').split(/\n{2,}/).filter((k) => k.includes('User-agent:'));
+    assert.equal(kelompok.length, 1, 'bot dengan kelompok sendiri akan mengabaikan aturan umum');
+    for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot']) assert.ok(kelompok[0].includes(`User-agent: ${bot}`), bot);
+    assert.match(kelompok[0].trim(), /\nDisallow: \/s\/\n[\s\S]*\nAllow: \/$/, 'larangan ditulis sebelum izin');
+    assert.ok(robots.includes('Sitemap:'), 'harus menunjuk sitemap');
+  }
 });
 
 test('AEO: llms.txt memuat ringkasan + proyek + panduan membaca studi kasus', () => {
@@ -166,18 +167,18 @@ test('Performance: audit aset menghitung ukuran per jenis', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test('Performance: pelanggaran anggaran dilaporkan', () => {
+test('Performance: ukuran dihitung per halaman, termasuk blog, dan tidak dibatasi', () => {
   const dir = mkdtempSync(join(tmpdir(), 'assets-big-'));
-  // JS besar HARUS dirujuk halaman — anggaran dihitung per halaman
-  // (yang benar-benar dimuat pengunjung), bukan total seluruh repo.
-  // Berkas besar yang tidak dirujuk tidak membebani siapa pun.
-  writeFileSync(join(dir, 'index.html'),
-    `<html><script src="big.js"></script></html>`);
-  writeFileSync(join(dir, 'big.js'), 'x'.repeat(BUDGETS.maxJsBytes + 1000));
-
+  writeFileSync(join(dir, 'big.js'), 'x'.repeat(900_000));
+  writeFileSync(join(dir, 'lepas.js'), 'x'.repeat(5000)); // tidak dirujuk halaman mana pun
+  for (const folder of ['blog', 's']) {
+    mkdirSync(join(dir, folder));
+    writeFileSync(join(dir, folder, 'a.html'), '<script src="/big.js"></script>');
+  }
   const audit = auditAssets(dir);
-  assert.equal(audit.ok, false, 'harus melaporkan pelanggaran');
-  assert.ok(audit.violations.some(v => v.rule === 'maxJsBytes'));
+  assert.deepEqual(audit.perPage.map((p) => p.page), ['blog/a.html']);
+  assert.equal(audit.heaviestPage.js, 900_000);
+  assert.ok(!('violations' in audit), 'ukuran hanya laporan');
   rmSync(dir, { recursive: true, force: true });
 });
 

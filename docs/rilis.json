@@ -1,9 +1,25 @@
 [
   {
+    "tanggal": "2026-12-25",
+    "judul": "Tema terang dan gelap, blog, dan jasa website",
+    "ringkasan": "Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan minta penawaran website dengan atau tanpa paket.",
+    "catatan": [
+      {"jenis":"baru","topik":"Akun","teks":"Seluruh situs punya tema terang dan gelap. Ganti dari tombol bulan atau matahari di kepala halaman. Kalau belum memilih, situs mengikuti setelan perangkat Anda.","aksi":"Buka beranda","href":"/home"},
+      {"jenis":"baru","topik":"Proyek","teks":"Judul beranda sekarang menyebut pekerjaan yang bisa ditangani sistem, bergantian dengan layar komputernya. Geraknya bisa dijeda."},
+      {"jenis":"baru","topik":"Proyek","teks":"Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.","aksi":"Buka blog","href":"/blog/"},
+      {"jenis":"baru","topik":"Pembayaran","teks":"Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka.","aksi":"Jasa website","href":"/jasa-website"},
+      {"jenis":"baru","topik":"Proyek","teks":"Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV.","aksi":"Rekrut saya","href":"/hire"},
+      {"jenis":"baru","topik":"Proyek","teks":"Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri."},
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."}
+    ]
+  },
+  {
     "tanggal": "2026-12-24",
     "judul": "Arsitektur dan kode dalam PDF terkunci",
     "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
     "catatan": [
+      {"jenis":"baru","topik":"Proyek","teks":"Beranda sekarang dibuka dengan yang bisa saya kerjakan untuk Anda. Pilih disket di bawah komputernya untuk menjalankan contoh perintah tiap proyek.","aksi":"Coba disketnya","href":"/home#studio"},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Proyek langsung tampil setelah pembuka beranda, dimulai dari sistem stok. Cara kerja dan cerita tentang pembuatnya menyusul di bawahnya."},
       {"jenis":"baru","topik":"Proyek","teks":"Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.","aksi":"Mengunduh PDF","href":"/docs#pdf-terkunci"},
       {"jenis":"keamanan","topik":"Proyek","teks":"Setiap PDF dikunci dengan AES-256 dan sandinya sendiri. Email dan nomor token penerimanya tercetak di setiap halaman."},
       {"jenis":"baru","topik":"Pembayaran","teks":"Jaminan uang kembali 7 hari berakhir begitu PDF seluruh kode sumber diunduh. Tanggalnya tertulis di atas tombol unduh.","aksi":"Syarat pengembalian","href":"/syarat#pengembalian"},

@@ -1,18 +1,80 @@
 {
   "hariPertama": "2026-10-01",
-  "hariTerakhir": "2026-12-24",
-  "totalDicatat": 186,
+  "hariTerakhir": "2026-12-25",
+  "totalDicatat": 195,
   "rilis": [
     {
-      "tanggal": "2026-12-24",
-      "judul": "Arsitektur dan kode dalam PDF terkunci",
-      "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
-      "jumlah": 16,
+      "tanggal": "2026-12-25",
+      "judul": "Tema terang dan gelap, blog, dan jasa website",
+      "ringkasan": "Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan minta penawaran website dengan atau tanpa paket.",
+      "jumlah": 7,
       "kategori": [
         {
           "kunci": "baru",
           "label": "Baru",
           "item": [
+            {
+              "topik": "Akun",
+              "teks": "Seluruh situs punya tema terang dan gelap. Ganti dari tombol bulan atau matahari di kepala halaman. Kalau belum memilih, situs mengikuti setelan perangkat Anda.",
+              "aksi": "Buka beranda",
+              "href": "/home"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Judul beranda sekarang menyebut pekerjaan yang bisa ditangani sistem, bergantian dengan layar komputernya. Geraknya bisa dijeda."
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.",
+              "aksi": "Buka blog",
+              "href": "/blog/"
+            },
+            {
+              "topik": "Pembayaran",
+              "teks": "Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka.",
+              "aksi": "Jasa website",
+              "href": "/jasa-website"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV.",
+              "aksi": "Rekrut saya",
+              "href": "/hire"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri."
+            }
+          ]
+        },
+        {
+          "kunci": "perbaikan",
+          "label": "Perbaikan",
+          "item": [
+            {
+              "topik": "Panduan",
+              "teks": "Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tanggal": "2026-12-24",
+      "judul": "Arsitektur dan kode dalam PDF terkunci",
+      "ringkasan": "Pakai token di halaman proyek untuk mengambil PDF beserta sandinya. Isinya mengikuti paket Anda.",
+      "jumlah": 18,
+      "kategori": [
+        {
+          "kunci": "baru",
+          "label": "Baru",
+          "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Beranda sekarang dibuka dengan yang bisa saya kerjakan untuk Anda. Pilih disket di bawah komputernya untuk menjalankan contoh perintah tiap proyek.",
+              "aksi": "Coba disketnya",
+              "href": "/home#studio"
+            },
             {
               "topik": "Proyek",
               "teks": "Token Tracklist membuka PDF arsitektur dan alur sistem MINA dan Spareparts. Token Master dan Studio juga membuka PDF seluruh kode sumbernya.",
@@ -73,6 +135,10 @@
           "kunci": "perbaikan",
           "label": "Perbaikan",
           "item": [
+            {
+              "topik": "Proyek",
+              "teks": "Proyek langsung tampil setelah pembuka beranda, dimulai dari sistem stok. Cara kerja dan cerita tentang pembuatnya menyusul di bawahnya."
+            },
             {
               "topik": "Proyek",
               "teks": "Tombol Simpan sebagai PDF di laporan diganti dengan PDF terkunci."

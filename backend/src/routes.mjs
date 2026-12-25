@@ -91,6 +91,7 @@ import { recordAnalytics, getFunnel, recentAnalytics, uniqueVisitors } from './a
 import { notifyLead } from './notify.mjs';
 import { checkRateLimit } from './rate-limit.mjs';
 import { scoreLead } from './spam-guard.mjs';
+import { periksaLead } from './periksa-lead.mjs';
 import { verifyTurnstile, turnstileMessage } from './turnstile.mjs';
 import { slaSummary, slaReport } from './sla.mjs';
 import { liveness, readiness } from './health.mjs';
@@ -144,6 +145,7 @@ import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { ruteStudio } from './studio-rute.mjs';
+import { diskonLayanan, PERMINTAAN_WEB, ruteLayananWeb } from './layanan-web.mjs';
 import { ruteUnduhan } from './unduhan.mjs';
 import { ruteAkun } from './akun-rute.mjs';
 import { ruteBukti } from './bukti-bayar.mjs';
@@ -3099,25 +3101,15 @@ export const routes = [
       // Klien sudah memvalidasi, tapi klien bisa dilewati (request langsung,
       // JavaScript dimatikan). Server memeriksa ulang dengan aturan yang sama
       // supaya lead sampah tidak pernah masuk database.
-      const company = String(body.company ?? '').trim();
-      const name = String(body.name ?? '').trim();
-      const message = String(body.message ?? '').trim();
-      const budgetRange = String(body.budget_range ?? '').trim();
-      const urgency = String(body.urgency ?? '').trim();
-
-      const fieldErrors = [];
-      if (company.length < 3 || !/[A-Za-zÀ-ÿ]/.test(company)) fieldErrors.push('company');
-      if (name.length < 3 || /\d/.test(name) || !/[A-Za-zÀ-ÿ]/.test(name)) fieldErrors.push('name');
-      if (!budgetRange) fieldErrors.push('budget_range');
-      if (!urgency) fieldErrors.push('urgency');
-      if (message.length < 10) fieldErrors.push('message');
-
+      // Website juga dipesan perorangan, jadi nama usahanya boleh kosong.
+      const untukWebsite = body.project === PERMINTAAN_WEB;
+      const fieldErrors = periksaLead(body, { usahaWajib: !untukWebsite });
       if (fieldErrors.length) {
         return sendJson(res, 400, {
           ok: false,
           error: 'field_tidak_lengkap',
           fields: fieldErrors,
-          message: 'Lengkapi kolom bertanda * sebelum mengirim.',
+          message: 'Periksa lagi nama, nama usaha, dan pesan Anda.',
         });
       }
 
@@ -3168,6 +3160,10 @@ export const routes = [
       // Status lead: 'new' untuk yang bersih, 'review' untuk yang mencurigakan.
       const status = spam.verdict === 'review' ? 'review' : 'new';
 
+      // Paket dan diskon dibaca dari sesi, lalu dicatat pada saat permintaan dikirim.
+      const pemesan = untukWebsite ? penggunaDariRequest(req) : null;
+      const potongan = pemesan ? diskonLayanan(pemesan.id) : { paket: '', persen: 0 };
+
       const result = recordLead({
         company: String(body.company ?? '').slice(0, 200),
         name: String(body.name ?? '').slice(0, 200),
@@ -3181,6 +3177,9 @@ export const routes = [
         userAgent,
         status,
         minat: (Array.isArray(body.projects) ? body.projects : []).filter((s) => proyekRilis().some((p) => p.slug === s)).slice(0, 20).join(','),
+        userId: pemesan?.id ?? null,
+        paket: potongan.paket,
+        diskonPersen: potongan.persen,
       });
       recordEvent({
         projectSlug: String(body.project ?? ''), action: 'lead',
@@ -3211,9 +3210,10 @@ export const routes = [
         message: String(body.message ?? ''),
         spamScore: spam.score,
         spamReasons: spam.reasons,
+        diskonPersen: potongan.persen,
       });
 
-      sendJson(res, 200, { ok: true, id: result.id, message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.' });
+      sendJson(res, 200, { ok: true, id: result.id, ...(untukWebsite && { diskon: potongan.persen }), message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.' });
     }),
   },
 
@@ -4669,6 +4669,7 @@ export const routes = [
   // BOLEH KAMU LAKUKAN setelah masuk. Aturan langganan bisa berubah tanpa
   // menyentuh berkas identitas yang sudah 1400+ baris.
   ...ruteKlien(),
+  ...ruteLayananWeb(),
   ...ruteStudio({ gerbangBayar: (req) => wajibSudoPembayaran(req) }),
   ...ruteUnduhan({ sesiToken: (req, slug) => verifySession(req, { projectSlug: slug, action: 'unduhan' }) }),
   ...ruteSentinel(),

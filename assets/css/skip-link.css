@@ -29,8 +29,8 @@
   left: 0;
   z-index: 9999; /* di atas header (sticky) dan gate */
   padding: 0.85rem 1.25rem;
-  background: var(--accent, #f5c542);
-  color: #0a0a0b;
+  background: var(--merek, #f5c542);
+  color: var(--atas-merek, #0a0a0b);
   font-family: var(--sans, system-ui, sans-serif);
   font-size: var(--fs-2, 0.875rem);
   font-weight: 700;
@@ -53,3 +53,6 @@
 main:focus {
   outline: none;
 }
+
+/* Tujuan lompatan berhenti di bawah kepala halaman yang menetap. */
+main { scroll-margin-top: 96px; }

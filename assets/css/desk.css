@@ -1,27 +1,43 @@
 /* Paper, phosphor and graphite, sampled from the KA-01 render. */
+@font-face {
+  font-family: 'Covered By Your Grace';
+  font-display: swap;
+  src: url('../fonts/covered-by-your-grace-latin-400-normal.woff2') format('woff2');
+}
 body.portfolio {
-  --paper: #f3f0e8;
-  --ink: #20211e;
+  --paper: var(--kertas);
+  --ink: var(--tinta);
   --signal: #ee511c;
   --bg: #191a18;
   --bg-soft: #20211e;
   --accent: #ff935e;
   --accent-light: #ffac82;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  background: var(--bg);
+  background: var(--kertas);
 }
-.portfolio .portfolio-header,
-.desk {
-  --bg: var(--paper);
-  --text: var(--ink);
-  --text-dim: #4b4c46;
-  --accent: #a9340e;
-  --accent-line: #af4019;
-  --line: #d2cfc5;
-  --line-soft: #dad7cf;
-  --line-strong: #85847c;
-  color: var(--ink);
-  background: var(--paper);
+/* Kaki halaman tetap sama di kedua tema. */
+.portfolio .site-footer {
+  --paper: #f3f0e8;
+  --ink: #20211e;
+  background: #191a18;
+}
+.portfolio :is(main, .portfolio-header) {
+  --bg: var(--kertas);
+  --bg-soft: var(--kertas-turun);
+  --bg-card: var(--kertas-naik);
+  --surface-1: var(--kertas-naik);
+  --surface-3: var(--kertas-turun);
+  --text: var(--tinta);
+  --text-dim: var(--tinta-2);
+  --text-faint: var(--tinta-3);
+  --accent: var(--merek);
+  --accent-light: var(--merek-terang);
+  --accent-line: var(--merek);
+  --line: var(--garis-halus);
+  --line-soft: var(--garis-halus);
+  --line-strong: var(--garis-tegas);
+  color: var(--text);
+  background: var(--bg);
 }
 .portfolio .portfolio-header {
   position: fixed;
@@ -32,16 +48,16 @@ body.portfolio {
 .portfolio .portfolio-header.is-scrolled { border-color: var(--line); }
 .portfolio .site-header-inner { padding-block: 17px; }
 .portfolio .brand-text { font-size: 1.22rem; letter-spacing: -.047em; font-weight: 700; }
-.portfolio .site-nav { font-weight: 500; color: #353632; }
+.portfolio .site-nav { font-weight: 500; color: var(--text); }
 .portfolio:has(.film:target) .portfolio-header {
-  --bg: #111110;
-  --surface-1: #191918;
-  --surface-3: #2e2e2d;
-  --line: #393936;
+  --bg: #0e1113;
+  --surface-1: #171b1e;
+  --surface-3: #242a2e;
+  --line: #31383d;
   --line-strong: #ffffff54;
-  --text: #faf8f3;
-  --text-dim: #c6c5be;
-  --accent: #efc58f;
+  --text: #f3f6f8;
+  --text-dim: #b8c1c7;
+  --accent: #ff9a6e;
   background: var(--bg);
   color: var(--text);
 }
@@ -50,61 +66,46 @@ body.portfolio {
 .desk {
   overflow: clip;
   isolation: isolate;
-  background: #191a18;
+  background: var(--kertas);
 }
 .desk-layout {
   background: var(--paper);
   display: grid;
-  grid-template-columns: 45fr 55fr;
+  grid-template-columns: 48fr 52fr;
   align-items: center;
   --bleed: max(0px, (100% - var(--frame)) / 2);
-  padding: 80px calc(2.5% + var(--bleed)) 92px calc(var(--gutter) + var(--bleed));
-  min-height: min(100svh, 1100px);
+  padding: 84px calc(2.5% + var(--bleed)) 44px calc(var(--gutter) + var(--bleed));
+  min-height: min(100svh - clamp(20px, 5svh, 52px), 1060px);
 }
-.desk-copy { min-width: 0; position: relative; z-index: 1; }
-.desk-role {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin: 0 0 clamp(25px, 3vw, 48px);
-  font: 500 clamp(.75rem, 1vw, .95rem)/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-.desk-name {
-  margin: 0 0 0 -.025em;
+.desk-copy { min-width: 0; position: relative; z-index: 1; container-type: inline-size; }
+.desk-judul {
+  margin: 0 0 0 -.022em;
   color: var(--ink);
-  font: 400 min(12.6vw, 21svh, 205px)/.84 var(--display);
-  letter-spacing: -.033em;
+  font: 600 min(10.1cqi, 12svh, 104px)/1.02 var(--display);
+  letter-spacing: -.036em;
 }
-.desk-name > span { display: block; }
-.desk-name > span > span { position: relative; }
-.desk-name .petals {
-  position: absolute;
-  pointer-events: none;
-  left: 50%;
-  top: 52%;
-  width: .46em;
-  fill: var(--signal);
-  z-index: 1;
-}
-.desk-name span:nth-child(3n) .petals { fill: #b63b10; }
+/* Kata yang berganti. Tiap kata punya bingkai sendiri supaya naik dan turunnya terpotong
+   rapi, dengan ruang di bawah untuk kaki huruf g, p, dan y. */
+.kata-ganti { display: grid; color: var(--accent); white-space: nowrap; }
+.kata-baris { grid-area: 1 / 1; }
+.kata-baris > span { display: inline-block; overflow: clip; padding-bottom: .22em; margin-bottom: -.22em; vertical-align: top; }
+.kata-baris > span > span { display: block; }
 .desk-intro {
-  color: #3b3c37;
-  margin: clamp(25px, 2.8vw, 44px) 0 clamp(21px, 2.2vw, 38px);
-  font-size: clamp(1rem, 1.46vw, 1.45rem);
-  max-width: 39ch;
+  color: var(--tinta-2);
+  margin: clamp(22px, 2.3vw, 38px) 0 clamp(22px, 2.2vw, 36px);
+  font-size: clamp(1rem, 1.32vw, 1.35rem);
+  max-width: 46ch;
   line-height: 1.48;
   text-wrap: pretty;
   letter-spacing: -.015em;
 }
-.desk-actions, .desk-actions a, .computer-caption, .computer-caption a, .computer-bar {
+.desk-actions, .desk-actions a, .computer-bar {
   display: flex;
   align-items: center;
 }
 .desk-actions { gap: clamp(18px, 2.35vw, 44px); flex-wrap: wrap; }
 .desk-actions a {
-  font: 400 clamp(1.4rem, 2.6vw, 2.7rem)/1.2 var(--display);
+  font: 600 clamp(1.19rem, 1.87vw, 1.95rem)/1.2 var(--display);
   letter-spacing: -.018em;
   min-height: 48px;
 }
@@ -132,15 +133,19 @@ body.portfolio {
 @media (prefers-reduced-motion: no-preference) {
   .sleeve-stack img { transition: transform .46s var(--ease-studio); }
 }
-.computer-caption a:hover { color: var(--accent); }
+.desk-pembuat { margin: clamp(18px, 1.9vw, 30px) 0 0; max-width: 46ch; color: var(--tinta-2); font-size: clamp(.9rem, 1vw, 1rem); line-height: 1.5; text-wrap: pretty; }
+.desk-pembuat a { color: var(--ink); font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em; }
+.desk-pembuat a:hover { color: var(--accent); }
+.computer-note a:hover { color: var(--accent); }
 .desk :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* The display uses the same orthographic projection as workstation.py. */
 .computer {
   margin: 0;
   min-width: 0;
-  width: min(100%, max(430px, 78svh));
+  width: min(100%, max(430px, 74svh));
   justify-self: center;
+  position: relative;
   container-type: inline-size;
 }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5), (min-width: 1025px) {
@@ -201,89 +206,148 @@ body.portfolio {
 [data-project="spareparts"] .crt-spareparts,
 [data-project="whatsapp-bot"] .crt-whatsapp-bot,
 [data-project="aura"] .crt-aura { display: inline; }
-.crt-title {
-  display: block;
-  margin-top: 68%;
+/* Jawaban satu perintah. Ikonnya mengecil ke sudut supaya tulisannya mendapat tempat. */
+.crt svg { transform-origin: 0 0; }
+.crt.is-lembar svg { transform: translate(3.5%, -1%) scale(.29); }
+.crt.is-loading svg { visibility: hidden; }
+.crt-lembar {
+  position: absolute;
+  inset: 27% 5% auto 8%;
   color: #ffa36a;
-  font: 700 2.35cqw/1 var(--mono);
-  letter-spacing: .18em;
-  text-shadow: 0 0 8px #ff5000bd;
+  font: 700 3.15cqw/1.42 var(--mono);
+  text-align: left;
+  white-space: pre;
+  text-shadow: 0 0 8px #ff5000a6;
 }
+.crt-lembar > span { display: block; min-height: 1.42em; }
+.crt-lembar > span:first-child { color: #ffd9b0; }
+.crt-lembar > span:nth-child(4) { justify-self: start; width: fit-content; margin-top: .2em; padding: 0 .4em; background: #ff762b; color: #1d0c03; text-shadow: none; }
+.crt-lembar > span:nth-child(4):not([data-teks]) { visibility: hidden; }
+.computer [data-teks]::before { content: attr(data-teks); }
+.sedang-diketik::after { content: ''; display: inline-block; width: .56em; height: 1em; margin-left: .12em; vertical-align: -.14em; background: currentColor; }
+
+/* Celah disket dan lampunya. Bidangnya diproyeksikan dari kamera di workstation.py. */
+.mesin-celah {
+  position: absolute;
+  z-index: 3;
+  left: 43.597%;
+  top: 69.945%;
+  width: 19.0736cqw;
+  height: 1cqw;
+  transform-origin: 0 0;
+  transform: matrix(.892, .1347, -.4521, .2657, 0, 0);
+  clip-path: inset(0 -200cqw -200cqw);
+  pointer-events: none;
+}
+.mesin-lampu {
+  position: absolute;
+  left: 42.997%;
+  top: 73.256%;
+  width: 7cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  background: radial-gradient(circle, #ff7a2ccc, #ff5a1a4d 26%, transparent 62%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.is-loading ~ .mesin-lampu { opacity: 1; }
+
+/* Disket digambar sekali, lalu dipakai di baki dan di dalam mesin. Ukurannya mengikuti lebarnya sendiri. */
+.disket { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.03; container-type: inline-size; font-size: 0; }
+.disket > span { position: absolute; display: block; }
+.disket-badan, .disket-sisi {
+  inset: 0;
+  background: var(--badan);
+  clip-path: polygon(3% 0, 92% 0, 100% 8%, 100% 97%, 97% 100%, 3% 100%, 0 97%, 0 3%);
+}
+.disket-badan { background: linear-gradient(135deg, #fff3, transparent 30% 72%, #0002), var(--badan); }
+.disket-sisi { visibility: hidden; filter: brightness(.55); translate: 5.6cqw 11cqw; }
+.di-dalam .disket-sisi { visibility: visible; }
+.disket-penutup { inset: 0 24% 68% 27%; border-radius: 0 0 3cqw 3cqw; background: linear-gradient(90deg, #b1b7bc, #eef1f3 22%, #ccd2d6 58%, #a1a8ad); }
+.disket-penutup::after { content: ''; position: absolute; inset: 14% 14% 16% 58%; background: var(--badan); filter: brightness(.42); }
+.disket-label {
+  inset: 43% 9% 0;
+  padding-top: 7cqw;
+  background: linear-gradient(transparent 66%, #c9431b66 66% 68%, transparent 68% 84%, #27418a40 84% 86%, transparent 86%), #f7f9fa;
+  color: #1d2447;
+  font: 400 34cqw/1 'Covered By Your Grace', cursive;
+  text-align: center;
+  rotate: .8deg;
+}
+.mesin-celah .disket { position: absolute; inset: 0 auto auto 0; visibility: hidden; transform-origin: 0 0; }
+.mesin-celah .tampak { visibility: visible; }
+.mesin-celah .di-dalam { transform: translateY(-84%); }
 .computer-bar {
   position: relative;
-  width: min(100% - 16px, 430px);
-  margin: 14px auto 0;
-  gap: clamp(14px, 3cqw, 24px);
+  width: min(100% - 16px, 470px);
+  margin: 10px auto 0;
+  flex-wrap: wrap;
+  gap: 10px clamp(14px, 3cqw, 24px);
   justify-content: center;
 }
 .computer-keys {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.computer-keys button {
-  display: grid;
   justify-items: center;
-  gap: 7px;
-  min-width: 44px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: clamp(47.4px, 16cqw, 74.2px);
+}
+/* Baki mengambil tempat sebelum disketnya dipasang, supaya halaman tidak meloncat. */
+@media (scripting: none) { .computer-keys { display: none; } }
+.computer-keys button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 15.5cqw, 72px);
+  min-height: 46px;
   padding: 0;
-  color: var(--ink);
   border: 0;
   background: none;
-  font: 600 clamp(.72rem, 2.45cqw, .82rem)/1.25 var(--sans);
   cursor: pointer;
 }
-.computer-keys button[aria-pressed=true] { color: var(--accent); }
-.mini-sleeve {
-  position: relative;
-  width: clamp(36px, 13cqw, 58px);
-  aspect-ratio: 1;
-  pointer-events: none;
-  transform-origin: 48% 100%;
-}
-.mini-sleeve img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  box-shadow: inset 0 0 0 1px #2d241317, 0 1px 2px #29170416;
-}
-.mini-sleeve::before {
-  position: absolute;
-  content: '';
-  inset: 2%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #211f19 3%, #fa9b52 4% 15%, transparent 16%),
-    repeating-conic-gradient(#10100f, #4a4740 17deg, #151410 50deg, #121210 90deg);
-}
-.computer-keys [aria-pressed=true] .mini-sleeve { transform: translate(-8%, -10%) rotate(-7deg); }
-.computer-keys [aria-pressed=true] .mini-sleeve::before { transform: translateX(27%) rotate(97deg); }
-.computer-keys [aria-pressed=true] img { box-shadow: 1px 4px 7px #35230932; }
+.computer-keys .disket { filter: drop-shadow(0 1px 1px #35230940) drop-shadow(2px 5px 5px #35230933); }
+.computer-keys button:nth-child(odd) .disket { rotate: -3deg; }
+.computer-keys button:nth-child(even) .disket { rotate: 2.4deg; }
+/* Bekas tempat disketnya di baki: lekukan yang sama bentuknya, dengan namanya. */
+.computer-keys [data-kosong] .disket { filter: none; }
+.computer-keys [data-kosong] .disket-badan { background: linear-gradient(#35230926, transparent 8%), linear-gradient(90deg, #35230914, transparent 6%), var(--kertas-turun); }
+.computer-keys [data-kosong] .disket-penutup { display: none; }
+.computer-keys [data-kosong] .disket-label { background: none; color: var(--tinta-3); }
 @media (hover:hover) {
-  .computer-keys button[aria-pressed=false]:hover .mini-sleeve { transform: translateY(-9%) rotate(4deg); }
+  .computer-keys button:not([data-kosong]):hover .disket { translate: 0 -7%; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .mini-sleeve, .mini-sleeve::before { transition: transform .52s var(--ease-studio); }
-  .mini-sleeve img { transition: box-shadow .45s; }
+  .computer-keys .disket { transition: translate .36s var(--ease-studio); }
+  .crt.is-lembar svg { transition: transform .5s var(--ease-studio); }
+  .is-loading ~ .mesin-lampu { animation: baca-disket .24s steps(2, jump-none) infinite; }
+  .sedang-diketik::after { animation: kursor .5s steps(2, jump-none) infinite; }
 }
-.computer-caption a {
-  min-width: 44px;
-  min-height: 44px;
-  justify-content: center;
-  font-size: .9rem;
-  font-weight: 600;
-
+@keyframes baca-disket { from { opacity: .25; } to { opacity: 1; } }
+@keyframes kursor { from { opacity: 1; } to { opacity: 0; } }
+.computer-note {
+  flex: 0 0 100%;
+  min-height: 4.2em;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: clamp(.82rem, 2.3cqw, .92rem);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
 }
+.computer-note :is(a, button) { display: inline-block; padding-block: 6px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+.computer-note button { margin-left: 12px; padding-inline: 0; border: 0; background: none; font-family: inherit; font-size: inherit; line-height: inherit; font-weight: 500; color: var(--tinta-2); cursor: pointer; }
+.computer-note button[hidden] { display: none; }
+.computer-note button:hover { color: var(--accent); }
+.computer-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (max-width: 345px) {
   .computer-keys { gap: 4px; }
-  .computer-bar { width: calc(100% - 10px); gap: 8px; }
+  .computer-bar { width: calc(100% - 10px); column-gap: 8px; }
 }
 .portfolio .display-title { letter-spacing: -.045em; }
 .portfolio .hero-lede { margin: 0; line-height: 1.6; font-size: var(--reading); text-wrap: pretty; }
 .aura-art { display: block; }
-.aura-art img { display: block; width: 100%; height: auto; }
 .portfolio .site-footer-4kolom {
   max-width: var(--frame);
   padding-inline: var(--gutter);
@@ -301,7 +365,7 @@ body.portfolio {
   min-width: 0;
   align-items: center;
   grid-column: 1 / -1;
-  font: 400 min(26vw, 420px)/1 var(--display);
+  font: 400 min(26vw, 420px)/1 var(--tanda-tangan);
   font-size: 29.5cqw;
   letter-spacing: -.045em;
   color: var(--paper);
@@ -334,8 +398,6 @@ body.portfolio {
   .printing .signature-dots { animation: press-dots .96s ease-out backwards; }
   .printing .signature-record { animation: settle-record 1.02s var(--ease-studio); }
   .computer-art:hover .crt-eyes { animation: blink .42s steps(2); transform-origin: 50% 50%; }
-  .aura-art img { transition: transform .5s var(--ease-studio); }
-  .aura-art:hover img { transform: scale(1.04) rotate(-3deg); }
   .signature-record, .signature-record .disc { transition: transform .74s var(--ease-studio), translate .74s var(--ease-studio); }
   .footer-signature:is(:focus-visible,:hover) .signature-record { transform: translateX(-8%) rotate(3deg); }
   .footer-signature:is(:focus-visible,:hover) .disc { translate: 51% 0; transform: rotate(106deg); }
@@ -345,80 +407,56 @@ body.portfolio {
 
 @media (max-width: 900px) {
   .portfolio .site-header-inner { padding-block: 9px; }
-  .desk-role { gap: 8px; }
 }
 @media (max-width: 760px), (max-width: 1024px) and (max-aspect-ratio: 4/5) {
   .desk-layout {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding: 80px 0 max(22px, env(safe-area-inset-bottom));
-    gap: 5px;
+    align-content: start;
+    padding: 76px 0 max(18px, env(safe-area-inset-bottom));
+    gap: 8px;
   }
   .desk-copy { margin-inline: auto; padding-inline: var(--gutter); width: min(100%, 520px); }
-  .desk-name { font-size: min(25vw, 11svh, 120px); }
-  .portfolio:has(.cookie-banner:is(.is-pending, .is-visible)) {
-    .desk-layout { padding-block: 76px 124px; }
-    .desk-name { font-size: min(22vw, 9.4svh, 106px); }
-    .desk-intro { margin-block: 16px 14px; }
-    .computer { width: min(100%, 37svh, 100svh - 530px, 490px); }
-  }
-  .desk-role { gap: 9px; margin-bottom: 16px; font-size: .72rem; }
+  .desk-judul { font-size: min(10.1cqi, 7.4svh); }
   .desk-intro { margin: 16px 0 14px; }
-  .computer { width: min(100%, 43svh, 508px); }
-  .desk-actions { gap: clamp(15px, 5vw, 34px); }
-  .desk-actions a { font-size: clamp(1.45rem, 7.35vw, 2.25rem); }
-  .computer-bar { margin-top: 8px; gap: 10px; }
-
-  .portfolio .profile-story { padding-block-start: 60px; }
+  .desk-actions { gap: 10px clamp(14px, 4.6vw, 30px); }
+  .desk-actions a { font-size: clamp(1.06rem, 4.6vw, 1.5rem); }
+  .desk-actions .sleeve-stack { display: none; }
+  .desk-pembuat { margin-top: 14px; }
+  /* Layarnya berisi tulisan, jadi komputernya tidak boleh ikut mengecil di ponsel pendek. */
+  .computer { width: min(100%, max(290px, 39svh), 508px); }
+  .computer-bar { margin-top: 8px; column-gap: 10px; }
+  .portfolio:has(.cookie-banner:is(.is-pending, .is-visible)) {
+    .desk-layout { padding-bottom: 140px; }
+    .computer { width: min(100%, max(290px, 33svh), 490px); }
+  }
+  .portfolio .portfolio-work { padding-block-start: 60px; }
 }
 @media (max-width: 760px) and (max-height: 795px), (max-width: 374px) and (max-height: 856px) {
-  .desk-layout { padding-top: 73px; }
-  .desk-role { margin-bottom: 10px; }
-  .desk-name { font-size: min(24vw, 10.4svh); }
+  .desk-layout { padding-top: 72px; }
   .desk-intro { margin: 12px 0; font-size: .938rem; }
-  .computer { width: min(100%, 40svh, max(226px, 100svh - 465px)); }
-  .computer-bar { width: min(94vw, 330px); margin-left: 50%; translate: -50% 0; }
 }
-@media (max-width: 760px) and (max-height: 700px) {
-  .desk-name { display: flex; gap: .14em; font-size: min(15.4vw, 9svh); }
-  .computer { width: min(100%, 43svh, max(220px, 100svh - 348px)); }
-}
-@media (max-width: 760px) and (max-height: 803px), (max-width: 374px) and (max-height: 875px) {
-  .portfolio:has(.cookie-banner:is(.is-pending, .is-visible)) {
-    .desk-layout { padding-block: 70px 128px; gap: 2px; }
-    .desk-role { margin-bottom: 10px; }
-    .desk-name { display: flex; gap: .14em; font-size: min(15.4vw, 8.5svh); }
-    .desk-intro { margin-block: 12px; font-size: .938rem; }
-    .computer { width: min(100%, 36svh, (100svh - 470px) / .9); }
-    .computer-bar { width: min(94vw, 315px); margin-left: 50%; translate: -50% 0; }
-  }
-}
-@media (max-width: 760px) and (max-height: 665px) {
-  .portfolio:has(.cookie-banner:is(.is-pending, .is-visible)) {
-    .desk-layout { gap: 10px; }
-    .desk-intro { margin-block: 6px; }
-    .computer { display: flex; width: min(100%, 31svh + 122px); align-items: center; }
-    .computer-art { width: calc(100% - 122px); }
-    .computer-bar { width: 116px; flex-direction: column; margin: 0; translate: none; gap: 4px; }
-    .computer-keys { width: 100%; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .computer-keys button { gap: 4px; }
-    .mini-sleeve { width: 32px; }
-  }
+/* Ponsel mendatar: judul dan tombolnya muat di satu layar. */
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .desk-layout { align-items: start; padding-top: 66px; }
+  .desk-judul { font-size: min(10.1cqi, 11svh); }
+  .desk-intro { margin-block: 10px 12px; font-size: .938rem; line-height: 1.4; }
+  .desk-actions .sleeve-stack { display: none; }
+  .desk-pembuat { margin-top: 10px; }
+  .portfolio:has(.cookie-banner:is(.is-pending, .is-visible)) .desk-layout { padding-bottom: 120px; }
 }
 @media (max-width: 365px) {
   .portfolio .site-header-inner { gap: 8px; }
 
-  .computer-caption a { font-size: .875rem; }
 }
 
 /* Reserve space for the consent choices without shrinking text or hit areas. */
 .portfolio .cookie-banner {
   --text: var(--ink);
-  --text-dim: #474741;
-  --accent: #883310;
-  --line: #d1cec5;
+  --text-dim: var(--tinta-2);
+  --accent: var(--merek);
+  --line: var(--garis-halus);
   --bg: var(--paper);
-  background: #ebe8df;
+  background: var(--kertas-naik);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;

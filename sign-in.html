@@ -6,7 +6,7 @@
 <title>Masuk | VIVASTIC</title>
 <meta name="description" content="Masuk ke akun VIVASTIC untuk melihat proyek, langganan, dan pengaturan keamanan.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#171814">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
@@ -15,6 +15,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" crossorigin>
 
 <!-- Gate: halaman ini juga dilindungi verifikasi pengunjung -->
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="/assets/css/cf-gate.css">
 <link rel="stylesheet" href="/assets/css/logo.css">
 <link rel="stylesheet" href="/assets/css/auth.css">
@@ -54,6 +55,10 @@
 </header>
 
 <main id="konten-utama" class="auth-main" tabindex="-1">
+  <button class="tema-tombol auth-tema" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+    <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+    <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+  </button>
   <noscript>Aktifkan JavaScript untuk menggunakan layanan akun VIVASTIC.</noscript>
 
   <div class="auth-scene" id="scene">
@@ -591,7 +596,7 @@
         <div class="auth-recovery">
           <svg class="auth-recovery-icon" viewBox="0 0 44 44" aria-hidden="true">
             <path d="M22 5l4.6 9.3 10.3 1.5-7.4 7.3 1.7 10.2L22 28.5l-9.2 4.8 1.7-10.2-7.4-7.3 10.3-1.5z"
-                  fill="none" stroke="#f5c542" stroke-width="2" stroke-linejoin="round"/>
+                  fill="none" class="auth-tanda" stroke-width="2" stroke-linejoin="round"/>
           </svg>
           <h2 class="auth-recovery-title">Simpan kode pemulihan</h2>
           <p class="auth-recovery-sub">
@@ -639,8 +644,8 @@
       <section class="auth-panel" id="panel-done" data-panel="done">
         <div class="auth-done">
           <svg class="auth-check" viewBox="0 0 52 52" aria-hidden="true">
-            <circle cx="26" cy="26" r="24" fill="none" stroke="#f5c542" stroke-width="2"/>
-            <path d="M15 27l7.5 7.5L37 20" fill="none" stroke="#f5c542"
+            <circle cx="26" cy="26" r="24" fill="none" class="auth-tanda" stroke-width="2"/>
+            <path d="M15 27l7.5 7.5L37 20" fill="none" class="auth-tanda"
                   stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
                   class="auth-check-path"/>
           </svg>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!-- Dibuat oleh scripts/generate-blog.mjs dari docs/blog. Ubah naskahnya, bukan berkas ini. -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halaman 3D yang tahu kapan harus berhenti | VIVASTIC</title>
+<meta name="description" content="Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.">
+<meta name="author" content="Kael Anderson">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
+<link rel="canonical" href="https://portfolio-victer.pages.dev/blog/web-3d-ringan">
+<link rel="alternate" type="application/rss+xml" title="Blog VIVASTIC" href="/blog/feed.xml">
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+
+<meta property="og:title" content="Halaman 3D yang tahu kapan harus berhenti, VIVASTIC">
+<meta property="og:description" content="Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://portfolio-victer.pages.dev/blog/web-3d-ringan">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Halaman 3D yang tahu kapan harus berhenti, VIVASTIC">
+<meta name="twitter:description" content="Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="article:published_time" content="2026-12-25">
+<meta property="article:section" content="Rekayasa">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Halaman 3D yang tahu kapan harus berhenti",
+  "description": "Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.",
+  "datePublished": "2026-12-25",
+  "inLanguage": "id",
+  "articleSection": "Rekayasa",
+  "image": "https://portfolio-victer.pages.dev/assets/img/panggung/aura.webp",
+  "mainEntityOfPage": "https://portfolio-victer.pages.dev/blog/web-3d-ringan",
+  "author": {
+    "@type": "Person",
+    "name": "Kael Anderson",
+    "url": "https://portfolio-victer.pages.dev/hire"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "VIVASTIC",
+    "url": "https://portfolio-victer.pages.dev/home"
+  }
+}
+</script>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/tema.js"></script>
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/logo.css">
+<link rel="stylesheet" href="/assets/css/skip-link.css">
+<link rel="stylesheet" href="/assets/css/atelier.css">
+<link rel="stylesheet" href="/assets/css/publication.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/foto-proyek.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="module" src="/assets/js/navigation.js"></script>
+</head>
+<body class="public-page publication">
+<a class="skip-link" href="#konten-utama">Lompat ke konten</a>
+
+<header class="site-header portfolio-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">VIVASTIC</span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+      <a href="/home#utqvwf">Proyek</a>
+      <a href="/home#cckxsk">Layanan</a>
+      <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/home#89fk39">Kontak</a>
+      <details class="nav-more">
+        <summary>Lainnya</summary>
+        <div class="nav-more-links">
+          <a href="/jasa-website">Jasa website</a>
+          <a href="/hire">Rekrut saya</a>
+          <a href="/pricing">Harga</a>
+          <a href="/akses/">Akses 3D</a>
+          <a href="/docs">Dokumentasi</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/arsip">Arsip</a>
+          <a href="/privasi">Privasi</a>
+          <a href="/syarat">Syarat dan ketentuan</a>
+        </div>
+      </details>
+    </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
+    <!-- Grup akun — TERPISAH dari nav. -->
+      <div class="nav-akun" id="navAkun">
+        <a class="nav-signin" href="/sign-in">Masuk</a>
+      </div>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
+      <span class="menu-label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+
+<main id="konten-utama" class="paper artikel" tabindex="-1">
+  <article>
+    <header class="artikel-kepala">
+      <p><a href="/blog/">Blog</a></p>
+      <h1>Halaman 3D yang tahu kapan harus berhenti</h1>
+      <p class="artikel-ringkas">Demo AURA X1 baru memuat 3D saat dibuka, berhenti menggambar saat tidak terlihat, dan punya gambar pengganti kalau perangkatnya tidak sanggup.</p>
+      <div class="artikel-info">
+        <p>Oleh <a href="/hire">Kael Anderson</a></p>
+        <p class="blog-ket">
+        <time datetime="2026-12-25">25 Desember 2026</time>
+        <span>1 menit baca</span>
+        <span>Rekayasa</span>
+      </p>
+        <button type="button" id="salinTautan" hidden>Salin tautan</button>
+      </div>
+      <div class="blog-sampul foto-tumbuh">
+        <img src="/assets/img/panggung/aura.webp" alt="Headphone konsep AURA X1 dengan cangkang terbuka" width="2400" height="1500" fetchpriority="high" decoding="async">
+      </div>
+    </header>
+
+    <div class="legal-layout">
+      <nav class="legal-toc" aria-label="Isi artikel">
+        <details>
+          <summary>Isi artikel</summary>
+          <ul class="legal-toc-list">
+            <li><a href="#jangan-dimuat-sebelum-diminta">Jangan dimuat sebelum diminta</a></li>
+            <li><a href="#hormati-pengaturan-perangkat">Hormati pengaturan perangkat</a></li>
+            <li><a href="#berhenti-saat-tidak-dilihat">Berhenti saat tidak dilihat</a></li>
+            <li><a href="#turunkan-yang-tidak-terlalu-terlihat">Turunkan yang tidak terlalu terlihat</a></li>
+            <li><a href="#siapkan-jalan-keluar">Siapkan jalan keluar</a></li>
+          </ul>
+        </details>
+      </nav>
+      <div class="legal-isi">
+        <div class="artikel-pembuka">
+          <p>Model 3D yang bisa diputar membuat produk lebih mudah dipahami. Model yang sama bisa membuat ponsel panas dan halamannya tersendat. Perbedaannya ada pada keputusan kecil tentang kapan 3D boleh berjalan.</p>
+          <p>Ini aturan yang saya pakai di <a href="/home#aura">demo headphone AURA X1</a>.</p>
+        </div>
+        <section class="legal-bagian" id="jangan-dimuat-sebelum-diminta">
+          <h2>Jangan dimuat sebelum diminta</h2>
+          <p>Beranda tidak mengunduh mesin 3D saat dibuka. Kodenya baru diminta setelah Anda membuka demonya, dan setelah bagian itu masuk ke layar. Pengunjung yang hanya ingin membaca studi kasus tidak ikut menanggung bebannya.</p>
+          <p>Ukurannya juga dibatasi. Seluruh paket 3D tidak boleh melewati 384 KB setelah dikompresi, dan pemeriksaan sebelum rilis gagal kalau batas itu terlampaui.</p>
+        </section>
+        <section class="legal-bagian" id="hormati-pengaturan-perangkat">
+          <h2>Hormati pengaturan perangkat</h2>
+          <p>Sebelum memuat apa pun, halamannya memeriksa empat hal:</p>
+          <ul><li>apakah pengunjung meminta gerak minimum di perangkatnya</li><li>apakah mode hemat data sedang aktif</li><li>apakah browser mendukung WebGL 2</li><li>apakah percobaan sebelumnya pernah gagal</li></ul>
+          <p>Kalau salah satunya bermasalah, yang tampil adalah gambar diam. Isi halamannya tetap sama dan tetap bisa dibaca.</p>
+        </section>
+        <section class="legal-bagian" id="berhenti-saat-tidak-dilihat">
+          <h2>Berhenti saat tidak dilihat</h2>
+          <p>Kanvas 3D yang sudah lewat dari layar tetap bisa menghabiskan baterai kalau dibiarkan. Demo AURA berhenti menggambar begitu bagiannya keluar dari layar atau tab-nya disembunyikan.</p>
+        </section>
+        <section class="legal-bagian" id="turunkan-yang-tidak-terlalu-terlihat">
+          <h2>Turunkan yang tidak terlalu terlihat</h2>
+          <p>Saat enam bingkai berturut-turut terlambat, resolusi kanvas 3D diturunkan seperempat, sampai batas terendah tertentu. Teks dan tombol tidak ikut turun karena berada di luar kanvas.</p>
+          <p>Kebanyakan orang tidak menyadari gambar yang sedikit lebih lembut. Semua orang menyadari guliran yang tersendat.</p>
+        </section>
+        <section class="legal-bagian" id="siapkan-jalan-keluar">
+          <h2>Siapkan jalan keluar</h2>
+          <p>Kalau modelnya tidak siap dalam 24 detik, halaman berhenti menunggu dan kembali ke gambar diam. Ada juga tombol untuk mematikan 3D kapan saja.</p>
+          <blockquote><p>Demo 3D yang baik tetap menjual produknya ketika 3D-nya tidak berjalan.</p></blockquote>
+          <p>Kalau Anda punya produk yang lebih mudah dijelaskan dengan dibongkar, <a href="/jasa-website">ceritakan produknya</a>. Saya periksa dulu apakah 3D memang membantu, karena kadang foto yang bagus sudah cukup.</p>
+        </section>
+
+      </div>
+    </div>
+  </article>
+
+  <section class="blog-terkait" aria-labelledby="terkait">
+    <h2 id="terkait">Baca juga</h2>
+    <ul class="blog-daftar">
+    <li class="blog-item" data-topik="rekayasa">
+      <div class="blog-sampul">
+        <img src="/assets/img/pressing.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
+      </div>
+      <div>
+        <h3><a href="/blog/satu-pembayaran">Satu pembelian, satu tagihan</a></h3>
+        <p>Koneksi putus tepat setelah tombol bayar ditekan. Begini cara situs ini memastikan percobaan ulang tidak menjadi tagihan kedua.</p>
+        <p class="blog-ket">
+        <time datetime="2026-12-25">25 Desember 2026</time>
+        <span>1 menit baca</span>
+        <span>Rekayasa</span>
+      </p>
+      </div>
+    </li>
+    <li class="blog-item" data-topik="untuk-klien">
+      <div class="blog-sampul">
+        <img src="/assets/img/panggung/situs.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
+      </div>
+      <div>
+        <h3><a href="/blog/brief-website">Menyusun brief website yang bisa dihitung</a></h3>
+        <p>Lima hal yang membuat permintaan website bisa saya jawab dengan harga dan jadwal, bukan dengan pertanyaan baru.</p>
+        <p class="blog-ket">
+        <time datetime="2026-12-25">25 Desember 2026</time>
+        <span>2 menit baca</span>
+        <span>Untuk klien</span>
+      </p>
+      </div>
+    </li>
+    <li class="blog-item" data-topik="proyek">
+      <div class="blog-sampul">
+        <img src="/assets/img/panggung/mina.webp" alt="" width="2400" height="1500" loading="lazy" decoding="async">
+      </div>
+      <div>
+        <h3><a href="/blog/laptop-lama-mina">Laptop lama yang menyalakan komputer rumah</a></h3>
+        <p>MINA berawal dari satu keinginan sederhana. Bagian tersulitnya memastikan hanya saya yang bisa memberi perintah.</p>
+        <p class="blog-ket">
+        <time datetime="2026-12-25">25 Desember 2026</time>
+        <span>1 menit baca</span>
+        <span>Proyek</span>
+      </p>
+      </div>
+    </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>
+    &copy; <span id="year"></span> VIVASTIC. Seluruh hak cipta dilindungi.
+    <a href="/privasi">Privasi</a>
+    <a href="/syarat">Syarat</a>
+  </p>
+</footer>
+
+<script type="module" src="/assets/js/legal.js"></script>
+<script type="module" src="/assets/js/blog.js"></script>
+<script type="module" src="/assets/js/logo-mount.js"></script>
+<script src="/assets/js/nav-akun.js" defer></script>
+<script src="/assets/js/footer.js" defer></script>
+</body>
+</html>

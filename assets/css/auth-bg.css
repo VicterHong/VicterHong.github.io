@@ -1,29 +1,55 @@
+/* Halaman masuk. Panel gambarnya terang di kedua tema, seperti jendela studio. */
 .auth-body {
-  --emas: #ffb28b;
+  --emas: #ff9a70;
+  --emas-terang: #ffc2a6;
+  --emas-redup: #3a2a22;
+  --emas-garis: #b5765a;
+  --label: #14181b;
   --radius-input: 4px;
-  --emas-terang: #f4dcb6;
-  --emas-redup: #352f25;
-  --emas-garis: #ae8b5d;
-  --latar: #171814;
-  --permukaan: #1d1e1a;
+  --latar: #101315;
+  --permukaan: #191d20;
   --permukaan-padat: var(--permukaan);
-  --garis: #484944;
-  --garis-terang: #858579;
-  --teks: #f8f6ef;
-  --teks-redup: #cbccc3;
-  --teks-samar: #b6b6ac;
+  --garis: #3a4248;
+  --garis-terang: #7f8a91;
+  --teks: #eef2f4;
+  --teks-redup: #b8c1c7;
+  --teks-samar: #a7b1b8;
   --galat: #ffada0;
-  --sukses: #b7d7af;
+  --sukses: #8fdcab;
+  --kontrol: #2b3136;
+  --kontrol-sorot: #40494f;
+  --jendela: linear-gradient(126deg, #a9b3b9 0, #ced6da 28%, #c9d1d6 63%, #b0babf);
   --lebar-kartu: 438px;
   --tinggi-input: 48px;
   --sisi: 51%;
   --tepi: clamp(32px, 4vw, 84px);
-  --kertas: #f7f5ee;
+  --kertas: #f4f7f8;
   font-family: var(--sans);
   background: var(--latar);
 }
+:root[data-tema="terang"] .auth-body {
+  --emas: #b93208;
+  --emas-terang: #93270a;
+  --emas-redup: #f7ddd3;
+  --emas-garis: #d08b70;
+  --label: #fff;
+  --latar: #f9fafb;
+  --permukaan: #fff;
+  --garis: #c9d0d4;
+  --garis-terang: #78838a;
+  --teks: #14181b;
+  --teks-redup: #454d53;
+  --teks-samar: #566067;
+  --galat: #b3261e;
+  --sukses: #17693a;
+  --kontrol: #e2e7ea;
+  --kontrol-sorot: #cfd7dc;
+  --jendela: linear-gradient(126deg, #c6ced3 0, #eef1f3 28%, #e8ecef 63%, #d2d9dd);
+}
 
 .auth-body [hidden] { display: none !important; }
+.auth-tanda { stroke: var(--emas); }
+.auth-tema { position: absolute; top: 14px; right: 14px; z-index: 2; color: var(--teks); }
 .auth-bg,
 .auth-nav-polos {
   position: fixed;
@@ -32,7 +58,7 @@
   max-width: none;
 }
 .auth-bg {
-  --press-ink: #191916;
+  --press-ink: #161819;
   --press-paper: #ffdf9f;
   --press-color: #fb632f;
   --slide: 56%;
@@ -44,23 +70,21 @@
   isolation: isolate;
   overflow: clip;
   pointer-events: none;
-  background: url('../img/session-paper.webp'),
-    linear-gradient(126deg, #d6cfbc 0, #f8f5ed 28%, #f6f2e7 63%, #e2ddcf);
+  background: url('../img/session-paper.webp'), var(--jendela);
 }
 [data-press=dawn] .auth-bg {
   --press-ink: #20234a;
   --press-paper: #ffb64c;
   --closed-eye: #20234a;
   --press-color: #acc9ff;
-  background: url('../img/session-paper.webp'),
-    linear-gradient(126deg, #bec8d0 0, #f0f2f2 28%, #f0f0ec 65%, #d9dfe4);
+  background: url('../img/session-paper.webp'), var(--jendela);
 }
 .auth-bg::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(126deg, #4b3d2516 16%, transparent 18% 21%, #46331c0d 23%, transparent 36% 74%, #49402f0c 77%, transparent 92%);
+  background: linear-gradient(126deg, #31393f16 16%, transparent 18% 21%, #2b32370d 23%, transparent 36% 74%, #353d430c 77%, transparent 92%);
 }
 .press-stage {
   position: relative;
@@ -89,8 +113,8 @@
   width: 98%;
   height: 98%;
   border-radius: 50%;
-  background: #191914 url('../img/pressing.webp') center / cover;
-  box-shadow: inset 0 0 0 1px #fff2, 1px 2px #090908, 0 4px 6px #110f0870, 1px 18px 22px -6px #2b1d1047;
+  background: #151718 url('../img/pressing.webp') center / cover;
+  box-shadow: inset 0 0 0 1px #fff2, 1px 2px #080909, 0 4px 6px #0b0d0e70, 1px 18px 22px -6px #1a1e2147;
   transform: translateX(var(--slide)) rotate(var(--spin));
 }
 .press-disc span {
@@ -100,16 +124,16 @@
   border-radius: 50%;
   width: 32%;
   aspect-ratio: 1;
-  font: 400 6cqw/1 var(--display);
+  font: 600 4.8cqw/1 var(--display);
   letter-spacing: -.04em;
   color: var(--press-ink);
-  background: radial-gradient(circle, #0c0a08 4%, #efe2cf 4.8% 5.4%, transparent 6% 37%, #28262973 38%, transparent 39%),
+  background: radial-gradient(circle, #090a0b 4%, #dbe0e3 4.8% 5.4%, transparent 6% 37%, #28262973 38%, transparent 39%),
     url('../img/session-paper.webp'), var(--press-color);
   box-shadow: inset 0 0 0 1px #0003, 0 0 0 1px #eee1;
 }
 .press-sleeve {
-  box-shadow: inset 0 0 0 1px #19140a28, -1px 1px 1px #817764, -3px 3px 0 #dbd6c3,
-    -4px 4px 2px #4d4338, 3px 4px 12px #0006, -14px 26px 25px -10px #43332359, -30px 50px 60px -27px #30241157;
+  box-shadow: inset 0 0 0 1px #0f121428, -1px 1px 1px #68747d, -3px 3px 0 #c9d0d5,
+    -4px 4px 2px #3b444a, 3px 4px 12px #0006, -14px 26px 25px -10px #2d343959, -30px 50px 60px -27px #1d212457;
 }
 .auth-bg[data-cue] .press-disc span {
   font-size: 5.1cqw;
@@ -119,7 +143,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url('../img/session-paper.webp'), linear-gradient(103deg, #fff2, transparent 15% 56%, #220c000e 78%, #fff1);
+  background: url('../img/session-paper.webp'), linear-gradient(103deg, #fff2, transparent 15% 56%, #0f11130e 78%, #fff1);
   box-shadow: inset 1px 1px 1px #fff7, inset -2px -1px 1px #0002;
 }
 .press-eye {
@@ -168,7 +192,7 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: clamp(28px, 5.5svh, 72px) var(--tepi);
-  color: #22231e;
+  color: #1e2123;
 }
 .auth-nav-brand {
   font-size: 1.12rem;
@@ -183,16 +207,16 @@
   height: 33px;
   background: none;
   box-shadow: none;
-  color: #22231e;
+  color: #1e2123;
 }
 .auth-nav-brand .auth-nav-mark svg { width: 100%; height: 100%; }
 .auth-konteks p {
   margin: 0 0 8px;
-  font: 400 clamp(3rem, min(6.5vw, 9svh), 7rem)/.98 var(--display);
+  font: 600 clamp(2.4rem, min(5.2vw, 7.2svh), 5.6rem)/1 var(--display);
   letter-spacing: -.045em;
 }
 .auth-konteks span {
-  color: #53534b;
+  color: #4b5053;
   font-size: clamp(.875rem, 1.1vw, 1.125rem);
   text-wrap: balance;
 }
@@ -221,7 +245,7 @@
 .auth-done-title,
 .auth-recovery-title {
   margin: 0 0 10px;
-  font: 400 clamp(2.55rem, 4vw, 3.8rem)/1.05 var(--display);
+  font: 600 clamp(2.04rem, 3.2vw, 3.04rem)/1.05 var(--display);
   letter-spacing: -.032em;
   text-wrap: balance;
   color: var(--teks);
@@ -245,14 +269,14 @@
 }
 .auth-card :is(.auth-input, .auth-otp-cell) {
   background: var(--permukaan);
-  border-color: #73746a;
+  border-color: var(--garis-terang);
   font-family: var(--sans);
 }
 .auth-card .auth-input { font-size: 1rem; }
 .auth-card :is(.auth-input, .auth-otp-cell):focus {
-  background: #22231e;
+  background: var(--permukaan);
   border-color: var(--emas);
-  box-shadow: 0 0 0 3px #e6c28d24;
+  box-shadow: 0 0 0 3px var(--emas-redup);
 }
 .auth-card :is(button, a):focus-visible {
   outline: 2px solid var(--emas-terang);
@@ -276,7 +300,6 @@
 .auth-card .auth-divider { margin: 17px 0; }
 .auth-card {
   --button: var(--emas);
-  --label: #191912;
 }
 .auth-card .auth-submit.ink-fill {
   width: 100%;
@@ -288,7 +311,7 @@
   transform: none;
   text-decoration: none;
   border-radius: 7px;
-  box-shadow: inset 0 1px 0 #fff4, inset 0 -2px 0 #0d0b0829, 0 4px 6px -3px #0007;
+  box-shadow: inset 0 1px 0 #fff4, inset 0 -2px 0 #090b0c29, 0 4px 6px -3px #0007;
 }
 
 .auth-card .auth-submit:focus-visible { outline-color: var(--emas-terang); }
@@ -318,7 +341,7 @@
 .auth-order .pocket-sleeve { width: 58px; }
 .auth-order strong {
   display: block;
-  font: 400 1.82rem/1.18 var(--display);
+  font: 600 1.55rem/1.18 var(--display);
   letter-spacing: -.02em;
   color: var(--teks);
 }
@@ -358,7 +381,7 @@
   .press-stage { width: clamp(82px, 23vw, 126px); translate: -57% 2%; }
   .press-disc { background-image: url('../img/pressing-small.webp'); }
   .press-object { transform: rotateZ(-8deg); }
-  .press-sleeve { box-shadow: -1px 1px 1px #312112, 0 3px 4px #1115, -4px 7px 12px #362d2066; }
+  .press-sleeve { box-shadow: -1px 1px 1px #1d2226, 0 3px 4px #1115, -4px 7px 12px #262c3066; }
   .auth-nav-polos {
     position: relative;
     width: 100%;
@@ -372,7 +395,7 @@
   .auth-konteks { display: none; }
   .auth-konteks span { display: none; }
   .auth-main { padding-block: 32px max(30px, env(safe-area-inset-bottom)); }
-  .auth-title { font-size: clamp(2.52rem, 11vw, 3.3rem); }
+  .auth-title { font-size: clamp(2.02rem, 8.8vw, 2.64rem); }
   .auth-head { margin-bottom: 21px; }
   .auth-foot .auth-legal span { margin-inline: .2em; }
   .auth-form { gap: 14px; }
@@ -384,7 +407,12 @@
   --emas-redup: #252e3e;
   --emas-garis: #7996c9;
 }
-[data-press=dawn] .auth-card:not([data-edition]) { --spot: #274a9b; --disc: #ffbd58; }
+:root[data-tema="terang"] .auth-body[data-press=dawn] {
+  --emas: #274a9b;
+  --emas-terang: #1b3778;
+  --emas-redup: #dde6fa;
+}
+[data-press=dawn] .auth-card:not([data-edition]) { --spot: #274a9b; --spot-atas: #fff; --disc: #ffbd58; }
 /* Grooves rotate independently of the centre artwork. The whole label is a target. */
 .auth-card .auth-sso-grid {
   display: flex;
@@ -426,7 +454,7 @@
   width: var(--size);
   height: var(--size);
   background: url("../img/pressing-small.webp") center / cover;
-  box-shadow: 0 2px 1px #070704, 0 5px 8px #0007, inset 0 0 0 1px #ddd8c452;
+  box-shadow: 0 2px 1px #050606, 0 5px 8px #0007, inset 0 0 0 1px #cbd1d652;
   z-index: -1;
 }
 .auth-card .auth-sso-btn::after {
@@ -440,7 +468,7 @@
 .auth-card .auth-sso-btn svg {
   width: calc(var(--centre) * .56);
   height: calc(var(--centre) * .56);
-  color: #171814;
+  color: #141618;
 }
 .auth-card .auth-sso-btn > span { line-height: 1.35; }
 .auth-card .auth-sso-btn:is(:focus-visible,.is-down,[aria-busy=true]) { color: var(--emas); }
@@ -456,7 +484,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: var(--grain), #30312b;
+  background: var(--grain), var(--kontrol);
   border: 0;
   border-radius: 24px;
   font: 550 .93rem/1.3 var(--sans);
@@ -473,7 +501,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--grain), #494a41;
+  background: var(--grain), var(--kontrol-sorot);
   clip-path: circle(0 at var(--wave-x, 50%) var(--wave-y, 50%));
 }
 .auth-card .auth-oauth:is(:focus-visible,.is-down,:active,[aria-busy=true])::before {
@@ -504,12 +532,12 @@
 .auth-card :is(#btnSubmit,#btnDaftar).ink-fill {
   padding: 7px 68px;
   min-height: 56px;
-  font: 400 1.68rem/1.1 var(--display);
+  font: 600 1.43rem/1.1 var(--display);
   letter-spacing: -.025em;
 }
 .auth-card :is(#btnSubmit,#btnDaftar) .type-reel { line-height: 1.28; }
 .press-kitten {
-  --fur: #171713;
+  --fur: #131517;
   --eye: #ffdfa6;
   position: absolute;
   width: 59px;
@@ -538,7 +566,7 @@
   width: 34px;
   height: 34px;
   border: none;
-  background: radial-gradient(circle, #171713 1px, var(--emas) 1.5px 5px, transparent 6px),
+  background: radial-gradient(circle, #131517 1px, var(--emas) 1.5px 5px, transparent 6px),
               url("../img/pressing-small.webp") center / cover;
 }
 @media (max-width: 375px) {
@@ -607,7 +635,7 @@
   33% { opacity: 0; transform: translateY(65%); }
 }
 
-.auth-card .auth-ingat-kotak { border-color: #929486; }
+.auth-card .auth-ingat-kotak { border-color: var(--garis-terang); }
 .auth-legal a:hover, .auth-link-inline:hover { text-decoration: underline; text-underline-offset: .23em; }
 .auth-card .auth-msg:not(:empty) { margin: 0; }
 @media (max-width: 375px) {

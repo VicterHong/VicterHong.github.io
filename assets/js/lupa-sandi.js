@@ -96,7 +96,7 @@
     try {
       widgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        theme: 'dark',
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
         language: 'id',
         size: slot.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
         callback: (t) => { tokenTurnstile = t; },
@@ -113,6 +113,17 @@
       widgetId = null;
     }
   }
+
+  document.addEventListener('temaberganti', () => {
+    if (widgetId === null) return;
+    const slot = $('turnstileSlot');
+    // Tingginya dikunci supaya kartunya tidak melompat selama widgetnya diganti.
+    slot.style.minHeight = `${slot.offsetHeight}px`;
+    window.turnstile.remove(widgetId);
+    widgetId = null;
+    tokenTurnstile = null;
+    siapkanTurnstile();
+  });
 
   /** Tunggu token Turnstile, maksimal `timeoutMs`. */
   function tungguToken(timeoutMs = 8000) {

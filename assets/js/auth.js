@@ -413,12 +413,9 @@
 
       turnstileWidgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        theme: 'dark',
-        // ── TEMA & BAHASA: MENYATU DENGAN KARTU ──────────────────────────────
-        //
-        // `theme: 'dark'` membuat Turnstile memakai palet gelapnya sendiri.
-        // Tanpa ini, iframe-nya berlatar putih dan tampil sebagai kotak
-        // terang di tengah kartu gelap — terlihat seperti tempelan.
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
+        // Paletnya mengikuti tema situs supaya tidak tampil sebagai kotak yang
+        // berbeda warna di tengah kartu.
         //
         // `language: 'id'` menyamakan bahasa widget dengan halaman. Widget
         // berbahasa Inggris di halaman berbahasa Indonesia adalah salah satu
@@ -453,6 +450,17 @@
       // Senyap — jangan halangi pengguna karena masalah pihak ketiga
     }
   }
+
+  document.addEventListener('temaberganti', () => {
+    if (turnstileWidgetId === null) return;
+    const slot = $('.auth-turnstile.is-ada');
+    // Tingginya dikunci supaya kartunya tidak melompat selama widgetnya diganti.
+    slot.style.minHeight = `${slot.offsetHeight}px`;
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+    turnstileToken = '';
+    siapkanTurnstile();
+  });
 
   // ── TOMBOL SIGN IN / SIGN UP: TIDAK PERNAH DITAHAN DI FRONTEND ───────────────
   //

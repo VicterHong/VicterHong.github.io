@@ -8,7 +8,7 @@
   gap: 8px clamp(16px, 2.4vw, 36px);
 }
 .library :is(.library-head, .library-intro, .library-index) { justify-content: space-between; }
-.library-head { padding-block: 20px; }
+.library-head { --accent: var(--merek); padding-block: 20px; }
 .library .klien-merek { gap: 10px; font-weight: 700; letter-spacing: -.04em; font-size: 1.16rem; }
 .library .klien-merek-mark { display: grid; place-items: center; }
 .library-intro { padding-block: clamp(36px, 6vw, 100px); }
@@ -114,7 +114,7 @@
   gap: 20px;
   padding: clamp(20px, 3.6vw, 48px);
   margin-bottom: 40px;
-  background: var(--grain), #e9e3d4;
+  background: var(--grain), var(--kertas-turun);
 }
 .library-limit h2 { font-size: clamp(2.5rem, 4vw, 4rem); }
 .library-limit p:not(:empty) { margin-bottom: 8px; max-width: 52ch; }

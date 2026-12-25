@@ -9,6 +9,7 @@ import { createTechCard } from './tech-logos.js';
 import { initScrollSpy } from './scroll-spy.js';
 import { ambilManifest, susunGambar, pantauPerubahan, pasangGambar } from './media-loader.js';
 import { icon } from './icons.js';
+import { ikonLayanan } from './ikon-layanan.js';
 import { createProjectCover } from './uploaded-cover.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -37,17 +38,24 @@ function renderAbout() {
 
 function renderServices() {
   const host = $('#servicesGrid');
+  const indeks = $('#servicesIndex');
   const options = el('optgroup', { label: 'Penawaran jasa' });
   for (const service of services) {
     options.append(new Option(service.title, service.title));
-    host.append(el('article', { class: 'service-row', 'data-cine-clip': '' },
-      el('canvas', { class: 'service-plate', width: 320, height: 320, 'aria-hidden': 'true' }),
+    const id = 'layanan-' + service.gambar;
+    indeks.append(el('li', {}, el('a', { href: '#' + id },
+      ikonLayanan(service.icon),
+      el('strong', { text: service.title }),
+      el('span', { text: service.singkat }),
+    )));
+    host.append(el('article', { class: 'service-row', id, 'data-cine-clip': '' },
+      el('canvas', { class: 'service-plate', width: 320, height: 320, 'data-gambar': service.gambar, 'aria-hidden': 'true' }),
       el('h3', { text: service.title }),
       el('p', { text: service.body }),
       el('a', {
         class: 'service-quote',
-        href: '#89fk39',
-        'data-brief': service.title,
+        // Website dipesan di halamannya sendiri supaya potongan paketnya ikut tercatat.
+        ...(service.tautan ? { href: service.tautan } : { href: '#89fk39', 'data-brief': service.title }),
         'aria-label': 'Bahas ' + service.title,
       }, 'Bahas'),
     ));

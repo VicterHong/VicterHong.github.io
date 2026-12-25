@@ -12,7 +12,7 @@ main.passes { overflow-x: clip; }
   padding-block: clamp(40px, 5vw, 92px);
 }
 .passes-order fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.passes-order legend { padding: 0; margin-bottom: clamp(16px, 1.8vw, 30px); font: 400 clamp(2.4rem, 4vw, 4.65rem)/1.03 var(--display); letter-spacing: -.033em; }
+.passes-order legend { padding: 0; margin-bottom: clamp(16px, 1.8vw, 30px); font: 600 clamp(1.92rem, 3.2vw, 3.72rem)/1.03 var(--display); letter-spacing: -.033em; }
 .pass {
   position: relative;
   display: grid;
@@ -25,7 +25,7 @@ main.passes { overflow-x: clip; }
 }
 .pass:last-of-type { border-bottom: 1px solid var(--rule); }
 .paper .pass input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pass-name { font: 400 clamp(1.7rem, 2.4vw, 2.6rem)/1.1 var(--display); letter-spacing: -.025em; color: var(--faint); }
+.pass-name { font: 600 clamp(1.36rem, 1.92vw, 2.08rem)/1.1 var(--display); letter-spacing: -.025em; color: var(--faint); }
 .pass-price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pass-note { color: var(--faint); }
 .pass-before { justify-self: end; color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -35,12 +35,12 @@ main.passes { overflow-x: clip; }
 .pass-slip {
   position: relative;
   padding: clamp(24px, 2.8vw, 46px);
-  background: url('/assets/img/session-paper.webp'), #fffdf6;
+  background: url('/assets/img/session-paper.webp'), var(--kertas-naik);
   border-top: 2px solid var(--ink);
   box-shadow: 0 1px 1px #1d1c1326, 0 18px 28px -22px #24210d4f;
 }
 .pass-state { color: var(--red); font-weight: 600; }
-.pass-slip h2 { margin-top: 8px; font-size: clamp(2rem, 2.9vw, 3.1rem); }
+.pass-slip h2 { margin-top: 8px; font-size: clamp(1.6rem, 2.32vw, 2.48rem); }
 .pass-slip ul { margin: 18px 0 22px; padding-inline-start: 1.1em; }
 .pass-slip li + li { margin-top: 6px; }
 .pass-slip li::marker { color: var(--faint); }
@@ -50,8 +50,8 @@ main.passes { overflow-x: clip; }
 .pass-slip dd { font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
 .pass-total dd { font-size: 1.25rem; }
 .pass-slip dl + p { margin-block: 18px; color: var(--faint); text-wrap: pretty; }
-.paper button.ink-fill { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-bottom: 8px; padding: 12px 20px; border-radius: 3px; background: #dcdacf; color: #4a4a42; cursor: not-allowed; }
-.pass-copied { margin-inline-start: 14px; color: #1e543f; font-weight: 550; }
+.paper button.ink-fill { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-bottom: 8px; padding: 12px 20px; border-radius: 3px; background: var(--kertas-turun); color: var(--tinta-2); cursor: not-allowed; }
+.pass-copied { margin-inline-start: 14px; color: var(--setuju); font-weight: 550; }
 .passes-policy { display: grid; grid-template-columns: var(--indent) minmax(0, 1fr); padding-top: clamp(40px, 5vw, 92px); border-top: 1px solid var(--ink); }
 .passes-policy h2 { padding-inline-end: 24px; }
 .passes-policy dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 52px) clamp(24px, 4vw, 72px); }

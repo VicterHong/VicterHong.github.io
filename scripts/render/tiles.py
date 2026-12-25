@@ -21,12 +21,12 @@ FPS = 14
 
 # dasar, ubin, busur luar, busur tengah. `dasar` sama dengan MUKA di email-src/templates.mjml.mjs.
 PALETTE = {
-    'kode': ('#1d3f9f', '#16307c', '#f6e7ce', '#f4521f'),
-    'masuk': ('#a8371a', '#84240a', '#f6e7ce', '#1b1a17'),
+    'kode': ('#1d3f9f', '#16307c', '#e4eaed', '#f4521f'),
+    'masuk': ('#a8371a', '#84240a', '#e4eaed', '#1b1a17'),
     'hapus': ('#1f4a3c', '#163629', '#f3c9bd', '#e5694a'),
-    'pulih': ('#e0a02c', '#c4821a', '#1d3f9f', '#fff4dc'),
+    'pulih': ('#e0a02c', '#c4821a', '#1d3f9f', '#f9fafb'),
 }
-STRANGER = ('#a8371a', '#1d3f9f', '#a9c4f7', '#fff6e4')
+STRANGER = ('#a8371a', '#1d3f9f', '#a9c4f7', '#f9fafb')
 GONE = [(6, 0), (3, 1), (7, 1), (4, 0), (1, 0), (5, 1), (2, 1)]
 
 

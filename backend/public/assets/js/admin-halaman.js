@@ -12,7 +12,7 @@ const PAKET = { gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: '
 const catatan = (teks) => el('span', { class: 'ket potong', title: teks }, teks);
 const rinci = (teks, fn) => el('button', { class: 'rinci', type: 'button', onclick: fn }, teks);
 const kolomWaktu = (judul, ambilNilai) => ({ judul, kelas: 'waktu', isi: (b) => waktu(ambilNilai(b)), urut: ambilNilai });
-const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : slug === 'studio' ? 'Studio Plan' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
+const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : slug === 'studio' ? 'Studio Plan' : slug === 'website' ? 'Jasa website' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
 
 /** Tombol di tabel: jalankan, beri tahu, lalu muat ulang halamannya. */
 const aksi = (teks, jalankan, kabar, segarkan, opsi) => tombol(teks, async () => {
@@ -126,20 +126,25 @@ export async function permintaan({ proyek, segarkan }) {
       await segarkan();
     });
     const studio = l.project_slug === 'studio';
+    const website = l.project_slug === 'website';
+    // Alamatnya diketik pengirim, jadi tanda ? & dan koma di dalamnya tidak boleh menambah penerima.
+    const surat = `mailto:${encodeURIComponent(l.email).replace('%40', '@')}?subject=${encodeURIComponent(`Permintaan ${namaProyek(proyek, l.project_slug) || 'akses'}`)}`;
     const perihal = namaProyek(proyek, l.project_slug) || 'akses';
     const lanjut = (teks, jenis, fn) => el('button', { class: `tombol ${jenis}`, type: 'button', onclick: () => { d.close(); fn(); } }, teks);
     const d = bukaDialog({
       judul: l.name || l.email, tutup: 'Tutup',
-      isi: [pasangan([['Email', el('a', { href: `mailto:${l.email}?subject=${encodeURIComponent(`Permintaan ${perihal}`)}` }, l.email)], ['Perusahaan', l.company], ['Peran', l.role],
+      isi: [pasangan([['Email', el('a', { href: surat }, l.email)], ['Perusahaan', l.company], ['Peran', l.role],
         ['Permintaan', perihal], ['Kode', l.minat?.split(',').filter(Boolean).map((s) => namaProyek(proyek, s)).join(', ')], ['Anggaran', l.budget_range],
+        ['Paket saat meminta', PAKET[l.paket]], ['Diskon', l.diskon_persen ? `${l.diskon_persen}%` : website && 'Tanpa diskon'],
         ['Kebutuhan', l.urgency], ['Dikirim', waktu(l.created_at)], ['Status', lencana(...(STATUS_LEAD[l.status] ?? [l.status]))], ['Pesan', l.message]]),
       el('div', { class: 'dialog-lain' }, l.status !== 'contacted' && ubah('contacted', 'Tandai sudah dibalas'), l.status !== 'spam' && ubah('spam', 'Tandai spam'))],
       aksi: [lanjut('Tolak', '', () => tolakPermintaan({ lead: l, perihal, segarkan })),
         studio ? lanjut('Buat penawaran', 'utama', () => kirimPenawaran({ proyek, segarkan, lead: l }).catch((e) => kabari(e.message)))
+          : website ? el('a', { class: 'tombol utama', href: surat }, 'Balas lewat email')
           : lanjut('Setujui dan kirim token', 'utama', () => terbitkanToken({ proyek, segarkan, lead: l }))],
     });
   };
-  return kartu(`${angka(baris.length)} permintaan`, 'Dari formulir di halaman proyek dan Studio Plan. Buka satu untuk menyetujui atau menolaknya.', null, tabel({
+  return kartu(`${angka(baris.length)} permintaan`, 'Dari formulir di halaman proyek, Studio Plan dan Jasa website. Buka satu untuk menyetujui atau menolaknya.', null, tabel({
     baris, urut: 4,
     cari: (l) => `${l.name} ${l.email} ${l.company} ${l.message}`,
     saringan: [{ label: 'Semua status', pilihan: Object.entries(STATUS_LEAD).map(([k, [t]]) => [k, t]), cocok: (l, v) => l.status === v }],
@@ -425,19 +430,17 @@ export async function performa() {
       kolom: [
         { judul: 'Ukuran', isi: (m) => el('div', {}, m.nama, el('div', { class: 'ket' }, m.k.toUpperCase())) },
         { judul: 'Nilai', kelas: 'angka-kolom', isi: (m) => (m.samples ? nilai(m.p75, m.satuan) : 'Belum ada data') },
-        { judul: 'Batas', kelas: 'angka-kolom', isi: (m) => nilai(m.budget, m.satuan) },
+        { judul: 'Batas', kelas: 'angka-kolom', isi: (m) => nilai(m.ambang, m.satuan) },
         { judul: 'Kunjungan', kelas: 'angka-kolom', isi: (m) => angka(m.samples) },
         { judul: 'Hasil', isi: (m) => (!m.samples || m.pass == null ? '' : m.pass ? lencana('Lolos', 'baik') : lencana('Lewat batas', 'buruk')) },
       ],
       kosong: ['Belum ada data'],
     })),
-    kartu('Ukuran berkas situs', 'Halaman terberat dibandingkan dengan batasnya.', null, tabel({
-      baris: [['Semua berkas', audit.bytes.critical ?? audit.bytes.total, audit.budgets.totalBytes], ['JavaScript', audit.heaviestPage?.js, audit.budgets.maxJsBytes], ['Gaya', audit.heaviestPage?.css, audit.budgets.maxCssBytes], ['HTML', audit.heaviestPage?.html, audit.budgets.maxHtmlBytes]].filter(([, n]) => n != null),
+    kartu('Ukuran berkas situs', 'Yang diunduh pengunjung di halaman terberat.', null, tabel({
+      baris: [['JavaScript', audit.heaviestPage?.js], ['Gaya', audit.heaviestPage?.css], ['HTML', audit.heaviestPage?.html]].filter(([, n]) => n != null),
       kolom: [
         { judul: 'Jenis', isi: ([n]) => n },
         { judul: 'Ukuran', kelas: 'angka-kolom', isi: ([, n]) => kb(n) },
-        { judul: 'Batas', kelas: 'angka-kolom', isi: ([, , b]) => kb(b) },
-        { judul: 'Hasil', isi: ([, n, b]) => (n > b ? lencana('Lewat batas', 'buruk') : lencana('Aman', 'baik')) },
       ],
       kosong: ['Belum ada data'],
     })),

@@ -1,13 +1,18 @@
 import { canAnimate, destination, editions as slides, reduced as motion, showEdition, watchEdition, thumbnail } from './editions.js';
 import { createPhosphor } from './phosphor.js';
+import { pasangDisket } from './disket.js';
+import { pasangLayar } from './layar.js';
+import { pasangKataPembuka } from './kata-pembuka.js';
+import { pantauRilis } from './rilis.js';
 
 const gallery = document.querySelector('.computer');
 const art = gallery.querySelector('.computer-art');
-const name = gallery.querySelector('.computer-caption a');
+const name = gallery.querySelector('.computer-note a');
 const keys = gallery.querySelector('.computer-keys');
-const title = gallery.querySelector('.crt-title');
+const note = gallery.querySelector('#computerNote');
 const screen = art.querySelector('.crt');
 const display = createPhosphor(screen);
+const terminal = pasangLayar(screen);
 const fan = document.createElement('span');
 fan.className = 'sleeve-stack';
 fan.setAttribute('aria-hidden', 'true');
@@ -15,62 +20,92 @@ fan.append(...slides.slice(0, 3).reverse().map(project => thumbnail(project.id))
 gallery.closest('.desk').querySelector('.desk-work').prepend(fan);
 
 let index = 0;
+let turnId = 0;
+let started = false;
+let soon = new Set();
 let drag;
 let swipe = false;
 const lens = { x: .6, y: .75, amplitude: 0 };
 const canEnter = () => canAnimate() && !!window.WebGL2RenderingContext;
 
-function renderEdition(next) {
+function describe() {
+  const { id, keterangan, perintah, jawaban } = slides[index];
+  const text = keterangan + (soon.has(id) ? ' Segera hadir.' : '');
+  if (note.dataset.text === text) return;
+  note.dataset.text = text;
+  // Layarnya digambar, jadi pembaca layar mendapat isinya di sini.
+  const spoken = document.createElement('span');
+  spoken.className = 'computer-sr';
+  spoken.textContent = ` Di layar: ${perintah}. ${jawaban.join(', ')}.`;
+  note.replaceChildren(text, spoken);
+}
+
+// Disket pertama baru masuk setelah halamannya benar-benar dilihat.
+const seen = new Promise(resolve => {
+  const root = document.documentElement;
+  const check = () => { if (!document.hidden && !root.classList.contains('cf-gating')) resolve(); };
+  document.addEventListener('visibilitychange', check);
+  new MutationObserver((_, watch) => { check(); if (!root.classList.contains('cf-gating')) watch.disconnect(); })
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
+  check();
+});
+
+async function renderEdition(next) {
   const previous = slides[index];
   index = next;
   const project = slides[index];
   const demo = project.id === 'aura';
   gallery.dataset.project = project.id;
-  title.textContent = project.icon;
+  describe();
   // Klik komputer membawa pengunjung ke balik layarnya. Tanpa gerak, langsung ke studi kasus.
   const enter = canEnter();
-  // Teksnya wilayah aria-live. Ubah hanya saat memang berbeda.
-  const caption = enter ? 'Nyalakan' : 'Buka';
-  if (name.textContent !== caption) name.textContent = caption;
+  const study = demo ? 'Buka demo' : 'Buka studi kasus';
+  name.textContent = enter ? 'Masuk ke layarnya' : study;
   art.href = name.href = enter ? '#cahaya' : destination(project.id);
-  art.setAttribute('aria-label', enter ? 'Nyalakan komputer dan masuk ke dunia ' + project.title
-    : (demo ? 'Buka demo ' : 'Buka studi kasus ') + project.title);
-  name.setAttribute('aria-label', art.getAttribute('aria-label'));
-  for (const [i, key] of Array.from(keys.children).entries()) {
-    key.setAttribute('aria-pressed', i === index);
-  }
+  name.setAttribute('aria-label', enter ? 'Masuk ke layarnya: dunia ' + project.title : study + ' ' + project.title);
+  art.setAttribute('aria-label', name.getAttribute('aria-label'));
+  if (started && previous === project) return;
+  // Layarnya baru menyala setelah disketnya duduk. Disket berikutnya membatalkan giliran ini.
+  const mine = ++turnId;
+  started = true;
+  await seen;
+  if (mine !== turnId) return;
   const bounds = art.getBoundingClientRect();
-  if (bounds.bottom > 0 && bounds.top < innerHeight) display(project.id, previous === project ? null : previous.id);
+  const visible = bounds.bottom > 0 && bounds.top < innerHeight;
+  terminal.kosongkan();
+  display();
+  screen.classList.add('is-loading');
+  await disks.masukkan(index, !visible || !canAnimate());
+  if (mine !== turnId) return;
+  screen.classList.remove('is-loading');
+  if (visible) await display(project.id);
+  if (mine === turnId) terminal.jalankan(project);
 }
 
-function turn(step) {
-  showEdition((index + step + slides.length) % slides.length);
+// Pilihan pengunjung diumumkan ke pembaca layar, disket yang masuk sendiri tidak.
+function choose(next) {
+  note.setAttribute('aria-live', 'polite');
+  showEdition(next);
+  tahan();
 }
+const turn = step => choose((index + step + slides.length) % slides.length);
 
-for (const [i, project] of slides.entries()) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.edition = project.id;
-  const sleeve = document.createElement('span');
-  sleeve.className = 'mini-sleeve';
-  sleeve.append(thumbnail(project.id));
-  button.append(sleeve, project.icon);
-  button.setAttribute('aria-label', project.icon === project.title
-    ? 'Tampilkan ' + project.title : project.icon + ', tampilkan ' + project.title);
-  button.addEventListener('click', () => {
-    showEdition(i);
-    ripple(.34 + i * .092, .86);
-  });
-  keys.append(button);
-}
-keys.hidden = false;
+const disks = pasangDisket(gallery, slides, i => {
+  choose(i);
+  ripple(.34 + i * .092, .86);
+});
+pantauRilis(list => { soon = list; describe(); });
 watchEdition(renderEdition);
 motion.addEventListener('change', () => renderEdition(index));
+const tahan = pasangKataPembuka(gallery.closest('.desk').querySelector('.desk-judul'), gallery.querySelector('.computer-jeda'), next => {
+  note.removeAttribute('aria-live');
+  showEdition(next);
+});
 gallery.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();
   turn(event.key === 'ArrowRight' ? 1 : -1);
-  if (keys.contains(event.target)) keys.children[index].focus({ preventScroll: true });
+  if (keys.contains(event.target)) disks.kunci[index].focus({ preventScroll: true });
 });
 art.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
@@ -93,14 +128,12 @@ gallery.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
   if (event.detail && link === art && swipe) return event.preventDefault();
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const details = document.getElementById(link.hash.slice(1))?.querySelector('details');
-  if (details) details.open = true;
 });
 
 const desk = gallery.closest('.desk');
 const picture = art.querySelector('img');
 const canvas = art.querySelector(':scope > canvas');
+const slot = art.querySelector('.mesin-celah');
 let draw, loading, frame, last;
 let x = 0, y = 0, targetX = 0, targetY = 0;
 const canTilt = () => canAnimate() && !!window.WebGL2RenderingContext && !desk.classList.contains('crossing');
@@ -112,6 +145,7 @@ function rest() {
   canvas.hidden = true;
   art.classList.remove('has-depth');
   screen.style.removeProperty('transform');
+  slot.style.removeProperty('translate');
 }
 
 function render(now) {
@@ -135,7 +169,7 @@ async function requestDraw() {
     loading = true;
     try {
       const { createDesk } = await import('./desk-depth.js');
-      draw = await createDesk(canvas, picture, screen);
+      draw = await createDesk(canvas, picture, screen, slot);
     } catch { return rest(); }
   }
   if (draw && !frame && canTilt()) frame = requestAnimationFrame(render);

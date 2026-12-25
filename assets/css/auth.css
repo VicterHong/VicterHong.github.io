@@ -234,7 +234,7 @@ html, body {
 }
 .auth-nav-signin:hover {
   border-color: var(--emas-garis);
-  background: rgba(245, 197, 66, 0.06);
+  background: color-mix(in srgb, var(--emas) 6%, transparent);
 }
 
 /* ══ NAVIGASI HAPUS — HALAMAN AUTH ADALAH RUANG PRIBADI ═══════════════════
@@ -337,7 +337,7 @@ html, body {
   font-family: inherit;
   font-size: var(--fs-3);
   color: var(--teks);
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--permukaan);
   border: 1px solid var(--garis);
   border-radius: var(--radius-input);
   outline: none;
@@ -358,7 +358,7 @@ html, body {
    sama persis dengan input yang tidak dibungkus — satu gaya, bukan dua. */
 .auth-input-wrap .auth-input {
   border: 1px solid var(--garis);
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--permukaan);
   border-radius: var(--radius-input);
   min-height: var(--tinggi-input);
   /* Padding vertikal 0 — tinggi ditentukan min-height, sama seperti input
@@ -377,7 +377,7 @@ html, body {
 .auth-input-wrap .auth-input:hover:not(:focus) { border-color: var(--garis-terang); }
 .auth-input-wrap .auth-input:focus {
   border-color: var(--emas-garis);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--permukaan);
   box-shadow: 0 0 0 3px var(--emas-redup);
 }
 
@@ -389,7 +389,7 @@ html, body {
 
 .auth-input:focus {
   border-color: var(--emas-garis);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--permukaan);
 }
 
 /* Select butuh sedikit ruang ekstra di kanan untuk panah */
@@ -479,14 +479,14 @@ select.auth-input {
   margin: 0;
   font-size: var(--fs-2);
   line-height: 1.55;
-  color: var(--text-dim, #a1a1aa);
+  color: var(--teks-redup);
 }
 
 .auth-2fa-bantuan {
   margin: 2px 0 0;
   font-size: var(--fs-1);
   line-height: 1.5;
-  color: var(--text-faint, #8a8a94);
+  color: var(--teks-samar);
 }
 
 .auth-otp {
@@ -636,7 +636,7 @@ select.auth-input {
   border-radius: var(--radius-kartu);
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(245, 197, 66, 0.07),
+    color-mix(in srgb, var(--emas) 7%, transparent),
     transparent 62%
   );
   opacity: 0;
@@ -755,7 +755,7 @@ select.auth-input {
   font-family: inherit;
   font-size: var(--fs-3);
   color: var(--teks);
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--permukaan);
   border: 1px solid var(--garis);
   border-radius: var(--radius-input);
   outline: none;
@@ -781,7 +781,7 @@ select.auth-input {
 .auth-input-wrap input:focus,
 .auth-input-wrap select:focus {
   border-color: var(--emas-garis);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--permukaan);
   box-shadow: 0 0 0 3px var(--emas-redup);
 }
 
@@ -1006,7 +1006,7 @@ select.auth-input {
   min-height: 44px;
   padding: 0;
   color: var(--teks);
-  background: rgba(255, 255, 255, 0.035);
+  background: color-mix(in srgb, var(--teks) 5.5%, transparent);
   border: 1px solid var(--garis);
   border-radius: var(--radius-input);
   cursor: pointer;
@@ -1016,7 +1016,7 @@ select.auth-input {
 }
 
 .auth-sso-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--teks) 9%, transparent);
   border-color: var(--garis-terang);
   transform: translateY(-1px);
 }
@@ -1156,8 +1156,8 @@ select.auth-input {
   line-height: 1.4;
   min-height: 1.2em;
 }
-.auth-hint-sandi.ok { color: #4ade80; }
-.auth-hint-sandi.galat { color: #f87171; }
+.auth-hint-sandi.ok { color: var(--sukses); }
+.auth-hint-sandi.galat { color: var(--galat); }
 
 /* ══ Turnstile ═════════════════════════════════════════════════════════════ */
 
@@ -1234,7 +1234,7 @@ select.auth-input {
   margin-top: 1px;
   border: 1.5px solid var(--garis-terang);
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.02);
+  background: color-mix(in srgb, var(--teks) 4%, transparent);
   transition:
     background var(--durasi-cepat) var(--pegas),
     border-color var(--durasi-cepat) var(--pegas),
@@ -1269,7 +1269,7 @@ select.auth-input {
 /* Hanya tampil saat navigasi keyboard (:focus-visible), tidak saat diklik
    mouse — supaya tidak ada cincin yang mengganggu setelah klik. */
 .auth-ingat input[type="checkbox"]:focus-visible + .auth-ingat-kotak {
-  outline: 2px solid var(--emas-garis);
+  outline: 2px solid var(--emas);
   outline-offset: 2px;
 }
 
@@ -1313,7 +1313,7 @@ select.auth-input {
 .auth-profil:focus-visible { color: var(--emas); }
 
 .auth-profil:focus-visible {
-  outline: 2px solid var(--emas-garis);
+  outline: 2px solid var(--emas);
   outline-offset: -2px;
   border-radius: var(--radius-input);
 }
@@ -1406,10 +1406,7 @@ select.auth-input {
   padding: 2px;
   border: 1px solid var(--garis, #232329);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  /* `color-scheme: dark` memberi tahu iframe Turnstile bahwa konteksnya
-     gelap — ia memakai palet gelapnya sendiri, bukan memaksa putih. */
-  color-scheme: dark;
+  background: color-mix(in srgb, var(--teks) 4%, transparent);
 }
 
 .auth-turnstile.is-ada iframe {
@@ -1459,8 +1456,8 @@ select.auth-input {
   margin-top: 14px;
   padding: 12px 14px;
   text-align: center;
-  background: rgba(245, 197, 66, 0.06);
-  border: 1px solid rgba(245, 197, 66, 0.22);
+  background: color-mix(in srgb, var(--emas) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--emas) 22%, transparent);
   border-radius: var(--radius-input);
   /* Muncul halus — elemen yang tiba-tiba muncul terasa seperti kejutan.
      `prefers-reduced-motion` ditangani aturan global di bawah. */
@@ -1541,12 +1538,12 @@ select.auth-input {
     transform var(--durasi-kilat) var(--pegas-mantul),
     box-shadow var(--durasi-cepat) var(--pegas),
     opacity var(--durasi-cepat) var(--pegas);
-  box-shadow: 0 6px 20px -8px rgba(245, 197, 66, 0.5);
+  box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--emas) 50%, transparent);
 }
 
 .auth-submit:hover:not(:disabled) {
   transform: translateY(-1.5px);
-  box-shadow: 0 10px 28px -8px rgba(245, 197, 66, 0.6);
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--emas) 60%, transparent);
 }
 
 /* ── SAAT DITEKAN ────────────────────────────────────────────────────────────
@@ -1585,7 +1582,7 @@ select.auth-input {
   /* Bayangan dalam: tombol terasa masuk ke halaman */
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.22),
-    0 1px 2px rgba(245, 197, 66, 0.3);
+    0 1px 2px color-mix(in srgb, var(--emas) 30%, transparent);
   transition-duration: 80ms;
 }
 
@@ -1652,7 +1649,7 @@ select.auth-input {
   font-weight: 500;
   text-align: center;
   color: var(--teks);
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--permukaan);
   border: 1px solid var(--garis);
   border-radius: 11px;
   outline: none;
@@ -1667,7 +1664,7 @@ select.auth-input {
 
 .auth-otp-cell:focus {
   border-color: var(--emas-garis);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--permukaan);
   box-shadow: 0 0 0 3px var(--emas-redup);
   transform: translateY(-2px);
 }
@@ -1800,7 +1797,7 @@ select.auth-input {
   font-size: var(--fs-2);
   font-weight: 500;
   color: var(--teks);
-  background: rgba(255, 255, 255, 0.035);
+  background: color-mix(in srgb, var(--teks) 5.5%, transparent);
   border: 1px solid var(--garis);
   border-radius: var(--radius-input);
   cursor: pointer;
@@ -1811,7 +1808,7 @@ select.auth-input {
 }
 
 .auth-oauth:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--teks) 8%, transparent);
   border-color: var(--garis-terang);
   transform: translateY(-1px);
 }
@@ -2001,7 +1998,7 @@ select.auth-input {
   width: 200px;
   height: 200px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--teks) 8%, transparent);
   overflow: hidden;
 }
 
@@ -2050,7 +2047,7 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   margin-bottom: 16px;
   border: 1px solid var(--garis);
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--permukaan);
 }
 
 .auth-secret-detail summary {
@@ -2092,7 +2089,7 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   font-size: var(--fs-1);
   letter-spacing: 0.09em;
   color: var(--emas);
-  background: rgba(0, 0, 0, 0.42);
+  background: var(--permukaan);
   border: 1px solid var(--emas-garis);
   border-radius: 8px;
   /* Panjang secret base32 = 32 karakter. `break-all` supaya tidak
@@ -2110,7 +2107,7 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   height: 44px;
   flex-shrink: 0;
   color: var(--teks-redup);
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--teks) 7%, transparent);
   border: 1px solid var(--garis);
   border-radius: 8px;
   cursor: pointer;
@@ -2170,7 +2167,7 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   font-size: var(--fs-1);
   letter-spacing: 0.05em;
   color: var(--teks);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--permukaan);
   border: 1px solid var(--garis);
   border-radius: 8px;
   user-select: all;
@@ -2202,13 +2199,13 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   line-height: 1.5;
   text-align: left;
   color: var(--teks-redup);
-  background: rgba(245, 197, 66, 0.06);
+  background: color-mix(in srgb, var(--emas) 6%, transparent);
   border: 1px solid var(--emas-garis);
   border-radius: 10px;
   cursor: pointer;
   transition: background var(--durasi-cepat) var(--pegas);
 }
-.auth-recovery-confirm:hover { background: rgba(245, 197, 66, 0.1); }
+.auth-recovery-confirm:hover { background: color-mix(in srgb, var(--emas) 10%, transparent); }
 
 .auth-recovery-confirm input {
   flex-shrink: 0;
@@ -2252,10 +2249,10 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   margin-bottom: 0;
   color: var(--emas);
   border-color: var(--emas-garis);
-  background: rgba(245, 197, 66, 0.07);
+  background: color-mix(in srgb, var(--emas) 7%, transparent);
 }
 .auth-setup-2fa:hover:not(:disabled) {
-  background: rgba(245, 197, 66, 0.13);
+  background: color-mix(in srgb, var(--emas) 13%, transparent);
   border-color: var(--emas);
 }
 
@@ -2290,8 +2287,8 @@ body.is-tersembunyi .auth-qr-shimmer { animation-play-state: paused; }
   margin: 18px 0;
   padding: 14px 16px;
   border-radius: 10px;
-  background: rgba(245, 197, 66, 0.08);
-  border: 1px solid rgba(245, 197, 66, 0.25);
+  background: color-mix(in srgb, var(--emas) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--emas) 25%, transparent);
 }
 
 .auth-pulih-angka {

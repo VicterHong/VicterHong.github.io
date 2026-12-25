@@ -59,7 +59,7 @@ export function animateControl(control, press = false, origin = .5, height = .8)
   }
 
   // Keep the artwork's own transform. Only the type moves through its baseline.
-  const travel = control.matches('.tracklist button, .chapter-index button') ? '5px 0' : press ? '0 2px' : '0 -1px';
+  const travel = control.matches('.chapter-index button') ? '5px 0' : press ? '0 2px' : '0 -1px';
   const lift = run(control, [
     { translate: '0 0' }, { translate: travel, offset: .28 }, { translate: '0 0' },
   ], press ? 430 : 540);
@@ -126,11 +126,11 @@ export function initControls() {
   document.querySelectorAll('.auth-submit-label, .auth-sso-btn > span, .auth-foot-aksi a, .auth-limit button').forEach(label => {
     if (label.textContent.trim().length <= 20) typeset(label);
   });
-  document.querySelectorAll('.desk-actions a, .computer-caption a, .nav-signin, .site-nav a, .nav-more summary, .computer-keys button, .cookie-btn, .service-quote, .page-controls button, .section-contact .btn, .pricing-page .ink-fill:not([data-checkout]), .session-sheet .ink-fill, .term-switch button').forEach(typeset);
+  document.querySelectorAll('.desk-actions a, .nav-signin, .site-nav a, .nav-more summary, .cookie-btn, .service-quote, .page-controls button, .section-contact .btn, .pricing-page .ink-fill:not([data-checkout]), .session-sheet .ink-fill, .term-switch button').forEach(typeset);
   function respond(event) {
     if (!canAnimate() || event.repeat || event.button > 0) return;
     const el = event.target.closest?.('button:enabled, a[href], summary');
-    if (!el || el.matches('.computer-art, .pressing, .orbit-ring a, [aria-disabled=true]')) return;
+    if (!el || el.matches('.computer-art, .orbit-ring a, [aria-disabled=true]')) return;
     const hover = event.type === 'pointerover' || event.type === 'focusin';
     if (hover && (el.contains(event.relatedTarget) || event.pointerType === 'touch')) return;
     if (event.type === 'focusin' && !el.matches(':focus-visible')) return;

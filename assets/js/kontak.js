@@ -10,6 +10,18 @@ export function susunEmailBrief({ nama = '', kebutuhan = '', tujuan = 'kerja-sam
 }
 
 if (typeof document !== 'undefined') {
+  // Tautan ke satu pertanyaan atau studi kasus, misalnya #akses-proyek, langsung membuka isinya.
+  const bukaTujuan = (hash = location.hash) => {
+    const tujuan = document.getElementById(hash.slice(1));
+    if (tujuan?.matches('details')) tujuan.open = true;
+  };
+  bukaTujuan();
+  addEventListener('hashchange', () => bukaTujuan());
+  // Dibuka sebelum peramban menggulir, dan tetap bekerja saat alamatnya sudah sama.
+  document.addEventListener('click', event => {
+    const tautan = event.target.closest?.('a[href^="#"]');
+    if (tautan && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) bukaTujuan(tautan.hash);
+  });
   const form = document.getElementById('briefForm');
   const draft = document.getElementById('briefDraft');
   const status = document.getElementById('briefStatus');

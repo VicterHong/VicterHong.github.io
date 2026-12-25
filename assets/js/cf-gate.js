@@ -412,7 +412,7 @@
   function widgetOptions(onToken, onRetry) {
     return {
       sitekey: cfg().siteKey || '0x4AAAAAAFMyWUdxNriDmfym',
-      theme: 'light',
+      theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
       appearance: 'interaction-only',
       language: 'auto',
       size: document.documentElement.clientWidth < 350 ? 'compact' : 'normal',

@@ -176,7 +176,7 @@ const lisensi = (p) => p.item.filter((i) => i.slug).map((i) => i.nama.replace(/^
 
 export async function studio({ proyek: semua, segarkan }) {
   const proyek = semua.filter((p) => !p.belumRilis);
-  const { pengaturan, penawaran, pelanggan, email_siap: emailSiap } = await ambil('/api/admin/studio');
+  const { pengaturan, layanan, penawaran, pelanggan, email_siap: emailSiap } = await ambil('/api/admin/studio');
   const ubah = (id, isi) => kirim('/api/admin/studio/penawaran', { id, ...isi });
 
   const kirimUlang = (p) => {
@@ -237,6 +237,13 @@ export async function studio({ proyek: semua, segarkan }) {
     kabari('Pengaturan Studio tersimpan.');
     await segarkan();
   };
+  const PAKET_WEB = [['standar', 'Tracklist Plan'], ['profesional', 'Master Plan'], ['enterprise', 'Studio Plan']];
+  const diskon = PAKET_WEB.map(([id, nama]) => [id, nama, el('input', { type: 'number', min: '0', max: '50', step: '1', inputmode: 'numeric', value: String(layanan.diskon[id]) })]);
+  const simpanDiskon = async () => {
+    await kirim('/api/admin/layanan-web', { diskon: Object.fromEntries(diskon.map(([id, , k]) => [id, Number(k.value)])) });
+    kabari('Diskon website tersimpan.');
+    await segarkan();
+  };
   const ubahRilis = (p) => pastikan({
     judul: p.belumRilis ? `Rilis ${p.nama}?` : `Tunda ${p.nama}?`,
     teks: p.belumRilis ? 'Rilis sekarang' : 'Tunda proyek', sibuk: 'Menyimpan…', jenis: p.belumRilis ? 'utama' : 'bahaya',
@@ -292,5 +299,7 @@ export async function studio({ proyek: semua, segarkan }) {
     })),
     kartu('Harga dan kontak', 'Harga terisi otomatis di penawaran baru. Nomor WhatsApp hanya terlihat pelanggan Studio Plan yang aktif.', null,
       el('div', { class: 'kartu-isi unggah' }, isian('Nomor WhatsApp', wa), harga.map(([p, k]) => isian(`${p.nama}, 12 bulan`, k)), tombol('Simpan', simpan, { jenis: 'utama', sibuk: 'Menyimpan…' }))),
+    kartu('Diskon jasa website', 'Persen potongan biaya pembuatan website untuk pemilik paket aktif. Isi 0 untuk menyembunyikannya dari halaman Jasa website.', null,
+      el('div', { class: 'kartu-isi unggah' }, diskon.map(([, nama, k]) => isian(`${nama}, persen`, k)), tombol('Simpan diskon', simpanDiskon, { jenis: 'utama', sibuk: 'Menyimpan…' }))),
   ];
 }
