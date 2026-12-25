@@ -8,6 +8,16 @@
 .journal-head nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .34em; }
 .journal-head nav a:hover { color: var(--red); }
 
+/* Status rilis terakhir. Lebar garisnya dihitung generate-changelog.mjs. */
+.journal-status { padding-top: clamp(18px, 2vw, 30px); }
+.journal-status p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.journal-status strong { color: var(--red); font-weight: 600; }
+.journal-status a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.journal-status a:hover { color: var(--red); }
+.journal-status span { margin-inline-start: auto; color: var(--faint); }
+.status-garis { height: 2px; background: var(--rule); }
+.status-garis i { display: block; height: 100%; background: var(--red); }
+
 /* ── Kalender ── */
 .kalender { position: relative; padding-top: 34px; }
 .kalender-tali { position: absolute; top: 0; left: 50%; width: 176px; height: 36px; margin-left: -88px; fill: none; stroke: #6d675a; stroke-width: 1.4; }
@@ -134,7 +144,8 @@
 
 @media (min-width: 1000px) {
   .journal { display: grid; grid-template-columns: clamp(312px, 27vw, 432px) minmax(0, 1fr); column-gap: clamp(44px, 5.6vw, 104px); align-items: start; }
-  .dinding { grid-area: 1 / 1 / span 2; position: sticky; top: 84px; margin-top: 22px; padding-bottom: 30px; }
+  .journal-status { grid-column: 1 / -1; }
+  .dinding { grid-area: 2 / 1 / span 2; position: sticky; top: 84px; margin-top: 22px; padding-bottom: 30px; }
   .journal-head, .journal-isi { grid-column: 2; }
   /* Di layar pendek, gambar bulan dipotong supaya seluruh tanggal tetap terlihat. */
   .dinding .lembar-gambar { aspect-ratio: auto; height: clamp(120px, 100dvh - 662px, 306px); }
@@ -178,6 +189,7 @@
   .panel .kalender-kaki { padding-top: 16px; }
 }
 @media (max-width: 600px) {
+  .journal-status span { margin: 0 0 10px; }
   .entry-group { display: block; margin-top: 18px; }
   .entry-group h3 { margin-bottom: 4px; }
   .paper .journal-tools :is(button, select) { font-size: .95rem; }
