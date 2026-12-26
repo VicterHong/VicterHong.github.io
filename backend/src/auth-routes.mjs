@@ -1144,7 +1144,7 @@ const rutePasskeyMasukSelesai = {
       return sendJson(res, 403, {
         ok: false,
         error: galatStatusOauth(pengguna),
-        message: pembatasan?.ringkas ?? 'Akun ini tidak aktif. Login diblokir.',
+        message: pembatasan?.ringkas ?? 'Akun ini tidak aktif, jadi belum bisa masuk.',
         ...(pembatasan ? { pembatasan } : {}),
       });
     }
@@ -1185,11 +1185,14 @@ const ruteProfil = {
   method: 'GET',
   pattern: '/api/auth/profil',
   handler: async (req, res) => {
+    // Kepala halaman bertanya di setiap kunjungan. Tamu itu wajar, jadi dijawab 200
+    // supaya konsol browser tidak penuh pesan merah.
+    const belum = new URL(req.url, 'http://x').searchParams.has('tamu') ? 200 : 401;
     const tokenRow = sesiDariRequest(req);
-    if (!tokenRow) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
+    if (!tokenRow) return sendJson(res, belum, { ok: false, error: 'belum_masuk' });
 
     const pengguna = penggunaDariToken(tokenRow);
-    if (!pengguna) return sendJson(res, 401, { ok: false, error: 'belum_masuk' });
+    if (!pengguna) return sendJson(res, belum, { ok: false, error: 'belum_masuk' });
 
     return sendJson(res, 200, {
       ok: true,
@@ -2833,7 +2836,7 @@ function ruteSso() {
             return sendJson(res, 403, {
               ok: false,
               error: 'perlu_2fa',
-              message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi authenticator Anda untuk melanjutkan.',
+              message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi autentikator Anda untuk melanjutkan.',
               email_samar: samarkanEmailAuth(pengguna.email),
             });
           }
@@ -2987,7 +2990,7 @@ function ruteSso() {
             return sendJson(res, 403, {
               ok: false,
               error: 'perlu_2fa',
-              message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi authenticator Anda.',
+              message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi autentikator Anda.',
               email_samar: samarkanEmailAuth(pengguna.email),
             });
           }

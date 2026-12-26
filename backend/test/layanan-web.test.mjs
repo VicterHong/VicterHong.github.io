@@ -64,6 +64,7 @@ test('tanpa akun tetap bisa meminta, tanpa nama usaha dan tanpa diskon', async (
   assert.deepEqual([r.status, r.diskon], [200, 0]);
   assert.deepEqual({ ...terakhir() }, { user_id: null, paket: '', diskon_persen: 0 });
   assert.equal((await panggil('', '/api/contact/sales', brief({ project: 'mina' }))).status, 400, 'formulir lain tetap mewajibkan perusahaan');
+  assert.equal((await panggil('', '/api/contact/sales', brief({ project: 'beranda' }))).status, 200, 'pesan dari beranda tidak menanyakan usaha');
   assert.equal((await panggil('', '/api/contact/sales', brief({ company: '12' }))).status, 400, 'yang diisi tetap diperiksa');
 });
 

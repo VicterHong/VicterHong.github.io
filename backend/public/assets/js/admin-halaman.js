@@ -12,7 +12,7 @@ const PAKET = { gratis: 'Sleeve Plan', standar: 'Tracklist Plan', profesional: '
 const catatan = (teks) => el('span', { class: 'ket potong', title: teks }, teks);
 const rinci = (teks, fn) => el('button', { class: 'rinci', type: 'button', onclick: fn }, teks);
 const kolomWaktu = (judul, ambilNilai) => ({ judul, kelas: 'waktu', isi: (b) => waktu(ambilNilai(b)), urut: ambilNilai });
-const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : slug === 'studio' ? 'Studio Plan' : slug === 'website' ? 'Jasa website' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
+const namaProyek = (proyek, slug) => (slug === 'semua' ? 'Semua proyek' : slug === 'studio' ? 'Studio Plan' : slug === 'website' ? 'Jasa website' : slug === 'beranda' ? 'Pesan dari beranda' : proyek.find((p) => p.slug === slug)?.nama ?? slug ?? '');
 
 /** Tombol di tabel: jalankan, beri tahu, lalu muat ulang halamannya. */
 const aksi = (teks, jalankan, kabar, segarkan, opsi) => tombol(teks, async () => {
@@ -127,6 +127,7 @@ export async function permintaan({ proyek, segarkan }) {
     });
     const studio = l.project_slug === 'studio';
     const website = l.project_slug === 'website';
+    const dibalasEmail = website || l.project_slug === 'beranda';
     // Alamatnya diketik pengirim, jadi tanda ? & dan koma di dalamnya tidak boleh menambah penerima.
     const surat = `mailto:${encodeURIComponent(l.email).replace('%40', '@')}?subject=${encodeURIComponent(`Permintaan ${namaProyek(proyek, l.project_slug) || 'akses'}`)}`;
     const perihal = namaProyek(proyek, l.project_slug) || 'akses';
@@ -140,11 +141,11 @@ export async function permintaan({ proyek, segarkan }) {
       el('div', { class: 'dialog-lain' }, l.status !== 'contacted' && ubah('contacted', 'Tandai sudah dibalas'), l.status !== 'spam' && ubah('spam', 'Tandai spam'))],
       aksi: [lanjut('Tolak', '', () => tolakPermintaan({ lead: l, perihal, segarkan })),
         studio ? lanjut('Buat penawaran', 'utama', () => kirimPenawaran({ proyek, segarkan, lead: l }).catch((e) => kabari(e.message)))
-          : website ? el('a', { class: 'tombol utama', href: surat }, 'Balas lewat email')
+          : dibalasEmail ? el('a', { class: 'tombol utama', href: surat }, 'Balas lewat email')
           : lanjut('Setujui dan kirim token', 'utama', () => terbitkanToken({ proyek, segarkan, lead: l }))],
     });
   };
-  return kartu(`${angka(baris.length)} permintaan`, 'Dari formulir di halaman proyek, Studio Plan dan Jasa website. Buka satu untuk menyetujui atau menolaknya.', null, tabel({
+  return kartu(`${angka(baris.length)} permintaan`, 'Dari formulir di beranda, halaman proyek, Studio Plan dan Jasa website. Buka satu untuk menyetujui atau menolaknya.', null, tabel({
     baris, urut: 4,
     cari: (l) => `${l.name} ${l.email} ${l.company} ${l.message}`,
     saringan: [{ label: 'Semua status', pilihan: Object.entries(STATUS_LEAD).map(([k, [t]]) => [k, t]), cocok: (l, v) => l.status === v }],

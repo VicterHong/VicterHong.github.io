@@ -92,7 +92,7 @@ export async function buatQrDataUrl(isi) {
       return {
         ok: false,
         alasan: 'qrencode_tidak_ada',
-        pesan: 'Generator QR tidak terpasang di server. Hubungi admin.',
+        pesan: 'Generator QR tidak terpasang di server. Tulis ke vivastic.id@gmail.com.',
       };
     }
     if (err?.killed || err?.signal) {

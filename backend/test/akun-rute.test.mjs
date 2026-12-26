@@ -241,3 +241,12 @@ test('sambutan membawa pembayaran dan mengenali perpanjangan', async () => {
   s = await ambil();
   assert.deepEqual([s.bayar, s.perpanjangan], [null, true]);
 });
+
+test('tamu di kepala halaman dijawab 200 tanpa data apa pun', async () => {
+  const biasa = await panggil('GET', '/api/auth/profil', '');
+  assert.deepEqual([biasa.status, biasa.isi], [401, { ok: false, error: 'belum_masuk' }]);
+  const tamu = await panggil('GET', '/api/auth/profil?tamu=1', '');
+  assert.deepEqual([tamu.status, tamu.isi], [200, { ok: false, error: 'belum_masuk' }]);
+  const a = await akun();
+  assert.equal((await panggil('GET', '/api/auth/profil?tamu=1', a.sesi)).isi.ok, true, 'yang sudah masuk tetap dikenali');
+});

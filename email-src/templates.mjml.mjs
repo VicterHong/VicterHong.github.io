@@ -187,7 +187,7 @@ export const TEMPLATE = {
       p('{{sapaan}}'),
       p('Buat sandi baru lewat tombol ini. Tautannya berlaku {{berlaku_menit}} menit dan hanya bisa dipakai sekali.'),
       tombol('Buat sandi baru', '{{tautan}}'),
-      kecil('Tombol tidak terbuka? Salin alamat ini ke peramban:<br><span style="word-break:break-all">{{tautan}}</span>'),
+      kecil('Tombol tidak terbuka? Salin alamat ini ke browser:<br><span style="word-break:break-all">{{tautan}}</span>'),
       kecil('Tidak meminta ini? Abaikan emailnya. Sandi Anda tidak berubah.'),
     ],
     alasan: 'Email ini dikirim karena ada permintaan ganti sandi untuk akun Anda.',
@@ -203,7 +203,7 @@ export const TEMPLATE = {
       p('{{sapaan}}'),
       p('Masukkan kode verifikasi di atas untuk melanjutkan penghapusan akun.'),
       p(RAHASIA),
-      p('Akun tidak langsung dihapus. Setelah dikonfirmasi, akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu seluruh datanya dihapus permanen.'),
+      p('Akun tidak langsung dihapus. Setelah dikonfirmasi, akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu data pribadi Anda dihapus permanen. Catatan pembayaran tetap disimpan sesuai kewajiban pembukuan.'),
       bagian('Tidak meminta ini?', '{{info_asal}} Kode ini hanya bisa diminta dari akun yang sedang masuk. <a href="{{situs}}/keamanan#panelSesi">Cabut sesi yang tidak Anda kenali</a>, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a>.'),
     ],
     alasan: 'Email ini dikirim karena ada permintaan penghapusan dari akun Anda.',
@@ -230,8 +230,8 @@ export const TEMPLATE = {
     variabelWajib: ['email', 'tanggal'],
     blok: [
       p('{{sapaan}}'),
-      p('Akun Anda sudah bisa dipakai. Buka Proyek Saya untuk melihat metrik proyek pertama Anda.'),
-      tombol('Buka Proyek Saya', '{{situs}}/klien'),
+      p('Akun Anda sudah bisa dipakai. Buka Proyek saya dan pilih satu proyek untuk membaca hasil uji dan alur sistemnya.'),
+      tombol('Buka Proyek saya', '{{situs}}/klien'),
       rincian([['Email akun', '{{email}}'], ['Terdaftar', '{{tanggal}}']]),
       kecil('<a href="{{situs}}/keamanan">Nyalakan verifikasi dua langkah</a> supaya akun tetap aman walau sandinya bocor.'),
     ],
@@ -245,14 +245,14 @@ export const TEMPLATE = {
     muka: 'masuk',
     blok: [
       p('{{sapaan}}'),
-      p('Akun {{email}} baru saja dibuka dari peramban yang belum kami kenali.'),
+      p('Akun {{email}} baru saja dibuka dari browser yang belum kami kenali.'),
       rincian([['Waktu', '{{waktu}}'], ['Perkiraan lokasi', '{{lokasi}}'], ['Perangkat', '{{perangkat}}'], ['Alamat IP', '{{ip}}']]),
       bagian('Kalau ini Anda', 'Tidak ada yang perlu dilakukan. Email ini juga terkirim setelah Anda mengganti sandi, mencabut sesi, menghapus cookie atau memakai mode penyamaran.'),
       bagian('Kalau ini bukan Anda', 'Cabut sesinya sekarang, lalu <a href="{{situs}}/lupa-sandi">ganti sandi</a>. Kalau Anda biasa masuk lewat Google, Microsoft, GitHub atau LinkedIn, amankan juga akun itu.'),
       tombol('Amankan akun', '{{situs}}/keamanan#panelSesi'),
       kecil('Kami tidak pernah meminta sandi atau kode verifikasi lewat email, telepon atau pesan.'),
     ],
-    alasan: 'Email ini dikirim karena akun Anda dibuka dari peramban baru.',
+    alasan: 'Email ini dikirim karena akun Anda dibuka dari browser baru.',
   }),
 
   kode_ganti_email: email({
@@ -294,7 +294,7 @@ export const TEMPLATE = {
     blok: [
       p('{{sapaan}}'),
       p('Pembayaran Anda sudah kami terima dan {{paket}} sudah aktif di akun ini.'),
-      tombol('Buka Proyek Saya', '{{situs}}/klien'),
+      tombol('Buka Proyek saya', '{{situs}}/klien'),
       rincian([
         ['Paket', '{{paket}}, {{periode}}'], ['Total', merah('{{jumlah}}')], ['Status', '{{status}}'],
         ['Tanggal', '{{waktu}}'], ['Akun', '{{email}}'], ['Pesanan', NOMOR],
@@ -310,7 +310,7 @@ export const TEMPLATE = {
     variabelWajib: ['sisa_hari'],
     blok: [
       p('{{sapaan}}'),
-      p('Permintaan penghapusan akun sudah kami terima. Akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu seluruh datanya dihapus permanen.'),
+      p('Permintaan penghapusan akun sudah kami terima. Akun dinonaktifkan dan masih bisa dipulihkan selama {{sisa_hari}} hari. Setelah itu data pribadi Anda dihapus permanen. Catatan pembayaran tetap disimpan sesuai kewajiban pembukuan.'),
       p('Berubah pikiran? Buka halaman pemulihan dan masukkan email ini. Kami kirim kodenya ke sini.'),
       tombol('Pulihkan akun', '{{situs}}/sign-in#pulih'),
     ],
@@ -479,7 +479,7 @@ export const TEMPLATE = {
     blok: [
       p('{{sapaan}}'),
       p('Token {{label_token}} berhenti bekerja dalam {{sisa_hari}} hari, pada {{tanggal_kedaluwarsa}}. Minta token baru sebelum tanggal itu kalau masih dibutuhkan.'),
-      tombol('Buka Proyek Saya', '{{situs}}/klien'),
+      tombol('Buka Proyek saya', '{{situs}}/klien'),
     ],
     alasan: 'Email ini dikirim karena ada token yang hampir kedaluwarsa.',
   }),

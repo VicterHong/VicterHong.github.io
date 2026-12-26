@@ -288,7 +288,7 @@ export function selesaikanEnrollment(identity, kode, config, { ip = '' } = {}) {
     return {
       ok: false,
       alasan: 'secret_tidak_terbaca',
-      pesan: 'Data 2FA tidak bisa dibaca. Hubungi admin.',
+      pesan: 'Data 2FA tidak bisa dibaca. Tulis ke vivastic.id@gmail.com.',
     };
   }
 

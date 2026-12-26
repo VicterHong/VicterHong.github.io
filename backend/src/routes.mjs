@@ -145,7 +145,7 @@ import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { ruteStudio } from './studio-rute.mjs';
-import { diskonLayanan, PERMINTAAN_WEB, ruteLayananWeb } from './layanan-web.mjs';
+import { diskonLayanan, PERMINTAAN_WEB, ruteLayananWeb, TANPA_USAHA } from './layanan-web.mjs';
 import { ruteUnduhan } from './unduhan.mjs';
 import { ruteAkun } from './akun-rute.mjs';
 import { ruteBukti } from './bukti-bayar.mjs';
@@ -709,7 +709,7 @@ function verifyToken(req, body, { projectSlug = '', action = 'validate' } = {}) 
   const row = findTokenByPlaintext(plaintext, config.secret);
   if (!row) {
     recordEvent({ projectSlug, action, outcome: 'token_tidak_dikenal', ip, userAgent, country });
-    return { error: { status: 403, body: { ok: false, error: 'token_invalid', message: 'Token tidak dikenali. Periksa kembali atau hubungi sales.' } } };
+    return { error: { status: 403, body: { ok: false, error: 'token_invalid', message: 'Token tidak dikenali. Periksa apakah seluruh token sudah tersalin. Kalau masih ditolak, tulis ke vivastic.id@gmail.com.' } } };
   }
 
   // Cek scope: token harus mencakup projectSlug yang diminta
@@ -785,7 +785,7 @@ function verifySession(req, { projectSlug = '', action = 'content' } = {}) {
   const result = validateSession(sessionId, config.secret);
   if (!result) {
     recordEvent({ projectSlug, action, outcome: 'sesi_tidak_valid', ip, userAgent, country });
-    return { error: { status: 403, body: { ok: false, error: 'session_invalid', message: 'Sesi tidak valid atau sudah expired. Masukkan token kembali.' } } };
+    return { error: { status: 403, body: { ok: false, error: 'session_invalid', message: 'Akses Anda sudah berakhir. Masukkan token lagi untuk melanjutkan.' } } };
   }
 
   const { tokenRow, sessionRow } = result;
@@ -993,7 +993,7 @@ function wajibSudoPembayaran(req, emailDiminta) {
       body: {
         ok: false,
         error: 'perlu_2fa',
-        message: 'Masukkan kode dari aplikasi authenticator untuk melanjutkan pembayaran.',
+        message: 'Masukkan kode dari aplikasi autentikator untuk melanjutkan pembayaran.',
         saran: 'verifikasi_2fa',
       },
     };
@@ -1695,7 +1695,7 @@ export const routes = [
           ok: true,
           perlu_2fa: true,
           project: row.project_slug,
-          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
+          pesan: 'Masukkan kode dari aplikasi autentikator Anda.',
         });
       }
 
@@ -1848,7 +1848,7 @@ export const routes = [
         return sendJson(res, 400, {
           ok: false,
           error: 'token_tanpa_identitas',
-          message: 'Token ini belum ditautkan ke identitas. Hubungi admin.',
+          message: 'Token ini belum bisa dipakai. Tulis ke vivastic.id@gmail.com dan sebutkan nama proyeknya, tanpa menyertakan token.',
         });
       }
 
@@ -2181,7 +2181,7 @@ export const routes = [
         });
         return sendJson(res, 200, {
           ok: true, perlu_2fa: true,
-          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
+          pesan: 'Masukkan kode dari aplikasi autentikator Anda.',
         });
       }
 
@@ -2223,13 +2223,13 @@ export const routes = [
 
         return sendJson(res, 403, {
           ok: false, error: 'akun_nonaktif',
-          message: 'Akun ini tidak aktif. Hubungi admin.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com.',
         });
       }
 
       const tokenRow = getDb().prepare('SELECT * FROM tokens WHERE id = ?').get(user.token_id);
       if (!tokenRow) {
-        return sendJson(res, 500, { ok: false, error: 'identitas_hilang', message: 'Identitas akun tidak ditemukan. Hubungi admin.' });
+        return sendJson(res, 500, { ok: false, error: 'identitas_hilang', message: 'Identitas akun tidak ditemukan. Tulis ke vivastic.id@gmail.com.' });
       }
 
       // Geo dari header Cloudflare — hanya tersedia saat request berlangsung.
@@ -2381,7 +2381,7 @@ export const routes = [
         }
         return sendJson(res, 403, {
           ok: false, error: 'akun_nonaktif',
-          message: 'Akun ini tidak aktif. Hubungi admin.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com.',
         });
       }
 
@@ -2535,7 +2535,7 @@ export const routes = [
 
       return sendJson(res, 200, {
         ok: true,
-        message: 'Kalau email itu terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
+        message: 'Kalau email itu terdaftar, tautan untuk membuat sandi baru sudah dikirim. Periksa kotak masuk Anda.',
       });
     }),
   },
@@ -2600,7 +2600,7 @@ export const routes = [
         // Kalau akun TIDAK memakai 2FA, halaman langsung menampilkan form
         // sandi — tidak ada langkah tambahan yang tidak perlu.
         pesan: perlu2fa
-          ? 'Akun ini memakai verifikasi dua langkah. Siapkan kode dari aplikasi authenticator Anda.'
+          ? 'Akun ini memakai verifikasi dua langkah. Siapkan kode dari aplikasi autentikator Anda.'
           : '',
       });
     }),
@@ -2662,7 +2662,7 @@ export const routes = [
           return sendJson(res, 403, {
             ok: false,
             error: 'perlu_2fa',
-            message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi authenticator Anda.',
+            message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi autentikator Anda.',
             email_samar: samarkanEmail(konteks.email),
           });
         }
@@ -2784,8 +2784,8 @@ export const routes = [
           digit: hasil.digit,
           periode: hasil.periode,
           pesan: qr.ok
-            ? 'Pindai QR dengan aplikasi authenticator, lalu masukkan kodenya untuk mengaktifkan.'
-            : 'Masukkan kode secara manual di aplikasi authenticator (QR tidak tersedia).',
+            ? 'Pindai QR dengan aplikasi autentikator, lalu masukkan kodenya untuk mengaktifkan.'
+            : 'Masukkan kode secara manual di aplikasi autentikator (QR tidak tersedia).',
         });
       } catch (e) {
         if (e.kode === 'totp_sudah_aktif') {
@@ -3103,7 +3103,7 @@ export const routes = [
       // supaya lead sampah tidak pernah masuk database.
       // Website juga dipesan perorangan, jadi nama usahanya boleh kosong.
       const untukWebsite = body.project === PERMINTAAN_WEB;
-      const fieldErrors = periksaLead(body, { usahaWajib: !untukWebsite });
+      const fieldErrors = periksaLead(body, { usahaWajib: !TANPA_USAHA.includes(body.project) });
       if (fieldErrors.length) {
         return sendJson(res, 400, {
           ok: false,
@@ -3153,7 +3153,7 @@ export const routes = [
         });
         return sendJson(res, 200, {
           ok: true,
-          message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.',
+          message: 'Permintaan Anda sudah masuk. Balasannya dikirim lewat email.',
         });
       }
 
@@ -3213,7 +3213,7 @@ export const routes = [
         diskonPersen: potongan.persen,
       });
 
-      sendJson(res, 200, { ok: true, id: result.id, ...(untukWebsite && { diskon: potongan.persen }), message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.' });
+      sendJson(res, 200, { ok: true, id: result.id, ...(untukWebsite && { diskon: potongan.persen }), message: 'Permintaan Anda sudah masuk. Balasannya dikirim lewat email.' });
     }),
   },
 

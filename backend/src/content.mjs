@@ -49,17 +49,12 @@ export function loadLockedContent(slug) {
   }
 }
 
-/** Konten contoh — dipakai kalau berkas proyek belum diisi. */
+/** Dipakai kalau berkas isi proyek (JSON di CONTENT_DIR) belum ada di server. */
 export function sampleLockedContent(slug) {
   return {
     slug,
-    title: 'Detail arsitektur (contoh)',
-    note: 'Berkas konten untuk proyek ini belum diisi di server. Isi dengan mengunggah JSON ke CONTENT_DIR.',
-    sections: [
-      {
-        heading: 'Ringkasan teknis',
-        body: 'Bagian ini akan memuat arsitektur, keputusan desain, dan metrik internal proyek.',
-      },
-    ],
+    title: 'Detail arsitektur',
+    note: 'Bagian ini belum bisa ditampilkan. Tulis ke vivastic.id@gmail.com dan sebutkan nama proyeknya.',
+    sections: [],
   };
 }

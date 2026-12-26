@@ -14,7 +14,10 @@ const isi = (html, nama) => html.match(new RegExp(`<meta (?:property|name)="${na
 
 test('setiap halaman yang bisa ditemukan mesin pencari punya gambar berbaginya sendiri', () => {
   const terpakai = new Map();
+  // Alamat utama hanya mengantar ke beranda, jadi kartunya memang sama.
+  assert.equal(isi(halaman.find(([b]) => b === 'index.html')[1], 'og:image'), isi(halaman.find(([b]) => b === 'home.html')[1], 'og:image'));
   for (const [berkas, html] of halaman) {
+    if (berkas === 'index.html') continue;
     const gambar = isi(html, 'og:image');
     if (!gambar) {
       assert.match(html, /<meta name="robots" content="[^"]*noindex/, `${berkas}: halaman publik tanpa gambar berbagi`);

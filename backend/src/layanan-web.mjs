@@ -14,6 +14,8 @@ import { PAKET } from './pricing.mjs';
 
 /** Slug permintaan jasa website di `sales_leads`. */
 export const PERMINTAAN_WEB = 'website';
+/** Formulir di beranda juga untuk perorangan, jadi nama usahanya tidak ditanyakan. */
+export const TANPA_USAHA = [PERMINTAAN_WEB, 'beranda'];
 export const DISKON_MAKS = 50;
 const PAKET_BERDISKON = ['standar', 'profesional', 'enterprise'];
 const KOSONG = Object.fromEntries(PAKET_BERDISKON.map((id) => [id, 0]));

@@ -114,16 +114,16 @@ export function enforceAbuseRules(tokenRow, { ip = '', userAgent = '', projectSl
 
 /** Pesan publik untuk tiap alasan pencabutan — tidak membocorkan detail internal. */
 export const REVOKE_MESSAGES = {
-  token_dibagikan: 'Token ini terdeteksi dipakai dari beberapa lokasi berbeda sehingga dinonaktifkan otomatis. Hubungi sales untuk token baru.',
-  laju_berlebihan: 'Token ini terdeteksi melakukan permintaan berlebihan sehingga dinonaktifkan otomatis. Hubungi sales untuk token baru.',
-  percobaan_beruntun: 'Token ini dinonaktifkan karena terlalu banyak percobaan gagal. Hubungi sales untuk bantuan.',
+  token_dibagikan: 'Token ini terdeteksi dipakai dari beberapa lokasi berbeda sehingga dinonaktifkan otomatis. Tulis ke vivastic.id@gmail.com untuk meminta token baru.',
+  laju_berlebihan: 'Token ini terdeteksi melakukan permintaan berlebihan sehingga dinonaktifkan otomatis. Tulis ke vivastic.id@gmail.com untuk meminta token baru.',
+  percobaan_beruntun: 'Token ini dinonaktifkan karena terlalu banyak percobaan gagal. Tulis ke vivastic.id@gmail.com untuk bantuan.',
   manual: 'Token ini telah dinonaktifkan oleh pemilik portofolio.',
   dana_dikembalikan: 'Token ini dinonaktifkan karena dana pembeliannya sudah dikembalikan.',
-  expired: 'Token ini sudah kedaluwarsa. Hubungi sales untuk perpanjangan.',
-  revoked: 'Token ini sudah tidak berlaku. Hubungi sales untuk akses baru.',
+  expired: 'Token ini sudah kedaluwarsa. Tulis ke vivastic.id@gmail.com untuk memperpanjangnya.',
+  revoked: 'Token ini sudah tidak berlaku. Tulis ke vivastic.id@gmail.com untuk meminta token baru.',
 };
 
 /** Pesan aman untuk alasan apa pun. */
 export function revokeMessage(reason) {
-  return REVOKE_MESSAGES[reason] ?? 'Token ini tidak dapat digunakan. Hubungi sales untuk bantuan.';
+  return REVOKE_MESSAGES[reason] ?? 'Token ini tidak dapat digunakan. Tulis ke vivastic.id@gmail.com untuk bantuan.';
 }
