@@ -5,6 +5,8 @@ backend/.env
 *.db-wal
 *.db-shm
 node_modules/
+.wrangler/
+__pycache__/
 backend/src/config.mjs
 backend/.env
 backend/node_modules/
