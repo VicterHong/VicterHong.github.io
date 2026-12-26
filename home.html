@@ -58,7 +58,7 @@
       "@type": "WebSite",
       "@id": "https://portfolio-victer.pages.dev/#website",
       "url": "https://portfolio-victer.pages.dev",
-      "name": "VIVASTIC — Jasa otomasi bisnis dan website 3D",
+      "name": "VIVASTIC",
       "description": "VIVASTIC membangun sistem inventaris, bot, integrasi API, dan website 3D untuk pemilik usaha dan tim operasional. Lihat studi kasus dan minta penawaran.",
       "publisher": { "@id": "https://portfolio-victer.pages.dev/#organization" },
       "inLanguage": "id-ID"
@@ -115,7 +115,10 @@
   // Anti-FOUC: sembunyikan konten sampai gate memutuskan, supaya tidak ada
   // kedipan konten sebelum overlay verifikasi muncul (pola Cloudflare).
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       // Jaring pengaman: kalau skrip gate gagal dimuat, halaman tetap tampil.
       setTimeout(function () {
@@ -149,7 +152,7 @@
           <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -297,13 +300,13 @@
             <p>Ceritakan apa yang ingin dilihat pelanggan. Saya tinjau lingkupnya, lalu kirim penawaran.</p>
             <div class="cahaya-aksi">
             <a href="/jasa-website?jenis=Halaman+produk+3D">Ceritakan proyek Anda</a>
-            <a class="cahaya-kembali" href="#studio">Kembali ke meja</a>
+            <a class="cahaya-kembali" href="#studio">Kembali ke beranda</a>
             </div>
           </li>
       </ul>
       <p class="cahaya-muat" role="status" hidden>Menyalakan komputer</p>
       <p class="cahaya-gulir" aria-hidden="true">Gulir perlahan</p>
-      <a class="cahaya-kembali cahaya-pojok" href="#studio">Kembali ke meja</a>
+      <a class="cahaya-kembali cahaya-pojok" href="#studio">Kembali ke beranda</a>
     </div>
   </section>
 
@@ -359,19 +362,19 @@
             <li>Rekap pagi memberi tahu barang yang mulai menipis.</li>
           </ul>
           <div class="project-links">
-            <a class="service-quote" href="#89fk39" data-brief="Otomasi alur kerja" data-rilis="spareparts">Bahas sistem stok</a>
+            <a class="service-quote" href="#89fk39" data-brief="Otomasi alur kerja" data-rilis="spareparts">Minta sistem stok seperti ini</a>
             <p class="project-soon" data-segera="spareparts" hidden>Segera hadir</p>
-            <button class="text-link" type="button" data-simpan="spareparts" aria-label="Simpan Spareparts Inventory">Simpan</button>
+            <button class="text-link" type="button" hidden data-simpan="spareparts" aria-label="Simpan Spareparts Inventory">Simpan</button>
           </div>
           <details id="kisah-spareparts">
             <summary>Baca studi kasus</summary>
             <div class="case-story">
             <p><strong>Masalah.</strong> Saat jumlah di rak tidak cocok dengan catatan, petugas perlu tahu kapan dan ke mana barang terakhir keluar.</p>
-            <p><strong>Peran.</strong> Saya menyusun alur penerimaan dan pemakaian barang, lalu menghubungkannya ke laporan Telegram.</p>
-            <p><strong>Keluaran.</strong> Aplikasi menyimpan mutasi di PostgreSQL. FastAPI melayani pencarian dan n8n mengirim pembaruan.</p>
-            <p><strong>Batas.</strong> Saldo awal perlu dicocokkan dengan stok fisik. Migrasi dari sistem lama perlu ditinjau terpisah.</p>
+            <p><strong>Yang saya kerjakan.</strong> Saya menyusun alur penerimaan dan pemakaian barang, lalu menghubungkannya ke laporan Telegram.</p>
+            <p><strong>Hasilnya.</strong> Setiap barang masuk dan keluar tersimpan sebagai catatan sendiri, jadi asal selisih bisa dicari. Stok bisa dicek lewat Telegram, dan rekapnya terkirim setiap pagi.</p>
+            <p><strong>Batasnya.</strong> Stok awal harus dihitung dan dicocokkan dengan rak. Data dari sistem lama ditinjau dulu sebelum dipindahkan.</p>
             <div class="case-plan">
-              <h4>Cara menilai hasilnya</h4>
+              <h4>Cara mengujinya di tempat Anda</h4>
               <p>Terima satu jenis suku cadang, keluarkan sebagian, lalu telusuri kedua transaksi di riwayat.</p>
               <p>Cocokkan sisanya dengan stok fisik. Catat waktu yang diperlukan petugas untuk menemukan asal selisih.</p>
             </div>
@@ -404,8 +407,8 @@
             <li>Headphone ini konsep. Demonya bisa disesuaikan untuk produk Anda.</li>
           </ul>
           <div class="project-links">
-            <a class="service-quote" href="/jasa-website?jenis=Halaman+produk+3D">Bahas website produk</a>
-              <button class="text-link" type="button" data-simpan="aura" aria-label="Simpan AURA X1">Simpan</button>
+            <a class="service-quote" href="/jasa-website?jenis=Halaman+produk+3D">Minta website seperti ini</a>
+              <button class="text-link" type="button" hidden data-simpan="aura" aria-label="Simpan AURA X1">Simpan</button>
             <a class="text-link" href="#aura">Buka demo</a>
           </div>
         </div>
@@ -435,19 +438,19 @@
             <li>Cukup dipasang di laptop lama yang masih terhubung ke jaringan.</li>
           </ul>
           <div class="project-links">
-            <a class="service-quote" href="#89fk39" data-brief="Sistem di perangkat Anda" data-rilis="mina">Bahas kendali perangkat</a>
+            <a class="service-quote" href="#89fk39" data-brief="Sistem di perangkat Anda" data-rilis="mina">Minta sistem seperti ini</a>
             <p class="project-soon" data-segera="mina" hidden>Segera hadir</p>
-            <button class="text-link" type="button" data-simpan="mina" aria-label="Simpan MINA">Simpan</button>
+            <button class="text-link" type="button" hidden data-simpan="mina" aria-label="Simpan MINA">Simpan</button>
           </div>
           <details id="kisah-mina">
             <summary>Baca studi kasus</summary>
             <div class="case-story">
             <p><strong>Masalah.</strong> Saya ingin menyalakan komputer rumah saat bepergian. Laptop lama yang masih terhubung ke jaringan bisa meneruskan perintah dari ponsel.</p>
-            <p><strong>Peran.</strong> Saya menulis layanan yang memeriksa siapa pengirimnya dan meneruskan perintah ke perangkat tujuan.</p>
-            <p><strong>Keluaran.</strong> Dari Telegram, Discord, atau HTTP, saya bisa memeriksa status, menyalakan komputer dan membuka aplikasi.</p>
-            <p><strong>Batas.</strong> Untuk menyalakan komputer dari jauh, perangkat dan jaringan harus mendukung Wake-on-LAN.</p>
+            <p><strong>Yang saya kerjakan.</strong> Saya menulis layanan yang memeriksa siapa pengirimnya dan meneruskan perintah ke perangkat tujuan.</p>
+            <p><strong>Hasilnya.</strong> Dari Telegram, Discord, atau HTTP, saya bisa memeriksa status, menyalakan komputer dan membuka aplikasi.</p>
+            <p><strong>Batasnya.</strong> Komputer dan jaringannya harus mendukung Wake-on-LAN, fitur untuk menyalakan komputer lewat jaringan.</p>
             <div class="case-plan">
-              <h4>Cara menilai hasilnya</h4>
+              <h4>Cara mengujinya di tempat Anda</h4>
               <p>Kirim perintah yang sama dari akun pemilik dan akun tanpa izin. Hanya perintah pemilik yang boleh berjalan.</p>
               <p>Putuskan koneksi perangkat. Periksa apakah pengguna bisa membedakan perintah yang gagal dari yang sudah dijalankan.</p>
             </div>
@@ -480,19 +483,19 @@
             <li>Berjalan di server Anda sendiri.</li>
           </ul>
           <div class="project-links">
-            <a class="service-quote" href="#89fk39" data-brief="Bot dan integrasi" data-rilis="whatsapp-bot" hidden>Bahas asisten pesan</a>
+            <a class="service-quote" href="#89fk39" data-brief="Bot dan integrasi" data-rilis="whatsapp-bot" hidden>Minta bot seperti ini</a>
             <p class="project-soon" data-segera="whatsapp-bot">Segera hadir</p>
-            <button class="text-link" type="button" data-simpan="whatsapp-bot" aria-label="Simpan WhatsApp Family Assistant">Simpan</button>
+            <button class="text-link" type="button" hidden data-simpan="whatsapp-bot" aria-label="Simpan WhatsApp Family Assistant">Simpan</button>
           </div>
           <details id="kisah-whatsapp-bot">
             <summary>Baca studi kasus</summary>
             <div class="case-story">
             <p><strong>Masalah.</strong> Di grup keluarga, asisten yang membalas setiap pesan justru memotong percakapan.</p>
-            <p><strong>Peran.</strong> Saya mengatur kapan bot boleh merespons, konteks apa yang dibaca, dan cara menangani pesan suara.</p>
-            <p><strong>Keluaran.</strong> Saat dipanggil, asisten dapat membaca tautan, mencari informasi, atau memproses pesan suara.</p>
-            <p><strong>Batas.</strong> Integrasi WhatsApp tidak resmi berisiko membatasi akun. Jawaban bisa keliru. Periksa data yang dikirim ke penyedia API sebelum memakai percakapan asli.</p>
+            <p><strong>Yang saya kerjakan.</strong> Saya mengatur kapan bot boleh merespons, konteks apa yang dibaca, dan cara menangani pesan suara.</p>
+            <p><strong>Hasilnya.</strong> Saat dipanggil, asisten dapat membaca tautan, mencari informasi, atau memproses pesan suara.</p>
+            <p><strong>Batasnya.</strong> Bot ini memakai sambungan WhatsApp tidak resmi, jadi nomornya bisa dibatasi oleh WhatsApp. Jawabannya bisa keliru. Sebelum memakai percakapan asli, periksa data apa saja yang dikirim ke layanan luar.</p>
             <div class="case-plan">
-              <h4>Cara menilai hasilnya</h4>
+              <h4>Cara mengujinya di tempat Anda</h4>
               <p>Di grup uji, kirim pesan biasa lalu panggil asisten dengan pertanyaan serupa. Periksa bahwa bot diam sampai dipanggil.</p>
               <p>Gunakan pesan contoh tanpa data pribadi. Periksa jawaban terhadap sumbernya dan catat bagian yang perlu dikoreksi.</p>
             </div>
@@ -516,7 +519,6 @@
     <div class="service-list" id="servicesGrid"></div>
     <div class="service-end">
       <div class="service-clarity"><p class="hero-lede">Butuh website untuk usaha Anda? Lihat <a href="/jasa-website">jasa pembuatan website</a>. Paket <a href="/pricing">akses kode</a> berbeda dari biaya jasa pembangunan sistem. Biaya server, API, dan integrasi dibahas terpisah sebelum mulai.</p></div>
-      <p class="hero-lede">Aplikasi 3D sedang saya kerjakan. Harganya sudah bisa dibandingkan di <a href="/akses/">Akses 3D</a>, tetapi pembayarannya belum dibuka.</p>
     </div>
   </section>
 
@@ -529,20 +531,20 @@
       </div>
       <ol class="work-grid">
         <li class="work-panel" data-tab="Brief" data-cine-clip><span class="work-no" aria-hidden="true">01</span><h3>Meninjau kebutuhan</h3><p>Tunjukkan satu contoh pekerjaan yang sering terhambat. Kita petakan siapa yang melakukannya, berapa lama prosesnya, dan bagian mana yang bisa dibantu sistem.</p></li>
-        <li class="work-panel" data-tab="Penawaran" data-cine-clip><span class="work-no" aria-hidden="true">02</span><h3>Penawaran tertulis</h3><p>Sepakati hasil pekerjaan, kriteria penerimaan, jadwal, biaya, revisi, dan kepemilikan kode. Hosting, API, serta lisensi pihak ketiga disebut terpisah.</p></li>
+        <li class="work-panel" data-tab="Penawaran" data-cine-clip><span class="work-no" aria-hidden="true">02</span><h3>Penawaran tertulis</h3><p>Kita sepakati hasil yang Anda terima, syarat pekerjaan dianggap selesai, jadwal, biaya, jumlah revisi, dan kepemilikan kodenya. Biaya hosting, API, dan lisensi pihak ketiga ditulis terpisah.</p></li>
         <li class="work-panel" data-tab="Uji coba" data-cine-clip><span class="work-no" aria-hidden="true">03</span><h3>Pengembangan dan pengujian</h3><p>Tim Anda mencoba versi awal dengan data contoh. Kita cek juga kondisi gagal, seperti koneksi putus atau transaksi ganda, lalu catat perbaikan yang diperlukan.</p></li>
-        <li class="work-panel" data-tab="Serah terima" data-cine-clip><span class="work-no" aria-hidden="true">04</span><h3>Serah terima dan dukungan</h3><p>Kita ulangi uji penerimaan bersama. Saya serahkan panduan, akses pengelolaan dan kontak dukungan sesuai penawaran. Tim Anda mencoba menjalankannya sendiri.</p></li>
-        <li class="work-panel" data-tab="Evaluasi" data-cine-clip><span class="work-no" aria-hidden="true">05</span><h3>Evaluasi pekerjaan</h3><p>Bandingkan waktu kerja, kesalahan dan biaya untuk tugas yang sama sebelum dan sesudah uji coba. Dari situ kita putuskan apakah perlu revisi atau perluasan.</p></li>
+        <li class="work-panel" data-tab="Serah terima" data-cine-clip><span class="work-no" aria-hidden="true">04</span><h3>Serah terima dan dukungan</h3><p>Kita uji sekali lagi bersama. Saya serahkan panduan, akses pengelolaan, dan kontak dukungan sesuai penawaran. Setelah itu tim Anda mencoba menjalankannya sendiri.</p></li>
+        <li class="work-panel" data-tab="Evaluasi" data-cine-clip><span class="work-no" aria-hidden="true">05</span><h3>Evaluasi pekerjaan</h3><p>Kita bandingkan waktu kerja, kesalahan, dan biaya untuk tugas yang sama sebelum dan sesudah uji coba. Dari situ kita putuskan apakah perlu revisi atau perluasan.</p></li>
       </ol>
     </div>
     <div class="work-faq" data-cine-clip>
       <h3>Sebelum memulai</h3>
-      <details><summary>Bagaimana situs diuji di ponsel?</summary><p>Saya mencoba alur dari halaman pertama sampai formulir kontak di beberapa ukuran layar. Saya juga menguji apa yang terjadi saat layar diputar, guliran dibalik, atau animasi dimatikan.</p></details>
+      <details><summary>Berapa lama pengerjaannya?</summary><p>Saya perlu melihat kebutuhan dan sistem yang harus tersambung dulu. Sebutkan tenggat Anda di pesan pertama, supaya saya bisa bilang sejak awal apakah waktunya cukup.</p></details>
+      <details><summary>Siapa membayar server, API, dan pemeliharaan?</summary><p>Semuanya ditulis di penawaran: apa yang dibayar, kepada siapa, dan siapa yang mengurusnya. Sistem yang berjalan di server Anda sendiri tetap punya biaya perawatan. Layanan pihak ketiga mengikuti tarif mereka.</p></details>
       <details><summary>Apakah harga paket sudah termasuk pembuatan sistem?</summary><p>Tidak. Paket di halaman harga mengatur akses proyek dan kode. Jasa pembangunan atau integrasi memiliki penawaran sendiri berdasarkan kebutuhan.</p></details>
-      <details><summary>Siapa membayar server, API, dan pemeliharaan?</summary><p>Biaya serta pengelolanya ditulis dalam penawaran. Self-hosted bukan berarti semua biaya operasional hilang. Integrasi pihak ketiga mengikuti biaya dan ketentuannya masing-masing.</p></details>
-      <details><summary>Bagaimana revisi dan permintaan fitur tambahan?</summary><p>Jumlah tahap revisi dan batas pekerjaan disepakati di awal. Permintaan di luar lingkup perlu persetujuan biaya serta jadwal sebelum dikerjakan.</p></details>
-      <details><summary>Apakah saya mendapat kode dan hak pakai ulang?</summary><p>Hak akses, kepemilikan, lisensi, dan hak pakai ulang dijelaskan tertulis. Melihat kode melalui paket langganan tidak otomatis memindahkan kepemilikan atau hak pakai ulang.</p></details>
-      <details><summary>Berapa lama pengerjaannya?</summary><p>Estimasi diberikan setelah kebutuhan dan integrasi diperiksa. Sertakan tenggat Anda dalam brief agar kelayakannya bisa dibahas, bukan dijanjikan tanpa peninjauan.</p></details>
+      <details><summary>Bagaimana revisi dan permintaan fitur tambahan?</summary><p>Jumlah revisi dan batas pekerjaan disepakati di awal. Kalau Anda meminta tambahan, saya kirim biaya dan jadwalnya dulu, lalu mengerjakannya setelah Anda setuju.</p></details>
+      <details><summary>Apakah saya mendapat kode dan hak pakai ulang?</summary><p>Pemilik kode dan hak memakainya ditulis di penawaran. Paket langganan hanya memberi hak membaca kode, kecuali Studio Plan.</p></details>
+      <details><summary>Bagaimana situs diuji di ponsel?</summary><p>Saya mencoba alur dari halaman pertama sampai formulir kontak di beberapa ukuran layar. Saya juga menguji apa yang terjadi saat layar diputar, guliran dibalik, atau animasi dimatikan.</p></details>
       <details id="akses-proyek"><summary>Kapan perlu token?</summary><p>Hanya untuk bagian privat proyek, misalnya PDF arsitektur dan kodenya. Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, laporan tiap proyek ada di <a href="/klien">Proyek Saya</a>.</p><p>Pelanggan membuat token di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Baca <a href="/docs#menggunakan-token">cara memakai token</a> atau <a href="/pricing">bandingkan paketnya</a>.</p></details>
     </div>
   </section>
@@ -617,8 +619,10 @@
       <summary>Ceritakan kebutuhan Anda</summary>
       <form id="briefForm" tabindex="-1" action="mailto:vivastic.id@gmail.com" method="get">
         <div class="brief-fields">
-          <label for="briefNama">Nama atau tim <span class="contact-hint">(opsional)</span></label>
-          <input id="briefNama" name="nama" autocomplete="name" maxlength="120">
+          <label for="briefNama">Nama</label>
+          <input id="briefNama" name="nama" autocomplete="name" maxlength="120" required aria-describedby="briefPesan">
+          <label for="briefEmail">Email</label>
+          <input id="briefEmail" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="briefPesan">
           <label for="briefTujuan">Topik</label>
           <select id="briefTujuan" name="tujuan">
             <option value="kerja-sama">Penawaran proyek baru</option>
@@ -628,15 +632,21 @@
             <option value="bantuan">Bantuan akses</option>
           </select>
           <label for="briefKebutuhan">Kebutuhan atau kendala</label>
-          <textarea id="briefKebutuhan" name="kebutuhan" rows="4" maxlength="2000" placeholder="Contoh: Dua gudang kami masih mencatat stok di file terpisah. Kami ingin satu laporan harian sebelum cabang baru dibuka." required aria-describedby="briefPrivacy"></textarea>
+          <textarea id="briefKebutuhan" name="kebutuhan" rows="4" maxlength="2000" placeholder="Contoh: Dua gudang kami masih mencatat stok di file terpisah. Kami ingin satu laporan harian sebelum cabang baru dibuka." required aria-describedby="briefPesan briefPrivacy"></textarea>
         </div>
+        <!-- Umpan untuk bot. Pengunjung tidak melihat dan tidak mengisinya. -->
+        <div class="computer-sr" aria-hidden="true"><label for="briefSitus">Situs</label><input id="briefSitus" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="brief-legal">Jangan sertakan sandi, token, atau data pelanggan. Baca <a href="/syarat#jasa">ketentuan jasa</a> dan <a href="/privasi#brief">cara brief diproses</a>.</p>
-        <p id="briefPrivacy">Draf ini tetap di perangkat Anda. Pesan belum terkirim sampai Anda mengirimnya lewat aplikasi email.</p>
-        <button class="btn btn-ghost" type="submit">Siapkan email</button>
-        <p id="briefStatus" role="status" aria-live="polite"></p>
-        <a id="briefDraft" class="btn btn-primary" href="mailto:vivastic.id@gmail.com" hidden>Buka aplikasi email</a>
+        <p id="briefPrivacy">Pesan ini masuk ke saya, dipakai untuk membalas dan menyusun penawaran.</p>
+        <div id="briefTurnstile"></div>
+        <p id="briefPesan" class="brief-salah" role="alert"></p>
+        <div class="brief-aksi">
+          <button class="btn btn-ghost" id="briefKirim" type="submit">Kirim pesan</button>
+          <a id="briefDraft" class="text-link" href="mailto:vivastic.id@gmail.com" hidden>Kirim lewat aplikasi email</a>
+        </div>
         <noscript><p>JavaScript tidak aktif. Gunakan tautan email di atas dan sertakan konteks kebutuhan Anda.</p></noscript>
       </form>
+      <p id="briefStatus" tabindex="-1" role="status"></p>
     </details>
     <p class="contact-hint contact-support-label">Untuk bantuan dan pengaduan, estimasi respons awal maksimal 1×24 jam pada hari kerja.</p>
     <div class="contact-links" id="contactLinks">

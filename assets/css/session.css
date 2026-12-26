@@ -23,6 +23,8 @@
   color: inherit;
   background: linear-gradient(currentColor, currentColor) var(--ink-end, left) calc(50% + .81em) / 100% 1px no-repeat;
 }
+/* Di dalam kalimat, tautan mengikuti garis tulisan. */
+.session-page :is(.paper-note, .ledger-footer, .price-intro p) > .ink-link { display: inline; min-height: 0; background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .session-page .ink-fill {
   isolation: isolate;
   margin-right: clamp(16px, 1.8vw, 30px);
@@ -157,10 +159,8 @@ body:has(.session-page) .portfolio-header :is(.nav-signin, .nav-toggle) {
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  font: 550 .93rem/1.35 var(--sans);
 }
 body:has(.session-page) .portfolio-header :is(.nav-toggle, .nav-signin:hover) { color: var(--accent); }
-body:has(.session-page) .portfolio-header .brand-text { font-size: 1.2rem; font-weight: 700; letter-spacing: -.04em; }
 
 /* Order and library sheets share the frames of the printed catalogue. */
 .session-sheet {

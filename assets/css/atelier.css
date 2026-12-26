@@ -12,6 +12,36 @@
   src: url('../fonts/bricolage-grotesque-latin-600-normal.woff2') format('woff2');
 }
 
+/* Huruf bawaan perangkat yang lebarnya disamakan dengan huruf situs. Dipakai hanya selama
+   huruf aslinya masih dimuat, supaya baris dan tombol tidak bergeser saat hurufnya berganti. */
+@font-face {
+  font-family: 'Pengganti Sans';
+  font-weight: 400 549;
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 103%;
+  ascent-override: 94.2%;
+  descent-override: 24.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Pengganti Sans';
+  font-weight: 550 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'), local('Liberation Sans Bold');
+  size-adjust: 98.2%;
+  ascent-override: 98.8%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Pengganti Judul';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'), local('Liberation Sans Bold');
+  size-adjust: 96.5%;
+  ascent-override: 96.4%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
 /* Hanya untuk tanda tangan di kaki halaman beranda. */
 @font-face {
   font-family: 'Instrument Serif';
@@ -21,8 +51,8 @@
 }
 
 :root {
-  --sans: 'Instrument Sans', system-ui, sans-serif;
-  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --sans: 'Instrument Sans', 'Pengganti Sans', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque', 'Pengganti Judul', system-ui, sans-serif;
   --tanda-tangan: 'Instrument Serif', Georgia, serif;
   --ease-studio: cubic-bezier(.22, 1, .36, 1);
 
@@ -141,6 +171,11 @@ body { font-family: var(--sans); }
 }
 .portfolio-header .brand-logo { box-shadow: none; }
 .portfolio-header .brand-text { color: var(--text); letter-spacing: -.025em; }
+/* Satu ukuran kepala halaman untuk semua halaman, supaya tidak bergeser saat berpindah. */
+:is(.portfolio, .public-page) .portfolio-header .brand-text { font-size: 1.2rem; font-weight: 700; letter-spacing: -.04em; }
+:is(.portfolio, .public-page) .portfolio-header :is(.nav-signin, .nav-toggle) { font: 550 .93rem/1.35 var(--sans); }
+:is(.portfolio, .public-page) .portfolio-header .nav-toggle { color: var(--accent); }
+@media (min-width: 901px) { :is(.portfolio, .public-page) .portfolio-header .site-nav { font-weight: 500; color: var(--text); } }
 .portfolio-header .nav-signin {
   border-radius: var(--radius-ctl);
   min-height: 44px;
@@ -233,6 +268,19 @@ html:not([data-tema]) .tema-tombol { visibility: hidden; }
   }
   .portfolio-header .nav-more-links { box-shadow: none; }
   .portfolio-header .nav-signin { gap: 8px; padding-inline: 12px; }
+  /* Menu ponsel yang sama di semua halaman. */
+  :is(.portfolio, .public-page) .site-nav > a { padding: .28em var(--gutter); font: 600 clamp(1.49rem, 3.57svh, 2.04rem)/1.22 var(--display); }
+  :is(.portfolio, .public-page) .site-nav > a .type-reel { line-height: 1.22; }
+  :is(.portfolio, .public-page) .site-nav .nav-more summary { padding-inline: var(--gutter); -webkit-tap-highlight-color: transparent; }
+  :is(.portfolio, .public-page) .site-nav .nav-more[open] summary { background: transparent; color: var(--accent); }
+  :is(.portfolio, .public-page) .site-nav .nav-more-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 0 var(--gutter) 8px;
+    background: var(--bg);
+  }
+  :is(.portfolio, .public-page) .site-nav .nav-more-links a { padding: 8px 0; font-size: .875rem; border-radius: 0; }
 }
 @media (max-width: 370px) {
   .portfolio-header .nav-signin span:not(.type-reel) { display: none; }

@@ -56,8 +56,8 @@ function renderServices() {
         class: 'service-quote',
         // Website dipesan di halamannya sendiri supaya potongan paketnya ikut tercatat.
         ...(service.tautan ? { href: service.tautan } : { href: '#89fk39', 'data-brief': service.title }),
-        'aria-label': 'Bahas ' + service.title,
-      }, 'Bahas'),
+        'aria-label': 'Minta penawaran ' + service.title,
+      }, 'Minta penawaran'),
     ));
   }
   $('#briefTujuan').options[0].after(options);
@@ -73,7 +73,7 @@ function addUploadedProject(p) {
       el('h3', { text: p.name }),
       el('p', { class: 'project-intro', text: p.summary }),
       el('div', { class: 'project-links' },
-        el('a', { class: 'service-quote', href: '#89fk39', 'data-brief': p.slug, text: 'Bahas proyek ini' })),
+        el('a', { class: 'service-quote', href: '#89fk39', 'data-brief': p.slug, text: 'Minta sistem seperti ini' })),
     ),
   );
   $('#featuredProjects').append(card);

@@ -261,7 +261,7 @@
 
   async function ambilProfil() {
     try {
-      const res = await fetch('/api/auth/profil', { cache: 'no-store', credentials: 'same-origin' });
+      const res = await fetch('/api/auth/profil?tamu=1', { cache: 'no-store', credentials: 'same-origin' });
       const d = res.ok ? await res.json() : null;
       return d?.ok && (d.email || d.nama) ? d : null;
     } catch {
@@ -288,5 +288,8 @@
     if (!adaGaya) return;
     bangunMenu(profil);
     window.vivasticTema?.segarkan();
+    // Dibaca simpan.js: tombol Simpan hanya untuk pengunjung yang sudah masuk.
+    document.documentElement.dataset.masuk = '';
+    document.dispatchEvent(new Event('vivastic:masuk'));
   });
 })();

@@ -40,7 +40,10 @@
   // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
   // tampil — pengunjung tidak pernah terjebak di layar kosong.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');
@@ -48,6 +51,7 @@
     }
   } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
 </script>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <link rel="stylesheet" href="/assets/css/controls.css">
@@ -78,7 +82,7 @@
           <a href="/hire">Rekrut saya</a>
           <a href="/pricing" aria-current="page">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -126,7 +130,7 @@
     <div class="price-frame">
       <div class="price-intro">
         <h1 id="judulUtama">Vivastic <em>Sessions</em></h1>
-        <p>Mulai dari studi kasus gratis. Kalau ada proyek yang cocok, baca laporannya atau bedah kodenya bersama saya.</p>
+        <p>Paket ini untuk membaca laporan dan kode proyek saya, bukan biaya pembuatan sistem. Ingin dibuatkan <a class="ink-link" href="/jasa-website">website</a> atau <a class="ink-link" href="/home#briefForm">sistem</a>? Harganya dihitung terpisah lewat penawaran tertulis.</p>
         <a class="ink-link" href="#international" lang="en">International invoices</a>
       </div>
       <div class="catalogue-spread">
@@ -151,7 +155,7 @@
             <details class="harga-kartu" name="paket" data-tier="gratis">
               <summary>
                 <span class="edition-name">Sleeve Plan</span>
-                <span class="edition-use">Kenali proyek sebelum membuat akun.</span>
+                <span class="edition-use">Baca studi kasus tanpa akun. Hasil uji terbuka dengan akun gratis.</span>
                 <span class="price-tag">Gratis</span>
                 <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
               </summary>
@@ -188,7 +192,7 @@
             <details class="harga-kartu" name="paket" data-tier="standar">
               <summary>
                 <span class="edition-name">Tracklist Plan</span>
-                <span class="edition-use">Pahami cara kerja setiap proyek sebelum memilih.</span>
+                <span class="edition-use">Baca laporan lengkap setiap proyek, tanpa isi kodenya.</span>
                 <span class="price-tag" data-price>Memuat harga</span>
                 <span class="edition-handle"><span>Lihat manfaat</span><span>Tutup rincian</span></span>
               </summary>
@@ -322,7 +326,7 @@
           </div>
           <noscript>Aktifkan JavaScript untuk melihat harga dan melanjutkan pembayaran.</noscript>
           <p class="ledger-footer" id="promoNote" hidden>Harga perkenalan. Yang dicoret adalah harga normalnya. Perpanjangan mengikuti harga yang berlaku saat itu.</p>
-          <p class="ledger-footer">Harga akses ini bukan biaya pembuatan sistem. Pembayaran rupiah melalui Midtrans. Metode yang tersedia muncul saat pembayaran. <a class="ink-link" href="/pesanan">Cek pesanan</a></p>
+          <p class="ledger-footer">Pembayaran rupiah melalui Midtrans. Metode yang tersedia muncul saat pembayaran. <a class="ink-link" href="/pesanan">Cek pesanan</a></p>
         </div>
       </div>
     </div>
@@ -364,8 +368,8 @@
         </details>
         <details>
           <summary>Aktivasi dan token</summary>
-          <p>Periksa status pembayaran di halaman pesanan. Setelah pembayaran dikonfirmasi, lihat paket dan kuota di area klien. Token dibuat sendiri di pengaturan akun.</p>
-          <a class="ink-link" href="/klien">Area klien</a>
+          <p>Periksa status pembayaran di halaman pesanan. Setelah pembayaran dikonfirmasi, lihat paket dan kuota di Proyek saya. Token dibuat sendiri di pengaturan akun.</p>
+          <a class="ink-link" href="/klien">Proyek saya</a>
           <a class="ink-link" href="/docs#menggunakan-token">Panduan token</a>
         </details>
         <details>
@@ -454,7 +458,7 @@
       <div>
         <p>Ceritakan satu pekerjaan yang ingin Anda sederhanakan. Sebelum mulai, kita tetapkan hasil yang bisa diuji, jadwal, batas revisi, dan kriteria serah terima dalam penawaran tertulis.</p>
         <p>Biaya layanan pihak ketiga seperti hosting dan API dihitung terpisah sesuai kebutuhan.</p>
-        <a class="ink-fill" href="/home#briefForm">Bahas proyek</a>
+        <a class="ink-fill" href="/home#briefForm">Ceritakan kebutuhan Anda</a>
         <a class="ink-link" href="/syarat#jasa">Ketentuan jasa</a>
       </div>
     </div>
@@ -485,7 +489,7 @@
     <form id="bayarBlok2fa" hidden>
       <label for="bayarKode" id="kodeLabel">Kode autentikasi</label>
       <input id="bayarKode" required inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" aria-describedby="bayarKodeBantuan">
-      <p id="bayarKodeBantuan">6 digit dari aplikasi autentikasi Anda.</p>
+      <p id="bayarKodeBantuan">6 digit dari aplikasi autentikator Anda.</p>
     </form>
     <div id="bayarBlokSiap" hidden>
       <p>Akses untuk <strong id="bayarAkun"></strong>.</p>

@@ -991,7 +991,7 @@
   const HASIL_BIASA = new Set(['ok', 'sukses', 'akun_baru', 'dikirim']);
   const HASIL = {
     gagal: 'Gagal, sandi atau kode salah',
-    kode_2fa_gagal: 'Gagal, kode authenticator salah',
+    kode_2fa_gagal: 'Gagal, kode autentikator salah',
     kode_salah: 'Gagal, kode salah',
     email_gagal: 'Emailnya gagal terkirim',
     akun_menunggu_hapus: 'Ditolak, akun menunggu dihapus',
@@ -2988,7 +2988,7 @@
           qr.innerHTML = '';
           const img = document.createElement('img');
           img.src = dataUrl;
-          img.alt = 'Kode QR untuk aplikasi authenticator';
+          img.alt = 'Kode QR untuk aplikasi autentikator';
           img.width = 180;
           img.height = 180;
           qr.appendChild(img);
@@ -3209,10 +3209,10 @@
     const teks = $('#kamKelolaKonfirmasiTeks');
     const lanjut = $('#kamKelolaLanjut');
     if (aksi === 'nonaktif') {
-      if (teks) teks.textContent = 'Masukkan kode dari aplikasi authenticator untuk menonaktifkan verifikasi dua langkah. Setelah ini, akun hanya dilindungi sandi.';
+      if (teks) teks.textContent = 'Masukkan kode dari aplikasi autentikator untuk menonaktifkan verifikasi dua langkah. Setelah ini, akun hanya dilindungi sandi.';
       if (lanjut) { lanjut.textContent = 'Nonaktifkan'; lanjut.classList.add('auth-oauth-bahaya'); lanjut.classList.remove('auth-oauth-utama'); }
     } else {
-      if (teks) teks.textContent = 'Masukkan kode dari aplikasi authenticator untuk membuat kode pemulihan baru. Kode lama akan langsung tidak berlaku.';
+      if (teks) teks.textContent = 'Masukkan kode dari aplikasi autentikator untuk membuat kode pemulihan baru. Kode lama akan langsung tidak berlaku.';
       if (lanjut) { lanjut.textContent = 'Buat kode baru'; lanjut.classList.add('auth-oauth-utama'); lanjut.classList.remove('auth-oauth-bahaya'); }
     }
     otpKelola?.reset();
@@ -3599,7 +3599,7 @@
       const kode2fa = perlu2faHapus ? nilaiKode2fa() : '';
 
       if (perlu2faHapus && !kode2fa) {
-        pesanDanger('Masukkan kode dari aplikasi authenticator Anda dulu.', 'galat');
+        pesanDanger('Masukkan kode dari aplikasi autentikator Anda dulu.', 'galat');
         document.querySelector('[data-otp-hapus2fa="0"]')?.focus();
         if (btn) { btn.disabled = false; btn.classList.remove('is-memuat'); }
         return;
@@ -3625,7 +3625,7 @@
             if (d.email_samar && catatan2fa) {
               catatan2fa.textContent =
                 `Akun ${d.email_samar} memakai verifikasi dua langkah. `
-                + 'Masukkan 6 digit kode dari aplikasi authenticator Anda.';
+                + 'Masukkan 6 digit kode dari aplikasi autentikator Anda.';
             }
           }
           pesanDanger(d.message || 'Tidak bisa mengirim kode. Coba lagi.', 'galat');
@@ -3678,7 +3678,7 @@
       const kode2fa = perlu2faHapus ? nilaiKode2fa() : '';
 
       if (perlu2faHapus && !kode2fa) {
-        pesanDanger('Kode authenticator tidak terbaca. Masukkan ulang di langkah pertama.', 'galat');
+        pesanDanger('Kode autentikator tidak terbaca. Masukkan ulang di langkah pertama.', 'galat');
         if (l1) l1.hidden = false;
         if (l2) l2.hidden = true;
         return;

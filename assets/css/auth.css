@@ -1419,7 +1419,7 @@ select.auth-input {
 
 /* Kalau widget TIDAK dirender (Turnstile tidak dikonfigurasi, atau script
    diblokir), slot tidak boleh menyisakan ruang kosong 65px. Kelas `is-ada`
-   ditambahkan JS hanya setelah render berhasil. */
+   ada sejak di HTML, dan dilepas JS kalau widgetnya tidak bisa dirender. */
 .auth-turnstile:not(.is-ada) {
   min-height: 0;
   overflow: hidden;

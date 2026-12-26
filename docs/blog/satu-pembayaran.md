@@ -2,7 +2,7 @@
 judul: Satu pembelian, satu tagihan
 ringkasan: Koneksi putus tepat setelah tombol bayar ditekan. Begini cara situs ini memastikan percobaan ulang tidak menjadi tagihan kedua.
 tanggal: 2026-12-25
-topik: Rekayasa
+topik: Teknis
 sampul: /assets/img/pressing.webp
 alt: Piringan hitam dengan alur halus yang memantulkan cahaya
 ---

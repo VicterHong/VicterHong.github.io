@@ -82,7 +82,7 @@
 .legal-tabel td:first-child { width: 31%; font-weight: 550; }
 .legal-tabel + p { margin-top: 1.2em; }
 @media screen and (min-width: 761px) {
-  .legal-toc summary { display: none; }
+  .paper .legal-toc summary { display: none; }
 }
 @media screen and (min-width: 761px) and (min-height: 760px) {
   .legal-toc { position: sticky; top: 88px; max-height: calc(100dvh - 108px); overflow-y: auto; }

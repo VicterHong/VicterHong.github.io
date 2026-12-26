@@ -1,13 +1,13 @@
 {
   "hariPertama": "2026-10-01",
   "hariTerakhir": "2026-12-25",
-  "totalDicatat": 195,
+  "totalDicatat": 198,
   "rilis": [
     {
       "tanggal": "2026-12-25",
       "judul": "Tema terang dan gelap, blog, dan jasa website",
       "ringkasan": "Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan minta penawaran website dengan atau tanpa paket.",
-      "jumlah": 7,
+      "jumlah": 10,
       "kategori": [
         {
           "kunci": "baru",
@@ -25,7 +25,7 @@
             },
             {
               "topik": "Proyek",
-              "teks": "Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.",
+              "teks": "Blog dibuka dengan enam tulisan tentang brief website, proyek, hal teknis dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.",
               "aksi": "Buka blog",
               "href": "/blog/"
             },
@@ -54,6 +54,20 @@
             {
               "topik": "Panduan",
               "teks": "Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Formulir di beranda langsung terkirim tanpa membuka aplikasi email. Kalau server sedang tidak bisa dihubungi, isi yang sama bisa dikirim lewat email.",
+              "aksi": "Ceritakan kebutuhan Anda",
+              "href": "/home#briefForm"
+            },
+            {
+              "topik": "Proyek",
+              "teks": "Tautan halaman dan artikel yang dibagikan lewat aplikasi pesan menampilkan gambar halamannya sendiri."
+            },
+            {
+              "topik": "Akun",
+              "teks": "Halaman tetap terbuka saat pemeriksaan pengunjung tidak bisa dihubungi, dan tombol Masuk tidak lagi bergeser saat pemeriksaannya dimuat."
             }
           ]
         }

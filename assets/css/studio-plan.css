@@ -1,6 +1,7 @@
 /* Studio Plan: permintaan, penawaran, dan ruang pelanggan. Kertas dan tombolnya dari session.css. */
 .sp { --edge: max(var(--gutter), (100% - var(--frame)) / 2 + var(--gutter)); padding-bottom: clamp(56px, 7vw, 110px); }
 .sp > :is(.sp-dua, #spRuang, .sp-muat, .sp-gagal) { margin-inline: var(--edge); }
+.sp:has(> .sp-muat:not([hidden])) { min-height: 100svh; }
 .sp-muat, .sp-gagal { padding-block: clamp(58px, 8vw, 138px); }
 .sp-gagal { display: grid; justify-items: start; gap: 18px; }
 .sp h1:focus, .sp h2:focus { outline: none; }

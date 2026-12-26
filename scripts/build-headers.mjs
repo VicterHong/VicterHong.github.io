@@ -124,6 +124,11 @@ const headers = `# ── Header keamanan & cache — DIHASILKAN OTOMATIS ──
 # ratus byte per berkas, bukan unduhan ulang.
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
+
+# Huruf tidak pernah diganti dengan nama yang sama. Kalau isinya berubah, beri nama berkas baru.
+/assets/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 `;
 
 writeFileSync(join(DIST, '_headers'), headers);

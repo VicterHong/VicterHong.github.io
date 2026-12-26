@@ -15,6 +15,7 @@ const jenisDiminta = new URLSearchParams(location.search).get('jenis');
 for (const pilihan of $('jwJenis').options) if (pilihan.value === jenisDiminta) pilihan.selected = true;
 
 function tulisPotongan({ diskon, saya }) {
+  $('jwJalur').hidden = $('jwTanyaPotongan').hidden = !diskon.length;
   const daftar = $('jwPotongan');
   daftar.replaceChildren(...diskon.map((d) => {
     const baris = document.createElement('div');
@@ -26,10 +27,7 @@ function tulisPotongan({ diskon, saya }) {
     return baris;
   }));
   daftar.hidden = !diskon.length;
-
-  const ket = $('jwPotonganKet');
-  if (!diskon.length) ket.textContent = 'Potongan untuk pemilik paket belum dibuka. Permintaan tetap bisa dikirim dengan harga biasa.';
-  else ket.textContent = 'Potongan dihitung dari biaya jasa. Domain, server, dan layanan pihak ketiga tidak dipotong.';
+  $('jwPotonganKet').textContent = 'Potongan dihitung dari biaya jasa. Domain, server, dan layanan pihak ketiga tidak dipotong.';
 
   const status = $('jwAkun');
   if (!saya) return;
@@ -43,7 +41,6 @@ function tulisPotongan({ diskon, saya }) {
 
 minta('/api/layanan/web').then((hasil) => {
   if (hasil.ok) tulisPotongan(hasil.data);
-  else $('jwPotonganKet').textContent = 'Besar potongan belum bisa dimuat. Kalau ada, angkanya ditulis di penawaran Anda.';
 });
 
 const ATURAN = [

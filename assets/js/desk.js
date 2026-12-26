@@ -60,9 +60,9 @@ async function renderEdition(next) {
   // Klik komputer membawa pengunjung ke balik layarnya. Tanpa gerak, langsung ke studi kasus.
   const enter = canEnter();
   const study = demo ? 'Buka demo' : 'Buka studi kasus';
-  name.textContent = enter ? 'Masuk ke layarnya' : study;
+  name.textContent = enter ? 'Lihat di balik layarnya' : study;
   art.href = name.href = enter ? '#cahaya' : destination(project.id);
-  name.setAttribute('aria-label', enter ? 'Masuk ke layarnya: dunia ' + project.title : study + ' ' + project.title);
+  name.setAttribute('aria-label', enter ? 'Lihat di balik layarnya: ' + project.title : study + ' ' + project.title);
   art.setAttribute('aria-label', name.getAttribute('aria-label'));
   if (started && previous === project) return;
   // Layarnya baru menyala setelah disketnya duduk. Disket berikutnya membatalkan giliran ini.

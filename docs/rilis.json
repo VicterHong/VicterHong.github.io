@@ -6,11 +6,14 @@
     "catatan": [
       {"jenis":"baru","topik":"Akun","teks":"Seluruh situs punya tema terang dan gelap. Ganti dari tombol bulan atau matahari di kepala halaman. Kalau belum memilih, situs mengikuti setelan perangkat Anda.","aksi":"Buka beranda","href":"/home"},
       {"jenis":"baru","topik":"Proyek","teks":"Judul beranda sekarang menyebut pekerjaan yang bisa ditangani sistem, bergantian dengan layar komputernya. Geraknya bisa dijeda."},
-      {"jenis":"baru","topik":"Proyek","teks":"Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.","aksi":"Buka blog","href":"/blog/"},
+      {"jenis":"baru","topik":"Proyek","teks":"Blog dibuka dengan enam tulisan tentang brief website, proyek, hal teknis dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS.","aksi":"Buka blog","href":"/blog/"},
       {"jenis":"baru","topik":"Pembayaran","teks":"Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka.","aksi":"Jasa website","href":"/jasa-website"},
       {"jenis":"baru","topik":"Proyek","teks":"Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV.","aksi":"Rekrut saya","href":"/hire"},
       {"jenis":"baru","topik":"Proyek","teks":"Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri."},
-      {"jenis":"perbaikan","topik":"Panduan","teks":"Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."}
+      {"jenis":"perbaikan","topik":"Panduan","teks":"Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Formulir di beranda langsung terkirim tanpa membuka aplikasi email. Kalau server sedang tidak bisa dihubungi, isi yang sama bisa dikirim lewat email.","aksi":"Ceritakan kebutuhan Anda","href":"/home#briefForm"},
+      {"jenis":"perbaikan","topik":"Proyek","teks":"Tautan halaman dan artikel yang dibagikan lewat aplikasi pesan menampilkan gambar halamannya sendiri."},
+      {"jenis":"perbaikan","topik":"Akun","teks":"Halaman tetap terbuka saat pemeriksaan pengunjung tidak bisa dihubungi, dan tombol Masuk tidak lagi bergeser saat pemeriksaannya dimuat."}
     ]
   },
   {

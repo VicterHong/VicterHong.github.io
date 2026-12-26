@@ -46,9 +46,6 @@ body.portfolio {
   backdrop-filter: none;
 }
 .portfolio .portfolio-header.is-scrolled { border-color: var(--line); }
-.portfolio .site-header-inner { padding-block: 17px; }
-.portfolio .brand-text { font-size: 1.22rem; letter-spacing: -.047em; font-weight: 700; }
-.portfolio .site-nav { font-weight: 500; color: var(--text); }
 .portfolio:has(.film:target) .portfolio-header {
   --bg: #0e1113;
   --surface-1: #171b1e;
@@ -110,6 +107,8 @@ body.portfolio {
   min-height: 48px;
 }
 .desk-actions .desk-work { color: var(--accent); gap: .48em; }
+/* Tautan kedua lebih tenang dari ajakan utama di sampingnya. */
+.portfolio .desk .desk-actions .desk-work { font: 550 1.12rem/1.2 var(--sans); letter-spacing: -.015em; }
 .sleeve-stack {
   position: relative;
   width: 1.15em;

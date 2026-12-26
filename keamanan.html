@@ -324,7 +324,7 @@
           <div class="kam-item">
             <span class="kam-ikon" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span>
             <div class="kam-item-isi">
-              <p class="kam-item-judul">Aplikasi authenticator <span class="kam-lencana" id="kamLencana2fa"></span></p>
+              <p class="kam-item-judul">Aplikasi autentikator <span class="kam-lencana" id="kamLencana2fa"></span></p>
               <p class="kam-item-ket" id="kamTeks2fa">Memuat status</p>
             </div>
             <button class="kam-tombol-kecil" type="button" id="kamAktifkan2fa">Aktifkan</button>
@@ -528,7 +528,7 @@
         <input class="kam-input" type="password" id="kamEmailSandi" data-bidang="sandi" autocomplete="current-password" maxlength="200">
       </div>
       <div class="kam-field" data-bukti="2fa" hidden>
-        <label for="kamEmail2fa">Kode authenticator</label>
+        <label for="kamEmail2fa">Kode autentikator</label>
         <input class="kam-input kam-input-kode" id="kamEmail2fa" data-bidang="kode_2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="11">
       </div>
       <p class="auth-msg" id="kamPesanEmail" role="status" aria-live="polite"></p>
@@ -572,7 +572,7 @@
         <p class="kam-field-catatan" id="kamSandiSyarat">Minimal 12 karakter. Kalimat panjang lebih kuat dan lebih mudah diingat.</p>
       </div>
       <div class="kam-field" data-bukti="2fa" hidden>
-        <label for="kamSandi2fa">Kode authenticator</label>
+        <label for="kamSandi2fa">Kode autentikator</label>
         <input class="kam-input kam-input-kode" id="kamSandi2fa" data-bidang="kode_2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="11">
       </div>
       <label class="kam-centang"><input type="checkbox" id="kamSandiLihat"> <span>Tampilkan sandi</span></label>
@@ -626,7 +626,7 @@
     <h3 class="kam-dialog-judul" id="kamJudul2fa">Aktifkan verifikasi dua langkah</h3>
     <div id="kamLangkah2fa1">
       <p class="kam-dialog-teks">
-        Pindai kode QR dengan aplikasi authenticator (Google Authenticator,
+        Pindai kode QR dengan aplikasi autentikator (Google Authenticator,
         Authy, 1Password), lalu masukkan 6 digit yang muncul.
       </p>
       <div class="kam-dialog-aksi">
@@ -694,7 +694,7 @@
     <h3 class="kam-dialog-judul" id="kamJudulKelola2fa">Verifikasi dua langkah</h3>
     <div id="kamKelolaRingkas">
       <dl class="kam-kelola-rincian">
-        <div><dt>Metode</dt><dd>Aplikasi authenticator</dd></div>
+        <div><dt>Metode</dt><dd>Aplikasi autentikator</dd></div>
         <div><dt>Aktif sejak</dt><dd id="kamKelolaSejak"></dd></div>
         <div><dt>Kode pemulihan</dt><dd id="kamKelolaSisa"></dd></div>
       </dl>
@@ -721,7 +721,7 @@
     </div>
     <div id="kamKelolaKonfirmasi" hidden>
       <p class="kam-dialog-teks" id="kamKelolaKonfirmasiTeks"></p>
-      <label class="kam-hapus-label" for="kamKelolaKode0">Kode 6 digit dari aplikasi authenticator</label>
+      <label class="kam-hapus-label" for="kamKelolaKode0">Kode 6 digit dari aplikasi autentikator</label>
       <div class="auth-otp" id="kamOtpKelola2fa">
         <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
                id="kamKelolaKode0" aria-label="Digit 1" autocomplete="one-time-code">
@@ -790,7 +790,7 @@
         <label class="kam-hapus-label" for="kamKode2faHapus0">Kode verifikasi dua langkah</label>
         <p class="kam-hapus-bantuan" id="kamHapus2faCatatan">
           Akun ini memakai verifikasi dua langkah. Masukkan 6 digit kode dari
-          aplikasi authenticator Anda.
+          aplikasi autentikator Anda.
         </p>
         <div class="auth-otp" id="kamOtpHapus2fa" aria-describedby="kamHapus2faBantuan">
           <input class="auth-otp-cell" type="text" inputmode="numeric" maxlength="1"
@@ -807,7 +807,7 @@
                  data-otp-hapus2fa="5" aria-label="Digit 6">
         </div>
         <p class="kam-hapus-bantuan" id="kamHapus2faBantuan">
-          Kehilangan akses ke authenticator? Masukkan kode pemulihan Anda
+          Kehilangan akses ke aplikasi autentikator? Masukkan kode pemulihan Anda
           (format XXXXX-XXXXX) di kotak pertama.
         </p>
       </div>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jasa Pembuatan Website | VIVASTIC</title>
-<meta name="description" content="Pesan website untuk usaha Anda dengan penawaran tertulis. Bisa langsung tanpa paket, atau dengan potongan untuk pemilik paket aktif.">
+<meta name="description" content="Pesan website untuk usaha Anda tanpa membuat akun. Penawaran tertulis berisi lingkup, jadwal, jumlah revisi, dan harga sebelum Anda memutuskan.">
 <meta name="author" content="VIVASTIC">
 <meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="canonical" href="https://portfolio-victer.pages.dev/jasa-website">
@@ -15,7 +15,7 @@
 <link rel="manifest" href="/assets/site.webmanifest">
 
 <meta property="og:title" content="Jasa pembuatan website, VIVASTIC">
-<meta property="og:description" content="Pesan website untuk usaha Anda dengan penawaran tertulis. Bisa langsung tanpa paket, atau dengan potongan untuk pemilik paket aktif.">
+<meta property="og:description" content="Pesan website untuk usaha Anda tanpa membuat akun. Penawaran tertulis berisi lingkup, jadwal, jumlah revisi, dan harga sebelum Anda memutuskan.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/jasa-website">
 <meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/jasa-website.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Website untuk usaha Anda. Komputer retro VIVASTIC di depan latar jingga.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jasa pembuatan website, VIVASTIC">
-<meta name="twitter:description" content="Pesan website untuk usaha Anda dengan penawaran tertulis. Bisa langsung tanpa paket, atau dengan potongan untuk pemilik paket aktif.">
+<meta name="twitter:description" content="Pesan website untuk usaha Anda tanpa membuat akun. Penawaran tertulis berisi lingkup, jadwal, jumlah revisi, dan harga sebelum Anda memutuskan.">
 <meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/jasa-website.jpg">
 
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -65,7 +65,7 @@
           <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -101,7 +101,7 @@
         <li><strong>Anda mencoba versi awalnya</strong>Diuji di ponsel dan komputer, memakai foto dan teks Anda yang sudah siap.</li>
         <li><strong>Serah terima</strong>Anda menerima panduan dan akses pengelolaan sesuai penawaran.</li>
       </ol>
-      <p class="paper-note">Mengirim permintaan tidak menimbulkan tagihan. <a class="ink-link" href="/syarat#jasa">Ketentuan jasa</a></p>
+      <p class="paper-note">Tidak perlu akun, dan mengirim permintaan tidak menimbulkan tagihan. <a class="ink-link" href="/syarat#jasa">Ketentuan jasa</a></p>
       <p class="paper-note">Lebih suka menulis sendiri? <a class="ink-link" href="mailto:vivastic.id@gmail.com?subject=Permintaan%20website">vivastic.id@gmail.com</a></p>
     </div>
     <div class="sp-kertas record-actions" id="minta">
@@ -152,11 +152,12 @@
     </div>
   </div>
 
-  <section class="jw-jalur" aria-labelledby="jwJalurJudul">
+  <!-- Tampil hanya kalau potongan paket sedang dibuka dari panel admin. -->
+  <section class="jw-jalur" id="jwJalur" aria-labelledby="jwJalurJudul" hidden>
     <h2 id="jwJalurJudul">Dua cara memesan</h2>
     <div>
       <h3>Langsung</h3>
-      <p>Tanpa akun dan tanpa paket. Anda membayar harga jasa di penawaran, tanpa potongan.</p>
+      <p>Tanpa akun dan tanpa paket. Harganya sesuai penawaran.</p>
       <a class="ink-link" href="#minta">Isi formulir</a>
     </div>
     <div>
@@ -208,8 +209,8 @@
     <h2 id="jwTanyaJudul">Sebelum memesan</h2>
     <div>
       <details><summary>Berapa harganya?</summary><p>Harga mengikuti jumlah halaman, fungsi, dan sistem yang harus tersambung. Angkanya saya tulis di penawaran sebelum Anda memutuskan.</p></details>
-      <details><summary>Apakah membeli paket berarti sudah mendapat website?</summary><p>Tidak. Paket membuka akses proyek dan kode VIVASTIC. Pembuatan website dihitung sebagai jasa terpisah, dan pemilik paket aktif bisa mendapat potongan kalau potongannya sedang dibuka.</p></details>
-      <details><summary>Bagaimana kalau paket saya berakhir setelah permintaan dikirim?</summary><p>Potongan yang tercatat saat permintaan dikirim tetap dipakai untuk penawaran itu. Permintaan berikutnya mengikuti paket yang aktif pada saat itu.</p></details>
+      <details><summary>Apakah membeli paket berarti sudah mendapat website?</summary><p>Tidak. Paket membuka akses proyek dan kode VIVASTIC. Pembuatan website dihitung sebagai jasa terpisah.</p></details>
+      <details id="jwTanyaPotongan" hidden><summary>Bagaimana kalau paket saya berakhir setelah permintaan dikirim?</summary><p>Potongan yang tercatat saat permintaan dikirim tetap dipakai untuk penawaran itu. Permintaan berikutnya mengikuti paket yang aktif pada saat itu.</p></details>
       <details><summary>Apa yang belum termasuk?</summary><p>Domain, server, lisensi, dan layanan pihak ketiga ditulis terpisah. Foto dan teks juga dibahas di awal, karena sering menentukan jadwal.</p></details>
       <details><summary>Siapa yang memiliki hasilnya?</summary><p>Penyerahan kode dan hak penggunaannya ditulis di penawaran. Baca <a href="/syarat#jasa">ketentuan jasa</a> untuk urutan lengkapnya.</p></details>
     </div>

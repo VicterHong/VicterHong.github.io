@@ -36,7 +36,11 @@
       animation-range: entry 12% cover 42%;
     }
     .foto-tumbuh img { animation: dekatkan-foto linear both; animation-timeline: view(); animation-range: entry 12% cover 42%; }
+    /* Label menunggu fotonya hampir penuh, supaya tidak terpotong tepi foto yang masih tumbuh. */
+    .foto-tumbuh { view-timeline: --foto block; }
+    .foto-tumbuh .foto-label { animation: label-foto linear both; animation-timeline: --foto; animation-range: cover 34% cover 42%; }
   }
 }
 @keyframes tumbuhkan-foto { from { clip-path: inset(9% 15% 13% 11% round 22px 60px 30px 74px); } to { clip-path: inset(0 round 0); } }
+@keyframes label-foto { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dekatkan-foto { from { transform: scale(.86); } to { transform: none; } }

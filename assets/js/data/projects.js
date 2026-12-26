@@ -29,8 +29,8 @@ export const profile = {
  */
 export const about = {
   paragraphs: [
-    'Saya Kael Anderson, dan VIVASTIC saya jalankan sendiri. Pesan Anda saya baca sendiri, dan saya juga yang membuat sistem atau situsnya.',
-    'MINA saya buat karena ingin menyalakan komputer di rumah saat bepergian. Laptop lama yang masih terhubung ke jaringan cukup untuk menjalankannya.',
+    'Saya Kael Anderson, dan VIVASTIC saya jalankan sendiri. Pesan Anda sampai langsung ke saya, dan saya juga yang membuat sistem atau situsnya.',
+    'Sebelum mulai, saya sebutkan risiko dan pilihan lainnya. Keputusan teknisnya saya catat, supaya orang lain bisa meneruskan pekerjaannya kalau suatu hari diperlukan.',
   ],
   skills: [
     { group: 'Bahasa', items: ['Python', 'JavaScript', 'TypeScript', 'SQL'] },
@@ -50,21 +50,21 @@ export const services = [
   {
     title: 'Otomasi alur kerja',
     singkat: 'Data cukup dicatat sekali.',
-    body: 'Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.',
+    body: 'Saya menghubungkan pencatatan stok, notifikasi, dan laporan, jadi tim Anda tidak perlu menyalin data dari satu aplikasi ke aplikasi lain.',
     icon: 'activity',
     gambar: 0,
   },
   {
     title: 'Bot dan integrasi',
     singkat: 'Perintah lewat aplikasi pesan.',
-    body: 'Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.',
+    body: 'Saya membuat bot Telegram, Discord, atau WhatsApp yang mengirim kabar dan menjalankan perintah. Setiap orang hanya bisa memakai perintah yang diizinkan untuknya.',
     icon: 'terminal',
     gambar: 1,
   },
   {
     title: 'Web 3D dan animasi',
     singkat: 'Produk terlihat cara kerjanya.',
-    body: 'Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.',
+    body: 'Saya membuat halaman yang menampilkan produk Anda dalam 3D. Pengunjung bisa melihat bagian dalamnya, dan halamannya tetap ringan di ponsel.',
     icon: 'layers',
     gambar: 4,
     tautan: '/jasa-website?jenis=Halaman+produk+3D',
@@ -72,21 +72,21 @@ export const services = [
   {
     title: 'Sistem di perangkat Anda',
     singkat: 'Berjalan di server sendiri.',
-    body: 'Jalankan aplikasi di komputer atau server Anda sendiri, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
+    body: 'Saya memasang aplikasinya di komputer atau server milik Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
     icon: 'server',
     gambar: 2,
   },
   {
     title: 'API dan layanan data',
     singkat: 'Data terpisah jadi satu.',
-    body: 'Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.',
+    body: 'Saya menghubungkan sistem yang datanya masih terpisah. Data yang masuk diperiksa, dan sambungannya didokumentasikan serta diuji otomatis.',
     icon: 'code',
     gambar: 5,
   },
   {
     title: 'Audit aplikasi',
     singkat: 'Tahu apa yang diperbaiki dulu.',
-    body: 'Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.',
+    body: 'Saya memeriksa siapa yang bisa mengakses apa, ke mana data mengalir, dan bagian mana yang boros. Anda menerima daftar perbaikan, diurutkan dari dampak terbesar.',
     icon: 'shield',
     gambar: 3,
   },
@@ -146,7 +146,7 @@ export const projects = [
     belumRilis: true,
     name: 'WhatsApp Family Assistant',
     subtitle: 'Asisten percakapan untuk keluarga',
-    summary: 'Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun.',
+    summary: 'Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Sambungan WhatsApp-nya tidak resmi, jadi nomornya bisa dibatasi oleh WhatsApp.',
     problem: 'Bot grup biasanya berisik dan rawan diblokir. Yang ini dirancang untuk diam sampai dipanggil, dan tahan lama.',
     highlights: [],
     metrics: [],
@@ -176,7 +176,7 @@ export const sideProjects = [
 export const proyekLatihan = [
   {
     name: 'Daftar Hadir',
-    description: 'Aplikasi absensi di peramban, latihan pertama saya menyambungkan antarmuka ke database awan. Dari sini saya belajar bahwa menyimpan data lebih sulit daripada menampilkannya.',
+    description: 'Aplikasi absensi di browser, latihan pertama saya menyambungkan antarmuka ke database awan. Dari sini saya belajar bahwa menyimpan data lebih sulit daripada menampilkannya.',
     stack: ['HTML', 'Firebase'],
   },
   {

@@ -45,21 +45,56 @@ if (typeof document !== 'undefined') {
     });
   }
 
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form));
-    data.tujuan = topic.selectedOptions[0].parentElement.tagName === 'OPTGROUP'
-      ? 'Penawaran ' + topic.value
-      : topic.selectedOptions[0].text;
-    draft.href = susunEmailBrief(data);
-    draft.hidden = false;
-    status.textContent = 'Draf siap. Periksa pesan di aplikasi email sebelum mengirimnya, atau tulis langsung ke vivastic.id@gmail.com.';
-    draft.focus();
+  // Pengirim, pemeriksa isian dan Turnstile baru dimuat saat panelnya dibuka.
+  let alat;
+  let dibuka;
+  const siapkan = () => alat ??= import('./permintaan.js').then(modul => {
+    dibuka = Date.now();
+    return { ...modul, turnstile: modul.pasangTurnstile(document.getElementById('briefTurnstile')) };
   });
-  form?.addEventListener('input', () => {
+  panel?.addEventListener('toggle', () => { if (panel.open) siapkan(); });
+  if (panel?.open) siapkan();
+
+  const pesan = document.getElementById('briefPesan');
+  // Pesan kesalahannya ditulis di bawah isian, bukan balon bawaan peramban.
+  if (form) form.noValidate = true;
+  const aturan = form && [
+    [form.elements.nama, v => v.length >= 3 && !/\d/.test(v) && /\p{L}/u.test(v), 'Tulis nama Anda, minimal tiga huruf tanpa angka.'],
+    [form.elements.email, v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Periksa alamat emailnya.'],
+    [form.elements.kebutuhan, v => v.length >= 10, 'Ceritakan kebutuhannya, minimal sepuluh karakter.'],
+  ];
+
+  form?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const { kerjakan, minta, periksaIsian, turnstile } = await siapkan();
+    if (!periksaIsian(aturan, pesan)) return;
+    const { nama, email, kebutuhan, website } = Object.fromEntries(new FormData(form));
+    const pilihan = topic.selectedOptions[0];
+    const tujuan = pilihan.parentElement.tagName === 'OPTGROUP' ? 'Penawaran ' + topic.value : pilihan.text;
+
+    kerjakan(document.getElementById('briefKirim'), 'Mengirim…', async () => {
+      const hasil = await minta('/api/contact/sales', {
+        name: nama, email, website, message: `Topik: ${tujuan}\n\n${kebutuhan}`, project: 'beranda',
+        budget_range: 'Belum ditentukan', urgency: 'Masih mencari tahu',
+        elapsed_ms: Date.now() - dibuka, 'cf-turnstile-response': turnstile.kode(),
+      });
+      turnstile.ulang();
+      if (!hasil.ok) {
+        // Tulisannya tidak hilang: pesan yang sama bisa dikirim lewat aplikasi email.
+        pesan.textContent = hasil.pesan;
+        draft.href = susunEmailBrief({ nama, kebutuhan, tujuan });
+        draft.hidden = false;
+        return;
+      }
+      form.hidden = true;
+      status.textContent = `Pesan terkirim. Balasannya saya kirim ke ${email}. Periksa juga folder spam.`;
+      status.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'center' });
+    });
+  });
+  form?.addEventListener('input', event => {
     draft.hidden = true;
-    draft.href = `mailto:${EMAIL}`;
-    status.textContent = '';
+    pesan.textContent = '';
+    event.target.removeAttribute('aria-invalid');
   });
 }

@@ -47,7 +47,7 @@ const CATEGORIES = [
     icon: 'chart',
     locked: false,
     description:
-      'Mengukur kecepatan dan interaksi halaman proyek. Eksperimen tampilan menggunakan pengenal acak di peramban, bukan untuk iklan.',
+      'Mengukur kecepatan dan interaksi halaman proyek. Eksperimen tampilan menggunakan pengenal acak di browser, bukan untuk iklan.',
   },
 ];
 

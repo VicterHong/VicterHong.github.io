@@ -16,18 +16,18 @@ Dukungan dan pengaduan: vivastic.id@gmail.com. Estimasi respons awal maksimal 1Ã
 
 ### Spareparts Inventory System Inventory dan logistik untuk suku cadang alat berat. Tim mencatat barang masuk dan keluar, menelusuri selisih stok, dan menerima pembaruan lewat Telegram. Teknologi: FastAPI, PostgreSQL, Docker, n8n, Telegram. Bagian privat memerlukan token proyek setelah persetujuan. Hak membaca dan memakai ulang kode mengikuti paket (lihat /docs).
 
-### WhatsApp Family Assistant Asisten percakapan untuk keluarga. Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun. Teknologi: Node.js, Baileys, faster-whisper, systemd. Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.
+### WhatsApp Family Assistant Asisten percakapan untuk keluarga. Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Sambungan WhatsApp-nya tidak resmi, jadi nomornya bisa dibatasi oleh WhatsApp. Teknologi: Node.js, Baileys, faster-whisper, systemd. Studi kasus publik. Hubungi VIVASTIC untuk membahas akses teknis.
 
 ### [AURA X1](https://portfolio-victer.pages.dev/home#aura) Demo produk headphone 3D. Bisa dicoba tanpa akun atau token.
 
 ## Layanan
 
-- **Otomasi alur kerja**: Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.
-- **Bot dan integrasi**: Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.
-- **Web 3D dan animasi**: Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.
-- **Sistem di perangkat Anda**: Jalankan aplikasi di komputer atau server Anda sendiri, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.
-- **API dan layanan data**: Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.
-- **Audit aplikasi**: Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.
+- **Otomasi alur kerja**: Saya menghubungkan pencatatan stok, notifikasi, dan laporan, jadi tim Anda tidak perlu menyalin data dari satu aplikasi ke aplikasi lain.
+- **Bot dan integrasi**: Saya membuat bot Telegram, Discord, atau WhatsApp yang mengirim kabar dan menjalankan perintah. Setiap orang hanya bisa memakai perintah yang diizinkan untuknya.
+- **Web 3D dan animasi**: Saya membuat halaman yang menampilkan produk Anda dalam 3D. Pengunjung bisa melihat bagian dalamnya, dan halamannya tetap ringan di ponsel.
+- **Sistem di perangkat Anda**: Saya memasang aplikasinya di komputer atau server milik Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.
+- **API dan layanan data**: Saya menghubungkan sistem yang datanya masih terpisah. Data yang masuk diperiksa, dan sambungannya didokumentasikan serta diuji otomatis.
+- **Audit aplikasi**: Saya memeriksa siapa yang bisa mengakses apa, ke mana data mengalir, dan bagian mana yang boros. Anda menerima daftar perbaikan, diurutkan dari dampak terbesar.
 
 ## Halaman penting
 

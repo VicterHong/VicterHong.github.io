@@ -15,7 +15,7 @@ export const editions = [
     fakta: 'Demo 3D', tulisan: 'aura', disket: '#3b444b', perintah: 'ganti warna', jawaban: ['Titanium', 'Grafit', 'SAMPANYE'],
     keterangan: 'Headphone konsep. Di demonya, cangkangnya juga bisa dibuka.' },
   { id: 'mina', title: 'MINA', category: 'Kendali jarak jauh', color: '#fc5720',
-    kerja: ['menyalakan komputer', 'memantau mesin'],
+    kerja: ['menyalakan komputer', 'memantau komputer'],
     fakta: 'Jalan di laptop lama', tulisan: 'mina', disket: '#e4531f', perintah: 'cek status', jawaban: ['CPU 12%', 'Memori 41%', 'NYALA 3 JAM'],
     keterangan: 'Contoh data. MINA juga menyalakan komputer rumah dari jauh.' },
   { id: 'whatsapp-bot', title: 'WhatsApp Family Assistant', category: 'Bot percakapan', color: '#c3dc74',

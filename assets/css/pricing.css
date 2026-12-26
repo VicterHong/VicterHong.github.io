@@ -297,14 +297,22 @@
 .support-notes details[open] { padding-bottom: 20px; }
 .support-notes details:last-child { border-bottom: 1px solid var(--rule); }
 .support-notes summary, .calculator summary {
-  padding: 24px 0;
-  font: 470 clamp(1.3rem, 2.1vw, 2.3rem)/1.13 var(--sans);
-  letter-spacing: -.036em;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 16px 0;
+  font: 560 1.0625rem/1.4 var(--sans);
+  letter-spacing: 0;
+  list-style: none;
 }
+:is(.support-notes, .calculator) summary::-webkit-details-marker { display: none; }
+:is(.support-notes, .calculator) summary::after { content: 'Buka' / ''; flex: none; font-weight: 450; font-size: .94rem; opacity: .8; }
+.support-notes [open] > summary::after, .calculator[open] > summary::after { content: 'Tutup' / ''; }
 .support-notes :is([open] summary,summary:hover,summary:focus-visible),
 .calculator:is([open], :hover) summary { color: #ffa07a; }
 .support-notes p { font-size: 1rem; }
-.commission .ink-fill { margin-top: 12px; }
+.commission :is(.ink-fill, .ink-link) { margin-top: 12px; }
 .calculator { margin-top: clamp(44px, 5vw, 90px); border-block: 1px solid var(--rule); }
 #kalkulatorRoi { margin-block: 20px 42px; }
 #kalkulatorRoi .roi-rincian-nilai { white-space: normal; text-align: right; }

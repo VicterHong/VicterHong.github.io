@@ -392,22 +392,28 @@
   async function siapkanTurnstile() {
     const slot = $('#turnstileSlot') ?? $('#turnstileSlotDaftar') ?? $('#turnstileSlotLupa');
     if (!slot || turnstileWidgetId !== null) return;
+    // Tempatnya sudah disediakan di HTML supaya tombol di bawahnya tidak bergeser.
+    // Dilepas hanya kalau pemeriksaannya memang tidak bisa ditampilkan.
+    const lepasTempat = () => slot.classList.remove('is-ada');
 
     const kunci = window.__TURNSTILE_SITEKEY__;
     if (!kunci) {
       // Turnstile tidak dikonfigurasi (mis. di server uji). Jangan tahan
       // tombol — server yang menilai, dan tanpa widget tidak ada yang
       // perlu ditunggu.
+      lepasTempat();
       return;
     }
 
     try {
       await muatTurnstile();
-      if (turnstileWidgetId !== null || !window.turnstile) {
+      if (turnstileWidgetId !== null) return;
+      if (!window.turnstile) {
         // Script gagal dimuat (iklan pemblokir, jaringan). Keluar senyap —
         // tombol TIDAK ditahan di frontend, jadi tidak ada yang perlu dibuka.
         // Backend tetap menilai token (yang akan kosong) dan menolak dengan
         // pesan yang jelas.
+        lepasTempat();
         return;
       }
 
@@ -448,6 +454,7 @@
       slot.removeAttribute('aria-hidden');
     } catch {
       // Senyap — jangan halangi pengguna karena masalah pihak ketiga
+      lepasTempat();
     }
   }
 
@@ -1243,24 +1250,15 @@
 
   // ══ Passkey (WebAuthn) ═══════════════════════════════════════════════════
 
-  /** Tampilkan tombol passkey HANYA kalau browser benar-benar mendukung.
-   *  Menampilkan tombol yang tidak berfungsi lebih buruk daripada tidak
-   *  menampilkannya — pengguna mengira situsnya rusak. */
+  /** Sembunyikan tombol passkey kalau browser tidak mendukungnya. Tombolnya sudah ada
+   *  di HTML supaya formulir di atasnya tidak bergeser di browser yang mendukung. */
   async function siapkanPasskey() {
     const tombol = $('#btnPasskey');
     if (!tombol) return;
-
-    const didukung = window.PublicKeyCredential &&
-      typeof window.PublicKeyCredential.isConditionalMediationAvailable === 'function';
-
-    if (!didukung) return;   // biarkan tersembunyi
-
-    try {
-      const bisa = await window.PublicKeyCredential.isConditionalMediationAvailable();
-      if (bisa) tombol.hidden = false;
-    } catch {
-      // API ada tapi gagal — jangan tampilkan
-    }
+    // Promise.resolve().then: fungsi yang tidak ada ikut tertangkap di sini.
+    tombol.hidden = !await Promise.resolve()
+      .then(() => window.PublicKeyCredential.isConditionalMediationAvailable())
+      .catch(() => false);
   }
 
   /**
@@ -1899,7 +1897,7 @@
     if (!kodePemulihanSaatIni.length) return;
 
     const baris = [
-      'Kode pemulihan Area Klien',
+      'Kode pemulihan akun VIVASTIC',
       '='.repeat(40),
       '',
       'Simpan berkas ini di tempat aman. Setiap kode hanya bisa',
@@ -1911,7 +1909,7 @@
       `Dibuat: ${new Date().toLocaleString('id-ID')}`,
       '',
       'JANGAN bagikan kode ini. Siapa pun yang memilikinya bisa',
-      'masuk ke akun Anda tanpa kode dari aplikasi authenticator.',
+      'masuk ke akun Anda tanpa kode dari aplikasi autentikator.',
     ].join('\n');
 
     // Blob + URL.createObjectURL — tidak butuh server, tidak butuh
@@ -2055,7 +2053,7 @@
     akun_tidak_ditemukan:
       'Akun belum terdaftar. Daftar dulu dengan penyedia ini atau gunakan email dan sandi.',
     akun_nonaktif:
-      'Akun Anda dinonaktifkan sementara. Login diblokir. Hubungi dukungan untuk meninjau status akun.',
+      'Akun Anda dinonaktifkan sementara, jadi belum bisa masuk. Tulis ke vivastic.id@gmail.com dari email akun Anda.',
     akun_menunggu_hapus:
       'Akun Anda sedang menunggu penghapusan. Pulihkan dulu lewat halaman Masuk.',
     akun_dibatasi:

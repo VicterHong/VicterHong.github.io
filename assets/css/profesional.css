@@ -56,7 +56,6 @@
 .brief-panel textarea { resize: vertical; }
 .brief-panel textarea::placeholder { color: var(--text-dim); opacity: 1; }
 .brief-fields label:not(:first-child) { margin-top: 12px; }
-#briefDraft { margin-top: 12px; }
 #briefStatus:empty { display: none; }
 
 .work-faq { margin-top: clamp(40px, 6vw, 72px); }

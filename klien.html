@@ -24,7 +24,10 @@
   // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
   // tampil — pengunjung tidak pernah terjebak di layar kosong.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');

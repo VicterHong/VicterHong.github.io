@@ -8,6 +8,7 @@
  * discovery ikut berubah — tanpa ada yang perlu ingat memperbaruinya.
  */
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -40,21 +41,32 @@ async function loadData() {
 
 const artikel = bacaArtikel();
 
+/** Tanggal halaman terakhir diubah: hari ini kalau belum di-commit, selain itu tanggal commit-nya. */
+function tanggal(berkas) {
+  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const hariIni = new Date().toISOString().slice(0, 10);
+  try {
+    if (git('status', '--porcelain', '--', berkas)) return hariIni;
+    return git('log', '-1', '--format=%cs', '--', berkas) || hariIni;
+  } catch {
+    return hariIni;
+  }
+}
+
 function buildSitemap() {
-  const today = new Date().toISOString().slice(0, 10);
   const urls = [
-    { loc: `${ORIGIN}/home`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
-    { loc: `${ORIGIN}/docs`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
-    { loc: `${ORIGIN}/changelog`, lastmod: today, changefreq: 'weekly', priority: '0.6' },
-    { loc: `${ORIGIN}/studio-plan`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
-    { loc: `${ORIGIN}/jasa-website`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
-    { loc: `${ORIGIN}/hire`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
+    { loc: `${ORIGIN}/home`, lastmod: tanggal('home.html'), changefreq: 'weekly', priority: '1.0' },
+    { loc: `${ORIGIN}/docs`, lastmod: tanggal('docs.html'), changefreq: 'monthly', priority: '0.7' },
+    { loc: `${ORIGIN}/changelog`, lastmod: tanggal('changelog.html'), changefreq: 'weekly', priority: '0.6' },
+    { loc: `${ORIGIN}/studio-plan`, lastmod: tanggal('studio-plan.html'), changefreq: 'monthly', priority: '0.7' },
+    { loc: `${ORIGIN}/jasa-website`, lastmod: tanggal('jasa-website.html'), changefreq: 'monthly', priority: '0.8' },
+    { loc: `${ORIGIN}/hire`, lastmod: tanggal('hire.html'), changefreq: 'monthly', priority: '0.8' },
     { loc: `${ORIGIN}/blog/`, lastmod: artikel[0].tanggal, changefreq: 'weekly', priority: '0.7' },
     ...artikel.map((a) => ({ loc: `${ORIGIN}/blog/${a.slug}`, lastmod: a.tanggal, changefreq: 'yearly', priority: '0.6' })),
-    { loc: `${ORIGIN}/komunitas`, lastmod: today, changefreq: 'weekly', priority: '0.5' },
-    { loc: `${ORIGIN}/privasi`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
-    { loc: `${ORIGIN}/syarat`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
-    { loc: `${ORIGIN}/lisensi`, lastmod: today, changefreq: 'yearly', priority: '0.2' },
+    { loc: `${ORIGIN}/komunitas`, lastmod: tanggal('komunitas.html'), changefreq: 'weekly', priority: '0.5' },
+    { loc: `${ORIGIN}/privasi`, lastmod: tanggal('privasi.html'), changefreq: 'yearly', priority: '0.2' },
+    { loc: `${ORIGIN}/syarat`, lastmod: tanggal('syarat.html'), changefreq: 'yearly', priority: '0.2' },
+    { loc: `${ORIGIN}/lisensi`, lastmod: tanggal('lisensi.html'), changefreq: 'yearly', priority: '0.2' },
   ];
 
   const xml = [

@@ -35,7 +35,10 @@
   // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
   // tampil — pengunjung tidak pernah terjebak di layar kosong.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');
@@ -43,6 +46,7 @@
     }
   } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
 </script>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <link rel="stylesheet" href="/assets/css/controls.css">
@@ -74,7 +78,7 @@
           <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -188,7 +192,7 @@
         <div class="sp-isian" id="sp2fa" hidden>
           <label for="spKode">Kode autentikasi</label>
           <input id="spKode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-describedby="spKodeKet">
-          <p class="paper-note" id="spKodeKet">Enam digit dari aplikasi autentikasi Anda.</p>
+          <p class="paper-note" id="spKodeKet">Enam digit dari aplikasi autentikator Anda.</p>
         </div>
         <p class="paper-error" id="spBayarPesan" role="alert"></p>
         <button class="ink-fill" type="submit" id="spBayarTombol">Setujui dan bayar</button>

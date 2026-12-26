@@ -19,10 +19,9 @@
 .portfolio .desk-actions a:is(:hover,:focus-visible) { color: var(--accent); }
 .portfolio .portfolio-header .nav-signin {
   min-width: 44px;
-  font: 550 .91rem/1.35 var(--sans);
   color: var(--text);
 }
-.portfolio .portfolio-header .nav-toggle { width: 46px; height: 44px; color: var(--accent); }
+.portfolio .portfolio-header .nav-toggle { width: 46px; height: 44px; }
 .portfolio .portfolio-header .nav-signin:hover { color: var(--accent); }
 .portfolio .cookie-banner .cookie-btn { color: var(--ink); min-width: 44px; }
 .portfolio .cookie-banner .cookie-actions { display: flex; gap: clamp(16px, 2vw, 32px); }
@@ -154,18 +153,6 @@
   .chapter-index button::before { inset: auto 0 -1px; height: 2px; }
 }
 @media (max-width: 900px) {
-  .portfolio .site-nav > a { padding: .28em var(--gutter); font: 600 clamp(1.49rem, 3.57svh, 2.04rem)/1 var(--display); }
-  .portfolio .site-nav > a .type-reel { line-height: 1.22; }
-  .portfolio .site-nav .nav-more summary { padding-inline: var(--gutter); -webkit-tap-highlight-color: transparent; }
-  .portfolio .site-nav .nav-more[open] summary { background: transparent; color: var(--accent); }
-  .portfolio .site-nav .nav-more-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 12px;
-    padding: 0 var(--gutter) 8px;
-    background: var(--bg);
-  }
-  .portfolio .site-nav .nav-more-links a { padding: 8px 0; font-size: .875rem; border-radius: 0; }
   .portfolio:has(.cookie-banner.is-visible) .site-nav { max-height: calc(100dvh - 202px); }
 }
 @media (max-width: 900px) and (prefers-reduced-motion:no-preference) {

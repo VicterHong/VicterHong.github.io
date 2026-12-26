@@ -114,7 +114,7 @@ const keterangan = (a) => `<p class="blog-ket">
         <span>${a.topik}</span>
       </p>`;
 
-const sampul = (a, { alt = '', muat = 'loading="lazy"', kelas = '' } = {}) => `<div class="blog-sampul${kelas}">
+const sampul = (a, { alt = '', muat = 'loading="lazy"' } = {}) => `<div class="blog-sampul">
         <img src="${a.sampul}" alt="${escHtml(alt)}" width="2400" height="1500" ${muat} decoding="async">
       </div>`;
 
@@ -205,7 +205,7 @@ ${dataTerstruktur({
         ${keterangan(a)}
         <button type="button" id="salinTautan" hidden>Salin tautan</button>
       </div>
-      ${sampul(a, { alt: a.alt, muat: 'fetchpriority="high"', kelas: ' foto-tumbuh' })}
+      ${sampul(a, { alt: a.alt, muat: 'fetchpriority="high"' })}
     </header>
 
     <div class="legal-layout">

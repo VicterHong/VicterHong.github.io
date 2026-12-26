@@ -50,7 +50,7 @@
   </div>
   <div class="auth-konteks">
     <p>Masuk ke VIVASTIC</p>
-    <span>Satu akun untuk proyek, langganan, dan verifikasi dua langkah Anda.</span>
+    <span>Satu akun untuk membuka laporan proyek, paket, dan pengaturan Anda.</span>
   </div>
 </header>
 
@@ -65,7 +65,7 @@
     <div class="auth-card session-page" id="card">
 
       <header class="auth-head">
-        <h1 class="auth-title" id="authTitle">Selamat kembali</h1>
+        <h1 class="auth-title" id="authTitle">Selamat datang kembali</h1>
         <p class="auth-sub" id="authSub">Masuk untuk membuka proyek dan langganan Anda.</p>
         <p class="auth-foot-aksi">Belum punya akun? <a href="/sign-up" class="auth-link-inline">Buat akun</a></p>
       </header>
@@ -253,7 +253,7 @@
                duplikat di sini supaya tidak ada dua elemen dengan id yang sama
                (getElementById hanya mengambil yang pertama, handler kedua mati). -->
 
-          <div class="auth-turnstile" id="turnstileSlot" aria-hidden="true"></div>
+          <div class="auth-turnstile is-ada" id="turnstileSlot" aria-hidden="true"></div>
 
           <!-- ══ INGAT EMAIL & METODE LOGIN ═════════════════════════════════════
                Referensi Cloudflare: "Save email and login method on this
@@ -356,7 +356,7 @@
           <!-- Passkey: mekanisme berbeda dari SSO — kriptografi perangkat,
                bukan identitas pihak ketiga. Karena itu tombolnya sendiri,
                bukan ikon kelima di barisan sosial. -->
-          <button type="button" class="auth-oauth auth-oauth-passkey" id="btnPasskey" hidden>
+          <button type="button" class="auth-oauth auth-oauth-passkey" id="btnPasskey">
             <!-- ── IKON PASSKEY RESMI (FIDO Alliance) ──────────────────────────────
      FIDO Alliance menetapkan ikon passkey: figur ORANG + kunci.
 
@@ -488,7 +488,7 @@
       <section class="auth-panel" id="panel-totp" data-panel="totp">
         <h2 class="auth-panel-title">Verifikasi dua langkah</h2>
         <p class="auth-panel-desc">
-          Buka aplikasi authenticator, lalu masukkan 6 digit kode yang ditampilkan.
+          Buka aplikasi autentikator, lalu masukkan 6 digit kode yang ditampilkan.
         </p>
         <form method="post" class="auth-form" id="formTotp" autocomplete="off" novalidate>
           <div class="auth-field">
@@ -528,7 +528,7 @@
       <section class="auth-panel" id="panel-setup2fa" data-panel="setup2fa">
         <h2 class="auth-panel-title">Aktifkan verifikasi dua langkah</h2>
         <p class="auth-panel-desc">
-          Pindai kode QR dengan aplikasi authenticator (Google Authenticator, Authy,
+          Pindai kode QR dengan aplikasi autentikator (Google Authenticator, Authy,
           1Password), lalu masukkan 6 digit yang ditampilkan.
         </p>
 
@@ -539,7 +539,7 @@
           <div class="auth-qr-skeleton" id="qrSkeleton" aria-hidden="true">
             <div class="auth-qr-shimmer"></div>
           </div>
-          <img class="auth-qr" id="qrImage" alt="QR code untuk aplikasi authenticator" hidden>
+          <img class="auth-qr" id="qrImage" alt="QR code untuk aplikasi autentikator" hidden>
         </div>
 
         <!-- Fallback: secret manual kalau QR tidak bisa dipindai
@@ -560,7 +560,7 @@
             </button>
           </div>
           <p class="auth-hint">
-            Masukkan kode ini ke aplikasi authenticator sebagai kunci penyiapan.
+            Masukkan kode ini ke aplikasi autentikator sebagai kunci penyiapan.
           </p>
         </details>
 
@@ -583,7 +583,7 @@
             </div>
           </div>
           <button type="submit" class="auth-submit ink-fill" id="btnSetup2fa">
-            <span class="auth-submit-label">Aktifkan 2FA</span>
+            <span class="auth-submit-label">Aktifkan verifikasi dua langkah</span>
             <span class="auth-submit-spinner" aria-hidden="true"></span>
           </button>
           <p class="auth-msg" id="msgSetup2fa" role="status" aria-live="polite"></p>
@@ -659,7 +659,7 @@
 
           <!-- Tawaran setup 2FA — muncul SETELAH login berhasil, bukan
                sebagai langkah wajib. Pengguna yang baru pertama masuk
-               belum tentu siap membuka aplikasi authenticator; memaksa
+               belum tentu siap membuka aplikasi autentikator; memaksa
                setup di depan pintu membuat banyak yang batal masuk.
 
                Keamanan tetap terjaga: 2FA bisa diaktifkan kapan saja

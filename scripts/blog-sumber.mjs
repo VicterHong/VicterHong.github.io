@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SUMBER = join(ROOT, 'docs', 'blog');
 
-export const TOPIK = ['Untuk klien', 'Proyek', 'Rekayasa', 'Keamanan'];
+export const TOPIK = ['Untuk klien', 'Proyek', 'Teknis', 'Keamanan'];
 const WAJIB = ['judul', 'ringkasan', 'tanggal', 'topik', 'sampul', 'alt'];
 const KATA_PER_MENIT = 200;
 

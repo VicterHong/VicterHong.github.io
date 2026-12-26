@@ -10,11 +10,14 @@ Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan m
 
 - **Baru, Akun.** Seluruh situs punya tema terang dan gelap. Ganti dari tombol bulan atau matahari di kepala halaman. Kalau belum memilih, situs mengikuti setelan perangkat Anda. [Buka beranda](https://portfolio-victer.pages.dev/home)
 - **Baru, Proyek.** Judul beranda sekarang menyebut pekerjaan yang bisa ditangani sistem, bergantian dengan layar komputernya. Geraknya bisa dijeda.
-- **Baru, Proyek.** Blog dibuka dengan enam tulisan tentang brief website, proyek, rekayasa dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS. [Buka blog](https://portfolio-victer.pages.dev/blog/)
+- **Baru, Proyek.** Blog dibuka dengan enam tulisan tentang brief website, proyek, hal teknis dan keamanan. Tulisannya bisa disaring menurut topik dan diikuti lewat RSS. [Buka blog](https://portfolio-victer.pages.dev/blog/)
 - **Baru, Pembayaran.** Website untuk usaha Anda bisa dipesan langsung tanpa akun. Pemilik paket aktif mengirim formulir yang sama setelah masuk, dan potongannya tercatat kalau sedang dibuka. [Jasa website](https://portfolio-victer.pages.dev/jasa-website)
 - **Baru, Proyek.** Halaman Rekrut saya merangkum pekerjaan, alat dan cara kerja saya. Halamannya juga bisa dicetak sebagai CV. [Rekrut saya](https://portfolio-victer.pages.dev/hire)
 - **Baru, Proyek.** Setiap proyek di beranda dibuka satu foto yang membesar sampai memenuhi layar saat digulir. Layanan punya daftar isi sendiri.
 - **Perbaikan, Panduan.** Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi.
+- **Perbaikan, Proyek.** Formulir di beranda langsung terkirim tanpa membuka aplikasi email. Kalau server sedang tidak bisa dihubungi, isi yang sama bisa dikirim lewat email. [Ceritakan kebutuhan Anda](https://portfolio-victer.pages.dev/home#briefForm)
+- **Perbaikan, Proyek.** Tautan halaman dan artikel yang dibagikan lewat aplikasi pesan menampilkan gambar halamannya sendiri.
+- **Perbaikan, Akun.** Halaman tetap terbuka saat pemeriksaan pengunjung tidak bisa dihubungi, dan tombol Masuk tidak lagi bergeser saat pemeriksaannya dimuat.
 
 ## 24 Desember 2026: Arsitektur dan kode dalam PDF terkunci
 
