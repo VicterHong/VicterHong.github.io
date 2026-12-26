@@ -10,7 +10,6 @@ import sys
 from math import cos, pi, sin
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 folder, kind, size, samples = sys.argv[-4:]
@@ -18,6 +17,7 @@ width, height = map(int, size.split('x'))
 sys.argv[-2] = str(width)
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from saring import foto_bersih
 
 # Warna latarnya mengikuti label disket proyek di assets/js/editions.js.
 SHOTS = {
@@ -114,62 +114,4 @@ scene.cycles.sample_clamp_indirect = 1.5
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.adaptive_threshold = .02
 
-# Hasil render dan pemandu peredam derau disimpan linear, lalu dibaca kembali sebagai angka.
-view = scene.view_layers[0]
-view.use_pass_normal = view.use_pass_diffuse_color = view.use_pass_glossy_color = True
-scene.use_nodes = True
-tree = scene.node_tree
-passes = tree.nodes['Render Layers']
-files = tree.nodes.new('CompositorNodeOutputFile')
-files.base_path = os.path.join(folder, kind)
-files.format.file_format = 'OPEN_EXR'
-files.format.color_depth = '32'
-files.file_slots.clear()
-for name in ('Image', 'Normal', 'DiffCol', 'GlossCol'):
-    files.file_slots.new(name)
-    tree.links.new(passes.outputs[name], files.inputs[name])
-bpy.ops.render.render()
-
-
-def pixels(name):
-    image = bpy.data.images.load(os.path.join(files.base_path, f'{name}{scene.frame_current:04d}.exr'))
-    data = np.empty(width * height * 4, np.float32)
-    image.pixels.foreach_get(data)
-    return data.reshape(height, width, 4)[..., :3]
-
-
-def shift(field, dy, dx):
-    """Geser gambar dengan tepi yang diulang."""
-    rows = np.clip(np.arange(height) + dy, 0, height - 1)
-    columns = np.clip(np.arange(width) + dx, 0, width - 1)
-    return field[rows][:, columns]
-
-
-def denoise(color, normal, albedo, levels=5):
-    """Saringan a-trous: hanya meratakan titik yang arah, bahan dan terangnya serupa."""
-    weights = {0: 3 / 8, 1: 1 / 4, 2: 1 / 16}
-    for level in range(levels):
-        step = 2 ** level
-        guide = color / (1 + color)
-        tolerance = .16 * .62 ** level
-        total = np.zeros_like(color)
-        mass = np.zeros((height, width, 1), np.float32)
-        for y in range(-2, 3):
-            for x in range(-2, 3):
-                near = [shift(field, y * step, x * step) for field in (color, normal, albedo, guide)]
-                gap = (((normal - near[1]) ** 2).sum(2) / .02 + ((albedo - near[2]) ** 2).sum(2) / .004
-                       + ((guide - near[3]) ** 2).sum(2) / tolerance ** 2)
-                weight = (weights[abs(y)] * weights[abs(x)] * np.exp(-gap))[..., None]
-                total += near[0] * weight
-                mass += weight
-        color = total / mass
-    return color
-
-
-clean = np.ones((height, width, 4), np.float32)
-clean[..., :3] = denoise(pixels('Image'), pixels('Normal'), pixels('DiffCol') + pixels('GlossCol'))
-photo = bpy.data.images.new(kind, width, height, float_buffer=True)
-photo.pixels.foreach_set(clean.ravel())
-scene.render.image_settings.file_format = 'PNG'
-scene.render.image_settings.color_mode = 'RGB'
-photo.save_render(os.path.join(folder, f'{kind}.png'), scene=scene)
+foto_bersih(scene, folder, kind)

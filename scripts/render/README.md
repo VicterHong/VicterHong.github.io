@@ -135,10 +135,10 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
   dan menyimpannya sebagai `assets/img/lengan.webp` (1200 × 360).
 - `studio.py` menghasilkan alas 69 bilah logam di `assets/img/studio.webp`
   (1440 × 1440) untuk gambar pembuka halaman masuk dan materi lama.
-- `hardware.py` menghasilkan tiga lapisan transparan 768 × 768 per studi kasus
-  di `assets/img/projects/`. Urutannya 0, 1, 2. Blender merender PNG sementara;
-  FFmpeg menyalurkan satu frame RGBA ke `finish.rs`. Filter Rust dua lintasan
-  mengurangi noise sambil mempertahankan tepi dan alfa sebelum kompresi WebP.
+- `projects.sh` menjalankan `hardware.py` dan menghasilkan tiga lapisan transparan
+  1536 × 1536 per studi kasus di `assets/img/projects/`. Urutannya 0, 1, 2. Blender di
+  server ini tidak punya penghilang noise, jadi `saring.py` membersihkannya dengan bantuan
+  peta albedo, normal, dan kedalaman supaya tulisan dan tepinya tetap tajam.
 - `assets/js/glass.js` menggambar monogram dengan WebGL2. Untuk menghasilkan
   poster dari sumber di browser lokal dengan dukungan WebGL, jalankan kode
   berikut di konsol halaman sumber. Simpan hasil sebagai `assets/img/monogram.webp`.

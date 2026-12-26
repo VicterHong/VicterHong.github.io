@@ -83,7 +83,7 @@ print_type('Spareparts', (34, 112), 923, blue)
 print_type('INVENTORY', (48, 324), 154, blue)
 for j in range(-1, 5):
     for k in range(-1, 6):
-        x, y = 500 + (k-j)*168, 404 + (j+k)*77
+        x, y = 500 + (k-j)*168, 440 + (j+k)*77
         if j+k < 0 or (j, k) == (1, 1):
             continue
         a, b = (red, ink) if (j, k) == (1, 2) else (blue, '#10175b')

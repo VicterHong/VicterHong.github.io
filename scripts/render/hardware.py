@@ -280,8 +280,14 @@ elif kind=='whatsapp-bot':
     light('wave',(0,1,1),3.2,tint,64,.63,(0,0,0))
 # Dipanggil langsung: tiga lapisan terpisah. Diimpor panggung.py: hanya modelnya.
 if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from saring import foto_bersih
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = .02
     for selected in range(3):
         for index,group in enumerate(groups):
-            for obj in group:obj.visible_camera=index==selected
-        scene.render.filepath=os.path.join(folder, f'{kind}{selected}.png')
-        bpy.ops.render.render(write_still=True)
+            for obj in group:
+                obj.visible_camera=index==selected
+                # Rak suku cadang yang tidak difoto menutupi lampu rak di bawahnya.
+                obj.hide_render=kind=='spareparts' and index!=selected
+        foto_bersih(scene, folder, f'{kind}{selected}')
