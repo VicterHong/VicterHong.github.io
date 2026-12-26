@@ -95,5 +95,5 @@ test('distribusi tidak memuat konfigurasi pribadi, arsip kreatif, atau sumber se
   }
   assert.deepEqual(names.filter(name => /\.(?:md|mjs|sh)$/i.test(name)), []);
   assert.ok(read('dist/llms.txt').includes(profile.name));
-  assert.ok(existsSync(new URL('dist/assets/img/vivastic-studio.jpg', root)));
+  assert.ok(existsSync(new URL('dist/assets/img/beranda-berbagi.jpg', root)));
 });

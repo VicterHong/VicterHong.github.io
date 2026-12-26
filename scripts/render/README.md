@@ -155,6 +155,10 @@ download.href = canvas.toDataURL('image/webp', 0.94);
 download.click();
 ```
 
+Gambar berbagi tiap halaman dibuat oleh `node scripts/gambar-berbagi.mjs` ke
+`assets/img/berbagi/`. Jalankan lagi saat judul, sampul artikel atau hurufnya
+berubah, atau saat menulis artikel baru.
+
 Gambar berbagi beranda `assets/img/beranda-berbagi.jpg` menampilkan judul dan
 komputer pada ukuran 1200 × 630. Perbarui saat judul beranda atau render berubah.
 

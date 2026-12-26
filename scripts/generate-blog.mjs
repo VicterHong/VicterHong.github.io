@@ -16,7 +16,6 @@ import { TOPIK, bacaArtikel, escHtml, jadiSlug } from './blog-sumber.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TUJUAN = join(ROOT, 'blog');
 const ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://portfolio-victer.pages.dev').replace(/\/$/, '');
-const GAMBAR_BERBAGI = `${ORIGIN}/assets/img/vivastic-studio.jpg`;
 const PENULIS = 'Kael Anderson';
 const JUMLAH_TERKAIT = 3;
 
@@ -35,8 +34,10 @@ const dataTerstruktur = (isi) => `<script type="application/ld+json">
 ${JSON.stringify(isi, null, 2).replaceAll('<', '\\u003c')}
 </script>`;
 
-function halaman({ judul, deskripsi, jalur, jenis, kelas, kepala = '', isi, skrip }) {
+function halaman({ judul, deskripsi, jalur, jenis, kelas, berbagi, altBerbagi, kepala = '', isi, skrip }) {
   const url = ORIGIN + jalur;
+  // Dibuat oleh scripts/gambar-berbagi.mjs.
+  const gambar = `${ORIGIN}/assets/img/berbagi/${berbagi}.jpg`;
   return `<!DOCTYPE html>
 <!-- Dibuat oleh scripts/generate-blog.mjs dari docs/blog. Ubah naskahnya, bukan berkas ini. -->
 <html lang="id">
@@ -59,14 +60,14 @@ function halaman({ judul, deskripsi, jalur, jenis, kelas, kepala = '', isi, skri
 <meta property="og:description" content="${escHtml(deskripsi)}">
 <meta property="og:type" content="${jenis}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${GAMBAR_BERBAGI}">
+<meta property="og:image" content="${gambar}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
+<meta property="og:image:alt" content="${escHtml(altBerbagi)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escHtml(judul)}, VIVASTIC">
 <meta name="twitter:description" content="${escHtml(deskripsi)}">
-<meta name="twitter:image" content="${GAMBAR_BERBAGI}">
+<meta name="twitter:image" content="${gambar}">
 ${kepala}
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -132,6 +133,7 @@ function halamanIndeks(artikel) {
   const deskripsi = 'Catatan kerja dari proyek VIVASTIC: menyusun brief, membangun sistem, menjaga keamanan dan membuat situs tetap ringan.';
   return halaman({
     judul: 'Blog', deskripsi, jalur: '/blog/', jenis: 'website', kelas: 'blog', skrip: ['blog.js'],
+    berbagi: 'blog', altBerbagi: 'Catatan dari proyek yang saya kerjakan. Gelombang suara hijau di atas perangkat yang terbuka.',
     kepala: dataTerstruktur({
       '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog VIVASTIC', description: deskripsi,
       url: `${ORIGIN}/blog/`, inLanguage: 'id',
@@ -184,7 +186,7 @@ function halamanArtikel(a, artikel) {
   const url = `${ORIGIN}/blog/${a.slug}`;
   return halaman({
     judul: a.judul, deskripsi: a.ringkasan, jalur: `/blog/${a.slug}`, jenis: 'article', kelas: 'artikel',
-    skrip: ['legal.js', 'blog.js'],
+    skrip: ['legal.js', 'blog.js'], berbagi: `blog-${a.slug}`, altBerbagi: `${a.judul}. ${a.alt}`,
     kepala: `<meta property="article:published_time" content="${a.tanggal}">
 <meta property="article:section" content="${a.topik}">
 ${dataTerstruktur({
