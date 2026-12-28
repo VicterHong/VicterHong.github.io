@@ -6,7 +6,7 @@
 <title>Panduan klien | VIVASTIC</title>
 <meta name="description" content="Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://portfolio-victer.pages.dev/docs">
 
@@ -18,11 +18,11 @@
 <meta property="og:title" content="Panduan klien, VIVASTIC">
 <meta property="og:description" content="Panduan akun, token, paket, pembayaran, keamanan dan API VIVASTIC, lengkap dengan langkah dan contoh.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/docs.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="VIVASTIC: otomasi untuk bisnis Anda, dengan monogram V tiga dimensi.">
-<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/vivastic-studio.jpg">
+<meta property="og:image:alt" content="Dari membuat akun sampai menghubungkan API. Piringan hitam berlabel jingga.">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/docs.jpg">
 <meta property="og:url" content="https://portfolio-victer.pages.dev/docs">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
@@ -41,8 +41,9 @@
 }
 </script>
 
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="assets/css/main.css">
-<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/cookies.css">
 <link rel="stylesheet" href="assets/css/logo.css">
 <link rel="stylesheet" href="assets/css/cf-gate.css">
@@ -64,17 +65,20 @@
       <span class="brand-text">VIVASTIC</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-      <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
       <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/blog/">Blog</a>
       <a href="/home#89fk39">Kontak</a>
       <details class="nav-more">
         <summary>Lainnya</summary>
         <div class="nav-more-links">
+          <a href="/jasa-website">Jasa website</a>
+          <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs" aria-current="page">Dokumentasi</a>
+          <a href="/docs" aria-current="page">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -82,6 +86,10 @@
         </div>
       </details>
     </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
     <!-- Grup akun — TERPISAH dari nav. -->
       <div class="nav-akun" id="navAkun">
         <a class="nav-signin" href="/sign-in">Masuk</a>
@@ -111,7 +119,7 @@
         <p role="status"></p>
       </search>
       <nav aria-label="Bacaan terkait">
-        <a href="/klien">Proyek Saya</a>
+        <a href="/klien">Proyek saya</a>
         <a href="/changelog">Catatan rilis</a>
       </nav>
     </div>
@@ -157,7 +165,7 @@
 <ol class="langkah">
 <li><strong>Buka halaman <a href="/sign-up">Daftar</a>.</strong> Isi nama, email yang bisa Anda buka dan sandi. Anda juga bisa memilih Google, Microsoft, GitHub, LinkedIn atau SSO perusahaan.</li>
 <li><strong>Buat sandi 12 sampai 200 karakter.</strong> Hindari sandi umum, deretan angka saja atau satu karakter yang diulang. Ketik sekali lagi di kolom konfirmasi.</li>
-<li><strong>Masuk dengan akun baru.</strong> Akun langsung aktif. Buka <a href="/klien">Proyek Saya</a> untuk melihat proyek dan kuota Anda.</li>
+<li><strong>Masuk dengan akun baru.</strong> Akun langsung aktif. Buka <a href="/klien">Proyek saya</a> untuk melihat proyek dan kuota Anda.</li>
 </ol>
 </div>
 <div>
@@ -165,7 +173,7 @@
 <ol class="langkah">
 <li><strong>Buka halaman <a href="/sign-in">Masuk</a>.</strong> Isi email dan sandi, lalu lanjutkan.</li>
 <li><strong>Masukkan kode enam digit jika diminta.</strong> Kode ini muncul kalau verifikasi dua langkah aktif di akun Anda.</li>
-<li><strong>Pilih proyek yang ingin dibaca.</strong> Di Proyek Saya, tampilannya bisa berupa daftar atau sampul.</li>
+<li><strong>Pilih proyek yang ingin dibaca.</strong> Di Proyek saya, tampilannya bisa berupa daftar atau sampul.</li>
 </ol>
 <p>Sesi berlaku 24 jam. Untuk perangkat pribadi, pilih 7 atau 30 hari di <a href="/keamanan#panelSesi">tab Perangkat</a>. Satu akun bisa dipakai di tiga perangkat bersamaan. Kalau penuh, perangkat yang paling lama masuk keluar sendiri.</p>
 </div>
@@ -194,12 +202,12 @@
 <div>
 <h3 id="profil">Mengubah profil dan email</h3>
 <p>Di <a href="/keamanan">Pengaturan akun</a>, ubah nama, organisasi dan foto. Foto menerima JPG, PNG, WebP atau AVIF sampai 4 MB dengan sisi terpendek minimal 200 piksel.</p>
-<p>Untuk mengganti email, pilih Ganti di baris Email. Kami meminta kode authenticator atau sandi Anda, lalu mengirim kode ke alamat baru. Akun tanpa sandi juga perlu kode dari alamat lama. Paket, token, riwayat pembelian dan verifikasi dua langkah ikut pindah.</p>
+<p>Untuk mengganti email, pilih Ganti di baris Email. Kami meminta kode autentikator atau sandi Anda, lalu mengirim kode ke alamat baru. Akun tanpa sandi juga perlu kode dari alamat lama. Paket, token, riwayat pembelian dan verifikasi dua langkah ikut pindah.</p>
 </div>
 <div>
 <h3 id="tema">Tema, proyek tersimpan dan salinan data</h3>
-<p>Pilih tema terang, gelap atau ikuti perangkat di <a href="/keamanan">pengaturan akun</a> atau menu akun. Temanya berlaku di pengaturan, menu akun dan Komunitas. Kalau gerakan di halaman mengganggu, nyalakan Kurangi animasi di tempat yang sama.</p>
-<p>Tekan Simpan di kartu proyek untuk menaruhnya di <a href="/keamanan#panelSimpan">tab Tersimpan</a>. Untuk menyalin semua data akun, pilih Unduh data saya di tab Profil.</p>
+<p>Pilih tema terang, gelap atau ikuti perangkat di <a href="/keamanan">pengaturan akun</a> atau menu akun. Tombol bulan atau matahari di kepala halaman juga menggantinya. Temanya berlaku di seluruh situs pada perangkat itu. Kalau gerakan di halaman mengganggu, nyalakan Kurangi animasi di tempat yang sama.</p>
+<p>Setelah masuk, tekan Simpan di kartu proyek untuk menaruhnya di <a href="/keamanan#panelSimpan">tab Tersimpan</a>. Untuk menyalin semua data akun, pilih Unduh data saya di tab Profil.</p>
 </div>
 <div>
 <h3 id="komunitas">Bertanya di Komunitas</h3>
@@ -231,7 +239,7 @@
 <h3 id="apa-itu-token">Kapan saya perlu token?</h3>
 <p>Token membuka materi privat untuk proyek yang disebutkan di dalamnya, <strong>sesuai hak paket</strong> dan izin yang disetujui. Bentuknya seperti ini:</p>
 <div class="kode" data-kode><pre tabindex="0"><code>VP-XXXX-XXXX-XXXX-XXXX</code></pre></div>
-<p>Untuk membaca ringkasan, laporan proyek atau mencoba demo inventaris, Anda tidak memerlukan token. Laporannya dibuka dari <a href="/klien">Proyek Saya</a>.</p>
+<p>Untuk membaca ringkasan, laporan proyek atau mencoba demo inventaris, Anda tidak memerlukan token. Laporannya dibuka dari <a href="/klien">Proyek saya</a>.</p>
 </div>
 <div>
 <h3 id="cara-dapat">Mendapatkan token</h3>
@@ -268,7 +276,7 @@
 <div>
 <h3 id="baca-kode">Membaca laporan dan kode</h3>
 <ol class="langkah">
-<li><strong>Buka <a href="/klien">Proyek Saya</a>, lalu pilih Buka laporan.</strong> Isi halamannya mengikuti <a href="#beda-paket">paket Anda</a>.</li>
+<li><strong>Buka <a href="/klien">Proyek saya</a>, lalu pilih Buka laporan.</strong> Isi halamannya mengikuti <a href="#beda-paket">paket Anda</a>.</li>
 <li><strong>Buka satu langkah di bagian alur.</strong> Mulai Tracklist Plan, penjelasannya ikut tampil. Mulai Master Plan, ada tombol menuju baris kodenya.</li>
 <li><strong>Pilih berkas atau cari satu kata.</strong> README terbuka mulai Tracklist Plan, isi berkas lainnya mulai Master Plan. Alamat halaman ikut berubah, jadi berkas yang sama bisa Anda buka lagi nanti.</li>
 </ol>
@@ -314,14 +322,14 @@
 </div>
 <div>
 <h3 id="pilih-paket">Akses atau pembuatan website?</h3>
-<p>Jika Anda ingin menilai hasil kerja atau memeriksa kode, <a href="/pricing#paket">bandingkan paket akses</a>. Jika Anda ingin Kael membuat website baru, <a href="/home#briefForm">kirim brief proyek</a> untuk mendapatkan penawaran terpisah.</p>
+<p>Jika Anda ingin menilai hasil kerja atau memeriksa kode, <a href="/pricing#paket">bandingkan paket akses</a>. Jika Anda ingin Kael membuat website baru, <a href="/jasa-website">minta penawaran di halaman jasa website</a>.</p>
 </div>
 <div>
 <h3 id="pembayaran">Membeli paket dan memeriksa pesanan</h3>
 <ol class="langkah">
 <li><strong>Masuk, lalu pilih paket di <a href="/pricing#paket">halaman harga</a>.</strong> Pembelian terhubung ke akun yang sedang masuk. Jika verifikasi dua langkah aktif, kodenya diminta sebelum membayar.</li>
 <li><strong>Selesaikan pembayaran di Midtrans.</strong> Metode yang tersedia dan totalnya muncul di sana. Pesanan berlaku 24 jam.</li>
-<li><strong>Periksa status di <a href="/pesanan">Cek pesanan</a>.</strong> Setelah pembayaran diterima, paket aktif sendiri dan muncul di Proyek Saya.</li>
+<li><strong>Periksa status di <a href="/pesanan">Cek pesanan</a>.</strong> Setelah pembayaran diterima, paket aktif sendiri dan muncul di Proyek saya.</li>
 </ol>
 <p>Bukti pembayaran berbentuk PDF bisa diunduh kapan saja dari <a href="/keamanan#panelBayar">tab Pembayaran</a>. Masa aktif, sisa token dan batas jaminan uang kembali tercantum di tempat yang sama.</p>
 </div>
@@ -340,7 +348,7 @@
 <thead><tr><th scope="col">Status</th><th scope="col">Yang terjadi</th><th scope="col">Yang perlu dilakukan</th></tr></thead>
 <tbody>
 <tr><td>Menunggu konfirmasi</td><td>Midtrans belum mengirim hasil akhir</td><td>Tunggu dan periksa lagi. Jangan membayar dua kali</td></tr>
-<tr><td>Pembayaran diterima</td><td>Paket aktif di akun pemesan</td><td>Buka Proyek Saya</td></tr>
+<tr><td>Pembayaran diterima</td><td>Paket aktif di akun pemesan</td><td>Buka Proyek saya</td></tr>
 <tr><td>Pembayaran gagal</td><td>Transaksi ditolak atau dibatalkan</td><td>Buat pesanan baru. Hubungi Kael jika saldo terpotong</td></tr>
 <tr><td>Pesanan kedaluwarsa</td><td>Lewat 24 jam tanpa pembayaran</td><td>Buat pesanan baru</td></tr>
 <tr><td>Dana dikembalikan</td><td>Akses dari pembayaran itu berakhir</td><td>Tunggu dana sesuai metode pembayaran</td></tr>
@@ -375,7 +383,7 @@
 <div>
 <h3 id="verifikasi-dua-langkah">Mengaktifkan verifikasi dua langkah</h3>
 <ol class="langkah">
-<li><strong>Buka Keamanan akun, lalu pilih Aktifkan di Verifikasi 2 langkah.</strong></li>
+<li><strong>Buka Keamanan akun, lalu pilih Aktifkan di Verifikasi dua langkah.</strong></li>
 <li><strong>Pindai kode QR dengan aplikasi autentikator.</strong> Google Authenticator, Authy dan 1Password bisa dipakai. Kalau tidak bisa memindai, salin kode manualnya.</li>
 <li><strong>Ketik enam digit yang muncul, lalu simpan kode pemulihan.</strong></li>
 </ol>

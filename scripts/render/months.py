@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 W, H, SS = 960, 680, 2
-INK, CREAM = '#171815', '#f6ead2'
+INK, CREAM = '#171815', '#e4eaed'
 RED, COBALT, SKY = '#f4521f', '#1d3f9f', '#a9c4f7'
 LIME, FOREST, BUTTER = '#c8e85c', '#17392b', '#f5b13d'
 
@@ -122,10 +122,10 @@ def juli():
 
 
 def agustus():
-    s = Sheet('#e9e2d2')
+    s = Sheet('#f1f4f6')
     for u in sweep(40):
         x, y = -80 + 1130 * u, 470 + 60 * sin(u * 2.6 * pi)
-        s.disc(x, y + 150, 74, 158, .22 * cos(u * 2.6 * pi), '#fffaf0', INK, 4)
+        s.disc(x, y + 150, 74, 158, .22 * cos(u * 2.6 * pi), '#ffffff', INK, 4)
     for u in sweep(40):
         x, y = -80 + 1130 * u, 470 + 60 * sin(u * 2.6 * pi)
         s.disc(x, y, 74, 158, .22 * cos(u * 2.6 * pi), '#e2391b', INK, 4)
@@ -153,13 +153,13 @@ def oktober():
 
 
 def november():
-    s = Sheet('#d9cdb8')
+    s = Sheet('#b7c3ca')
     height = 660
     for i in range(13):
         lean = 18 * sin(i * 1.7) + i * 7
         fill = [INK, INK, RED, INK, COBALT, INK, CREAM][i % 7]
         s.disc(420 + lean, height + 13, 300 - i * 5, 62, .02 * sin(i * 2.3), INK)
-        s.disc(420 + lean, height, 300 - i * 5, 62, .02 * sin(i * 2.3), fill, '#d9cdb8', 4)
+        s.disc(420 + lean, height, 300 - i * 5, 62, .02 * sin(i * 2.3), fill, '#b7c3ca', 4)
         height -= 26
     s.label(420 + lean, height + 26, 82, 20, .02, fill=BUTTER, hole=INK)
     return s

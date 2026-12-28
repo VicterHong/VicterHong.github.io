@@ -9,7 +9,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 out = Path('assets/img')
 ink = '#191914'
-ivory = '#f6edd9'
+ivory = '#eef2f4'
 rng = np.random.default_rng(24)
 
 
@@ -83,7 +83,7 @@ print_type('Spareparts', (34, 112), 923, blue)
 print_type('INVENTORY', (48, 324), 154, blue)
 for j in range(-1, 5):
     for k in range(-1, 6):
-        x, y = 500 + (k-j)*168, 404 + (j+k)*77
+        x, y = 500 + (k-j)*168, 440 + (j+k)*77
         if j+k < 0 or (j, k) == (1, 1):
             continue
         a, b = (red, ink) if (j, k) == (1, 2) else (blue, '#10175b')
@@ -122,10 +122,10 @@ finish('aura')
 # same paper, grain and type as the project collection, with a separate palette.
 rng = np.random.default_rng(47)
 for slug, title, paper, paint, accent, count in [
-    ('gratis', 'Sleeve', '#e9dfc7', '#193528', '#ef5c2c', 17),
-    ('standar', 'Tracklist', '#ed5427', '#171713', '#f6e7ce', 34),
-    ('profesional', 'Master', '#a5bdec', '#182136', '#eee8d9', 22),
-    ('enterprise', 'Studio', '#1e241e', '#f1e7cd', '#ed6839', 25),
+    ('gratis', 'Sleeve', '#dde4e9', '#193528', '#ef5c2c', 17),
+    ('standar', 'Tracklist', '#ed5427', '#171713', '#eef2f4', 34),
+    ('profesional', 'Master', '#a5bdec', '#182136', '#eef2f4', 22),
+    ('enterprise', 'Studio', '#1e241e', '#e3eaee', '#ed6839', 25),
 ]:
     sheet = Image.new('RGB', (1000, 1000), paper)
     draw = ImageDraw.Draw(sheet)
@@ -161,3 +161,4 @@ for slug, title, paper, paint, accent, count in [
     texture = np.asarray(sheet) + grain[..., None]
     cover = Image.fromarray(np.clip(texture, 0, 255).astype(np.uint8))
     cover.resize((760, 760), Image.Resampling.LANCZOS).save(out / ('edition-' + slug + '.webp'), quality=86)
+    cover.resize((320, 320), Image.Resampling.LANCZOS).save(out / ('edition-' + slug + '-small.webp'), quality=82)

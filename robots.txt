@@ -1,22 +1,13 @@
 # Aturan perayapan VIVASTIC
 # Jangan edit manual: perubahan akan hilang saat build berikutnya.
 
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
 User-agent: *
-Allow: /
 Disallow: /s/
 Disallow: /api/
-
-# Perayap yang diizinkan
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://portfolio-victer.pages.dev/sitemap.xml

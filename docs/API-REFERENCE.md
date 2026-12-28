@@ -164,6 +164,31 @@ Form permintaan akses. Validasi server-side + penapisan 4 lapis.
 
 Batas: **5 permintaan/menit per IP**. Verdict `block` tidak disimpan.
 
+Dengan `"project": "website"` (halaman `/jasa-website`), `company` boleh kosong
+dan respons memuat `diskon`, persen yang tercatat untuk permintaan itu. Paket
+dan persennya dibaca dari sesi. Isian `paket` atau `diskon` dari peramban
+diabaikan.
+
+### `GET /api/layanan/web`
+
+Potongan jasa website. `diskon` hanya berisi paket yang persennya di atas 0.
+`saya` bernilai `null` kalau pengunjung belum masuk.
+
+```json
+{ "ok": true,
+  "diskon": [{ "paket": "profesional", "nama": "Master Plan", "persen": 10 }],
+  "saya": { "nama": "Budi", "email": "budi@contoh.co.id", "paket": "profesional", "nama_paket": "Master Plan", "persen": 10 } }
+```
+
+### `POST /api/admin/layanan-web`
+
+Mengatur persennya. Perlu sesi admin dan konfirmasi passkey. Setiap nilai harus
+bilangan bulat 0 sampai 50. Paket yang tidak dikirim menjadi 0.
+
+```json
+{ "diskon": { "standar": 0, "profesional": 10, "enterprise": 20 } }
+```
+
 ### `POST /api/analytics/track`
 
 Catat event funnel.

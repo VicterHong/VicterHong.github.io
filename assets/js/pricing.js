@@ -138,7 +138,7 @@ function setAccount(ctx) {
   renewable = Number(ctx.paket_berakhir_pada) > 0 && ctx.paket_berakhir_pada - Date.now() < 14 * 86_400_000;
   const free = rows[0].querySelector('.ink-fill');
   free.href = ctx.masuk ? '/klien' : '/sign-up?lanjut=%2Fklien';
-  setControlLabel(free, ctx.masuk ? 'Buka area klien' : 'Buat akun gratis');
+  setControlLabel(free, ctx.masuk ? 'Buka Proyek saya' : 'Buat akun gratis');
   if (activeTier === 'enterprise') setControlLabel(byId('studioMinta'), 'Buka Studio');
   if (rates.size) renderPrices();
 }

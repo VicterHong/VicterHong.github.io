@@ -96,6 +96,10 @@ export async function onRequest(context) {
     });
   }
 
+  // Alamat utama langsung ke beranda, jadi pratinjau tautan membaca judul dan gambarnya.
+  // Beranda punya gerbang verifikasinya sendiri.
+  if (pathname === '/') return Response.redirect(new URL(`/home${url.search}`, url).href, 302);
+
   // Bukan jalur yang perlu diproxy → biarkan Pages melayani berkas statisnya.
   // Mengembalikan context.next() penting: tanpa itu, SEMUA permintaan
   // (termasuk HTML, CSS, gambar lokal) akan kita tangani dan situs rusak.

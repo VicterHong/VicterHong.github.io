@@ -10,7 +10,7 @@ const LIBUR = {
   '08-17': 'Hari Kemerdekaan', '12-25': 'Hari Raya Natal',
 };
 // Warna latar tiap gambar bulan, sama dengan scripts/render/months.py.
-const WARNA = ['#1d3f9f', '#a9c4f7', '#c8e85c', '#cfd9e4', '#f6ead2', '#f7c9a6', '#f5b13d', '#e9e2d2', '#17392b', '#f4521f', '#d9cdb8', '#4663b4'];
+const WARNA = ['#1d3f9f', '#a9c4f7', '#c8e85c', '#cfd9e4', '#e4eaed', '#f7c9a6', '#f5b13d', '#f1f4f6', '#17392b', '#f4521f', '#b7c3ca', '#4663b4'];
 const TERANG = new Set([0, 8, 11]);
 
 const dua = n => String(n).padStart(2, '0');
@@ -32,7 +32,7 @@ export function tanggalPanjang(teks) {
 
 export function warnaBulan(kunci) {
   const n = +kunci.slice(5) - 1;
-  return { latar: WARNA[n], tinta: TERANG.has(n) ? '#f8f1e2' : '#171815' };
+  return { latar: WARNA[n], tinta: TERANG.has(n) ? '#f4f7f8' : '#171815' };
 }
 
 const esc = teks => teks.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

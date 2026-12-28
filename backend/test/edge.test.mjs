@@ -3,7 +3,7 @@
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -106,4 +106,23 @@ uji('Worker: tunnel berganti di tengah jalan tidak terlihat pembaca', async () =
   dipanggil.length = 0;
   assert.equal((await w2.fetch(minta('/api/checkout', { method: 'POST', body: '{}', duplex: 'half' }), env)).status, 503);
   assert.equal(dipanggil.filter(u => u.includes('/api/checkout')).length, 1);
+});
+
+test('alamat utama diteruskan ke beranda, halaman lain tetap dilayani Pages', async () => {
+  const { onRequest } = await import(pathToFileURL(join(ROOT, 'functions/[[path]].js')).href);
+  const buka = (alamat) => onRequest({ request: new Request(alamat), env: {}, next: () => new Response('statis') });
+  const akar = await buka('https://contoh.example/?ref=wa');
+  assert.equal(akar.status, 302);
+  assert.equal(akar.headers.get('location'), 'https://contoh.example/home?ref=wa');
+  assert.equal(await (await buka('https://contoh.example/home')).text(), 'statis');
+});
+
+test('halaman hanya disembunyikan kalau gerbangnya memang akan diperiksa', () => {
+  const gerbang = readFileSync(join(ROOT, 'assets/js/cf-gate.js'), 'utf8');
+  const angka = (nama) => gerbang.match(new RegExp(`var ${nama} = ([\\d *]+);`))[1].split('*').reduce((a, b) => a * Number(b), 1);
+  assert.ok(gerbang.indexOf('if (dalamTenggang())') < gerbang.indexOf('await passed()'), 'pengunjung baru tidak menunggu server');
+  for (const berkas of ['home', 'klien', 'laporan', 'pesanan', 'pricing', 'studio-plan', 's/e7kz4swubfvg/index', 's/zsvjp554dkt4/index']) {
+    const skrip = readFileSync(join(ROOT, berkas + '.html'), 'utf8').match(/umur\('cf_mulai_'\) >= (\S+) && umur\('cf_akhir_'\) <= (\S+) /);
+    assert.deepEqual([Number(skrip[1]), Number(skrip[2])], [angka('TENGGANG_MS'), angka('KUNJUNGAN_BARU_MS')], berkas);
+  }
 });

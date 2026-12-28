@@ -80,11 +80,11 @@ export function consecutiveFailures(tokenId) {
 }
 
 /** Permintaan akses dari form publik. */
-export function recordLead({ company = '', name = '', email, role = '', projectSlug = '', budgetRange = '', urgency = '', message = '', ip = '', userAgent = '', status = 'new', minat = '' }) {
+export function recordLead({ company = '', name = '', email, role = '', projectSlug = '', budgetRange = '', urgency = '', message = '', ip = '', userAgent = '', status = 'new', minat = '', userId = null, paket = '', diskonPersen = 0 }) {
   const info = getDb().prepare(`
-    INSERT INTO sales_leads (company, name, email, role, project_slug, budget_range, urgency, message, ip, user_agent, status, created_at, minat)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(company, name, email, role, projectSlug, budgetRange, urgency, message, ip, userAgent, status, now(), minat);
+    INSERT INTO sales_leads (company, name, email, role, project_slug, budget_range, urgency, message, ip, user_agent, status, created_at, minat, user_id, paket, diskon_persen)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(company, name, email, role, projectSlug, budgetRange, urgency, message, ip, userAgent, status, now(), minat, userId, paket, diskonPersen);
   return { id: Number(info.lastInsertRowid) };
 }
 
@@ -93,7 +93,7 @@ export function listLeads({ limit = 100, status = null } = {}) {
   const where = status ? 'WHERE status = ?' : '';
   const params = status ? [status, limit] : [limit];
   return getDb().prepare(`
-    SELECT id, company, name, email, role, project_slug, budget_range, urgency, message, status, created_at, minat
+    SELECT id, company, name, email, role, project_slug, budget_range, urgency, message, status, created_at, minat, paket, diskon_persen
     FROM sales_leads ${where} ORDER BY created_at DESC LIMIT ?
   `).all(...params);
 }

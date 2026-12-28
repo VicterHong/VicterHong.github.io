@@ -99,12 +99,13 @@ jobs:
           norm() { sed -E 's#<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}</lastmod>#<lastmod>TANGGAL</lastmod>#g'; }
 
           gagal=0
-          for f in sitemap.xml robots.txt llms.txt _headers CHANGELOG.md changelog.json; do
-            norm < "$f" > "/tmp/sekarang.$f"
-            git show "HEAD:$f" | norm > "/tmp/head.$f"
-            if ! diff -q "/tmp/sekarang.$f" "/tmp/head.$f" > /dev/null; then
+          for f in sitemap.xml robots.txt llms.txt _headers CHANGELOG.md changelog.json blog/feed.xml blog/*.html; do
+            nama="${f//\//-}"
+            norm < "$f" > "/tmp/sekarang.$nama"
+            git show "HEAD:$f" | norm > "/tmp/head.$nama"
+            if ! diff -q "/tmp/sekarang.$nama" "/tmp/head.$nama" > /dev/null; then
               echo "::error::$f belum diperbarui. Jalankan npm run build lalu commit hasilnya."
-              diff "/tmp/sekarang.$f" "/tmp/head.$f" | head -40 || true
+              diff "/tmp/sekarang.$nama" "/tmp/head.$nama" | head -40 || true
               gagal=1
             fi
           done

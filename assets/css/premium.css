@@ -47,8 +47,8 @@
   /* ── Focus ring berlapis (Linear) ────────────────────────────────────────────
      Dua cincin dengan opasitas berbeda. Satu cincin terlalu tipis di gelap. */
   --focus-ring:
-    0 0 0 2px rgba(245, 197, 66, 0.45),
-    0 0 0 4px rgba(245, 197, 66, 0.18);
+    0 0 0 2px color-mix(in srgb, var(--merek, #f5c542) 45%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--merek, #f5c542) 18%, transparent);
 }
 
 /* ── FOKUS KEYBOARD YANG DIRANCANG ──────────────────────────────────────────────
@@ -128,7 +128,7 @@
 /* ── SELEKSI TEKS BERWARNA AKSEN ───────────────────────────────────────────────
    Detail kecil yang membuat situs terasa diperhatikan sampai level teks. */
 ::selection {
-  background: rgba(245, 197, 66, 0.28);
+  background: color-mix(in srgb, var(--merek, #f5c542) 28%, transparent);
   color: var(--text);
 }
 

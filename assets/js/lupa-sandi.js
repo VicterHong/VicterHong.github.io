@@ -84,6 +84,9 @@
   let widgetId = null;
   let tokenTurnstile = null;
 
+  /** Tempat widget sudah ada di HTML. Dilepas kalau widgetnya memang tidak akan tampil. */
+  const lepasTempat = () => $('turnstileSlot')?.classList.remove('is-ada');
+
   function siapkanTurnstile() {
     const slot = $('turnstileSlot');
     if (!slot || widgetId !== null) return;
@@ -96,7 +99,7 @@
     try {
       widgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        theme: 'dark',
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
         language: 'id',
         size: slot.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
         callback: (t) => { tokenTurnstile = t; },
@@ -111,8 +114,20 @@
       // mengirim permintaan tanpa token (server akan menolaknya kalau
       // Turnstile memang wajib).
       widgetId = null;
+      lepasTempat();
     }
   }
+
+  document.addEventListener('temaberganti', () => {
+    if (widgetId === null) return;
+    const slot = $('turnstileSlot');
+    // Tingginya dikunci supaya kartunya tidak melompat selama widgetnya diganti.
+    slot.style.minHeight = `${slot.offsetHeight}px`;
+    window.turnstile.remove(widgetId);
+    widgetId = null;
+    tokenTurnstile = null;
+    siapkanTurnstile();
+  });
 
   /** Tunggu token Turnstile, maksimal `timeoutMs`. */
   function tungguToken(timeoutMs = 8000) {
@@ -295,6 +310,8 @@
       } catch {
         // Tidak bisa ambil config — server akan menolak permintaan tanpa token
         // kalau Turnstile memang wajib. Menahan form karena ini lebih buruk.
+      } finally {
+        if (widgetId === null) lepasTempat();
       }
     })();
   } else {
@@ -302,7 +319,7 @@
     // Tunggu satu frame supaya skrip Turnstile sempat dimuat (ia `async defer`).
     const coba = (sisa) => {
       if (typeof window.turnstile !== 'undefined') { siapkanTurnstile(); return; }
-      if (sisa <= 0) return;
+      if (sisa <= 0) { lepasTempat(); return; }
       setTimeout(() => coba(sisa - 1), 200);
     };
     coba(25);   // ~5 detik

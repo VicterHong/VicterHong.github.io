@@ -19,7 +19,7 @@ export function initClipReveal(selector = '[data-cine-clip]') {
 }
 
 function prepareHeadings() {
-  const headings = document.querySelectorAll('.hero-title, .display-title, .project-copy h3, .service-row h3, .work-grid h3');
+  const headings = document.querySelectorAll('.hero-title, .display-title, .case-line, .service-row h3, .work-grid h3');
   for (const heading of headings) {
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -44,7 +44,7 @@ export function initCinematic() {
   const connection = navigator.connection;
   const root = document.documentElement;
   const visible = new Set();
-  const scenes = document.querySelectorAll('.device, .work-grid, .contact-scene');
+  const scenes = document.querySelectorAll('.work-grid, .contact-scene');
   let prepared = false;
   let unsubscribe;
 
@@ -57,13 +57,7 @@ export function initCinematic() {
       positions.push([scene, Math.min(1, Math.max(0, progress))]);
     }
     for (const [scene, progress] of positions) {
-      if (scene.classList.contains('device')) {
-        const spread = Math.sin(Math.PI * progress) ** 3;
-        scene.style.setProperty('--spread', (spread * 11.5).toFixed(2) + '%');
-        scene.style.setProperty('--drift', ((progress - .5) * 7).toFixed(2) + 'deg');
-      } else {
-        scene.style.setProperty('--progress', progress.toFixed(4));
-      }
+      scene.style.setProperty('--progress', progress.toFixed(4));
     }
   }
 

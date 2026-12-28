@@ -3,19 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f3f0e9">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <title>MINA, studi kasus | VIVASTIC</title>
 <meta name="description" content="Studi kasus MINA: kendali komputer rumah dari Telegram, Discord, atau HTTP, dengan izin per perintah.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="manifest" href="/assets/site.webmanifest">
 
 <meta property="og:title" content="MINA, studi kasus VIVASTIC">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/kasus-mina.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Studi kasus MINA. Komputer kecil MINA terbuka menjadi tiga lapis.">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Studi kasus MINA: kendali komputer rumah dari Telegram, Discord, atau HTTP, dengan izin per perintah.">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://portfolio-victer.pages.dev/s/e7kz4swubfvg/">
+<meta property="og:locale" content="id_ID">
 
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="../../assets/css/main.css">
-<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/css/logo.css">
 <link rel="stylesheet" href="../../assets/css/cf-gate.css">
@@ -26,7 +36,10 @@
 <script>
   // Anti-FOUC: sembunyikan konten sampai gate memutuskan.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');
@@ -58,17 +71,20 @@
       <span class="brand-text">VIVASTIC</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-      <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
       <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/blog/">Blog</a>
       <a href="/home#89fk39">Kontak</a>
       <details class="nav-more">
         <summary>Lainnya</summary>
         <div class="nav-more-links">
+          <a href="/jasa-website">Jasa website</a>
+          <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -76,6 +92,10 @@
         </div>
       </details>
     </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
       <div class="nav-akun" id="navAkun">
         <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
@@ -121,9 +141,9 @@
 
   <section class="case-works" aria-labelledby="case-works-title">
     <figure class="case-device" id="caseDevice" aria-hidden="true">
-      <img src="/assets/img/projects/mina0.webp" alt="" width="768" height="768" loading="lazy" decoding="async">
-      <img src="/assets/img/projects/mina1.webp" alt="" width="768" height="768" loading="lazy" decoding="async">
-      <img src="/assets/img/projects/mina2.webp" alt="" width="768" height="768" loading="lazy" decoding="async">
+      <img src="/assets/img/projects/mina0.webp" alt="" width="1536" height="1536" loading="lazy" decoding="async">
+      <img src="/assets/img/projects/mina1.webp" alt="" width="1536" height="1536" loading="lazy" decoding="async">
+      <img src="/assets/img/projects/mina2.webp" alt="" width="1536" height="1536" loading="lazy" decoding="async">
     </figure>
     <div>
       <h2 id="case-works-title">Bagaimana perintah sampai ke komputer</h2>

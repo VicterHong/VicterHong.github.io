@@ -2,72 +2,6 @@ import { initControls, animateControl } from './controls.js';
 import { canAnimate, reduced } from './editions.js';
 import { initPassage } from './passage.js';
 
-function initLetterpress(title) {
-  const letters = [];
-  for (const line of title.children) {
-    const word = line.firstChild;
-    if (word.nodeType !== Node.TEXT_NODE) continue;
-    const parts = Array.from(word.data, character => {
-      const part = document.createElement('span');
-      part.textContent = character;
-      letters.push(part);
-      return part;
-    });
-    word.replaceWith(...parts);
-  }
-
-  const shapes = [
-    'M10 6C1-4-4 11 6 10C-4 20 11 25 10 15C20 25 25 10 15 10C25 0 10-4 10 6Z',
-    'M10.5 8C3-3 18-3 10.5 8C21-3 24 12 13 10C26 10 17 22 12 13C17 24 4 24 9 13C4 22-5 10 8 10C-3 12 0-3 10.5 8Z',
-    'M10.5 21C-2 16-1 3 1 2Q6 3 8 8Q7 1 10.5 0Q14 1 13 8Q15 3 20 2C22 3 23 16 10.5 21Z',
-  ];
-  let busy = false;
-  function bloom() {
-    if (busy || !canAnimate() || document.hidden || !title.getClientRects().length) return;
-    busy = true;
-    letters.forEach((letter, i) => {
-      const flower = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const petals = document.createElementNS(flower.namespaceURI, 'path');
-      petals.setAttribute('d', shapes[i % shapes.length]);
-      flower.setAttribute('viewBox', '0 0 21 21');
-      flower.setAttribute('aria-hidden', 'true');
-      flower.classList.add('petals');
-      flower.append(petals);
-      letter.append(flower);
-      const delay = i * 30;
-      const options = { duration: 470, delay, easing: 'cubic-bezier(.25,.6,.3,1)' };
-      letter.animate([
-        { color: 'var(--ink)' }, { color: 'transparent', offset: .14 },
-        { color: 'transparent', offset: .37 }, { color: 'var(--ink)' },
-      ], options);
-      const animation = flower.animate([
-        { transform: 'translate(-50%, -35%) scale(.15) rotate(-80deg)', opacity: 0 },
-        { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1, offset: .24 },
-        { transform: 'translate(-24%, -145%) scale(.52) rotate(98deg)', opacity: .95, offset: .64 },
-        { transform: 'translate(-5%, -210%) scale(.08) rotate(158deg)', opacity: 0 },
-      ], { ...options, fill: 'backwards' });
-      animation.onfinish = animation.oncancel = () => {
-        flower.remove();
-        if (i === letters.length - 1) busy = false;
-      };
-    });
-  }
-  title.addEventListener('pointerenter', bloom);
-  title.addEventListener('pointerdown', bloom);
-  const start = () => {
-    if (title.getBoundingClientRect().bottom > 0 && !location.hash) bloom();
-  };
-  if (document.documentElement.classList.contains('cf-gating')) {
-    const watch = new MutationObserver(() => {
-      if (document.documentElement.classList.contains('cf-gating')) return;
-      watch.disconnect();
-      start();
-    });
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  } else start();
-}
-
-initLetterpress(document.querySelector('.desk-name'));
 initControls();
 initPassage();
 
@@ -79,14 +13,16 @@ function walkthrough(layer, source, returning = false) {
   const cx = screen.x + screen.width / 2, cy = screen.y + screen.height / 2;
   const zoom = Math.max(innerWidth / screen.width, innerHeight / screen.height) * 1.46;
   const scene = hero.cloneNode(true);
-  for (const el of scene.querySelectorAll('[id], [href], canvas, .petals')) {
-    if (el.matches('canvas,.petals')) el.remove();
+  for (const el of scene.querySelectorAll('[id], [href], canvas')) {
+    if (el.matches('canvas')) el.remove();
     else {
       el.removeAttribute('id');
       el.removeAttribute('href');
     }
   }
   scene.removeAttribute('id');
+  // Salinannya tidak membawa gerak, jadi disket yang sedang pulang tidak ikut.
+  for (const disk of scene.querySelectorAll('.mesin-celah .tampak:not(.di-dalam)')) disk.remove();
   scene.querySelector('.computer-art').classList.remove('has-depth');
   scene.querySelector('.crt').style.removeProperty('transform');
   scene.querySelector('.crt svg').style.removeProperty('opacity');
@@ -161,10 +97,10 @@ function endPass() { if (pass) release(pass); }
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href^="#"]');
   if (!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const zoom = link.matches('.desk-work, .computer-art, .computer-caption a');
+  const zoom = link.matches('.desk-work, .computer-art, .computer-note a');
   const leaving = link.matches('.cahaya-kembali');
   const returning = leaving || link.matches('.footer-signature');
-  if (!zoom && !returning && !link.matches('.pressing, .play-record, .aura-art, .orbit-ring a, a[href="#aura"]')) return;
+  if (!zoom && !returning && !link.matches('.aura-art, .orbit-ring a, a[href="#aura"]')) return;
   if (!canAnimate() || !document.getElementById(link.hash.slice(1))) return;
   endPass();
   pass = document.createElement('div');

@@ -80,10 +80,14 @@ test('tinggi minimum slot mencegah layout shift', () => {
 
 test('skema warna slot sama dengan tema widget yang diminta', () => {
   // Iframe Turnstile yang temanya berbeda dari color-scheme slot digambar di
-  // atas kotak buram. Halaman proyek berlatar kertas, jadi keduanya terang.
-  const skrip = readFileSync(`${ROOT}assets/js/project.js`, 'utf8');
-  const tema = new Set([...skrip.matchAll(/theme:\s*'(\w+)'/g)].map((m) => m[1]));
-  assert.equal(tema.size, 1, 'kedua widget harus memakai tema yang sama');
-  const [nama] = tema;
-  assert.match(css, new RegExp(`color-scheme:\\s*${nama}`));
+  // atas kotak buram. Keduanya mengikuti tema situs: widget lewat data-tema,
+  // slot lewat color-scheme yang diwarisi dari :root di atelier.css.
+  for (const berkas of ['project', 'auth', 'lupa-sandi', 'permintaan', 'cf-gate']) {
+    const skrip = readFileSync(`${ROOT}assets/js/${berkas}.js`, 'utf8');
+    const tema = [...skrip.matchAll(/\btheme: ([^,]+),/g)].map((m) => m[1]);
+    assert.ok(tema.length, berkas);
+    for (const nilai of tema) assert.equal(nilai, "document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light'", berkas);
+  }
+  assert.doesNotMatch(css, /color-scheme/);
+  assert.match(readFileSync(`${ROOT}assets/css/atelier.css`, 'utf8'), /color-scheme: light;[\s\S]+data-tema="gelap"\] \{\s+color-scheme: dark;/);
 });

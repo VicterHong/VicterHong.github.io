@@ -1,11 +1,13 @@
 {
   "name": "portfolio-victer",
   "version": "3.0.0",
+  "private": true,
   "description": "VIVASTIC: portofolio web 3D, otomasi, dan akses proyek",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "discovery": "npm run changelog && node scripts/generate-discovery.mjs",
+    "blog": "node scripts/generate-blog.mjs",
+    "discovery": "npm run changelog && npm run blog && node scripts/generate-discovery.mjs",
     "preflight": "npm run build && node scripts/preflight.mjs",
     "debug": "node scripts/debug-production.mjs",
     "debug:network": "node scripts/debug-network.mjs",
@@ -56,7 +58,7 @@
     "seo",
     "aeo"
   ],
-  "author": "Victer",
+  "author": "Kael Anderson",
   "license": "MIT",
   "overrides": {
     "parse5": "^8.1.1",

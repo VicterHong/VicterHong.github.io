@@ -81,23 +81,11 @@ export function buildSitemap() {
 export function buildRobots() {
   const origin = siteOrigin();
   return [
-    'User-agent: *',
-    'Allow: /',
+    // Satu kelompok: perayap yang punya kelompok sendiri mengabaikan aturan umum.
+    ...['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', '*'].map((nama) => `User-agent: ${nama}`),
     'Disallow: /s/',           // halaman token — jangan diindeks
     'Disallow: /api/',
     'Disallow: /admin/',
-    '',
-    '# Pembaca konten publik',
-    'User-agent: GPTBot',
-    'Allow: /',
-    '',
-    'User-agent: ClaudeBot',
-    'Allow: /',
-    '',
-    'User-agent: PerplexityBot',
-    'Allow: /',
-    '',
-    'User-agent: Google-Extended',
     'Allow: /',
     '',
     `Sitemap: ${origin}/sitemap.xml`,

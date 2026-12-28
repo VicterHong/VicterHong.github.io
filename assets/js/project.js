@@ -477,7 +477,7 @@ async function renderGateTurnstile() {
     try {
       gateWidgetId = window.turnstile.render(slot, {
         sitekey: cfg.site_key,
-        theme: 'light',
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
         // ── BAHASA & TAMPILAN: SAMA DENGAN HALAMAN AUTH ─────────────────────
         // Widget berbahasa Inggris di halaman berbahasa Indonesia adalah
         // detail yang membuat situs terasa dirakit, bukan dirancang.
@@ -533,7 +533,7 @@ async function renderRequestTurnstile() {
     slot.hidden = false;
     requestWidgetId = window.turnstile.render(slot, {
       sitekey: cfg.site_key,
-      theme: 'light',
+      theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
       language: 'id',
       appearance: 'always',
       action: 'lead_form',
@@ -546,6 +546,22 @@ async function renderRequestTurnstile() {
     });
   });
 }
+
+// Widget yang masih terlihat digambar ulang supaya warnanya ikut tema.
+document.addEventListener('temaberganti', () => {
+  if (gateWidgetId !== null && $('#gateTurnstile')?.offsetParent) {
+    window.turnstile.remove(gateWidgetId);
+    gateWidgetId = null;
+    gateVerified = false;
+    setBusy(false);
+    renderGateTurnstile();
+  }
+  if (requestWidgetId !== null && $('#turnstileSlot')?.offsetParent) {
+    window.turnstile.remove(requestWidgetId);
+    requestWidgetId = null;
+    renderRequestTurnstile();
+  }
+});
 
 // ── Validasi form permintaan ──────────────────────────────────────────────────
 // Pesan berbahasa Indonesia yang spesifik, bukan bawaan peramban

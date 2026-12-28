@@ -72,9 +72,8 @@ tersedia, atau konteks hilang, pengunjung mendapat poster dan bagian biasa
 tanpa jalur gulir panjang. **Mode statis** mematikan demo saja. Kanvas
 memakai rasio piksel maksimal 1,5, menurunkannya hingga 0,75 jika render
 terus melambat, dan berhenti menggambar saat tab tersembunyi
-atau demo keluar dari area pandang. Pemeriksaan `node scripts/preflight.mjs`
-memisahkan anggaran modul 3D dinamis (1.344 KiB, 384 KiB gzip) dari aset
-kritis (2.048 KiB). Jangan menambahkan pramuat modul 3D ke HTML.
+atau demo keluar dari area pandang. `node scripts/preflight.mjs` hanya
+melaporkan ukuran modul 3D. Jangan menambahkan pramuat modul 3D ke HTML.
 
 ### Memperbarui poster
 
@@ -135,10 +134,10 @@ rilis: pengelolaan warna, normal permukaan dan kompresi bisa berbeda antarversi.
   dan menyimpannya sebagai `assets/img/lengan.webp` (1200 × 360).
 - `studio.py` menghasilkan alas 69 bilah logam di `assets/img/studio.webp`
   (1440 × 1440) untuk gambar pembuka halaman masuk dan materi lama.
-- `hardware.py` menghasilkan tiga lapisan transparan 768 × 768 per studi kasus
-  di `assets/img/projects/`. Urutannya 0, 1, 2. Blender merender PNG sementara;
-  FFmpeg menyalurkan satu frame RGBA ke `finish.rs`. Filter Rust dua lintasan
-  mengurangi noise sambil mempertahankan tepi dan alfa sebelum kompresi WebP.
+- `projects.sh` menjalankan `hardware.py` dan menghasilkan tiga lapisan transparan
+  1536 × 1536 per studi kasus di `assets/img/projects/`. Urutannya 0, 1, 2. Blender di
+  server ini tidak punya penghilang noise, jadi `saring.py` membersihkannya dengan bantuan
+  peta albedo, normal, dan kedalaman supaya tulisan dan tepinya tetap tajam.
 - `assets/js/glass.js` menggambar monogram dengan WebGL2. Untuk menghasilkan
   poster dari sumber di browser lokal dengan dukungan WebGL, jalankan kode
   berikut di konsol halaman sumber. Simpan hasil sebagai `assets/img/monogram.webp`.
@@ -155,9 +154,18 @@ download.href = canvas.toDataURL('image/webp', 0.94);
 download.click();
 ```
 
-Gambar berbagi beranda `assets/img/kael-studio.jpg` menampilkan nama Kael
-dan komputer pada ukuran 1200 × 630. Perbarui saat identitas atau render berubah.
-Font Instrument Sans dan Instrument Serif beserta lisensi OFL berada di
+Gambar berbagi tiap halaman dibuat oleh `node scripts/gambar-berbagi.mjs` ke
+`assets/img/berbagi/`. Jalankan lagi saat judul, sampul artikel atau hurufnya
+berubah, atau saat menulis artikel baru.
+
+Gambar berbagi beranda `assets/img/beranda-berbagi.jpg` menampilkan judul dan
+komputer pada ukuran 1200 × 630. Perbarui saat judul beranda atau render berubah.
+
+Disket di beranda digambar dengan CSS, bukan render. Bidang `.mesin-celah` di
+`assets/css/desk.css` dan `BIDANG` di `assets/js/disket.js` dihitung dari kamera
+`workstation.py`. Kalau kameranya berubah, hitung ulang keduanya.
+Font Bricolage Grotesque (judul), Instrument Sans (isi) dan Instrument Serif
+(logo Vivastic di sampul dan kaki halaman) beserta lisensi OFL berada di
 `assets/fonts/`. Tidak perlu memuat font dari CDN.
 
 ## Memeriksa perilaku

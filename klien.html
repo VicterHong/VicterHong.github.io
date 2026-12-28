@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Proyek Saya | VIVASTIC</title>
+<title>Proyek saya | VIVASTIC</title>
 <meta name="description" content="Lihat proyek yang tersedia untuk akun Anda dan periksa sisa kuota akses.">
 <!-- Halaman privat: tidak diindeks, dan tidak masuk sitemap. -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f7f5ee">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
 
@@ -23,7 +24,10 @@
   // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
   // tampil — pengunjung tidak pernah terjebak di layar kosong.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');
@@ -55,6 +59,10 @@
     <nav aria-label="Akun">
       <a class="ink-link" href="/pricing">Paket</a>
       <a class="ink-link" href="/keamanan">Profil saya</a>
+      <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+        <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+        <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+      </button>
     </nav>
   </header>
   <main id="konten-utama" tabindex="-1">

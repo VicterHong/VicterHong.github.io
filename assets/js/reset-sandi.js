@@ -336,7 +336,7 @@
     const kode2fa = perlu2fa ? nilaiKode2fa() : '';
 
     if (perlu2fa && !kode2fa) {
-      msgReset.textContent = 'Masukkan 6 digit kode dari aplikasi authenticator Anda.';
+      msgReset.textContent = 'Masukkan 6 digit kode dari aplikasi autentikator Anda.';
       document.querySelector('[data-otp-reset="0"]')?.focus();
       return;
     }
@@ -386,7 +386,7 @@
         if (isi.email_samar && catatan2fa) {
           catatan2fa.textContent =
             `Akun ${isi.email_samar} memakai verifikasi dua langkah. `
-            + 'Masukkan 6 digit kode dari aplikasi authenticator Anda.';
+            + 'Masukkan 6 digit kode dari aplikasi autentikator Anda.';
         }
         msgReset.textContent = pesan;
         resetKode2fa();
@@ -430,8 +430,7 @@
   if (!token) {
     $('judulGagal').textContent = 'Tautan tidak lengkap';
     $('pesanGagal').textContent =
-      'Tautan ini tidak memuat kode reset. Pastikan Anda membuka tautan '
-      + 'lengkap dari email atau minta tautan baru.';
+      'Tautan ini terpotong. Buka tautan lengkap dari email, atau minta tautan baru.';
     tampilkanPanel('gagal');
     return;
   }
@@ -478,7 +477,7 @@
         if (d.email_samar && catatan2fa) {
           catatan2fa.textContent =
             `Akun ${d.email_samar} memakai verifikasi dua langkah. `
-            + 'Masukkan 6 digit kode dari aplikasi authenticator Anda.';
+            + 'Masukkan 6 digit kode dari aplikasi autentikator Anda.';
         }
       }
     } catch { /* biarkan form apa adanya — server tetap memeriksa saat submit */ }

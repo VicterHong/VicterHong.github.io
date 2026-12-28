@@ -176,7 +176,7 @@
     $('#limitTitle').textContent = sementara ? 'Akun ditangguhkan' : 'Akun diblokir';
     $('#limitCopy').textContent = sementara
       ? (bertanggal ? 'Anda bisa masuk lagi setelah masa penangguhan berakhir.'
-        : 'Akses masuk dihentikan sementara. Hubungi kami dari email terdaftar untuk memeriksa status akun.')
+        : 'Akses masuk dihentikan sementara. Tulis ke vivastic.id@gmail.com dari email akun Anda untuk memeriksa statusnya.')
       : 'Akses ke akun ini telah dihentikan secara permanen.';
     $('#limitReason').hidden = !detail.alasan;
     $('#limitReason').textContent = String(detail.alasan || '').slice(0, 500);
@@ -392,33 +392,36 @@
   async function siapkanTurnstile() {
     const slot = $('#turnstileSlot') ?? $('#turnstileSlotDaftar') ?? $('#turnstileSlotLupa');
     if (!slot || turnstileWidgetId !== null) return;
+    // Tempatnya sudah disediakan di HTML supaya tombol di bawahnya tidak bergeser.
+    // Dilepas hanya kalau pemeriksaannya memang tidak bisa ditampilkan.
+    const lepasTempat = () => slot.classList.remove('is-ada');
 
     const kunci = window.__TURNSTILE_SITEKEY__;
     if (!kunci) {
       // Turnstile tidak dikonfigurasi (mis. di server uji). Jangan tahan
       // tombol — server yang menilai, dan tanpa widget tidak ada yang
       // perlu ditunggu.
+      lepasTempat();
       return;
     }
 
     try {
       await muatTurnstile();
-      if (turnstileWidgetId !== null || !window.turnstile) {
+      if (turnstileWidgetId !== null) return;
+      if (!window.turnstile) {
         // Script gagal dimuat (iklan pemblokir, jaringan). Keluar senyap —
         // tombol TIDAK ditahan di frontend, jadi tidak ada yang perlu dibuka.
         // Backend tetap menilai token (yang akan kosong) dan menolak dengan
         // pesan yang jelas.
+        lepasTempat();
         return;
       }
 
       turnstileWidgetId = window.turnstile.render(slot, {
         sitekey: kunci,
-        theme: 'dark',
-        // ── TEMA & BAHASA: MENYATU DENGAN KARTU ──────────────────────────────
-        //
-        // `theme: 'dark'` membuat Turnstile memakai palet gelapnya sendiri.
-        // Tanpa ini, iframe-nya berlatar putih dan tampil sebagai kotak
-        // terang di tengah kartu gelap — terlihat seperti tempelan.
+        theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
+        // Paletnya mengikuti tema situs supaya tidak tampil sebagai kotak yang
+        // berbeda warna di tengah kartu.
         //
         // `language: 'id'` menyamakan bahasa widget dengan halaman. Widget
         // berbahasa Inggris di halaman berbahasa Indonesia adalah salah satu
@@ -451,8 +454,20 @@
       slot.removeAttribute('aria-hidden');
     } catch {
       // Senyap — jangan halangi pengguna karena masalah pihak ketiga
+      lepasTempat();
     }
   }
+
+  document.addEventListener('temaberganti', () => {
+    if (turnstileWidgetId === null) return;
+    const slot = $('.auth-turnstile.is-ada');
+    // Tingginya dikunci supaya kartunya tidak melompat selama widgetnya diganti.
+    slot.style.minHeight = `${slot.offsetHeight}px`;
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+    turnstileToken = '';
+    siapkanTurnstile();
+  });
 
   // ── TOMBOL SIGN IN / SIGN UP: TIDAK PERNAH DITAHAN DI FRONTEND ───────────────
   //
@@ -1058,7 +1073,7 @@
     const tautan = $('#btnGoProject');
     if (tautan) {
       tautan.href = tujuan;
-      tautan.textContent = tujuan === '/klien' ? 'Buka proyek saya' : 'Lanjutkan';
+      tautan.textContent = tujuan === '/klien' ? 'Buka Proyek saya' : 'Lanjutkan';
     }
     const sub = $('#doneSub');
     if (sub) sub.textContent = kurangiGerak
@@ -1235,24 +1250,15 @@
 
   // ══ Passkey (WebAuthn) ═══════════════════════════════════════════════════
 
-  /** Tampilkan tombol passkey HANYA kalau browser benar-benar mendukung.
-   *  Menampilkan tombol yang tidak berfungsi lebih buruk daripada tidak
-   *  menampilkannya — pengguna mengira situsnya rusak. */
+  /** Sembunyikan tombol passkey kalau browser tidak mendukungnya. Tombolnya sudah ada
+   *  di HTML supaya formulir di atasnya tidak bergeser di browser yang mendukung. */
   async function siapkanPasskey() {
     const tombol = $('#btnPasskey');
     if (!tombol) return;
-
-    const didukung = window.PublicKeyCredential &&
-      typeof window.PublicKeyCredential.isConditionalMediationAvailable === 'function';
-
-    if (!didukung) return;   // biarkan tersembunyi
-
-    try {
-      const bisa = await window.PublicKeyCredential.isConditionalMediationAvailable();
-      if (bisa) tombol.hidden = false;
-    } catch {
-      // API ada tapi gagal — jangan tampilkan
-    }
+    // Promise.resolve().then: fungsi yang tidak ada ikut tertangkap di sini.
+    tombol.hidden = !await Promise.resolve()
+      .then(() => window.PublicKeyCredential.isConditionalMediationAvailable())
+      .catch(() => false);
   }
 
   /**
@@ -1289,7 +1295,7 @@
     const teksAsli = spanTeks?.textContent ?? '';
 
     if (!window.PublicKeyCredential) {
-      pesan(msgToken, 'Peramban ini tidak mendukung passkey.', 'galat');
+      pesan(msgToken, 'Browser ini tidak mendukung passkey.', 'galat');
       return;
     }
 
@@ -1795,7 +1801,7 @@
       const hasil = await kirimJson('/api/token/2fa/mulai', {});
 
       if (!hasil.ok) {
-        pesan(msg, pesanGalat(hasil, 'Gagal memulai setup 2FA.'), 'galat');
+        pesan(msg, pesanGalat(hasil, 'Verifikasi dua langkah belum bisa disiapkan. Coba lagi.'), 'galat');
         if (skeleton) skeleton.hidden = true;
         return;
       }
@@ -1891,7 +1897,7 @@
     if (!kodePemulihanSaatIni.length) return;
 
     const baris = [
-      'Kode pemulihan Area Klien',
+      'Kode pemulihan akun VIVASTIC',
       '='.repeat(40),
       '',
       'Simpan berkas ini di tempat aman. Setiap kode hanya bisa',
@@ -1903,7 +1909,7 @@
       `Dibuat: ${new Date().toLocaleString('id-ID')}`,
       '',
       'JANGAN bagikan kode ini. Siapa pun yang memilikinya bisa',
-      'masuk ke akun Anda tanpa kode dari aplikasi authenticator.',
+      'masuk ke akun Anda tanpa kode dari aplikasi autentikator.',
     ].join('\n');
 
     // Blob + URL.createObjectURL — tidak butuh server, tidak butuh
@@ -2027,7 +2033,7 @@
    */
   const PESAN_GALAT_OAUTH = {
     provider_belum_aktif:
-      'Cara masuk itu belum aktif. Gunakan email dan sandi, atau hubungi dukungan.',
+      'Cara masuk itu belum aktif. Gunakan email dan sandi, atau tulis ke vivastic.id@gmail.com.',
     provider_tidak_dikenal:
       'Penyedia identitas itu tidak dikenali.',
     state_tidak_sah:
@@ -2047,7 +2053,7 @@
     akun_tidak_ditemukan:
       'Akun belum terdaftar. Daftar dulu dengan penyedia ini atau gunakan email dan sandi.',
     akun_nonaktif:
-      'Akun Anda dinonaktifkan sementara. Login diblokir. Hubungi dukungan untuk meninjau status akun.',
+      'Akun Anda dinonaktifkan sementara, jadi belum bisa masuk. Tulis ke vivastic.id@gmail.com dari email akun Anda.',
     akun_menunggu_hapus:
       'Akun Anda sedang menunggu penghapusan. Pulihkan dulu lewat halaman Masuk.',
     akun_dibatasi:
@@ -2055,15 +2061,15 @@
     akun_ditangguhkan:
       'Akun Anda ditangguhkan sementara. Masuk lewat email untuk melihat alasan dan tanggal berakhirnya.',
     akun_diblokir:
-      'Akses akun ini dihentikan. Hubungi dukungan dengan email terdaftar bila perlu penjelasan.',
+      'Akses akun ini dihentikan. Kalau perlu penjelasan, tulis ke vivastic.id@gmail.com dari email akun Anda.',
     ditolak_pengguna:
       '',   // pengguna sendiri yang membatalkan — tidak perlu pesan galat
     terlalu_banyak:
       'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
     sso_belum_aktif:
-      'SSO perusahaan belum aktif. Gunakan cara lain, atau hubungi dukungan.',
+      'SSO perusahaan belum aktif. Gunakan cara lain, atau tulis ke vivastic.id@gmail.com.',
     sso_belum_dikonfigurasi:
-      'SSO perusahaan belum selesai disiapkan. Hubungi dukungan Anda.',
+      'SSO perusahaan belum selesai disiapkan. Tulis ke vivastic.id@gmail.com.',
   };
 
   /** Baca ?galat= dari URL, tampilkan pesannya, lalu bersihkan URL. */

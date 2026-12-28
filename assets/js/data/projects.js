@@ -24,13 +24,13 @@ export const profile = {
 };
 
 /**
- * Bagian "Tentang" — memperkenalkan siapa pemilik portofolio SEBELUM
- * menampilkan proyek. Pembaca perlu tahu ini siapa dan bisa apa dulu.
+ * Bagian "Tentang", sesudah proyek dan cara kerja. Pengunjung baru belum mengenal
+ * namanya, jadi hasil kerjanya ditunjukkan lebih dulu.
  */
 export const about = {
   paragraphs: [
-    'Apa yang masih bisa dikerjakan laptop lama di rumah? Di proyek MINA, saya membuatnya bisa menerima perintah lewat Telegram. Mesinnya tetap di rumah, kendalinya ada di ponsel.',
-    'Saya membuat portofolio ini agar Anda bisa menilai cara saya bekerja sebelum menghubungi saya. Pilih satu proyek, lihat keputusan yang saya ambil, lalu coba alurnya sendiri.',
+    'Saya Kael Anderson, dan VIVASTIC saya jalankan sendiri. Pesan Anda sampai langsung ke saya, dan saya juga yang membuat sistem atau situsnya.',
+    'Sebelum mulai, saya sebutkan risiko dan pilihan lainnya. Keputusan teknisnya saya catat, supaya orang lain bisa meneruskan pekerjaannya kalau suatu hari diperlukan.',
   ],
   skills: [
     { group: 'Bahasa', items: ['Python', 'JavaScript', 'TypeScript', 'SQL'] },
@@ -44,37 +44,51 @@ export const about = {
 /**
  * Bagian "Layanan" — apa yang bisa dikerjakan untuk calon klien.
  * Ditulis sebagai hasil yang bisa dibayangkan, bukan daftar teknologi.
+ * `gambar` adalah nomor petaknya di contact-sheet.webp.
  */
 export const services = [
   {
     title: 'Otomasi alur kerja',
-    body: 'Hubungkan pencatatan stok, notifikasi, dan laporan agar tim tidak perlu menyalin data antaraplikasi.',
+    singkat: 'Data cukup dicatat sekali.',
+    body: 'Saya menghubungkan pencatatan stok, notifikasi, dan laporan, jadi tim Anda tidak perlu menyalin data dari satu aplikasi ke aplikasi lain.',
     icon: 'activity',
+    gambar: 0,
   },
   {
     title: 'Bot dan integrasi',
-    body: 'Terima pembaruan atau jalankan perintah dari Telegram, Discord, dan WhatsApp dengan izin sesuai peran.',
+    singkat: 'Perintah lewat aplikasi pesan.',
+    body: 'Saya membuat bot Telegram, Discord, atau WhatsApp yang mengirim kabar dan menjalankan perintah. Setiap orang hanya bisa memakai perintah yang diizinkan untuknya.',
     icon: 'terminal',
-  },
-  {
-    title: 'Sistem self-hosted',
-    body: 'Jalankan aplikasi di perangkat atau server Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
-    icon: 'server',
-  },
-  {
-    title: 'Audit aplikasi',
-    body: 'Tinjau hak akses, alur data, dan penggunaan sumber daya. Prioritaskan perbaikan berdasarkan dampaknya.',
-    icon: 'shield',
+    gambar: 1,
   },
   {
     title: 'Web 3D dan animasi',
-    body: 'Perlihatkan cara kerja produk lewat model interaktif dan animasi gulir, dengan tampilan ringan untuk ponsel.',
+    singkat: 'Produk terlihat cara kerjanya.',
+    body: 'Saya membuat halaman yang menampilkan produk Anda dalam 3D. Pengunjung bisa melihat bagian dalamnya, dan halamannya tetap ringan di ponsel.',
     icon: 'layers',
+    gambar: 4,
+    tautan: '/jasa-website?jenis=Halaman+produk+3D',
+  },
+  {
+    title: 'Sistem di perangkat Anda',
+    singkat: 'Berjalan di server sendiri.',
+    body: 'Saya memasang aplikasinya di komputer atau server milik Anda, lengkap dengan panduan pemasangan, pencadangan, dan pemulihan.',
+    icon: 'server',
+    gambar: 2,
   },
   {
     title: 'API dan layanan data',
-    body: 'Satukan data dari sistem yang berbeda melalui API terdokumentasi, dengan validasi masukan dan pengujian otomatis.',
+    singkat: 'Data terpisah jadi satu.',
+    body: 'Saya menghubungkan sistem yang datanya masih terpisah. Data yang masuk diperiksa, dan sambungannya didokumentasikan serta diuji otomatis.',
     icon: 'code',
+    gambar: 5,
+  },
+  {
+    title: 'Audit aplikasi',
+    singkat: 'Tahu apa yang diperbaiki dulu.',
+    body: 'Saya memeriksa siapa yang bisa mengakses apa, ke mana data mengalir, dan bagian mana yang boros. Anda menerima daftar perbaikan, diurutkan dari dampak terbesar.',
+    icon: 'shield',
+    gambar: 3,
   },
 ];
 
@@ -132,7 +146,7 @@ export const projects = [
     belumRilis: true,
     name: 'WhatsApp Family Assistant',
     subtitle: 'Asisten percakapan untuk keluarga',
-    summary: 'Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Integrasi WhatsApp tidak resmi berisiko membatasi akun.',
+    summary: 'Menjawab saat dipanggil, menyimak pesan suara, dan membaca tautan yang dibagikan. Sambungan WhatsApp-nya tidak resmi, jadi nomornya bisa dibatasi oleh WhatsApp.',
     problem: 'Bot grup biasanya berisik dan rawan diblokir. Yang ini dirancang untuk diam sampai dipanggil, dan tahan lama.',
     highlights: [],
     metrics: [],
@@ -162,7 +176,7 @@ export const sideProjects = [
 export const proyekLatihan = [
   {
     name: 'Daftar Hadir',
-    description: 'Aplikasi absensi di peramban, latihan pertama saya menyambungkan antarmuka ke database awan. Dari sini saya belajar bahwa menyimpan data lebih sulit daripada menampilkannya.',
+    description: 'Aplikasi absensi di browser, latihan pertama saya menyambungkan antarmuka ke database awan. Dari sini saya belajar bahwa menyimpan data lebih sulit daripada menampilkannya.',
     stack: ['HTML', 'Firebase'],
   },
   {

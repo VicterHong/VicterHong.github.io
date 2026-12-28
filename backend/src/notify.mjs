@@ -79,6 +79,7 @@ export function notifyLead(lead) {
     `**Budget:** ${lead.budgetRange || '-'}`,
     `**Urgensi:** ${lead.urgency || '-'}`,
   ];
+  if (lead.diskonPersen) lines.push(`**Diskon paket:** ${lead.diskonPersen}%`);
   if (lead.message) lines.push(`**Pesan:** ${String(lead.message).slice(0, 500)}`);
 
   sendNotification({ title: '🔔 Lead baru masuk', lines, severity: 'lead' })

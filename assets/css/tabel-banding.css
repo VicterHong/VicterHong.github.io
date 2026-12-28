@@ -158,12 +158,12 @@
    Ditandai dengan latar lembut — sesuai kartu yang ditandai di halaman Harga,
    jadi pengunjung mengenalinya sebagai paket yang sama. */
 .tabel-banding .kolom-unggulan {
-  background: rgba(245, 197, 66, 0.04);
+  background: color-mix(in srgb, var(--merek, #f5c542) 4%, transparent);
 }
 
 .tabel-banding thead .kolom-unggulan {
   color: var(--tbl-aksen-terang);
-  background: rgba(245, 197, 66, 0.07);
+  background: color-mix(in srgb, var(--merek, #f5c542) 7%, transparent);
 }
 
 /* ── Baris pemisah bagian ────────────────────────────────────────────────────
@@ -287,7 +287,7 @@
   background: var(--tbl-aksen-terang);
   border-color: var(--tbl-aksen-terang);
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(245, 197, 66, 0.2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--merek, #f5c542) 20%, transparent);
 }
 
 .tabel-aksi .tombol--sekunder {
@@ -297,8 +297,8 @@
 }
 
 .tabel-aksi .tombol--sekunder:hover {
-  border-color: rgba(245, 197, 66, 0.35);
-  background: rgba(245, 197, 66, 0.12);
+  border-color: color-mix(in srgb, var(--merek, #f5c542) 35%, transparent);
+  background: color-mix(in srgb, var(--merek, #f5c542) 12%, transparent);
   color: var(--tbl-aksen-terang);
 }
 

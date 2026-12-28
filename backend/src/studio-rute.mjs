@@ -9,6 +9,7 @@ import { getDb, now } from './db.mjs';
 import { emailSiap, JAWABAN, kirimJawaban } from './email.mjs';
 import { clientIp, readJson, safe, sendJson } from './http-util.mjs';
 import { penggunaDariRequest } from './klien-routes.mjs';
+import { pengaturanLayanan } from './layanan-web.mjs';
 import { notifyStudio } from './notify.mjs';
 import { PAKET } from './pricing.mjs';
 import { listProjects } from './projects.mjs';
@@ -162,7 +163,7 @@ export function ruteStudio({ gerbangBayar }) {
 
     // ── Panel admin ──────────────────────────────────────────────────────────
     jaga('GET', '/api/admin/studio', (_req, res) => sendJson(res, 200, {
-      ok: true, pengaturan: pengaturanStudio(), email_siap: emailSiap(), pelanggan: pelangganStudio(),
+      ok: true, pengaturan: pengaturanStudio(), layanan: pengaturanLayanan(), email_siap: emailSiap(), pelanggan: pelangganStudio(),
       penawaran: daftarPenawaran().map((p) => ({ ...p, tautan: tautanPenawaran(p.id), bayar_terbuka: Boolean(p.status === 'terkirim' && bayarTerbuka(p.id)), manual: dibayarManual(p.id) })),
     })),
     jaga('POST', '/api/admin/studio/pengaturan', async (req, res) => kirimHasil(res, simpanPengaturanStudio(await readJson(req))), { yakin: true }),

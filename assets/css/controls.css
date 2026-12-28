@@ -3,7 +3,7 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.portfolio :is(.desk-actions a, .computer-caption a, .nav-signin, .nav-toggle, .play-record, .service-quote, .contact-link, .cookie-banner .cookie-btn),
+.portfolio :is(.desk-actions a, .nav-signin, .nav-toggle, .service-quote, .contact-link, .cookie-banner .cookie-btn),
 .portfolio .contact-business .btn.btn-primary {
   position: relative;
   border: 0;
@@ -19,10 +19,9 @@
 .portfolio .desk-actions a:is(:hover,:focus-visible) { color: var(--accent); }
 .portfolio .portfolio-header .nav-signin {
   min-width: 44px;
-  font: 550 .91rem/1.35 var(--sans);
   color: var(--text);
 }
-.portfolio .portfolio-header .nav-toggle { width: 46px; height: 44px; color: var(--accent); }
+.portfolio .portfolio-header .nav-toggle { width: 46px; height: 44px; }
 .portfolio .portfolio-header .nav-signin:hover { color: var(--accent); }
 .portfolio .cookie-banner .cookie-btn { color: var(--ink); min-width: 44px; }
 .portfolio .cookie-banner .cookie-actions { display: flex; gap: clamp(16px, 2vw, 32px); }
@@ -36,18 +35,13 @@
 .portfolio .contact-links { gap: 8px 22px; }
 .portfolio .contact-link { color: var(--text-dim); }
 .portfolio .service-quote { min-width: 44px; }
-.portfolio .contact-business .btn.btn-primary { font: 400 clamp(1.8rem,3vw,3.25rem)/1.2 var(--display); color: var(--accent); }
-.portfolio .record-wall .play-record {
-  color: var(--label);
-  font: 500 clamp(.94rem, 1.2vw, 1.15rem)/1.42 var(--sans);
-  max-width: 100%;
-}
-.portfolio :is(.service-quote, .contact-link, .record-wall .play-record):is(:hover,:focus-visible,:active) {
+.portfolio .contact-business .btn.btn-primary { font: 600 clamp(1.44rem,2.4vw,2.6rem)/1.2 var(--display); color: var(--accent-light); }
+.portfolio :is(.service-quote, .contact-link):is(:hover,:focus-visible,:active) {
   color: var(--accent);
   background: none;
 }
 .portfolio .page-controls button { position: relative; }
-.portfolio :is(.desk-work, .nav-signin, .nav-toggle, .computer-caption a, .contact-business .btn, .play-record, .page-controls button, .cookie-banner .cookie-btn--decision)::after {
+.portfolio :is(.desk-work, .nav-signin, .nav-toggle, .contact-business .btn, .page-controls button, .cookie-banner .cookie-btn--decision)::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -84,7 +78,14 @@
   letter-spacing: -.01em;
   background: transparent;
 }
-.portfolio :is(.service-row, .project-entry) .service-quote { --on-wave: var(--ink); }
+.portfolio .project-entry .service-quote { --on-wave: var(--ink); }
+.portfolio .service-row .service-quote { --on-wave: var(--atas-merek); }
+/* Ajakan utama di layar pertama terisi penuh, supaya langsung dikenali sebagai tombol. */
+.portfolio .desk .desk-actions .desk-contact { min-height: 54px; padding-inline: clamp(22px, 1.9vw, 32px); border-color: var(--ink); background: var(--ink); color: var(--paper); font-weight: 550; }
+@media (max-width: 760px), (max-width: 1024px) and (max-aspect-ratio: 4/5), (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .portfolio .desk-work:has(.sleeve-stack)::after { left: 0; }
+  .portfolio .desk .desk-actions .desk-contact { padding-inline: 18px; }
+}
 .portfolio :is(.desk-contact, .service-quote)::before {
   content: "";
   position: absolute;
@@ -111,7 +112,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .portfolio :is(.desk-contact, .service-quote)::before { transition: clip-path .48s var(--ease-studio); }
-  .portfolio :is(.desk-work, .nav-signin, .nav-toggle, .computer-caption a, .contact-business .btn, .play-record, .page-controls button, .cookie-banner .cookie-btn--decision).is-playing::after {
+  .portfolio :is(.desk-work, .nav-signin, .nav-toggle, .contact-business .btn, .page-controls button, .cookie-banner .cookie-btn--decision).is-playing::after {
     animation: ink-stroke .42s cubic-bezier(.35,.02,.25,1);
   }
 }
@@ -133,7 +134,7 @@
 }
 .mail-flight .letter { transform: translateY(-7px); }
 .mail-flight .flap { stroke: var(--ink); }
-.portfolio :is(.desk-actions a, .computer-keys button, .nav-signin, .nav-toggle, .cookie-btn, .play-record, .btn):focus-visible {
+.portfolio :is(.desk-actions a, .computer-keys button, .nav-signin, .nav-toggle, .cookie-btn, .btn):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
@@ -152,18 +153,6 @@
   .chapter-index button::before { inset: auto 0 -1px; height: 2px; }
 }
 @media (max-width: 900px) {
-  .portfolio .site-nav > a { padding: .28em var(--gutter); font: 400 clamp(1.75rem, 4.2svh, 2.4rem)/1 var(--display); }
-  .portfolio .site-nav > a .type-reel { line-height: 1.22; }
-  .portfolio .site-nav .nav-more summary { padding-inline: var(--gutter); -webkit-tap-highlight-color: transparent; }
-  .portfolio .site-nav .nav-more[open] summary { background: transparent; color: var(--accent); }
-  .portfolio .site-nav .nav-more-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 12px;
-    padding: 0 var(--gutter) 8px;
-    background: var(--bg);
-  }
-  .portfolio .site-nav .nav-more-links a { padding: 8px 0; font-size: .875rem; border-radius: 0; }
   .portfolio:has(.cookie-banner.is-visible) .site-nav { max-height: calc(100dvh - 202px); }
 }
 @media (max-width: 900px) and (prefers-reduced-motion:no-preference) {

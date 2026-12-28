@@ -1,14 +1,14 @@
 /* Pengaturan akun. Butuh atelier.css untuk huruf dan nilai mentah --raw-* yang
    dipakai bersama, serta logo.css untuk lambang. Warna sampul paket hanya ada di sini. */
 :root {
-  --raw-cover-gratis: #efe6d2;
+  --raw-cover-gratis: #eef2f4;
   --raw-cover-gratis-ink: #183328;
   --raw-cover-standar: #f15a24;
   --raw-cover-standar-ink: #16150f;
   --raw-cover-profesional: #a6bff0;
   --raw-cover-profesional-ink: #161d34;
   --raw-cover-enterprise: #171a13;
-  --raw-cover-enterprise-ink: #f2e8d2;
+  --raw-cover-enterprise-ink: #eef2f4;
 
   --latar: var(--raw-neutral-950);
   --permukaan: var(--raw-neutral-900);
@@ -92,6 +92,7 @@ body.account {
 
 .kam-avatar { position: relative; display: grid; place-items: center; flex: none; width: 72px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--foto); color: var(--foto-teks); font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
 .kam-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.auth-nav .tema-tombol { margin: 0 10px 0 auto; }
 .auth-nav .nav-signin { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
 .auth-nav .akun-tombol:focus-visible { outline-color: var(--teks); }
 
@@ -127,10 +128,11 @@ body.account {
 .kam-paket[data-paket="profesional"] { --alas: var(--raw-cover-profesional); --tinta: var(--raw-cover-profesional-ink); }
 .kam-paket[data-paket="enterprise"] { box-shadow: inset 0 0 0 1px var(--garis); --alas: var(--raw-cover-enterprise); --tinta: var(--raw-cover-enterprise-ink); }
 .kam-paket-teks { order: -1; display: flex; flex-direction: column; align-items: flex-start; padding: 22px 12px 22px 24px; }
-.kam-paket-nama { font: 400 2.5rem/1 var(--display); letter-spacing: -.02em; }
+.kam-paket-nama { font: 600 2rem/1 var(--display); letter-spacing: -.02em; }
 .kam-paket-teks p { margin-top: 8px; font-weight: 500; }
 .kam-paket-teks p { margin-bottom: 18px; }
 .account .kam-paket .kam-tombol-kecil { margin-top: auto; background: var(--tinta); color: var(--alas); }
+.account .kam-paket .kam-tombol-kecil:hover:not(:disabled) { background: color-mix(in srgb, var(--tinta) 86%, var(--alas)); }
 .account .kam-paket .kam-tombol-kecil:focus-visible { outline-color: var(--tinta); }
 .kam-paket-sampul { position: relative; }
 .kam-paket-sampul img { position: absolute; left: 6px; top: 26px; width: 236px; height: auto; max-width: none; rotate: -7deg; border-radius: 3px; box-shadow: 0 14px 30px -8px rgb(0 0 0 / 55%); }
@@ -245,6 +247,7 @@ body.account {
 .kam-opsional, .kam-field-catatan { color: var(--teks-samar); font-weight: 400; }
 .account :is(.kam-input, .kam-kelola-input) { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid var(--garis-kontrol); border-radius: var(--sudut-isian); background: var(--latar); color: var(--teks); font: inherit; }
 .account select.kam-input { appearance: none; padding-inline-end: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: calc(100% - 21px) 52%, calc(100% - 16px) 52%; background-size: 5px 5px; background-repeat: no-repeat; text-overflow: ellipsis; }
+.account ::placeholder { color: var(--teks-samar); opacity: 1; }
 .account .kam-input[readonly] { border-color: var(--garis); color: var(--teks-samar); }
 .account .kam-input[aria-invalid="true"] { border-color: var(--galat); }
 .kam-form-aksi { display: flex; gap: 12px; }
@@ -339,7 +342,7 @@ body:has(.kam-dialog:not([hidden])) { overflow: hidden; }
   .kam-identitas { padding: 20px; }
   .kam-paket { grid-template-columns: minmax(0, 1fr) 132px; min-height: 176px; }
   .kam-paket-teks { padding: 20px 8px 20px 20px; }
-  .kam-paket-nama { font-size: 2.25rem; }
+  .kam-paket-nama { font-size: 1.91rem; }
   .kam-paket-sampul img { width: 190px; top: 30px; }
   .kam-item { gap: 14px; padding: 16px; }
   .kam-jatah { padding: 18px 16px; }

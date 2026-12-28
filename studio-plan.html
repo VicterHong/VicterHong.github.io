@@ -6,14 +6,26 @@
 <title>Studio Plan | VIVASTIC</title>
 <meta name="description" content="Minta penawaran lisensi untuk memakai kode proyek VIVASTIC di produk Anda, lengkap dengan pendampingan dan satu demo web 3D.">
 <meta name="author" content="VIVASTIC">
-<meta name="theme-color" content="#f7f5ee">
+<meta name="theme-color" content="#eceff1" data-tema-ikut>
 <link rel="canonical" href="https://portfolio-victer.pages.dev/studio-plan">
+<meta property="og:title" content="Studio Plan, VIVASTIC">
+<meta property="og:description" content="Minta penawaran lisensi untuk memakai kode proyek VIVASTIC di produk Anda, lengkap dengan pendampingan dan satu demo web 3D.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://portfolio-victer.pages.dev/studio-plan">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/studio-plan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pakai kode proyeknya di produk Anda sendiri. Sampul Studio Plan berwarna hitam.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://portfolio-victer.pages.dev/assets/img/berbagi/studio-plan.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png">
 <link rel="manifest" href="/assets/site.webmanifest">
 <!-- Kunci penawaran ada di alamat setelah #, jadi jangan dikirim ke situs lain. -->
 <meta name="referrer" content="no-referrer">
+<script src="/assets/js/tema.js"></script>
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/logo.css">
 <link rel="stylesheet" href="assets/css/cf-gate.css">
@@ -23,7 +35,10 @@
   // Jaring pengaman 8 detik: kalau skrip gate gagal dimuat, halaman tetap
   // tampil — pengunjung tidak pernah terjebak di layar kosong.
   try {
-    if (!sessionStorage.getItem('cf_clearance_' + location.hostname)) {
+    // Disembunyikan hanya kalau gerbangnya memang akan diperiksa: kunjungan lebih
+    // dari 15 menit yang masih aktif dalam 12 jam terakhir, sama dengan cf-gate.js.
+    var umur = function (kunci) { return Date.now() - (localStorage.getItem(kunci + location.hostname) || NaN); };
+    if (umur('cf_mulai_') >= 9e5 && umur('cf_akhir_') <= 432e5 && !sessionStorage.getItem('cf_clearance_' + location.hostname)) {
       document.documentElement.classList.add('cf-gating');
       setTimeout(function () {
         document.documentElement.classList.remove('cf-gating');
@@ -31,6 +46,7 @@
     }
   } catch (e) { /* mode privasi ketat: tampilkan halaman apa adanya */ }
 </script>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/atelier.css">
 <link rel="stylesheet" href="/assets/css/controls.css">
@@ -49,17 +65,20 @@
       <span class="brand-text">VIVASTIC</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-      <a href="/home#s6ahns">Tentang</a>
       <a href="/home#utqvwf">Proyek</a>
       <a href="/home#cckxsk">Layanan</a>
       <a href="/home#5nfyzw">Proses</a>
+      <a href="/home#s6ahns">Tentang</a>
+      <a href="/blog/">Blog</a>
       <a href="/home#89fk39">Kontak</a>
       <details class="nav-more">
         <summary>Lainnya</summary>
         <div class="nav-more-links">
+          <a href="/jasa-website">Jasa website</a>
+          <a href="/hire">Rekrut saya</a>
           <a href="/pricing">Harga</a>
           <a href="/akses/">Akses 3D</a>
-          <a href="/docs">Dokumentasi</a>
+          <a href="/docs">Panduan</a>
           <a href="/changelog">Changelog</a>
           <a href="/arsip">Arsip</a>
           <a href="/privasi">Privasi</a>
@@ -67,6 +86,10 @@
         </div>
       </details>
     </nav>
+    <button class="tema-tombol" type="button" data-tema-ganti aria-label="Ganti ke tema gelap">
+      <svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+      <svg class="matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg>
+    </button>
         <div class="nav-akun" id="navAkun">
         <a class="nav-signin" href="/sign-in">Masuk</a>
       </div>
@@ -88,7 +111,7 @@
       <h1 tabindex="-1">Studio Plan</h1>
       <p class="sp-lede">Pakai kode proyek ini di produk Anda sendiri, dengan lisensi tertulis dan pendampingan sampai berjalan.</p>
       <ol class="sp-alur" aria-label="Yang terjadi setelah formulir dikirim">
-        <li><strong>Saya tinjau kebutuhannya</strong>Balasan pertama maksimal 1×24 jam pada hari kerja.</li>
+        <li><strong>Saya tinjau kebutuhannya</strong>Kalau ada yang belum jelas, saya bertanya lewat email.</li>
         <li><strong>Penawaran masuk ke email Anda</strong>Isinya lisensi per proyek, pendampingan, total harga dan masa berlaku.</li>
         <li><strong>Anda setujui, lalu bayar</strong>Lewat Midtrans, atau transfer dengan invoice untuk perusahaan.</li>
         <li><strong>Studio Plan langsung aktif</strong>Repositori, 10 token akses per bulan, demo web 3D dan kontak WhatsApp saya terbuka di halaman ini.</li>
@@ -96,7 +119,7 @@
       <p class="paper-note">Meminta penawaran tidak menimbulkan tagihan. <a class="ink-link" href="/pricing#paket">Bandingkan paket</a></p>
     </div>
     <div class="sp-kertas record-actions">
-      <form id="spForm" novalidate>
+      <form id="spForm" method="post" novalidate>
         <h2>Minta penawaran</h2>
         <fieldset class="sp-proyek">
           <legend>Kode yang ingin dipakai</legend>
@@ -126,7 +149,7 @@
         <div class="sp-umpan" aria-hidden="true"><label for="spSitus">Situs</label><input id="spSitus" name="website" tabindex="-1" autocomplete="off"></div>
         <div id="spTurnstile"></div>
         <p class="paper-error" id="spFormPesan" role="alert"></p>
-        <button class="ink-fill" type="submit" id="spKirim">Kirim permintaan</button>
+        <button class="ink-fill" type="submit" id="spKirim" disabled>Kirim permintaan</button>
         <p class="paper-note">Data ini dipakai untuk menyusun penawaran. <a class="ink-link" href="/privasi#data">Privasi</a></p>
       </form>
       <div id="spTerkirim" hidden>
@@ -137,6 +160,15 @@
       </div>
     </div>
   </div>
+
+  <!-- Isi paket. Daftarnya diisi studio-plan.js dari MANFAAT, sama dengan yang tampil di penawaran. -->
+  <section class="sp-nilai" id="spNilai" aria-labelledby="spNilaiJudul" hidden>
+    <div>
+      <h2 id="spNilaiJudul">Yang Anda dapat</h2>
+      <ul id="spNilaiDaftar"></ul>
+    </div>
+    <img src="/assets/img/aura-x1.webp" alt="Headphone AURA X1, demo web 3D yang bisa memakai merek Anda" loading="lazy" decoding="async" width="1080" height="1080">
+  </section>
 
   <!-- Penawaran, dari tautan di email. -->
   <div class="sp-dua" id="spTawaran" hidden>
@@ -158,9 +190,9 @@
       <form id="spBayar">
         <label class="sp-setuju"><input type="checkbox" id="spSetuju"><span>Saya menyetujui isi penawaran ini dan <a href="/lisensi" target="_blank" rel="noopener">Lisensi Komersial</a>.</span></label>
         <div class="sp-isian" id="sp2fa" hidden>
-          <label for="spKode">Kode autentikasi</label>
+          <label for="spKode">Kode autentikator</label>
           <input id="spKode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-describedby="spKodeKet">
-          <p class="paper-note" id="spKodeKet">Enam digit dari aplikasi autentikasi Anda.</p>
+          <p class="paper-note" id="spKodeKet">Enam digit dari aplikasi autentikator Anda.</p>
         </div>
         <p class="paper-error" id="spBayarPesan" role="alert"></p>
         <button class="ink-fill" type="submit" id="spBayarTombol">Setujui dan bayar</button>
@@ -193,7 +225,7 @@
         <p id="spDemoKet">Beri nama dan warna merek, lalu bagikan tautannya ke tim. Mereka bisa membukanya tanpa akun.</p>
         <form id="spDemoForm">
           <div class="sp-isian"><label for="spMerek">Nama merek</label><input id="spMerek" maxlength="12" placeholder="AURA" autocomplete="off"></div>
-          <div class="sp-isian sp-warna"><label for="spWarna">Warna merek</label><input id="spWarna" type="color" value="#efc58f"></div>
+          <div class="sp-isian sp-warna"><label for="spWarna">Warna merek</label><input id="spWarna" type="color" value="#ff8455"></div>
           <button class="ink-link" type="submit" id="spDemoSimpan">Simpan tampilan</button>
           <p id="spDemoPesan" role="status"></p>
         </form>

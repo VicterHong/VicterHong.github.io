@@ -243,12 +243,6 @@ function initLight(section) {
   captions.forEach((caption, index) => caption.addEventListener('focusin', event => {
     if (open && event.target.matches(':focus-visible')) travelTo(index);
   }));
-  // Tautan studi kasus langsung membuka isinya, sama seperti dari meja.
-  section.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#case-"]');
-    const story = link && document.getElementById(link.hash.slice(1))?.querySelector('details');
-    if (story) story.open = true;
-  });
   // Esc kembali ke meja, kecuali sedang dipakai untuk menutup menu.
   document.addEventListener('keydown', event => {
     if (!open || event.key !== 'Escape' || document.querySelector('.nav-more[open], .site-nav.is-open')) return;

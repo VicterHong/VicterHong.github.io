@@ -1,4 +1,4 @@
-/** Tombol Simpan di kartu proyek. Butuh akun: tanpa sesi, diarahkan masuk dulu. */
+/** Tombol Simpan di kartu proyek. Hanya tampil untuk yang sudah masuk. */
 const tombol = [...document.querySelectorAll('[data-simpan]')];
 const pesan = document.createElement('p');
 pesan.setAttribute('role', 'status');
@@ -44,8 +44,10 @@ for (const el of tombol) {
   });
 }
 
-// Status awal diminta saat kartu pertama hampir terlihat, bukan saat halaman dibuka.
-if (tombol.length) {
+/** Tombolnya baru ditampilkan setelah pengunjung dipastikan sudah masuk. */
+function siap() {
+  tombol.forEach((el) => { el.hidden = false; });
+  // Status awal diminta saat kartu pertama hampir terlihat, bukan saat halaman dibuka.
   const pantau = new IntersectionObserver((entri) => {
     if (!entri.some((e) => e.isIntersecting)) return;
     pantau.disconnect();
@@ -53,3 +55,6 @@ if (tombol.length) {
   }, { rootMargin: '600px' });
   tombol.forEach((el) => pantau.observe(el));
 }
+
+if ('masuk' in document.documentElement.dataset) siap();
+else document.addEventListener('vivastic:masuk', siap, { once: true });

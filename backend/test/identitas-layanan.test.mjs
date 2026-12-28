@@ -5,7 +5,7 @@ import { profile } from '../../assets/js/data/projects.js';
 
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-const pages = ['home', 'pricing', 'docs', 'arsip', 'changelog', 'privasi', 'syarat', 'lisensi'].map(name => name + '.html');
+const pages = ['home', 'pricing', 'docs', 'arsip', 'changelog', 'privasi', 'syarat', 'lisensi', 'jasa-website', 'hire', 'blog/index', 'blog/brief-website'].map(name => name + '.html');
 const details = ['s/e7kz4swubfvg/index.html', 's/zsvjp554dkt4/index.html'];
 const home = read('home.html');
 
@@ -61,7 +61,7 @@ test('halaman publik berbagi navigasi dan tautan brief yang bisa dituju', () => 
     assert.ok(home.includes('href="/' + name + '#' + anchor + '"'));
     assert.ok(read(name + '.html').includes('id="' + anchor + '"'));
   }
-  assert.match(home, /<form [^>]*id="briefForm"[^>]*action="mailto:vivastic\.id@gmail\.com"/);
+  assert.match(home, /<form [^>]*id="briefForm"/);
 });
 
 test('verifikasi memakai merek dan privasi situs tanpa membuat ID layanan pihak lain', () => {
@@ -95,5 +95,5 @@ test('distribusi tidak memuat konfigurasi pribadi, arsip kreatif, atau sumber se
   }
   assert.deepEqual(names.filter(name => /\.(?:md|mjs|sh)$/i.test(name)), []);
   assert.ok(read('dist/llms.txt').includes(profile.name));
-  assert.ok(existsSync(new URL('dist/assets/img/vivastic-studio.jpg', root)));
+  assert.ok(existsSync(new URL('dist/assets/img/beranda-berbagi.jpg', root)));
 });

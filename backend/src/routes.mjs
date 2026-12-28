@@ -91,6 +91,7 @@ import { recordAnalytics, getFunnel, recentAnalytics, uniqueVisitors } from './a
 import { notifyLead } from './notify.mjs';
 import { checkRateLimit } from './rate-limit.mjs';
 import { scoreLead } from './spam-guard.mjs';
+import { periksaLead } from './periksa-lead.mjs';
 import { verifyTurnstile, turnstileMessage } from './turnstile.mjs';
 import { slaSummary, slaReport } from './sla.mjs';
 import { liveness, readiness } from './health.mjs';
@@ -144,6 +145,7 @@ import { namaPerangkat, ruteAuth } from './auth-routes.mjs';
 import { catatPeramban, lupakanPeramban } from './perangkat-baru.mjs';
 import { ruteKlien, penggunaDariRequest } from './klien-routes.mjs';
 import { ruteStudio } from './studio-rute.mjs';
+import { diskonLayanan, PERMINTAAN_WEB, ruteLayananWeb, TANPA_USAHA } from './layanan-web.mjs';
 import { ruteUnduhan } from './unduhan.mjs';
 import { ruteAkun } from './akun-rute.mjs';
 import { ruteBukti } from './bukti-bayar.mjs';
@@ -707,7 +709,7 @@ function verifyToken(req, body, { projectSlug = '', action = 'validate' } = {}) 
   const row = findTokenByPlaintext(plaintext, config.secret);
   if (!row) {
     recordEvent({ projectSlug, action, outcome: 'token_tidak_dikenal', ip, userAgent, country });
-    return { error: { status: 403, body: { ok: false, error: 'token_invalid', message: 'Token tidak dikenali. Periksa kembali atau hubungi sales.' } } };
+    return { error: { status: 403, body: { ok: false, error: 'token_invalid', message: 'Token tidak dikenali. Periksa apakah seluruh token sudah tersalin. Kalau masih ditolak, tulis ke vivastic.id@gmail.com.' } } };
   }
 
   // Cek scope: token harus mencakup projectSlug yang diminta
@@ -783,7 +785,7 @@ function verifySession(req, { projectSlug = '', action = 'content' } = {}) {
   const result = validateSession(sessionId, config.secret);
   if (!result) {
     recordEvent({ projectSlug, action, outcome: 'sesi_tidak_valid', ip, userAgent, country });
-    return { error: { status: 403, body: { ok: false, error: 'session_invalid', message: 'Sesi tidak valid atau sudah expired. Masukkan token kembali.' } } };
+    return { error: { status: 403, body: { ok: false, error: 'session_invalid', message: 'Akses Anda sudah berakhir. Masukkan token lagi untuk melanjutkan.' } } };
   }
 
   const { tokenRow, sessionRow } = result;
@@ -961,7 +963,7 @@ function wajibSudoPembayaran(req, emailDiminta) {
       body: {
         ok: false,
         error: 'akun_tidak_aktif',
-        message: 'Akun ini tidak bisa dipakai untuk pembayaran. Hubungi dukungan.',
+        message: 'Akun ini tidak bisa dipakai untuk pembayaran. Tulis ke vivastic.id@gmail.com.',
       },
     };
   }
@@ -991,7 +993,7 @@ function wajibSudoPembayaran(req, emailDiminta) {
       body: {
         ok: false,
         error: 'perlu_2fa',
-        message: 'Masukkan kode dari aplikasi authenticator untuk melanjutkan pembayaran.',
+        message: 'Masukkan kode dari aplikasi autentikator untuk melanjutkan pembayaran.',
         saran: 'verifikasi_2fa',
       },
     };
@@ -1307,7 +1309,7 @@ export const routes = [
         // Tidak punya 2FA = tidak ada yang perlu diverifikasi. Balas ok supaya
         // klien bisa melanjutkan, bukan menggantung menunggu kode yang
         // tidak pernah ada.
-        return sendJson(res, 200, { ok: true, sudo: true, pesan: 'Akun ini tidak memakai 2FA.' });
+        return sendJson(res, 200, { ok: true, sudo: true, pesan: 'Akun ini tidak memakai verifikasi dua langkah.' });
       }
 
       // ── KENAPA TIDAK ADA TURNSTILE DI SINI ────────────────────────────────
@@ -1693,7 +1695,7 @@ export const routes = [
           ok: true,
           perlu_2fa: true,
           project: row.project_slug,
-          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
+          pesan: 'Masukkan kode dari aplikasi autentikator Anda.',
         });
       }
 
@@ -1846,7 +1848,7 @@ export const routes = [
         return sendJson(res, 400, {
           ok: false,
           error: 'token_tanpa_identitas',
-          message: 'Token ini belum ditautkan ke identitas. Hubungi admin.',
+          message: 'Token ini belum bisa dipakai. Tulis ke vivastic.id@gmail.com dan sebutkan nama proyeknya, tanpa menyertakan token.',
         });
       }
 
@@ -1854,7 +1856,7 @@ export const routes = [
         return sendJson(res, 400, {
           ok: false,
           error: 'totp_tidak_aktif',
-          message: '2FA tidak aktif untuk token ini.',
+          message: 'Verifikasi dua langkah tidak aktif untuk token ini.',
         });
       }
 
@@ -2179,7 +2181,7 @@ export const routes = [
         });
         return sendJson(res, 200, {
           ok: true, perlu_2fa: true,
-          pesan: 'Masukkan kode dari aplikasi authenticator Anda.',
+          pesan: 'Masukkan kode dari aplikasi autentikator Anda.',
         });
       }
 
@@ -2221,13 +2223,13 @@ export const routes = [
 
         return sendJson(res, 403, {
           ok: false, error: 'akun_nonaktif',
-          message: 'Akun ini tidak aktif. Hubungi admin.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com.',
         });
       }
 
       const tokenRow = getDb().prepare('SELECT * FROM tokens WHERE id = ?').get(user.token_id);
       if (!tokenRow) {
-        return sendJson(res, 500, { ok: false, error: 'identitas_hilang', message: 'Identitas akun tidak ditemukan. Hubungi admin.' });
+        return sendJson(res, 500, { ok: false, error: 'identitas_hilang', message: 'Identitas akun tidak ditemukan. Tulis ke vivastic.id@gmail.com.' });
       }
 
       // Geo dari header Cloudflare — hanya tersedia saat request berlangsung.
@@ -2379,7 +2381,7 @@ export const routes = [
         }
         return sendJson(res, 403, {
           ok: false, error: 'akun_nonaktif',
-          message: 'Akun ini tidak aktif. Hubungi admin.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com.',
         });
       }
 
@@ -2533,7 +2535,7 @@ export const routes = [
 
       return sendJson(res, 200, {
         ok: true,
-        message: 'Kalau email itu terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
+        message: 'Kalau email itu terdaftar, tautan untuk membuat sandi baru sudah dikirim. Periksa kotak masuk Anda.',
       });
     }),
   },
@@ -2584,7 +2586,7 @@ export const routes = [
         return sendJson(res, 200, {
           ok: true,
           token_sah: false,
-          pesan: 'Akun ini tidak aktif. Hubungi dukungan untuk memulihkannya.',
+          pesan: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com untuk memulihkannya.',
         });
       }
 
@@ -2598,7 +2600,7 @@ export const routes = [
         // Kalau akun TIDAK memakai 2FA, halaman langsung menampilkan form
         // sandi — tidak ada langkah tambahan yang tidak perlu.
         pesan: perlu2fa
-          ? 'Akun ini memakai verifikasi dua langkah. Siapkan kode dari aplikasi authenticator Anda.'
+          ? 'Akun ini memakai verifikasi dua langkah. Siapkan kode dari aplikasi autentikator Anda.'
           : '',
       });
     }),
@@ -2651,7 +2653,7 @@ export const routes = [
       if (!bolehMasuk(konteks)) {
         return sendJson(res, 400, {
           ok: false, error: 'reset_gagal',
-          message: 'Akun ini tidak aktif. Hubungi dukungan untuk memulihkannya.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com untuk memulihkannya.',
         });
       }
 
@@ -2660,7 +2662,7 @@ export const routes = [
           return sendJson(res, 403, {
             ok: false,
             error: 'perlu_2fa',
-            message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi authenticator Anda.',
+            message: 'Akun ini memakai verifikasi dua langkah. Masukkan kode dari aplikasi autentikator Anda.',
             email_samar: samarkanEmail(konteks.email),
           });
         }
@@ -2782,8 +2784,8 @@ export const routes = [
           digit: hasil.digit,
           periode: hasil.periode,
           pesan: qr.ok
-            ? 'Pindai QR dengan aplikasi authenticator, lalu masukkan kodenya untuk mengaktifkan.'
-            : 'Masukkan kode secara manual di aplikasi authenticator (QR tidak tersedia).',
+            ? 'Pindai QR dengan aplikasi autentikator, lalu masukkan kodenya untuk mengaktifkan.'
+            : 'Masukkan kode secara manual di aplikasi autentikator (QR tidak tersedia).',
         });
       } catch (e) {
         if (e.kode === 'totp_sudah_aktif') {
@@ -2847,7 +2849,7 @@ export const routes = [
       const body = await readJson(req);
       const kode = String(body.code ?? body.kode ?? '').trim();
       if (!kode) {
-        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode 2FA untuk membuat ulang kode pemulihan.' });
+        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode autentikator untuk membuat ulang kode pemulihan.' });
       }
 
       // WAJIB verifikasi kode dulu. Tanpa ini, siapa pun yang punya sesi
@@ -2894,7 +2896,7 @@ export const routes = [
       const body = await readJson(req);
       const kode = String(body.code ?? body.kode ?? '').trim();
       if (!kode) {
-        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode 2FA untuk mematikan.' });
+        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode autentikator untuk mematikan verifikasi dua langkah.' });
       }
 
       // WAJIB verifikasi — kalau tidak, penyerang dengan akses sesi bisa
@@ -3099,25 +3101,15 @@ export const routes = [
       // Klien sudah memvalidasi, tapi klien bisa dilewati (request langsung,
       // JavaScript dimatikan). Server memeriksa ulang dengan aturan yang sama
       // supaya lead sampah tidak pernah masuk database.
-      const company = String(body.company ?? '').trim();
-      const name = String(body.name ?? '').trim();
-      const message = String(body.message ?? '').trim();
-      const budgetRange = String(body.budget_range ?? '').trim();
-      const urgency = String(body.urgency ?? '').trim();
-
-      const fieldErrors = [];
-      if (company.length < 3 || !/[A-Za-zÀ-ÿ]/.test(company)) fieldErrors.push('company');
-      if (name.length < 3 || /\d/.test(name) || !/[A-Za-zÀ-ÿ]/.test(name)) fieldErrors.push('name');
-      if (!budgetRange) fieldErrors.push('budget_range');
-      if (!urgency) fieldErrors.push('urgency');
-      if (message.length < 10) fieldErrors.push('message');
-
+      // Website juga dipesan perorangan, jadi nama usahanya boleh kosong.
+      const untukWebsite = body.project === PERMINTAAN_WEB;
+      const fieldErrors = periksaLead(body, { usahaWajib: !TANPA_USAHA.includes(body.project) });
       if (fieldErrors.length) {
         return sendJson(res, 400, {
           ok: false,
           error: 'field_tidak_lengkap',
           fields: fieldErrors,
-          message: 'Lengkapi kolom bertanda * sebelum mengirim.',
+          message: 'Periksa lagi nama, nama usaha, dan pesan Anda.',
         });
       }
 
@@ -3161,12 +3153,16 @@ export const routes = [
         });
         return sendJson(res, 200, {
           ok: true,
-          message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.',
+          message: 'Permintaan Anda sudah masuk. Balasannya dikirim lewat email.',
         });
       }
 
       // Status lead: 'new' untuk yang bersih, 'review' untuk yang mencurigakan.
       const status = spam.verdict === 'review' ? 'review' : 'new';
+
+      // Paket dan diskon dibaca dari sesi, lalu dicatat pada saat permintaan dikirim.
+      const pemesan = untukWebsite ? penggunaDariRequest(req) : null;
+      const potongan = pemesan ? diskonLayanan(pemesan.id) : { paket: '', persen: 0 };
 
       const result = recordLead({
         company: String(body.company ?? '').slice(0, 200),
@@ -3181,22 +3177,18 @@ export const routes = [
         userAgent,
         status,
         minat: (Array.isArray(body.projects) ? body.projects : []).filter((s) => proyekRilis().some((p) => p.slug === s)).slice(0, 20).join(','),
+        userId: pemesan?.id ?? null,
+        paket: potongan.paket,
+        diskonPersen: potongan.persen,
       });
       recordEvent({
         projectSlug: String(body.project ?? ''), action: 'lead',
         outcome: status === 'review' ? 'review' : 'ok',
         ip, userAgent,
       });
-      // Record analytics: lead_submit
-      recordAnalytics({
-        eventType: 'lead_submit',
-        projectSlug: String(body.project ?? ''),
-        ip,
-        country: clientCountry(req),
-        userAgent,
-        referrer: String(req.headers.referer ?? ''),
-        metadata: { company: String(body.company ?? ''), email: String(body.email ?? '') },
-      });
+      // Hanya jumlahnya. Data pengirim sudah ada di sales_leads, dan pengirim
+      // belum tentu menyetujui analitik.
+      recordAnalytics({ eventType: 'lead_submit', projectSlug: String(body.project ?? ''), country: clientCountry(req) });
 
       // Notifikasi webhook (fire-and-forget, tidak menunda respons).
       // Lead mencurigakan ditandai supaya bisa ditinjau sebelum dibalas.
@@ -3211,9 +3203,10 @@ export const routes = [
         message: String(body.message ?? ''),
         spamScore: spam.score,
         spamReasons: spam.reasons,
+        diskonPersen: potongan.persen,
       });
 
-      sendJson(res, 200, { ok: true, id: result.id, message: 'Permintaan Anda tercatat. Sales akan menghubungi Anda.' });
+      sendJson(res, 200, { ok: true, id: result.id, ...(untukWebsite && { diskon: potongan.persen }), message: 'Permintaan Anda sudah masuk. Balasannya dikirim lewat email.' });
     }),
   },
 
@@ -4669,6 +4662,7 @@ export const routes = [
   // BOLEH KAMU LAKUKAN setelah masuk. Aturan langganan bisa berubah tanpa
   // menyentuh berkas identitas yang sudah 1400+ baris.
   ...ruteKlien(),
+  ...ruteLayananWeb(),
   ...ruteStudio({ gerbangBayar: (req) => wajibSudoPembayaran(req) }),
   ...ruteUnduhan({ sesiToken: (req, slug) => verifySession(req, { projectSlug: slug, action: 'unduhan' }) }),
   ...ruteSentinel(),

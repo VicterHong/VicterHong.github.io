@@ -20,12 +20,12 @@
 #   Sambungan MIDDLE→blend juga kontinu: MIDDLE berakhir di frame (N−X),
 #   dan blend dimulai dari frame (N−X). Tidak ada lompatan di mana pun.
 #
-# Pemakaian: bash scripts/make-seamless-loop.sh [input] [output_base] [crossfade_detik]
+# Pemakaian: bash scripts/make-seamless-loop.sh input output_base [crossfade_detik]
 #
 set -euo pipefail
 
-INPUT="${1:-assets/hero.mp4}"
-OUT_BASE="${2:-assets/hero}"
+INPUT="${1:?Sebutkan berkas video masukan}"
+OUT_BASE="${2:?Sebutkan nama keluaran tanpa ekstensi}"
 X="${3:-1.0}"
 
 echo "── Seamless loop generator ──"

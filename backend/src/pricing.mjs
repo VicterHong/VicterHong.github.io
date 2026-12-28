@@ -583,7 +583,7 @@ export function buildPricing() {
     // gratis — dan itulah yang membuat pengunjung mau mencoba lebih dulu.
     bonusStar: {
       judul: 'Beri star, dapat tambahan',
-      teks: 'Beri star di repo GitHub portofolio, lalu klaim bonusnya di halaman Proyek Saya. Sekali per akun.',
+      teks: 'Beri star di repo GitHub portofolio, lalu klaim bonusnya di halaman Proyek saya. Sekali per akun.',
       // Tiga baris ini menjelaskan HASIL yang berbeda per paket. Tanpa ini,
       // pengguna gratis akan mengira dia juga dapat token — padahal
       // bonusnya untuk dia adalah pratinjau metrik.

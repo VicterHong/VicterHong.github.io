@@ -95,15 +95,15 @@
   }
 
   /**
-   * Reset masa tenggang — dipanggil setelah verifikasi lolos.
+   * Masa tenggang baru — dipanggil setelah verifikasi lolos.
    *
-   * Supaya kunjungan berikutnya (setelah clearance 30 menit habis) mendapat
-   * tenggang baru, bukan langsung digerbang lagi.
+   * Mulainya dicatat saat clearance 30 menit berakhir, supaya pengunjung yang
+   * masih aktif waktu itu mendapat tenggang baru, bukan langsung digerbang lagi.
    */
   function resetTenggang() {
     try {
-      localStorage.removeItem(MULAI_KEY);
-      localStorage.removeItem(AKHIR_KEY);
+      localStorage.setItem(MULAI_KEY, String(Date.now() + SESSION_MS));
+      localStorage.setItem(AKHIR_KEY, String(Date.now()));
     } catch (e) { /* storage diblokir — tidak ada yang perlu direset */ }
   }
 
@@ -231,6 +231,8 @@
       method: 'GET',
       cache: 'no-store',
       credentials: 'same-origin',
+      // Server yang tidak menjawab dianggap belum bersih, jadi gerbangnya tampil.
+      signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined,
     })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { return Boolean(d && d.ok && d.bersih); })
@@ -412,7 +414,7 @@
   function widgetOptions(onToken, onRetry) {
     return {
       sitekey: cfg().siteKey || '0x4AAAAAAFMyWUdxNriDmfym',
-      theme: 'light',
+      theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
       appearance: 'interaction-only',
       language: 'auto',
       size: document.documentElement.clientWidth < 350 ? 'compact' : 'normal',
@@ -721,51 +723,32 @@
     var root = document.getElementById('cf-gate');
     var isStatic = Boolean(root);
 
-    // ── 1. SUDAH PUNYA CLEARANCE SAH DARI SERVER ───────────────────────────
-    // Clearance sekarang cookie HttpOnly bertanda tangan — JavaScript tidak
-    // bisa membacanya, jadi kita TANYA KE SERVER. Satu permintaan kecil
-    // (~100 byte) setiap halaman dibuka.
-    //
-    // Ini yang membuat clearance tidak bisa dipalsukan: pengunjung tidak
-    // bisa menulis apa pun di browser untuk melewati gate.
-    var bersih = await passed();
+    function bukaHalaman() {
+      if (isStatic && cfg().redirect) location.replace(cfg().redirect);
+      else revealPage();
+    }
 
-    if (bersih) {
-      if (isStatic && cfg().redirect) {
-        location.replace(cfg().redirect);
-        return;
-      }
-      revealPage();
+    // ── 1. MASIH DALAM MASA TENGGANG ───────────────────────────────────────
+    // Permintaan pemilik: "kalo awal awalnya ga perlu turnstilenya, ketika
+    // sudah lama baru muncul seperti pada umumnya". Pengunjung baru menjelajah
+    // dulu selama 15 menit, sama seperti managed challenge Cloudflare.
+    //
+    // Ini diperiksa SEBELUM bertanya ke server. Jawabannya ada di browser, jadi
+    // server yang lambat atau mati tidak membuat pengunjung baru melihat
+    // halaman kosong.
+    //
+    // Tenggang hanya soal kenyamanan. Bukti verifikasi tetap cookie clearance
+    // dari server, dan setelah tenggang habis hanya itu yang membuka halaman.
+    if (dalamTenggang()) {
+      bukaHalaman();
       return;
     }
 
-    // ── 2. MASIH DALAM MASA TENGGANG ───────────────────────────────────────
-    // Permintaan pemilik: "kalo awal awalnya ga perlu turnstilenya, ketika
-    // sudah lama baru muncul seperti pada umumnya".
-    //
-    // Pengunjung yang baru datang TIDAK langsung digerbang — ia bisa
-    // menjelajah selama 15 menit. Gate baru muncul setelah tenggang habis.
-    //
-    // Ini persis perilaku Cloudflare managed challenge: pengunjung baru lolos
-    // tanpa hambatan, dan tantangan muncul saat sudah ada aktivitas.
-    //
-    // Di index.html, tenggang berarti langsung redirect ke halaman konten —
-    // pengunjung tidak melihat halaman "Just a moment..." sama sekali.
-    //
-    // ── CATATAN PENTING: TENGGANG TIDAK MEMBATALKAN CLEARANCE ──────────────
-    // Dua hal ini BEDA dan tidak saling menggantikan:
-    //   tenggang   = UX, "jangan ganggu pengunjung baru"
-    //   clearance  = keamanan, "bukti verifikasi yang tidak bisa dipalsukan"
-    //
-    // Kalau server bilang clearance tidak sah, gate muncul setelah tenggang
-    // habis — dan setelah verifikasi, cookie clearance-lah yang menyimpan
-    // buktinya (bukan sessionStorage).
-    if (dalamTenggang()) {
-      if (isStatic && cfg().redirect) {
-        location.replace(cfg().redirect);
-        return;
-      }
-      revealPage();
+    // ── 2. SUDAH PUNYA CLEARANCE SAH DARI SERVER ───────────────────────────
+    // Clearance adalah cookie HttpOnly bertanda tangan. JavaScript tidak bisa
+    // membaca atau memalsukannya, jadi kita TANYA KE SERVER.
+    if (await passed()) {
+      bukaHalaman();
       return;
     }
 

@@ -59,7 +59,7 @@ export function kabari(req, { ke, nama, judul, keterangan }) {
 /** True setelah penolakannya dikirim, false kalau kodenya cocok. */
 function gagal2fa(req, res, email, kode) {
   if (!String(kode ?? '').trim()) {
-    tolak(res, 403, 'perlu_2fa', 'Masukkan kode dari aplikasi authenticator Anda.');
+    tolak(res, 403, 'perlu_2fa', 'Masukkan kode dari aplikasi autentikator Anda.');
     return true;
   }
   const hasil = verifikasi2fa(email, kode, config, { ip: clientIp(req), cekReplay: false });

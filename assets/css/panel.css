@@ -1,9 +1,8 @@
 /* Tombol melayang dan panelnya, dipakai Panduan serta Catatan rilis. */
 .fab, .panel {
-  --ink: #211f1a;
-  --kertas: #f3f0e9;
-  --red: #a43717;
-  --rule: rgb(40 36 26 / 26%);
+  --ink: var(--tinta);
+  --red: var(--merek);
+  --rule: var(--garis-halus);
   font-family: var(--sans);
 }
 .fab {
@@ -17,8 +16,8 @@
   min-height: 60px;
   max-width: min(330px, 100vw - 36px);
   padding: 7px 20px 7px 9px;
-  color: #f6f1e4;
-  background: #1d1c18;
+  color: #fff;
+  background: var(--malam);
   border: 0;
   border-radius: 30px;
   font: 550 .98rem/1.25 var(--sans);
@@ -43,15 +42,15 @@
   display: grid;
   grid-template-rows: 14px 1fr;
   overflow: hidden;
-  color: #211f1a;
-  background: #f8f4ea;
+  color: #14181b;
+  background: #fff;
   border-radius: 21px 21px 9px 9px;
   text-align: center;
   transform-origin: top;
   backface-visibility: hidden;
 }
-.fab-daun i { padding-top: 2px; background: #cf431b; color: #fff7ea; font: 600 9.5px/12px var(--sans); }
-.fab-daun b { font: 400 26px/31px var(--display); letter-spacing: -.03em; }
+.fab-daun i { padding-top: 2px; background: #cf431b; color: #fff; font: 600 9.5px/12px var(--sans); }
+.fab-daun b { font: 600 22.1px/31px var(--display); letter-spacing: -.03em; }
 
 /* Piringan kecil. Busur merahnya menunjukkan seberapa jauh panduan sudah dibaca. */
 .fab-piringan {
@@ -60,14 +59,14 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: conic-gradient(#ee5a2b calc(var(--maju, 0) * 1turn), #4b4940 0);
+  background: conic-gradient(#ee5a2b calc(var(--maju, 0) * 1turn), #495157 0);
 }
 .fab-piringan::before {
   content: '';
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: radial-gradient(circle, #f3e9d3 0 5%, #d9481e 6% 30%, transparent 31%), url('../img/pressing-small.webp') center / 101%;
+  background: radial-gradient(circle, #eef2f4 0 5%, #d9481e 6% 30%, transparent 31%), url('../img/pressing-small.webp') center / 101%;
   rotate: var(--putar, 0deg);
 }
 
@@ -82,10 +81,11 @@
   background: url('../img/session-paper.webp'), var(--kertas);
   font: 400 1rem/1.5 var(--sans);
   overflow: hidden;
+  box-shadow: 0 0 0 1px var(--garis-halus);
 }
 .panel[open] { display: flex; flex-direction: column; }
-.panel::backdrop { background: rgb(24 21 14 / 52%); }
-.panel h2 { margin: 0; font: 400 2rem/1.1 var(--display); letter-spacing: -.03em; color: inherit; }
+.panel::backdrop { background: rgb(12 18 22 / 52%); }
+.panel h2 { margin: 0; font: 600 1.7rem/1.1 var(--display); letter-spacing: -.03em; color: inherit; }
 .panel :is(button, a) { min-height: 44px; color: inherit; font: 550 .98rem/1.35 var(--sans); cursor: pointer; touch-action: manipulation; }
 .panel button { padding: 0; background: none; border: 0; }
 .panel :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
@@ -102,7 +102,7 @@
 .panel-kepala button, .panel-aksi button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .34em; }
 
 .panel-tanggal div { padding-block: 8px 14px; }
-.panel-tanggal p { margin: 0 0 4px; font: 400 1.5rem/1.2 var(--display); }
+.panel-tanggal p { margin: 0 0 4px; font: 600 1.27rem/1.2 var(--display); }
 .panel-tanggal ul { margin: 0; padding: 0; list-style: none; }
 .panel-tanggal a {
   display: grid;
@@ -112,9 +112,9 @@
   text-decoration: none;
   font-weight: 450;
 }
-.panel-tanggal b { font: 400 1.3rem/1 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
+.panel-tanggal b { font: 600 1.1rem/1 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
 .panel-tanggal [aria-current] span { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .28em; }
-.panel-tanggal a.tersaring { color: #6b675d; }
+.panel-tanggal a.tersaring { color: var(--tinta-3); }
 
 @media (min-width: 1000px) {
   .panel {
@@ -124,7 +124,7 @@
     border-radius: 6px 6px 30px 6px;
     transform-origin: right bottom;
   }
-  .panel::backdrop { background: rgb(24 21 14 / 16%); }
+  .panel::backdrop { background: rgb(12 18 22 / 16%); }
 }
 @media (max-width: 999px) {
   .panel { max-height: 88dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
@@ -138,7 +138,7 @@
     height: 4px;
     margin-left: -22px;
     border-radius: 2px;
-    background: rgb(40 36 26 / 34%);
+    background: var(--garis-tegas);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

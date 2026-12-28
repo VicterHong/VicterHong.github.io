@@ -1,7 +1,6 @@
 import { canAnimate, reduced } from './editions.js';
 
-// Read the very same paths the unanimated screen uses. Each lit point gets
-// a stable horizontal rank, so the particle wave moves across the silhouette.
+// Read the very same paths the unanimated screen uses, one point per lit phosphor dot.
 function sample(group) {
   const tile = document.createElement('canvas');
   tile.width = 200;
@@ -37,7 +36,7 @@ export function createPhosphor(screen) {
   layer.width = 400;
   layer.height = 308;
   const ctx = layer.getContext('2d');
-  if (!ctx || !window.Path2D) return () => {};
+  if (!ctx || !window.Path2D) return () => Promise.resolve();
   ctx.scale(2, 2);
   layer.className = 'phosphor';
   const cache = new Map();
@@ -47,42 +46,37 @@ export function createPhosphor(screen) {
   }
 
   let frame;
+  let settle;
   function finish() {
     cancelAnimationFrame(frame);
     layer.remove();
     svg.style.removeProperty('opacity');
+    settle?.();
+    settle = undefined;
   }
   reduced.addEventListener('change', finish);
   navigator.connection?.addEventListener?.('change', finish);
-  return function display(to, from) {
+
+  /** Resolves once the picture stands still, also when a newer one interrupts it. Without an id it only stops. */
+  return function display(id) {
     finish();
-    if (!canAnimate() || document.hidden) return;
-    const target = points(to);
-    const start = from ? points(from) : target;
-    if (!target.length || !start.length) return;
-    const count = Math.max(start.length, target.length);
-    const duration = from ? 820 : 1020;
+    if (!id || !canAnimate() || document.hidden) return Promise.resolve();
+    const lit = points(id);
+    if (!lit.length) return Promise.resolve();
     const began = performance.now();
     screen.append(layer);
     svg.style.opacity = '0';
     function paint(now) {
-      const time = Math.min(1, (now - began) / duration);
+      const time = Math.min(1, (now - began) / 680);
       if (time === 1) return finish();
       ctx.clearRect(0, 0, 200, 154);
-      for (let i = 0; i < count; i++) {
-        const a = start[Math.floor(i * start.length / count)];
-        const b = target[Math.floor(i * target.length / count)];
-        const delay = from ? (a.x - 18) / 480 : (130 - b.y) / 220;
-        const t = Math.min(1, Math.max(0, (time - delay) / (from ? .53 : .36)));
-        if (!from && !t) continue;
+      for (const { x, y } of lit) {
+        const t = Math.min(1, Math.max(0, (time - (130 - y) / 220) / .36));
+        if (!t) continue;
         const pulse = Math.sin(t * Math.PI);
-        const f = t * t * (3 - 2 * t);
-        const x = a.x + (b.x - a.x) * f + (from ? Math.sin(i * 77) * 27 * pulse : 0);
-        const y = a.y + (b.y - a.y) * f + (from ? Math.cos(i * 43) * 32 * pulse : 0);
         ctx.fillStyle = pulse > .8 ? '#ffe2a3' : pulse > .38 ? '#ffa149' : '#ff762b';
-        const radius = from ? .93 - pulse * .39 : .34 + t * .58;
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.arc(x, y, .34 + t * .58, 0, 2 * Math.PI);
         ctx.fill();
       }
       const resolve = Math.max(0, (time - .78) / .22);
@@ -91,5 +85,6 @@ export function createPhosphor(screen) {
       frame = requestAnimationFrame(paint);
     }
     frame = requestAnimationFrame(paint);
+    return new Promise(done => { settle = done; });
   };
 }

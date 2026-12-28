@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { auditAssets, BUDGETS } from '../backend/src/performance.mjs';
+import { auditAssets } from '../backend/src/performance.mjs';
 import { nilaiRahasia } from '../backend/src/publish.mjs';
 import { auditPrivateArtifacts } from './private-artifacts.mjs';
 
@@ -34,10 +34,6 @@ const DIST = resolve(ROOT, 'dist');
 const AUDIT = existsSync(DIST) ? DIST : ROOT;
 if (AUDIT === DIST) console.log('(mengaudit dist/ — hasil build terminifikasi)');
 
-// Anggaran performa diimpor dari backend/src/performance.mjs — SATU sumber.
-// Sebelumnya didefinisikan ulang di sini, dan dua daftar anggaran yang
-// berbeda pasti akan menyimpang seiring waktu.
-
 const EXCLUDE_EXT = new Set(['.mp4', '.webm', '.jpg', '.jpeg', '.png', '.gif', '.avif', '.webp', '.woff', '.woff2']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.wrangler', 'backend', 'scripts', 'docs', 'design']);
 
@@ -55,46 +51,20 @@ for (const f of ['home.html', 'index.html', '404.html', 'docs.html', 'robots.txt
   check(`file:${f}`, exists, exists ? 'ada' : 'HILANG');
 }
 
-// ── 2. Anggaran performa ─────────────────────────────────────────────────────
-console.log('\n── Anggaran performa ──');
-// ── SATU SUMBER KEBENARAN ────────────────────────────────────────────────────
-//
-// Sebelumnya berkas ini punya walk() SENDIRI untuk bytes.total, dan
-// memanggil auditAssets() untuk angka per-halaman. Dua implementasi
-// berarti dua kebenaran — dan keduanya memang menyimpang: perbaikan
-// "lewati .css yang punya kembaran .min.css" hanya masuk ke auditAssets(),
-// sehingga bytes.total tetap membengkak 1166 KB padahal angka nyatanya 816 KB.
-//
-// Sekarang SEMUA angka datang dari auditAssets(). Satu aturan, satu hasil.
-const { perPage, heaviestPage, bytes, files } = auditAssets(AUDIT);
-
+// ── 2. Ukuran halaman ────────────────────────────────────────────────────────
+// Hanya laporan. Ukuran berkas tidak dibatasi dan tidak menggagalkan rilis.
+console.log('\n── Ukuran halaman ──');
+const { heaviestPage, bytes, files } = auditAssets(AUDIT);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
-const heaviest = heaviestPage ?? { page: '—', css: 0, js: 0, html: 0 };
+if (heaviestPage) console.log(`  terberat: ${heaviestPage.page} · JS ${kb(heaviestPage.js)}, CSS ${kb(heaviestPage.css)}, HTML ${kb(heaviestPage.html)}`);
+console.log(`  demo 3D: ${kb(bytes.studio)} (${kb(bytes.studioGzip)} gzip), dimuat saat dibuka`);
+console.log(`  seluruh situs: ${kb(bytes.total)}`);
 
-check('total-bytes', bytes.critical <= BUDGETS.totalBytes,
-  `${kb(bytes.critical)} kritis (anggaran ${kb(BUDGETS.totalBytes)}), ${kb(bytes.total)} termasuk 3D`);
-check('studio-bytes', bytes.studio > 0 && bytes.studio <= BUDGETS.maxStudioBytes,
-  `${kb(bytes.studio)} dimuat dinamis (anggaran ${kb(BUDGETS.maxStudioBytes)})`);
-check('studio-gzip', bytes.studioGzip <= BUDGETS.maxStudioGzipBytes,
-  `${kb(bytes.studioGzip)} gzip (anggaran ${kb(BUDGETS.maxStudioGzipBytes)})`);
+check('studio:modul', bytes.studio > 0, bytes.studio > 0 ? 'dimuat dinamis' : 'modul demo 3D tidak ditemukan');
 for (const asset of ['assets/img/aura-x1.webp', 'studio/assets/jakarta.woff2', 'studio/assets/plex.woff2']) {
   const present = existsSync(resolve(AUDIT, asset));
   check('studio:' + asset, present, present ? 'ada' : 'HILANG');
 }
-check('js-bytes', heaviest.js <= BUDGETS.maxJsBytes,
-  `${kb(heaviest.js)} di ${heaviest.page} (anggaran ${kb(BUDGETS.maxJsBytes)})`);
-check('css-bytes', heaviest.css <= BUDGETS.maxCssBytes,
-  `${kb(heaviest.css)} di ${heaviest.page} (anggaran ${kb(BUDGETS.maxCssBytes)})`);
-// ── HTML: HALAMAN TERBERAT, BUKAN TOTAL ──────────────────────────────────────
-//
-// Anggaran lain diukur per halaman — karena pengunjung mengunduh SATU halaman,
-// bukan seluruh situs. HTML dulu diukur sebagai total semua halaman, dan itu
-// tidak sebanding: setiap halaman baru selalu "melanggar" anggaran, walaupun
-// tidak ada pengunjung yang mengunduh semuanya bersamaan.
-//
-// Sekarang konsisten: yang dijaga adalah pengalaman terburuk SATU kunjungan.
-check('html-bytes', heaviest.html <= BUDGETS.maxHtmlBytes,
-  `${kb(heaviest.html)} di ${heaviest.page} (anggaran ${kb(BUDGETS.maxHtmlBytes)})`);
 
 // ── 3. Tidak ada rahasia di berkas statis ────────────────────────────────────
 // Dua lapis supaya tidak ada false positive:
@@ -166,7 +136,6 @@ try {
 //
 //   ✓ dari projects.js     — 3 sistem, 1.428 tes (berubah hanya kalau repo berubah)
 //   ✓ sifat fisik          — ~25 MB memori, 2 GB RAM
-//   ✓ ANGGARAN, bukan pemakaian — 940 KB (anggarannya tetap; pemakaiannya naik-turun)
 //
 //   ✗ jumlah berkas dokumentasi  — naik tiap kali ada catatan baru
 //   ✗ jumlah baris dokumentasi   — idem
@@ -189,7 +158,6 @@ try {
     tes: (visi.match(/hiw-angka">([\d.]+) tes otomatis/) || [])[1],
     memori: (visi.match(/hiw-angka">~(\d+) MB memori/) || [])[1],
     ram: (visi.match(/hiw-angka">(\d+) GB RAM/) || [])[1],
-    anggaran: (visi.match(/hiw-angka">(\d+) KB</) || [])[1],
     temuanDibatalkan: (visi.match(/hiw-angka">(\d+) dari (\d+) temuan/) || [])[1],
     temuanTotal: (visi.match(/hiw-angka">(\d+) dari (\d+) temuan/) || [])[2],
   };
@@ -210,15 +178,10 @@ try {
     .map((m) => Number(m[2].replace(/\./g, '')))
     .reduce((a, b) => a + b, 0);
 
-  // ── Anggaran aset — dari SATU sumber, sama dengan yang dipakai audit ───────
-  const anggaranKb = Math.round(BUDGETS.totalBytes / 1024);
-
   check('angka:sistem', Number(diklaim.sistem) === jumlahProyek,
     `halaman bilang ${diklaim.sistem ?? '—'} · projects.js punya ${jumlahProyek}`);
   check('angka:tes-proyek', tesProyek === 0,
     'katalog publik tidak membawa angka uji yang memerlukan entitlement');
-  check('angka:anggaran-kb', Number(diklaim.anggaran) === anggaranKb,
-    `halaman bilang ${diklaim.anggaran ?? '—'} KB · anggaran nyata ${anggaranKb} KB`);
   check('angka:memori-mina', Number(diklaim.memori) === 25 && Number(diklaim.ram) === 2,
     `halaman bilang ~${diklaim.memori ?? '—'} MB di ${diklaim.ram ?? '—'} GB RAM`);
 

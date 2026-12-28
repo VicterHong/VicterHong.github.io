@@ -61,7 +61,7 @@ test('nav halaman proyek memuat tautan yang sama dengan beranda', () => {
     .map((m) => m[1].trim());
 
   // Tautan yang wajib ada di halaman proyek (path relatif dua tingkat).
-  const wajib = ['Tentang', 'Proyek', 'Layanan', 'Harga', 'Proses', 'Dokumentasi', 'Changelog', 'Kontak'];
+  const wajib = ['Tentang', 'Proyek', 'Layanan', 'Harga', 'Proses', 'Panduan', 'Changelog', 'Kontak'];
   for (const t of wajib) {
     assert.ok(navBeranda.includes(t), `beranda harus punya tautan "${t}" (sanity)`);
   }

@@ -57,8 +57,8 @@ def export(image, name):
         image.resize((width, width), Image.Resampling.LANCZOS).save(out / (name+suffix+'.webp'), quality=80)
 
 
-sleeve('mina-dusk', '#f75b25', '#ffdfa6', '#171713', '#f1dbb1', '#ff6444')
-sleeve('mina-dawn', '#25479d', '#ffb64c', '#f9ecd3', '#20234a', '#cc4828')
+sleeve('mina-dusk', '#f75b25', '#ffdfa6', '#171713', '#e3eaee', '#ff6444')
+sleeve('mina-dawn', '#25479d', '#ffb64c', '#eef2f4', '#20234a', '#cc4828')
 
 # Stylus grooves, radial light, track breaks and runout. The label is typeset in the page.
 a = angle + .92

@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 size = 1200
 out = Path('assets/img/journal.webp')
-ink, paper, orange = '#171815', '#fbefd6', '#fa5626'
+ink, paper, orange = '#171815', '#eef2f4', '#fa5626'
 cover = Image.new('RGB', (size, size), orange)
 pen = ImageDraw.Draw(cover)
 
