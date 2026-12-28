@@ -71,26 +71,36 @@ async function versiLive(env) {
 async function periksaLive() {
   const berkas = readdirSync(DIST, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && !/^(?:_headers|_redirects|CNAME|404\.html|\.build-manifest\.json)$/.test(e.name))
-    .map((e) => join(e.parentPath, e.name).slice(DIST.length));
+    .map((e) => join(e.parentPath, e.name).slice(DIST.length))
+    // Alamat akar dialihkan ke beranda, jadi isinya diperiksa terpisah di bawah.
+    .filter((jalur) => jalur !== '/index.html');
   const sidik = (b) => createHash('sha256').update(b).digest('hex');
+  /** Edge butuh beberapa detik untuk berpindah ke versi baru, jadi dicoba sampai enam kali. */
+  const sampaiCocok = async (periksa) => {
+    for (let coba = 0; coba < 6; coba += 1) {
+      if (coba) await new Promise((r) => setTimeout(r, 5000));
+      try { if (await periksa()) return true; } catch { /* coba lagi */ }
+    }
+    return false;
+  };
   const beda = [];
   const antre = [...berkas];
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (antre.length) {
       const jalur = antre.shift();
       const alamat = jalur.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-      let cocok = false;
-      // Edge butuh beberapa detik untuk berpindah ke versi baru.
-      for (let coba = 0; coba < 6 && !cocok; coba += 1) {
-        if (coba) await new Promise((r) => setTimeout(r, 5000));
-        try {
-          const res = await fetch(SITUS + encodeURI(alamat), { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
-          cocok = res.ok && sidik(Buffer.from(await res.arrayBuffer())) === sidik(readFileSync(DIST + jalur));
-        } catch { /* coba lagi */ }
-      }
+      const cocok = await sampaiCocok(async () => {
+        const res = await fetch(SITUS + encodeURI(alamat), { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+        return res.ok && sidik(Buffer.from(await res.arrayBuffer())) === sidik(readFileSync(DIST + jalur));
+      });
       if (!cocok) beda.push(jalur);
     }
   }));
+  const akar = await sampaiCocok(async () => {
+    const res = await fetch(SITUS + '/', { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+    return res.status === 302 && new URL(res.headers.get('location'), SITUS).pathname === '/home';
+  });
+  if (!akar) berhenti('alamat akar tidak mengantar ke /home.');
   console.log(`\n${berkas.length - beda.length} dari ${berkas.length} berkas live sama dengan dist/.`);
   if (beda.length) berhenti(`berkas berbeda: ${beda.slice(0, 10).join(', ')}`);
 }

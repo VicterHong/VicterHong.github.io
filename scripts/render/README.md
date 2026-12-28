@@ -72,9 +72,8 @@ tersedia, atau konteks hilang, pengunjung mendapat poster dan bagian biasa
 tanpa jalur gulir panjang. **Mode statis** mematikan demo saja. Kanvas
 memakai rasio piksel maksimal 1,5, menurunkannya hingga 0,75 jika render
 terus melambat, dan berhenti menggambar saat tab tersembunyi
-atau demo keluar dari area pandang. Pemeriksaan `node scripts/preflight.mjs`
-memisahkan anggaran modul 3D dinamis (1.344 KiB, 384 KiB gzip) dari aset
-kritis (2.048 KiB). Jangan menambahkan pramuat modul 3D ke HTML.
+atau demo keluar dari area pandang. `node scripts/preflight.mjs` hanya
+melaporkan ukuran modul 3D. Jangan menambahkan pramuat modul 3D ke HTML.
 
 ### Memperbarui poster
 
