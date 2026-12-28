@@ -27,7 +27,8 @@ test('penyusunan brief menghasilkan draft, bukan klaim pesan sudah dikirim', asy
 test('formulir beranda dikirim ke server, dan tulisannya tidak hilang kalau gagal', () => {
   const js = readFileSync(new URL('../../assets/js/kontak.js', import.meta.url), 'utf8');
   assert.match(js, /minta\('\/api\/contact\/sales'/);
-  assert.match(js, /if \(!hasil\.ok\) \{[\s\S]*?draft\.href = susunEmailBrief\(/);
-  // Tanpa skrip, formulirnya tetap membuka aplikasi email.
-  assert.match(home(), /id="briefForm"[^>]*action="mailto:/);
+  assert.match(js, /draft\.href = susunEmailBrief\([\s\S]*?if \(!hasil\.ok\) return tawarkanEmail\(/);
+  // Tanpa skrip tombolnya mati, dan pengunjung memakai tautan email di atas formulir.
+  assert.match(home(), /id="briefKirim"[^>]*disabled/);
+  assert.match(js, /getElementById\('briefKirim'\)\.disabled = false/);
 });

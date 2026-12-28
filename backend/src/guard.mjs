@@ -119,7 +119,7 @@ export const REVOKE_MESSAGES = {
   percobaan_beruntun: 'Token ini dinonaktifkan karena terlalu banyak percobaan gagal. Tulis ke vivastic.id@gmail.com untuk bantuan.',
   manual: 'Token ini telah dinonaktifkan oleh pemilik portofolio.',
   dana_dikembalikan: 'Token ini dinonaktifkan karena dana pembeliannya sudah dikembalikan.',
-  expired: 'Token ini sudah kedaluwarsa. Tulis ke vivastic.id@gmail.com untuk memperpanjangnya.',
+  expired: 'Token ini sudah kedaluwarsa. Buat token baru di pengaturan akun, atau minta akses lagi di halaman proyeknya.',
   revoked: 'Token ini sudah tidak berlaku. Tulis ke vivastic.id@gmail.com untuk meminta token baru.',
 };
 

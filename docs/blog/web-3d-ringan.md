@@ -14,7 +14,7 @@ Ini aturan yang saya pakai di [demo headphone AURA X1](/home#aura).
 
 Beranda tidak mengunduh mesin 3D saat dibuka. Kodenya baru diminta setelah Anda membuka demonya, dan setelah bagian itu masuk ke layar. Pengunjung yang hanya ingin membaca studi kasus tidak ikut menanggung bebannya.
 
-Ukurannya juga dibatasi. Seluruh paket 3D tidak boleh melewati 384 KB setelah dikompresi, dan pemeriksaan sebelum rilis gagal kalau batas itu terlampaui.
+Ukurannya saya periksa setiap kali rilis. Saat tulisan ini dibuat, seluruh paket 3D sekitar 360 KB setelah dikompresi.
 
 ## Hormati pengaturan perangkat
 

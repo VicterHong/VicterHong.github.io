@@ -39,6 +39,8 @@
     /* Label menunggu fotonya hampir penuh, supaya tidak terpotong tepi foto yang masih tumbuh. */
     .foto-tumbuh { view-timeline: --foto block; }
     .foto-tumbuh .foto-label { animation: label-foto linear both; animation-timeline: --foto; animation-range: cover 34% cover 42%; }
+    /* Tautan di dalam label harus terlihat utuh saat difokuskan lewat keyboard. */
+    .foto-tumbuh:focus-within, .foto-tumbuh .foto-label:focus-within { animation: none; }
   }
 }
 @keyframes tumbuhkan-foto { from { clip-path: inset(9% 15% 13% 11% round 22px 60px 30px 74px); } to { clip-path: inset(0 round 0); } }

@@ -17,7 +17,7 @@ Pilih tema terang atau gelap di semua halaman, baca catatan kerja di blog, dan m
 - **Perbaikan, Panduan.** Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi.
 - **Perbaikan, Proyek.** Formulir di beranda langsung terkirim tanpa membuka aplikasi email. Kalau server sedang tidak bisa dihubungi, isi yang sama bisa dikirim lewat email. [Ceritakan kebutuhan Anda](https://portfolio-victer.pages.dev/home#briefForm)
 - **Perbaikan, Proyek.** Tautan halaman dan artikel yang dibagikan lewat aplikasi pesan menampilkan gambar halamannya sendiri.
-- **Perbaikan, Akun.** Halaman tetap terbuka saat pemeriksaan pengunjung tidak bisa dihubungi, dan tombol Masuk tidak lagi bergeser saat pemeriksaannya dimuat.
+- **Perbaikan, Akun.** Kunjungan baru tidak lagi menunggu pemeriksaan pengunjung, dan tombol Masuk tidak bergeser saat pemeriksaannya dimuat.
 
 ## 24 Desember 2026: Arsitektur dan kode dalam PDF terkunci
 

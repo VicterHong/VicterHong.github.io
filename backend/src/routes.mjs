@@ -963,7 +963,7 @@ function wajibSudoPembayaran(req, emailDiminta) {
       body: {
         ok: false,
         error: 'akun_tidak_aktif',
-        message: 'Akun ini tidak bisa dipakai untuk pembayaran. Hubungi dukungan.',
+        message: 'Akun ini tidak bisa dipakai untuk pembayaran. Tulis ke vivastic.id@gmail.com.',
       },
     };
   }
@@ -1309,7 +1309,7 @@ export const routes = [
         // Tidak punya 2FA = tidak ada yang perlu diverifikasi. Balas ok supaya
         // klien bisa melanjutkan, bukan menggantung menunggu kode yang
         // tidak pernah ada.
-        return sendJson(res, 200, { ok: true, sudo: true, pesan: 'Akun ini tidak memakai 2FA.' });
+        return sendJson(res, 200, { ok: true, sudo: true, pesan: 'Akun ini tidak memakai verifikasi dua langkah.' });
       }
 
       // ── KENAPA TIDAK ADA TURNSTILE DI SINI ────────────────────────────────
@@ -1856,7 +1856,7 @@ export const routes = [
         return sendJson(res, 400, {
           ok: false,
           error: 'totp_tidak_aktif',
-          message: '2FA tidak aktif untuk token ini.',
+          message: 'Verifikasi dua langkah tidak aktif untuk token ini.',
         });
       }
 
@@ -2586,7 +2586,7 @@ export const routes = [
         return sendJson(res, 200, {
           ok: true,
           token_sah: false,
-          pesan: 'Akun ini tidak aktif. Hubungi dukungan untuk memulihkannya.',
+          pesan: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com untuk memulihkannya.',
         });
       }
 
@@ -2653,7 +2653,7 @@ export const routes = [
       if (!bolehMasuk(konteks)) {
         return sendJson(res, 400, {
           ok: false, error: 'reset_gagal',
-          message: 'Akun ini tidak aktif. Hubungi dukungan untuk memulihkannya.',
+          message: 'Akun ini tidak aktif. Tulis ke vivastic.id@gmail.com untuk memulihkannya.',
         });
       }
 
@@ -2849,7 +2849,7 @@ export const routes = [
       const body = await readJson(req);
       const kode = String(body.code ?? body.kode ?? '').trim();
       if (!kode) {
-        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode 2FA untuk membuat ulang kode pemulihan.' });
+        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode autentikator untuk membuat ulang kode pemulihan.' });
       }
 
       // WAJIB verifikasi kode dulu. Tanpa ini, siapa pun yang punya sesi
@@ -2896,7 +2896,7 @@ export const routes = [
       const body = await readJson(req);
       const kode = String(body.code ?? body.kode ?? '').trim();
       if (!kode) {
-        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode 2FA untuk mematikan.' });
+        return sendJson(res, 400, { ok: false, error: 'kode_kosong', message: 'Masukkan kode autentikator untuk mematikan verifikasi dua langkah.' });
       }
 
       // WAJIB verifikasi — kalau tidak, penyerang dengan akses sesi bisa
@@ -3186,16 +3186,9 @@ export const routes = [
         outcome: status === 'review' ? 'review' : 'ok',
         ip, userAgent,
       });
-      // Record analytics: lead_submit
-      recordAnalytics({
-        eventType: 'lead_submit',
-        projectSlug: String(body.project ?? ''),
-        ip,
-        country: clientCountry(req),
-        userAgent,
-        referrer: String(req.headers.referer ?? ''),
-        metadata: { company: String(body.company ?? ''), email: String(body.email ?? '') },
-      });
+      // Hanya jumlahnya. Data pengirim sudah ada di sales_leads, dan pengirim
+      // belum tentu menyetujui analitik.
+      recordAnalytics({ eventType: 'lead_submit', projectSlug: String(body.project ?? ''), country: clientCountry(req) });
 
       // Notifikasi webhook (fire-and-forget, tidak menunda respons).
       // Lead mencurigakan ditandai supaya bisa ditinjau sebelum dibalas.

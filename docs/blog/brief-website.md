@@ -4,7 +4,7 @@ ringkasan: Lima hal yang membuat permintaan website bisa saya jawab dengan harga
 tanggal: 2026-12-25
 topik: Untuk klien
 sampul: /assets/img/panggung/situs.webp
-alt: Komputer retro VIVASTIC berwarna krem dengan papan ketiknya
+alt: Komputer retro VIVASTIC berwarna abu-abu muda dengan papan ketiknya
 ---
 "Berapa harga bikin website?" adalah pertanyaan yang wajar, tetapi saya belum bisa menjawabnya. Situs lima halaman untuk katering dan situs yang menerima pesanan katering sama-sama disebut website. Pekerjaannya berbeda jauh.
 

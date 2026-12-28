@@ -9,6 +9,12 @@ if (saring) {
   const daftar = document.querySelector('.blog-daftar');
   const jumlah = document.getElementById('blogJumlah');
 
+  /** Di ponsel barisnya digeser ke samping, jadi pilihan yang aktif dibawa ke tengah. */
+  const perlihatkan = () => {
+    const a = saring.querySelector('[aria-current]');
+    saring.scrollLeft = a.offsetLeft - saring.offsetLeft - (saring.clientWidth - a.offsetWidth) / 2;
+  };
+
   const terapkan = (umumkan) => {
     const diminta = new URLSearchParams(location.search).get('topik') || '';
     const topik = pilihan.some(a => a.dataset.saring === diminta) ? diminta : '';
@@ -23,6 +29,7 @@ if (saring) {
       if (!el.hidden) tampil++;
     }
     if (umumkan) jumlah.textContent = `${tampil} artikel ditampilkan`;
+    perlihatkan();
   };
 
   saring.addEventListener('click', event => {
@@ -35,6 +42,7 @@ if (saring) {
   addEventListener('popstate', () => terapkan(true));
   terapkan(false);
   saring.hidden = false;
+  perlihatkan();
 }
 
 if (salin && navigator.clipboard) {

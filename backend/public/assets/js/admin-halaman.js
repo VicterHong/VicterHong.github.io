@@ -128,14 +128,16 @@ export async function permintaan({ proyek, segarkan }) {
     const studio = l.project_slug === 'studio';
     const website = l.project_slug === 'website';
     const dibalasEmail = website || l.project_slug === 'beranda';
+    const label = namaProyek(proyek, l.project_slug) || 'akses';
+    // Perihal dibaca pengirim di subjek email, jadi untuk beranda dipakai topik yang dia pilih.
+    const perihal = l.project_slug === 'beranda' ? (l.message?.match(/^Topik: (.+)/)?.[1] ?? 'penawaran') : label;
     // Alamatnya diketik pengirim, jadi tanda ? & dan koma di dalamnya tidak boleh menambah penerima.
-    const surat = `mailto:${encodeURIComponent(l.email).replace('%40', '@')}?subject=${encodeURIComponent(`Permintaan ${namaProyek(proyek, l.project_slug) || 'akses'}`)}`;
-    const perihal = namaProyek(proyek, l.project_slug) || 'akses';
+    const surat = `mailto:${encodeURIComponent(l.email).replace('%40', '@')}?subject=${encodeURIComponent(`Permintaan ${perihal}`)}`;
     const lanjut = (teks, jenis, fn) => el('button', { class: `tombol ${jenis}`, type: 'button', onclick: () => { d.close(); fn(); } }, teks);
     const d = bukaDialog({
       judul: l.name || l.email, tutup: 'Tutup',
       isi: [pasangan([['Email', el('a', { href: surat }, l.email)], ['Perusahaan', l.company], ['Peran', l.role],
-        ['Permintaan', perihal], ['Kode', l.minat?.split(',').filter(Boolean).map((s) => namaProyek(proyek, s)).join(', ')], ['Anggaran', l.budget_range],
+        ['Permintaan', label], ['Kode', l.minat?.split(',').filter(Boolean).map((s) => namaProyek(proyek, s)).join(', ')], ['Anggaran', l.budget_range],
         ['Paket saat meminta', PAKET[l.paket]], ['Diskon', l.diskon_persen ? `${l.diskon_persen}%` : website && 'Tanpa diskon'],
         ['Kebutuhan', l.urgency], ['Dikirim', waktu(l.created_at)], ['Status', lencana(...(STATUS_LEAD[l.status] ?? [l.status]))], ['Pesan', l.message]]),
       el('div', { class: 'dialog-lain' }, l.status !== 'contacted' && ubah('contacted', 'Tandai sudah dibalas'), l.status !== 'spam' && ubah('spam', 'Tandai spam'))],

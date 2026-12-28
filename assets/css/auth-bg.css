@@ -291,6 +291,8 @@
   justify-items: stretch;
   min-height: 72px;
 }
+/* Di layar sempit widgetnya memakai ukuran ringkas yang lebih tinggi. */
+@media (max-width: 335px) { .auth-card .auth-turnstile.is-ada { min-height: 147px; } }
 .auth-turnstile:not(.is-ada),
 .auth-msg:empty, .auth-hint-sandi:empty { display: none; }
 .auth-card :is(.auth-ingat-teks, .auth-petunjuk, .auth-syarat-item, .auth-msg) {

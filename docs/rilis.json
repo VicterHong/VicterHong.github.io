@@ -13,7 +13,7 @@
       {"jenis":"perbaikan","topik":"Panduan","teks":"Tautan Kembali ke atas di halaman privasi, syarat dan lisensi tidak lagi menimpa daftar isi."},
       {"jenis":"perbaikan","topik":"Proyek","teks":"Formulir di beranda langsung terkirim tanpa membuka aplikasi email. Kalau server sedang tidak bisa dihubungi, isi yang sama bisa dikirim lewat email.","aksi":"Ceritakan kebutuhan Anda","href":"/home#briefForm"},
       {"jenis":"perbaikan","topik":"Proyek","teks":"Tautan halaman dan artikel yang dibagikan lewat aplikasi pesan menampilkan gambar halamannya sendiri."},
-      {"jenis":"perbaikan","topik":"Akun","teks":"Halaman tetap terbuka saat pemeriksaan pengunjung tidak bisa dihubungi, dan tombol Masuk tidak lagi bergeser saat pemeriksaannya dimuat."}
+      {"jenis":"perbaikan","topik":"Akun","teks":"Kunjungan baru tidak lagi menunggu pemeriksaan pengunjung, dan tombol Masuk tidak bergeser saat pemeriksaannya dimuat."}
     ]
   },
   {

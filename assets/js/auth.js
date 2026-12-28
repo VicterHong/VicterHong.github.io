@@ -176,7 +176,7 @@
     $('#limitTitle').textContent = sementara ? 'Akun ditangguhkan' : 'Akun diblokir';
     $('#limitCopy').textContent = sementara
       ? (bertanggal ? 'Anda bisa masuk lagi setelah masa penangguhan berakhir.'
-        : 'Akses masuk dihentikan sementara. Hubungi kami dari email terdaftar untuk memeriksa status akun.')
+        : 'Akses masuk dihentikan sementara. Tulis ke vivastic.id@gmail.com dari email akun Anda untuk memeriksa statusnya.')
       : 'Akses ke akun ini telah dihentikan secara permanen.';
     $('#limitReason').hidden = !detail.alasan;
     $('#limitReason').textContent = String(detail.alasan || '').slice(0, 500);
@@ -1073,7 +1073,7 @@
     const tautan = $('#btnGoProject');
     if (tautan) {
       tautan.href = tujuan;
-      tautan.textContent = tujuan === '/klien' ? 'Buka proyek saya' : 'Lanjutkan';
+      tautan.textContent = tujuan === '/klien' ? 'Buka Proyek saya' : 'Lanjutkan';
     }
     const sub = $('#doneSub');
     if (sub) sub.textContent = kurangiGerak
@@ -1295,7 +1295,7 @@
     const teksAsli = spanTeks?.textContent ?? '';
 
     if (!window.PublicKeyCredential) {
-      pesan(msgToken, 'Peramban ini tidak mendukung passkey.', 'galat');
+      pesan(msgToken, 'Browser ini tidak mendukung passkey.', 'galat');
       return;
     }
 
@@ -1801,7 +1801,7 @@
       const hasil = await kirimJson('/api/token/2fa/mulai', {});
 
       if (!hasil.ok) {
-        pesan(msg, pesanGalat(hasil, 'Gagal memulai setup 2FA.'), 'galat');
+        pesan(msg, pesanGalat(hasil, 'Verifikasi dua langkah belum bisa disiapkan. Coba lagi.'), 'galat');
         if (skeleton) skeleton.hidden = true;
         return;
       }
@@ -2033,7 +2033,7 @@
    */
   const PESAN_GALAT_OAUTH = {
     provider_belum_aktif:
-      'Cara masuk itu belum aktif. Gunakan email dan sandi, atau hubungi dukungan.',
+      'Cara masuk itu belum aktif. Gunakan email dan sandi, atau tulis ke vivastic.id@gmail.com.',
     provider_tidak_dikenal:
       'Penyedia identitas itu tidak dikenali.',
     state_tidak_sah:
@@ -2061,15 +2061,15 @@
     akun_ditangguhkan:
       'Akun Anda ditangguhkan sementara. Masuk lewat email untuk melihat alasan dan tanggal berakhirnya.',
     akun_diblokir:
-      'Akses akun ini dihentikan. Hubungi dukungan dengan email terdaftar bila perlu penjelasan.',
+      'Akses akun ini dihentikan. Kalau perlu penjelasan, tulis ke vivastic.id@gmail.com dari email akun Anda.',
     ditolak_pengguna:
       '',   // pengguna sendiri yang membatalkan — tidak perlu pesan galat
     terlalu_banyak:
       'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
     sso_belum_aktif:
-      'SSO perusahaan belum aktif. Gunakan cara lain, atau hubungi dukungan.',
+      'SSO perusahaan belum aktif. Gunakan cara lain, atau tulis ke vivastic.id@gmail.com.',
     sso_belum_dikonfigurasi:
-      'SSO perusahaan belum selesai disiapkan. Hubungi dukungan Anda.',
+      'SSO perusahaan belum selesai disiapkan. Tulis ke vivastic.id@gmail.com.',
   };
 
   /** Baca ?galat= dari URL, tampilkan pesannya, lalu bersihkan URL. */

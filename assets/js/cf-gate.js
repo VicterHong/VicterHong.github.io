@@ -95,15 +95,15 @@
   }
 
   /**
-   * Reset masa tenggang — dipanggil setelah verifikasi lolos.
+   * Masa tenggang baru — dipanggil setelah verifikasi lolos.
    *
-   * Supaya kunjungan berikutnya (setelah clearance 30 menit habis) mendapat
-   * tenggang baru, bukan langsung digerbang lagi.
+   * Mulainya dicatat saat clearance 30 menit berakhir, supaya pengunjung yang
+   * masih aktif waktu itu mendapat tenggang baru, bukan langsung digerbang lagi.
    */
   function resetTenggang() {
     try {
-      localStorage.removeItem(MULAI_KEY);
-      localStorage.removeItem(AKHIR_KEY);
+      localStorage.setItem(MULAI_KEY, String(Date.now() + SESSION_MS));
+      localStorage.setItem(AKHIR_KEY, String(Date.now()));
     } catch (e) { /* storage diblokir — tidak ada yang perlu direset */ }
   }
 

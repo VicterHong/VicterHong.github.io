@@ -68,6 +68,14 @@ test('tanpa akun tetap bisa meminta, tanpa nama usaha dan tanpa diskon', async (
   assert.equal((await panggil('', '/api/contact/sales', brief({ company: '12' }))).status, 400, 'yang diisi tetap diperiksa');
 });
 
+test('statistik permintaan hanya menghitung jumlah, tanpa data pengirim', async () => {
+  await panggil('', '/api/contact/sales', brief({ project: 'beranda' }));
+  const baris = getDb().prepare("SELECT * FROM analytics_events WHERE event_type = 'lead_submit' ORDER BY id DESC LIMIT 1").get();
+  assert.equal(baris.project_slug, 'beranda');
+  assert.ok(!baris.ip && !baris.user_agent && !baris.referrer, JSON.stringify(baris));
+  assert.doesNotMatch(JSON.stringify(baris), /@/);
+});
+
 test('diskon mengikuti paket aktif di sesi, bukan isian peramban', async () => {
   const master = akun('profesional');
   assert.equal((await panggil(master.cookie, '/api/contact/sales', brief())).diskon, 10);

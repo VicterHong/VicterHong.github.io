@@ -228,7 +228,7 @@
           </table>
 
         <h3>Saat Anda membuat akun</h3>
-        <p>Kami menggunakan nama, email, identitas penyedia masuk yang ditautkan, dan organisasi bila diisi. Informasi sesi, perangkat, aktivitas keamanan, dan status autentikasi dua faktor digunakan untuk melindungi akun dan membantu Anda meninjau akses.</p>
+        <p>Kami menggunakan nama, email, identitas penyedia masuk yang ditautkan, dan organisasi bila diisi. Informasi sesi, perangkat, aktivitas keamanan, dan status verifikasi dua langkah digunakan untuk melindungi akun dan membantu Anda meninjau akses.</p>
         <p>Email promosi hanya dikirim kalau Anda mencentang izinnya saat mendaftar atau menyalakannya di <a href="/keamanan#panelNotif">pengaturan akun</a>. Kami mencatat kapan izin itu diberikan. Izin cookie tidak dianggap sebagai izin menerima email promosi.</p>
         <p>Saat Anda mengganti email akun, alamat baru disimpan bersama hash kodenya sampai dikonfirmasi atau kodenya kedaluwarsa. Alamat lama menerima satu pemberitahuan.</p>
         <p>Proyek yang Anda simpan dicatat di akun supaya muncul di semua perangkat Anda. Kiriman di <a href="/komunitas">Komunitas</a> bisa dibaca siapa saja setelah kami tinjau, bersama nama profil atau nama tampilan yang Anda pilih. Email Anda tidak ikut tampil. Kiriman bisa Anda hapus kapan saja.</p>
@@ -347,6 +347,11 @@
                 <td><code>vivastic_peramban</code></td>
                 <td data-kolom="Fungsi">Mengenali browser yang pernah Anda pakai untuk masuk, supaya kami bisa mengirim peringatan saat akun dibuka dari browser lain. Berisi kode acak dan tidak dipakai untuk analitik.</td>
                 <td data-kolom="Bertahan">365 hari sejak terakhir masuk.</td>
+              </tr>
+              <tr>
+                <td><code>portfolio_proyek</code></td>
+                <td data-kolom="Fungsi">Menjaga akses proyek setelah token diterima.</td>
+                <td data-kolom="Bertahan">24 jam.</td>
               </tr>
               <tr>
                 <td><code>vx_akses</code></td>

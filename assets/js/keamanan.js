@@ -1627,7 +1627,7 @@
     if (total === 0) {
       const li = document.createElement('li');
       li.className = 'kam-item';
-      li.innerHTML = '<div class="kam-item-isi"><p class="kam-item-judul">Belum ada cara masuk</p><p class="kam-item-ket">Hubungi dukungan.</p></div>';
+      li.innerHTML = '<div class="kam-item-isi"><p class="kam-item-judul">Belum ada cara masuk</p><p class="kam-item-ket">Tulis ke vivastic.id@gmail.com.</p></div>';
       senarai.appendChild(li);
     }
   }
@@ -1969,7 +1969,7 @@
     const teksAsli = tombol.textContent;
 
     if (!window.PublicKeyCredential) {
-      pesan('Peramban ini tidak mendukung passkey.', 'galat');
+      pesan('Browser ini tidak mendukung passkey.', 'galat');
       return;
     }
 

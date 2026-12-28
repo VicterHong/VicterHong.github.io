@@ -199,7 +199,7 @@ export function mulaiEnrollment(identity, config, { issuer = 'Victer Portfolio' 
   if (ada?.terverifikasi === 1) {
     const err = new Error('totp_sudah_aktif');
     err.kode = 'totp_sudah_aktif';
-    err.pesan = '2FA sudah aktif. Cabut dulu sebelum mendaftar ulang.';
+    err.pesan = 'Verifikasi dua langkah sudah aktif. Cabut dulu sebelum mendaftar ulang.';
     throw err;
   }
 
@@ -263,7 +263,7 @@ export function selesaikanEnrollment(identity, kode, config, { ip = '' } = {}) {
   }
 
   if (row.terverifikasi === 1) {
-    return { ok: false, alasan: 'sudah_aktif', pesan: '2FA sudah aktif.' };
+    return { ok: false, alasan: 'sudah_aktif', pesan: 'Verifikasi dua langkah sudah aktif.' };
   }
 
   // Batas percobaan juga berlaku di sini — kalau tidak, penyerang bisa
@@ -288,7 +288,7 @@ export function selesaikanEnrollment(identity, kode, config, { ip = '' } = {}) {
     return {
       ok: false,
       alasan: 'secret_tidak_terbaca',
-      pesan: 'Data 2FA tidak bisa dibaca. Tulis ke vivastic.id@gmail.com.',
+      pesan: 'Data verifikasi dua langkah tidak bisa dibaca. Tulis ke vivastic.id@gmail.com.',
     };
   }
 
@@ -340,7 +340,7 @@ export function selesaikanEnrollment(identity, kode, config, { ip = '' } = {}) {
   return {
     ok: true,
     kode_pemulihan: kodePemulihan,   // hanya dikembalikan SEKALI
-    pesan: '2FA aktif. Simpan kode pemulihan di tempat aman.',
+    pesan: 'Verifikasi dua langkah aktif. Simpan kode pemulihan di tempat aman.',
   };
 }
 
@@ -380,7 +380,7 @@ export function verifikasi2fa(identity, kode, config, { ip = '', cekReplay = tru
   ).get(id);
 
   if (!row || row.terverifikasi !== 1) {
-    return { ok: false, alasan: 'tidak_aktif', pesan: '2FA tidak aktif untuk identitas ini.' };
+    return { ok: false, alasan: 'tidak_aktif', pesan: 'Verifikasi dua langkah tidak aktif untuk identitas ini.' };
   }
 
   // ── Batas percobaan ───────────────────────────────────────────────────────
@@ -454,7 +454,7 @@ export function verifikasi2fa(identity, kode, config, { ip = '', cekReplay = tru
     secret = dekripsiSecret(row.secret_enc, serviceSecret);
   } catch {
     catatPercobaan(id, false, 'secret_tidak_terbaca', ip);
-    return { ok: false, alasan: 'secret_tidak_terbaca', pesan: 'Data 2FA tidak bisa dibaca.' };
+    return { ok: false, alasan: 'secret_tidak_terbaca', pesan: 'Data verifikasi dua langkah tidak bisa dibaca.' };
   }
 
   const hasil = verifikasiTotp(secret, bersih);
@@ -534,7 +534,7 @@ export function buatUlangKodePemulihan(identity, config) {
 
   const row = db.prepare(`SELECT terverifikasi FROM totp_secrets WHERE identity = ?`).get(id);
   if (row?.terverifikasi !== 1) {
-    return { ok: false, alasan: 'tidak_aktif', pesan: '2FA tidak aktif.' };
+    return { ok: false, alasan: 'tidak_aktif', pesan: 'Verifikasi dua langkah tidak aktif.' };
   }
 
   const kode = buatKodePemulihan(JUMLAH_KODE_PEMULIHAN);

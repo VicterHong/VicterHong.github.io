@@ -543,9 +543,9 @@
       <details><summary>Siapa membayar server, API, dan pemeliharaan?</summary><p>Semuanya ditulis di penawaran: apa yang dibayar, kepada siapa, dan siapa yang mengurusnya. Sistem yang berjalan di server Anda sendiri tetap punya biaya perawatan. Layanan pihak ketiga mengikuti tarif mereka.</p></details>
       <details><summary>Apakah harga paket sudah termasuk pembuatan sistem?</summary><p>Tidak. Paket di halaman harga mengatur akses proyek dan kode. Jasa pembangunan atau integrasi memiliki penawaran sendiri berdasarkan kebutuhan.</p></details>
       <details><summary>Bagaimana revisi dan permintaan fitur tambahan?</summary><p>Jumlah revisi dan batas pekerjaan disepakati di awal. Kalau Anda meminta tambahan, saya kirim biaya dan jadwalnya dulu, lalu mengerjakannya setelah Anda setuju.</p></details>
-      <details><summary>Apakah saya mendapat kode dan hak pakai ulang?</summary><p>Pemilik kode dan hak memakainya ditulis di penawaran. Paket langganan hanya memberi hak membaca kode, kecuali Studio Plan.</p></details>
+      <details><summary>Apakah saya mendapat kode dan hak pakai ulang?</summary><p>Pemilik kode dan hak memakainya ditulis di penawaran. Paket langganan tidak memberi hak memakai ulang kode, kecuali Studio Plan.</p></details>
       <details><summary>Bagaimana situs diuji di ponsel?</summary><p>Saya mencoba alur dari halaman pertama sampai formulir kontak di beberapa ukuran layar. Saya juga menguji apa yang terjadi saat layar diputar, guliran dibalik, atau animasi dimatikan.</p></details>
-      <details id="akses-proyek"><summary>Kapan perlu token?</summary><p>Hanya untuk bagian privat proyek, misalnya PDF arsitektur dan kodenya. Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, laporan tiap proyek ada di <a href="/klien">Proyek Saya</a>.</p><p>Pelanggan membuat token di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Baca <a href="/docs#menggunakan-token">cara memakai token</a> atau <a href="/pricing">bandingkan paketnya</a>.</p></details>
+      <details id="akses-proyek"><summary>Kapan perlu token?</summary><p>Hanya untuk bagian privat proyek, misalnya PDF arsitektur dan kodenya. Studi kasus dan demo AURA terbuka untuk semua orang. Setelah masuk, laporan tiap proyek ada di <a href="/klien">Proyek saya</a>.</p><p>Pelanggan membuat token di <a href="/keamanan#panelToken">pengaturan akun</a>. Tanpa langganan, pilih <strong>Minta akses</strong> di halaman MINA atau Spareparts dan tunggu tokennya lewat email. Baca <a href="/docs#menggunakan-token">cara memakai token</a> atau <a href="/pricing">bandingkan paketnya</a>.</p></details>
     </div>
   </section>
 
@@ -617,7 +617,7 @@
     </div>
     <details class="brief-panel">
       <summary>Ceritakan kebutuhan Anda</summary>
-      <form id="briefForm" tabindex="-1" action="mailto:vivastic.id@gmail.com" method="get">
+      <form id="briefForm" tabindex="-1">
         <div class="brief-fields">
           <label for="briefNama">Nama</label>
           <input id="briefNama" name="nama" autocomplete="name" maxlength="120" required aria-describedby="briefPesan">
@@ -641,7 +641,7 @@
         <div id="briefTurnstile"></div>
         <p id="briefPesan" class="brief-salah" role="alert"></p>
         <div class="brief-aksi">
-          <button class="btn btn-ghost" id="briefKirim" type="submit">Kirim pesan</button>
+          <button class="btn btn-ghost" id="briefKirim" type="submit" disabled>Kirim pesan</button>
           <a id="briefDraft" class="text-link" href="mailto:vivastic.id@gmail.com" hidden>Kirim lewat aplikasi email</a>
         </div>
         <noscript><p>JavaScript tidak aktif. Gunakan tautan email di atas dan sertakan konteks kebutuhan Anda.</p></noscript>

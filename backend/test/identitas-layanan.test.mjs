@@ -61,7 +61,7 @@ test('halaman publik berbagi navigasi dan tautan brief yang bisa dituju', () => 
     assert.ok(home.includes('href="/' + name + '#' + anchor + '"'));
     assert.ok(read(name + '.html').includes('id="' + anchor + '"'));
   }
-  assert.match(home, /<form [^>]*id="briefForm"[^>]*action="mailto:vivastic\.id@gmail\.com"/);
+  assert.match(home, /<form [^>]*id="briefForm"/);
 });
 
 test('verifikasi memakai merek dan privasi situs tanpa membuat ID layanan pihak lain', () => {

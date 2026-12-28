@@ -51,7 +51,10 @@ export function pasangTurnstile(wadah) {
 /** Memindahkan pesan ke bawah isian yang salah, supaya terbaca di ponsel. Tanpa isian, ke atas tombol kirim. */
 export function tulisPesan(pesan, teks, isian) {
   if (isian) isian.after(pesan);
-  else pesan.closest('form').querySelector('[type=submit]').before(pesan);
+  else {
+    const tombol = pesan.closest('form').querySelector('[type=submit]');
+    (tombol.closest('.brief-aksi') ?? tombol).before(pesan);
+  }
   pesan.textContent = teks;
 }
 

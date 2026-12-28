@@ -381,6 +381,11 @@
   .portfolio .contact-links { gap: 8px; }
 }
 
+@media (max-width: 359px) {
+  .service-row { grid-template-columns: auto 1fr; }
+  .service-quote { grid-row: 3; grid-column: 1 / -1; justify-self: start; }
+}
+
 /* Formulir brief memakai garis tinta, sama dengan formulir lain di situs. */
 .portfolio .brief-panel :is(input, select, textarea) {
   padding: 10px 0;
@@ -401,5 +406,5 @@
 .portfolio .brief-panel .brief-salah:empty { display: none; }
 .portfolio .brief-panel .brief-fields .brief-salah { margin-block: 2px 0; }
 .brief-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
-#briefStatus { outline: 0; }
+#briefStatus { outline: 0; overflow-wrap: anywhere; }
 .portfolio .service-end p { margin: 0; color: var(--text-dim); font-size: var(--reading); line-height: 1.6; }
