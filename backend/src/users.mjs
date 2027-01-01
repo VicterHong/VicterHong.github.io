@@ -115,7 +115,10 @@ export function normalEmail(email) {
 /** Validasi format email — sama dengan yang dipakai /api/contact/sales
  *  supaya aturannya konsisten di seluruh layanan. */
 export function emailValid(email) {
-  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email ?? ''));
+  const alamat = String(email ?? '');
+  // Panjangnya dibatasi dan setiap titik hanya bisa dibaca dengan satu cara. Pola yang longgar
+  // membuat satu isian 60 ribu huruf membekukan server belasan detik.
+  return alamat.length <= 254 && /^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/.test(alamat);
 }
 
 // ── Kekuatan sandi ───────────────────────────────────────────────────────────

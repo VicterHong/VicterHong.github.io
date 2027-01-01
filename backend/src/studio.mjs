@@ -11,6 +11,7 @@ import { getDb, now, transaction } from './db.mjs';
 import { paketPengguna } from './akses-proyek.mjs';
 import { listProjects, proyekRilis, simpanStatusRilis } from './projects.mjs';
 import { usernameSah } from './star-github.mjs';
+import { emailValid } from './users.mjs';
 
 const HARI = 86_400_000;
 export const HARI_BERLAKU = 30;
@@ -72,7 +73,7 @@ export const tampilanPenawaran = (p) => ({
 /** Periksa isian penawaran dan hitung totalnya, tanpa menyimpan apa pun. */
 export function susunPenawaran({ email, nama, perusahaan, lisensi, pendampingan = 0, potongan = 0, catatan, hari = HARI_BERLAKU } = {}) {
   const ke = teks(email, 300).toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ke)) return tolak('Alamat email klien belum benar.');
+  if (!emailValid(ke)) return tolak('Alamat email klien belum benar.');
   if (!Number.isInteger(hari) || hari < 1 || hari > 90) return tolak('Masa berlaku penawaran 1 sampai 90 hari.');
   if (!bulat(pendampingan) || !bulat(potongan)) return tolak('Harga harus berupa angka rupiah.');
   const proyek = new Map(proyekRilis().map((p) => [p.slug, p.name]));

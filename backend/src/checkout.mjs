@@ -32,6 +32,7 @@ import { issueToken, revokeToken } from './tokens.mjs';
 import { aktifkanLangganan, batalkanLangganan } from './langganan-aktivasi.mjs';
 import { proyekRilis } from './projects.mjs';
 import { catatHasilBayar } from './studio.mjs';
+import { emailValid } from './users.mjs';
 
 const MS_SEHARI = 86_400_000;
 export const TIER_TOKEN = { standar: 'standard', profesional: 'professional', enterprise: 'enterprise' };
@@ -118,7 +119,7 @@ export async function mulaiPembayaran({ tier, periode, email, nama = '', idempot
   }
 
   const emailBersih = String(email ?? '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailBersih)) {
+  if (!emailValid(emailBersih)) {
     throw Object.assign(new Error('Alamat email tidak valid'), {
       kode: 'email_tidak_valid', statusCode: 400,
     });
