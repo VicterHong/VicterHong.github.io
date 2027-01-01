@@ -3091,7 +3091,7 @@ export const routes = [
     handler: safe(async (req, res) => {
       const body = await readJson(req);
       const email = String(body.email ?? '').trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      if (!emailValid(email)) {
         return sendJson(res, 400, { ok: false, error: 'email_tidak_valid', message: 'Alamat email tidak valid.' });
       }
 
@@ -3298,7 +3298,7 @@ export const routes = [
 
       const tier = String(body.tier ?? 'standard').toLowerCase();
       if (!Object.hasOwn(PAKET_TOKEN, tier)) return sendJson(res, 400, { ok: false, error: 'paket_tidak_dikenal' });
-      if (body.kirim_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(body.issued_to ?? ''))) {
+      if (body.kirim_email && !emailValid(body.issued_to)) {
         return sendJson(res, 400, { ok: false, error: 'email_tidak_valid', pesan: 'Alamat email penerima belum benar.' });
       }
 
